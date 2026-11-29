@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
+import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2,Compass,Menu} from "lucide-react";
 import "./StudioFeed.css";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
@@ -116,6 +116,9 @@ const valid=(p:Product)=>Boolean(p.id&&p.title&&p.image&&p.price>0&&p.category);
 export default function StudioFeed({products}:{products:Product[]}){
  const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
+ const [navOpen,setNavOpen]=useState(false);
+ const navRef=useRef<HTMLElement>(null);
+ useEffect(()=>{if(!navOpen)return;const close=(e:PointerEvent)=>{if(e.target instanceof Node&&!navRef.current?.contains(e.target))setNavOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setNavOpen(false)};document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key)}},[navOpen]);
  const [navStep,setNavStep]=useState<NavStep>("categories");
  const [subtype,setSubtype]=useState("");
  const [style,setStyle]=useState("");
@@ -189,11 +192,11 @@ export default function StudioFeed({products}:{products:Product[]}){
   if(navStep==="categories"){
    const next=key as Category;
    setCategory(next);setSubtype("");setStyle("");
-   setNavStep(next==="all"||next==="featured"?"categories":"types");void expandSelection(next,"","");
+   setNavStep(next==="all"||next==="featured"?"categories":"types");if(next==="all"||next==="featured")setNavOpen(false);void expandSelection(next,"","");
   }else if(navStep==="types"){
    setSubtype(key);setStyle("");setNavStep("styles");void expandSelection(category,key,"");
   }else{
-   setStyle(key);void expandSelection(category,subtype,key);
+   setStyle(key);setNavOpen(false);void expandSelection(category,subtype,key);
   }
   setIndex(0);
  };
@@ -207,8 +210,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  const onZipperMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(scrubbing)selectFromPoint(e.clientY)};
  const onZipperUp=(e:React.PointerEvent<HTMLDivElement>)=>{setScrubbing(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)};
  const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input,.studio-zip,.studio-bubble-browser,.studio-project-panel"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
- const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx))setSafeIndex(currentIndex+(dy<0?1:-1))};
- const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
+ const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setSafeIndex(currentIndex+(dy<0?1:-1))}};
+ const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip,.studio-bubble-browser"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setNavOpen(false);setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
  if(!current)return <main className="studio-empty"><Link href="/worlds/studio">YNOT Studio</Link><p>{loadingMore?"Finding products in this collection…":"No products found in this collection yet."}</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}} style={{padding:"12px 18px",borderRadius:30}}>All products</button>{loadError&&<button onClick={()=>void loadMore()}>Retry search</button>}</main>;
  const matchingWorld=normalizeCategory(current.category);
  const worldIds:Record<string,string>={home:"home-interiors",fashion:"fashion",beauty:"beauty",tech:"tech",fitness:"fitness",jewelry:"jewelry",kitchen:"kitchen",outdoor:"outdoor",pets:"pets",travel:"travel",kids:"baby-kids",auto:"automotive",electric:"electric",sports:"sports"};
@@ -227,21 +230,24 @@ export default function StudioFeed({products}:{products:Product[]}){
   <div className="studio-vignette" aria-hidden="true"/>
   <header className="studio-topbar">
    <Link href="/worlds" className="studio-back" aria-label="Back to YNOT Worlds"><ArrowLeft size={18}/></Link>
-   <div className="studio-wordmark">STUDIO</div>
+   <div className="studio-wordmark" aria-hidden="true"/>
    <Link className="studio-project-trigger" href="/" aria-label="YNOT home"><span>Home</span></Link>
   </header>
-  <nav className="studio-bubble-browser" aria-label="Studio categories and collections">
+  <nav ref={navRef} className={`studio-bubble-browser studio-pill ${navOpen?"is-open":""}`} aria-label="Studio categories and collections" onKeyDown={e=>e.stopPropagation()}>
+   <button type="button" className="studio-pill-toggle" aria-expanded={navOpen} aria-controls="studio-pill-content" onClick={()=>setNavOpen(v=>!v)}><span className="studio-pill-icon"><Compass size={23}/></span><span className="studio-pill-copy"><strong>YNOT STUDIO</strong><small>{category==="all"?"Explore collections":tabs.find(t=>t.key===category)?.label}{subtype?" / "+(primary(category).find(t=>t.key===subtype)?.label||subtype):""}</small></span>{navOpen?<ChevronUp size={19}/>:<Menu size={19}/>}</button>
+   <div id="studio-pill-content" className="studio-pill-content" inert={!navOpen}>
    <div className="studio-bubble-heading">
     {navStep!=="categories"?<button className="studio-bubble-back" type="button" onClick={backLevel} aria-label="Back to previous categories"><ArrowLeft size={15}/></button>:null}
     <span>{navStep==="categories"?"":navStep==="types"?category.toUpperCase()+" / TYPES":subtype.replaceAll("-"," ").toUpperCase()+" / STYLES"}</span>
-    {navStep!=="categories"&&<button className="studio-bubble-reset" type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0)}}>All</button>}
+    {navStep!=="categories"&&<button className="studio-bubble-reset" type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0);setNavOpen(false)}}>All</button>}
    </div>
-   <div className="studio-bubble-scroll">
+   <div className="studio-bubble-scroll" key={navStep+category+subtype}>
     {displayBubbles.map(option=><button type="button" key={option.key} className={`studio-bubble-choice ${navStep==="styles"&&style===option.key?"selected":""}`} onClick={()=>onBubbleSelect(option.key)} aria-label={option.label+" · "+option.products.length+" pieces"}>
       <span className="studio-bubble-photo">{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:<span>Y</span>}</span>
       <span className="studio-bubble-label">{option.label}</span>
     </button>)}
     
+   </div>
    </div>
   </nav>
   <div className="studio-counter" aria-live="off"><span>{String(currentIndex+1).padStart(3,"0")}</span><em> / {String(items.length).padStart(3,"0")}</em></div>
