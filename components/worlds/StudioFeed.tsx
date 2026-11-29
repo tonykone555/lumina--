@@ -228,29 +228,29 @@ export default function StudioFeed({products}:{products:Product[]}){
   <div className="studio-backdrop" key={"bg-"+current.id} style={{backgroundImage:`url("${current.image.replaceAll('"',"%22")}")`}} aria-hidden="true"/>
   <div className="studio-hero" key={current.id}><img src={current.image} alt={current.title} fetchPriority="high"/></div>
   <div className="studio-vignette" aria-hidden="true"/>
-  <header className="studio-topbar">
-   <Link href="/worlds" className="studio-back" aria-label="Back to YNOT Worlds"><ArrowLeft size={18}/></Link>
+  <header className="studio-topbar" style={{pointerEvents:"none"}}>
+   <Link href="/worlds" className="studio-back" style={{pointerEvents:"auto"}} aria-label="Back to YNOT Worlds"><ArrowLeft size={18}/></Link>
    <div className="studio-wordmark" aria-hidden="true"/>
-   <Link className="studio-project-trigger" href="/" aria-label="YNOT home"><span>Home</span></Link>
+   <Link className="studio-project-trigger" style={{pointerEvents:"auto"}} href="/" aria-label="YNOT home"><span>Home</span></Link>
   </header>
-  <nav ref={navRef} className={`studio-bubble-browser studio-pill ${navOpen?"is-open":""}`} aria-label="Studio categories and collections" onKeyDown={e=>e.stopPropagation()}>
-   <button type="button" className="studio-pill-toggle" aria-expanded={navOpen} aria-controls="studio-pill-content" onClick={()=>setNavOpen(v=>!v)}><span className="studio-pill-icon"><Compass size={23}/></span><span className="studio-pill-copy"><strong>YNOT STUDIO</strong><small>{category==="all"?"Explore collections":tabs.find(t=>t.key===category)?.label}{subtype?" / "+(primary(category).find(t=>t.key===subtype)?.label||subtype):""}</small></span>{navOpen?<ChevronUp size={19}/>:<Menu size={19}/>}</button>
-   <div id="studio-pill-content" className="studio-pill-content" inert={!navOpen}>
+  <nav ref={navRef} className="studio-bubble-browser studio-pill" style={{position:"absolute",top:"calc(env(safe-area-inset-top, 0px) + 10px)",left:"50%",right:"auto",transform:"translateX(-50%)",width:navOpen?"min(760px, calc(100vw - 24px))":"min(218px, calc(100vw - 132px))",zIndex:20,pointerEvents:"auto",background:"rgba(41,42,45,.84)",border:"1px solid rgba(255,255,255,.25)",borderRadius:30,backdropFilter:"blur(28px) saturate(1.2)",WebkitBackdropFilter:"blur(28px) saturate(1.2)",boxShadow:"0 6px 24px #0005, inset 0 1px 0 #ffffff20",overflow:"hidden",transition:"width .3s cubic-bezier(.2,.8,.2,1)"}} aria-label="Studio categories and collections" onKeyDown={e=>e.stopPropagation()}>
+   <button type="button" className="studio-pill-toggle" style={{display:"flex",alignItems:"center",gap:10,width:"100%",height:56,padding:"7px 12px",background:"transparent",border:0,color:"#fff",textAlign:"left",font:"inherit",cursor:"pointer"}} aria-expanded={navOpen} aria-controls="studio-pill-content" onClick={()=>setNavOpen(v=>!v)}><span className="studio-pill-icon" style={{display:"grid",placeItems:"center",width:38,height:38,flexShrink:0,borderRadius:"50%",background:"#ffffff18",border:"1px solid #ffffff25"}}><Compass size={23}/></span><span className="studio-pill-copy" style={{display:"flex",flexDirection:"column",gap:4,flex:1,minWidth:0}}><strong style={{fontSize:10,letterSpacing:".13em",lineHeight:1.15,whiteSpace:"nowrap"}}>YNOT STUDIO</strong><small style={{fontSize:10,lineHeight:1.15,opacity:.7,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{category==="all"?"Explore collections":tabs.find(t=>t.key===category)?.label}{subtype?" / "+(primary(category).find(t=>t.key===subtype)?.label||subtype):""}</small></span>{navOpen?<ChevronUp size={19}/>:<Menu size={19}/>}</button>
+   {navOpen&&<div id="studio-pill-content" style={{padding:"5px 0 10px"}}>
    <div className="studio-bubble-heading">
     {navStep!=="categories"?<button className="studio-bubble-back" type="button" onClick={backLevel} aria-label="Back to previous categories"><ArrowLeft size={15}/></button>:null}
     <span>{navStep==="categories"?"":navStep==="types"?category.toUpperCase()+" / TYPES":subtype.replaceAll("-"," ").toUpperCase()+" / STYLES"}</span>
     {navStep!=="categories"&&<button className="studio-bubble-reset" type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0);setNavOpen(false)}}>All</button>}
    </div>
-   <div className="studio-bubble-scroll" key={navStep+category+subtype}>
+   <div className="studio-bubble-scroll" style={{display:"flex",overflowX:"auto",gap:14,padding:"6px 16px 12px",touchAction:"pan-x",scrollbarWidth:"none",overscrollBehaviorX:"contain"}} key={navStep+category+subtype}>
     {displayBubbles.map(option=><button type="button" key={option.key} className={`studio-bubble-choice ${navStep==="styles"&&style===option.key?"selected":""}`} onClick={()=>onBubbleSelect(option.key)} aria-label={option.label+" · "+option.products.length+" pieces"}>
-      <span className="studio-bubble-photo">{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:<span>Y</span>}</span>
+      <span className="studio-bubble-photo" style={{width:60,height:60,borderRadius:"50%",overflow:"hidden",background:"#555"}}>{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:<span>Y</span>}</span>
       <span className="studio-bubble-label">{option.label}</span>
     </button>)}
     
    </div>
-   </div>
+   </div>}
   </nav>
-  <div className="studio-counter" aria-live="off"><span>{String(currentIndex+1).padStart(3,"0")}</span><em> / {String(items.length).padStart(3,"0")}</em></div>
+  <div className="studio-counter" style={{visibility:navOpen?"hidden":"visible"}} aria-live="off"><span>{String(currentIndex+1).padStart(3,"0")}</span><em> / {String(items.length).padStart(3,"0")}</em></div>
   <div className="studio-zip-wrap">
   
    <div className={`studio-zip ${scrubbing?"active":""}`} ref={zipper} role="slider" aria-label="Zipper: scrub through products" aria-valuemin={1} aria-valuemax={items.length} aria-valuenow={currentIndex+1} tabIndex={0} onPointerDown={onZipperDown} onPointerMove={onZipperMove} onPointerUp={onZipperUp} onPointerCancel={onZipperUp} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="Home"){e.preventDefault();setSafeIndex(0)}else if(e.key==="End"){e.preventDefault();setSafeIndex(items.length-1)}}}>
