@@ -109,13 +109,15 @@ const styles:Subtype[]=[
 {key:"cotton",label:"Cotton",test:t=>/cotton|linen/i.test(t)},
 {key:"hydrating",label:"Hydrating",test:t=>/hydrat|moistur/i.test(t)}];
 const productText=(p:Product)=>p.title+" "+(p.description||"");
-const describe=(p:Product)=>`Explore ${p.brand||"independent store"} on YNOT World. Discover, save, and view product details.`;
+
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
 const storageKey="ynot-saved-items";
 const valid=(p:Product)=>Boolean(p.id&&p.title&&p.image&&p.price>0&&p.category);
 export default function StudioFeed({products}:{products:Product[]}){
  const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
+ const [flipped,setFlipped]=useState(false);
+ useEffect(()=>setFlipped(false),[index]);
  const [navOpen,setNavOpen]=useState(false);
  const navRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(!navOpen)return;const close=(e:PointerEvent)=>{if(e.target instanceof Node&&!navRef.current?.contains(e.target))setNavOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setNavOpen(false)};document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key)}},[navOpen]);
@@ -209,8 +211,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  const onZipperDown=(e:React.PointerEvent<HTMLDivElement>)=>{e.preventDefault();e.stopPropagation();setScrubbing(true);e.currentTarget.setPointerCapture(e.pointerId);selectFromPoint(e.clientY)};
  const onZipperMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(scrubbing)selectFromPoint(e.clientY)};
  const onZipperUp=(e:React.PointerEvent<HTMLDivElement>)=>{setScrubbing(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)};
- const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input,.studio-zip,.studio-bubble-browser,.studio-project-panel"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
- const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setSafeIndex(currentIndex+(dy<0?1:-1))}};
+ const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
+ const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
  const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip,.studio-bubble-browser"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setNavOpen(false);setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
  if(!current)return <main className="studio-empty"><Link href="/worlds/studio">YNOT Studio</Link><p>{loadingMore?"Finding products in this collection…":"No products found in this collection yet."}</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}} style={{padding:"12px 18px",borderRadius:30}}>All products</button>{loadError&&<button onClick={()=>void loadMore()}>Retry search</button>}</main>;
  const matchingWorld=normalizeCategory(current.category);
@@ -224,58 +226,22 @@ export default function StudioFeed({products}:{products:Product[]}){
  const masonryParams=new URLSearchParams({studio:"1",product:current.id,title:current.title,brand:current.brand||"",image:current.image,price:String(current.price),url:current.sourceUrl||"",description:current.description||"",origin:"studio"});
  const masonryHref=categoryPath?"/worlds/"+selectedWorld+"/"+categoryPath+"?"+masonryParams.toString():"/worlds/studio?product="+encodeURIComponent(current.id);
  const progress=items.length>1?currentIndex/(items.length-1):0;
- return <main className="studio-stage" tabIndex={0} aria-label="YNOT Studio vertical interiors product feed" onPointerDown={onStageDown} onPointerUp={onStageUp} onWheel={onWheel} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}if(e.key==="Escape")e.currentTarget.blur()}}>
-  <div className="studio-backdrop" key={"bg-"+current.id} style={{backgroundImage:`url("${current.image.replaceAll('"',"%22")}")`}} aria-hidden="true"/>
-  <div className="studio-hero" key={current.id}><img src={current.image} alt={current.title} fetchPriority="high"/></div>
-  <div className="studio-vignette" aria-hidden="true"/>
-  <header className="studio-topbar" style={{pointerEvents:"none"}}>
-   <Link href="/worlds" className="studio-back" style={{pointerEvents:"auto"}} aria-label="Back to YNOT Worlds"><ArrowLeft size={18}/></Link>
-   <div className="studio-wordmark" aria-hidden="true"/>
-   <Link className="studio-project-trigger" style={{pointerEvents:"auto"}} href="/" aria-label="YNOT home"><span>Home</span></Link>
-  </header>
-  <nav ref={navRef} className="studio-bubble-browser studio-pill" style={{position:"absolute",top:"calc(env(safe-area-inset-top, 0px) + 10px)",left:"50%",right:"auto",transform:"translateX(-50%)",width:navOpen?"min(760px, calc(100vw - 24px))":"min(174px, calc(100vw - 132px))",zIndex:20,pointerEvents:"auto",background:"rgba(35,36,39,.20)",border:"1px solid rgba(255,255,255,.22)",borderRadius:30,backdropFilter:"blur(18px) saturate(1.15)",WebkitBackdropFilter:"blur(18px) saturate(1.15)",boxShadow:"0 3px 14px #0002, inset 0 1px 0 #ffffff16",overflow:"hidden",transition:"width .3s cubic-bezier(.2,.8,.2,1)"}} aria-label="Studio categories and collections" onKeyDown={e=>e.stopPropagation()}>
-   <button type="button" className="studio-pill-toggle" style={{display:"flex",alignItems:"center",justifyContent:"center",width:"100%",height:44,minHeight:44,padding:"0 16px",background:"transparent",border:0,color:"#fff",textAlign:"center",font:"inherit",cursor:"pointer"}} aria-label="YNOT Studio categories" aria-expanded={navOpen} aria-controls={navOpen?"studio-pill-content":undefined} onClick={()=>setNavOpen(v=>!v)}><strong style={{fontSize:12,fontWeight:600,letterSpacing:".19em",lineHeight:1.2,whiteSpace:"nowrap",textShadow:"0 1px 5px #0006"}}>YNOT STUDIO</strong></button>
-   {navOpen&&<div id="studio-pill-content" style={{padding:"5px 0 10px"}}>
-   <div className="studio-bubble-heading">
-    {navStep!=="categories"?<button className="studio-bubble-back" type="button" onClick={backLevel} aria-label="Back to previous categories"><ArrowLeft size={15}/></button>:null}
-    <span>{navStep==="categories"?"":navStep==="types"?category.toUpperCase()+" / TYPES":subtype.replaceAll("-"," ").toUpperCase()+" / STYLES"}</span>
-    {navStep!=="categories"&&<button className="studio-bubble-reset" type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0);setNavOpen(false)}}>All</button>}
-   </div>
-   <div className="studio-bubble-scroll" style={{display:"flex",overflowX:"auto",gap:14,padding:"6px 16px 12px",touchAction:"pan-x",scrollbarWidth:"none",overscrollBehaviorX:"contain"}} key={navStep+category+subtype}>
-    {displayBubbles.map(option=><button type="button" key={option.key} className={`studio-bubble-choice ${navStep==="styles"&&style===option.key?"selected":""}`} onClick={()=>onBubbleSelect(option.key)} aria-label={option.label+" · "+option.products.length+" pieces"}>
-      <span className="studio-bubble-photo" style={{width:60,height:60,borderRadius:"50%",overflow:"hidden",background:"#555"}}>{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:<span>Y</span>}</span>
-      <span className="studio-bubble-label">{option.label}</span>
-    </button>)}
-    
-   </div>
-   </div>}
-  </nav>
-  <div className="studio-counter" style={{visibility:navOpen?"hidden":"visible"}} aria-live="off"><span>{String(currentIndex+1).padStart(3,"0")}</span><em> / {String(items.length).padStart(3,"0")}</em></div>
-  <div className="studio-zip-wrap">
-  
-   <div className={`studio-zip ${scrubbing?"active":""}`} ref={zipper} role="slider" aria-label="Zipper: scrub through products" aria-valuemin={1} aria-valuemax={items.length} aria-valuenow={currentIndex+1} tabIndex={0} onPointerDown={onZipperDown} onPointerMove={onZipperMove} onPointerUp={onZipperUp} onPointerCancel={onZipperUp} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="Home"){e.preventDefault();setSafeIndex(0)}else if(e.key==="End"){e.preventDefault();setSafeIndex(items.length-1)}}}>
-    <span className="studio-zip-track"/><span className="studio-zip-fill" style={{height:`${progress*100}%`}}/>
-
-    <span className="studio-zip-handle" style={{top:`${progress*100}%`}}><span className="studio-zip-bubble">{currentIndex+1}</span></span>
-   </div>
-   <button aria-label="Next product" className="studio-next-arrow" onClick={()=>setSafeIndex(currentIndex+1)}><ChevronDown size={21}/></button>
-  </div>
-  <div className="studio-bottom">
-   <div className="studio-kind"><span>YNOT CURATED / {current.category.toUpperCase()}</span><span className="studio-kind-line"/></div>
-   <div className="studio-text">
-    <p className="studio-brand">{current.brand||"Independent designer"}</p>
-    <h1>{current.title}</h1>
-    <p className="studio-description">{describe(current)}</p>
-    <div className="studio-price">{money(current.price)} <span>Indicative YNOT catalogue price · delivery and availability to confirm</span></div>
-   </div>
-   <div className="studio-actions">
-    <button className={saved.includes(current.id)?"is-saved":""} onClick={save}><Bookmark size={19} fill={saved.includes(current.id)?"currentColor":"none"}/><span>{saved.includes(current.id)?"Saved":"Save"}</span></button>
-    <Link href={masonryHref} onClick={()=>{try{sessionStorage.setItem("ynot-studio-product:"+current.id,JSON.stringify(current))}catch{}}}><ArrowUpRight size={19}/><span>Product details</span></Link>
-    <button onClick={share} aria-label="Share current product"><Share2 size={18}/><span>Share</span></button>
-   </div>
-   <div className="studio-hint"><span>SWIPE UP TO DISCOVER · {catalog.length} PIECES{hasMore?"+":""}</span><ChevronUp size={15}/>{loadingMore&&<span>Finding more…</span>}{loadError&&<button className="studio-retry" onClick={()=>void loadMore()}>Retry loading</button>}</div>
-  </div>
-  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
-
+ return <main className="studio-stage studio-glass-stage" tabIndex={0} aria-label="YNOT Studio product gallery" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={()=>{swipe.current=null}} onWheel={onWheel} onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a"))return;if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="Escape")setFlipped(false)}}>
+ <header className="studio-glass-header"><Link href="/worlds" aria-label="Back to Masonic"><ArrowLeft size={22}/></Link><span>YNOT STUDIO</span><i/></header>
+ <div className="studio-glass-viewport">
+ <div key={current.id} className="studio-glass-card" data-flipped={flipped}>
+ <div className="studio-glass-inner">
+ <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
+ <img src={current.image} alt={current.title} fetchPriority="high" draggable={false}/>
+ <button type="button" className="studio-glass-flip" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
+ </div>
+ <div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
+ <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
+ <img className="studio-glass-preview" src={current.image} alt="" draggable={false}/>
+ <div className="studio-glass-details"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong><p>{current.description?.replace(/<[^>]*>/g," ").trim()||"Product description is not available in Studio. Visit the product page for more information."}</p></div>
+ <div className="studio-glass-actions"><Link tabIndex={flipped?0:-1} href={masonryHref} onClick={()=>{try{sessionStorage.setItem("ynot-studio-product:"+current.id,JSON.stringify(current))}catch{}}}>Go to product page <ArrowUpRight size={19}/></Link><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div>
+ </div></div></div></div>
+ {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
+ {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
  </main>
 }
