@@ -142,3 +142,25 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 /* Preserve the full product silhouette over the immersive backdrop. */
 .studio-stage .studio-hero img{object-fit:contain!important;object-position:center 43%!important;mask-image:linear-gradient(to bottom,#000 0%,#000 83%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 83%,transparent 100%)!important;}
 .studio-stage .studio-vignette{background:linear-gradient(180deg,#0006,transparent 24%,transparent 64%,#0005 80%,#000e 100%)!important;}
+
+/* Floating expandable glass navigator — overlays the feed without reflow. */
+.studio-stage .studio-pill{top:calc(env(safe-area-inset-top,0px) + 10px)!important;left:50%;right:auto;transform:translateX(-50%);width:min(234px,calc(100vw - 150px));z-index:16;pointer-events:auto;background:rgba(48,48,51,.72);border:1px solid rgba(255,255,255,.26);border-radius:34px;backdrop-filter:blur(26px) saturate(1.25);-webkit-backdrop-filter:blur(26px) saturate(1.25);box-shadow:0 8px 26px #0005,inset 0 1px 0 #ffffff25;overflow:hidden;transition:width .34s cubic-bezier(.2,.8,.2,1),border-radius .34s ease}
+.studio-stage .studio-pill.is-open{width:min(760px,calc(100vw - 24px));border-radius:30px}
+.studio-pill-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:8px 13px;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer;min-height:60px;font:inherit}
+.studio-pill-icon{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15);border:1px solid #ffffff24}
+.studio-pill-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.studio-pill-copy strong{font-size:10px;letter-spacing:.18em;white-space:nowrap}
+.studio-pill-copy small{font-size:10px;opacity:.67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio-pill-toggle>svg{flex:none;opacity:.7}
+.studio-pill-content{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .34s ease,opacity .22s ease,visibility .34s;min-height:0}
+.studio-pill.is-open .studio-pill-content{grid-template-rows:auto;opacity:1;visibility:visible}
+.studio-pill:not(.is-open) .studio-pill-content{display:none}
+.studio-pill .studio-bubble-heading{margin:2px 12px 9px;min-height:24px}
+.studio-pill .studio-bubble-scroll{padding:5px 16px 16px;gap:14px;touch-action:pan-x;scroll-snap-type:x proximity}
+.studio-pill .studio-bubble-choice{flex-basis:68px!important;scroll-snap-align:start}
+.studio-pill .studio-bubble-photo{width:62px!important;height:62px!important;background:#555;border:1px solid #ffffff55}
+.studio-pill .studio-bubble-label{font-size:10px}
+.studio-stage .studio-counter{top:calc(env(safe-area-inset-top,0px) + 82px)!important}
+.studio-pill-toggle:focus-visible,.studio-pill .studio-bubble-choice:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(max-width:380px){.studio-stage .studio-pill{width:calc(100vw - 126px)}.studio-pill-toggle{gap:7px;padding:7px 9px}.studio-pill-icon{width:34px;height:34px}.studio-pill-copy strong{letter-spacing:.09em}}
+@media(prefers-reduced-motion:reduce){.studio-stage .studio-pill,.studio-pill-content{transition:none}}
