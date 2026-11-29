@@ -1,0 +1,60 @@
+"use client";
+import {useEffect,useRef,useState,type ReactNode} from "react";
+import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
+import {useRouter} from "next/navigation";
+import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
+import {visualCoverFallback} from "@/lib/visual/cover-fallbacks";
+function Cover({world,category}:{world:string;category:string}){
+ const fallback=visualCoverFallback(world,category),[src,setSrc]=useState(fallback);
+ useEffect(()=>{let live=true;setSrc(fallback);fetch(`/api/worlds/album-covers/feed?world=${encodeURIComponent(world)}&category=${encodeURIComponent(category)}`,{cache:"force-cache"}).then(r=>r.json()).then(j=>{if(live&&typeof j.images?.[0]==="string")setSrc(j.images[0])}).catch(()=>{});return()=>{live=false}},[world,category,fallback]);
+ return <img src={src} alt="" loading="lazy" decoding="async" onError={e=>{if(e.currentTarget.src!==fallback)e.currentTarget.src=fallback}}/>;
+}
+export default function LivingMasonry({renderCover}:{renderCover:(id:string,title:string,index:number)=>ReactNode}){
+ const router=useRouter(),[active,setActive]=useState(0),[expanded,setExpanded]=useState<string|null>(null),[category,setCategory]=useState<string|null>(null);
+ const track=useRef<HTMLDivElement>(null),gesture=useRef<{x:number;y:number}|null>(null),dragged=useRef(false);
+ const world=worlds.find(w=>w.id===expanded),cat=world?.categories.find(c=>c.id===category),count=worlds.length+1;
+ function move(index:number){const next=Math.max(0,Math.min(count-1,index));track.current?.children[next]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest",inline:"center"});setActive(next)}
+ function back(){if(category){setCategory(null);return}setExpanded(null)}
+ useEffect(()=>{if(!expanded)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){if(category)setCategory(null);else setExpanded(null)}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[expanded,category]);
+ const tiles=cat?.subcategories||world?.categories||[];
+ return <section className="living-masonry" aria-label="Explore YNOT categories">
+ <div className="living-gallery" hidden={!!expanded}>
+ <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
+ <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" alt=""/><span className="living-caption"><strong>YNOT Studio</strong><ArrowUpRight size={22}/></span></button>
+ {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+1} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+1);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><span><small>{w.categories.slice(0,3).map(c=>c.title).join(" · ")}</small><strong>{w.title}</strong></span><ArrowUpRight size={22}/></span></button>)}
+ </div><div className="living-pagination"><button type="button" aria-label="Previous category" disabled={active===0} onClick={()=>move(active-1)}><ChevronLeft size={20}/></button><span>{String(active+1).padStart(2,"0")} / {String(count).padStart(2,"0")}</span><button type="button" aria-label="Next category" disabled={active===count-1} onClick={()=>move(active+1)}><ChevronRight size={20}/></button></div></div>
+ {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
+ <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
+ <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}>{cat?<img src={visualCoverFallback(world.id,cat.id,item.id)} alt="" loading="lazy"/>:<Cover world={world.id} category={item.id}/>}<span className="living-caption"><strong>{item.title}</strong><ArrowUpRight size={17}/></span></button>)}</div></div>}
+ <style jsx global>{`
+ .living-masonry{position:relative;z-index:1;padding-top:calc(65px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));color:#fff;background:transparent}
+ .living-gallery[hidden]{display:none!important}
+ .living-track{display:flex;align-items:center;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:10px 8vw 12px;scroll-padding-inline:8vw}
+ .living-track::-webkit-scrollbar{display:none}
+ .living-panel,.living-tile{position:relative;isolation:isolate;overflow:hidden;padding:0;display:block;border:1px solid #ffffff45;border-radius:32px;background:#28292c;color:white;text-align:left;cursor:pointer;box-shadow:none;transform:translateZ(0)}
+ .living-panel{flex:0 0 min(84vw,680px);height:clamp(340px,68dvh,740px);scroll-snap-align:center;scroll-snap-stop:always;transition:scale .28s ease,opacity .28s ease;scale:.96;opacity:.82}
+ .living-panel[data-current="true"]{scale:1;opacity:1}
+ .living-panel>img,.living-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+ .living-panel::after,.living-tile::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff22,transparent 28%,transparent 78%,#ffffff0d)}
+ .living-caption{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #ffffff35;border-radius:22px;padding:17px;background:#16171950;backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);pointer-events:none;color:#fff}
+ .living-caption strong{display:block;font-size:clamp(24px,5vw,39px);line-height:1.04;font-weight:600;letter-spacing:-.04em}
+ .living-caption small{display:block;font-size:10px;letter-spacing:.07em;margin-bottom:7px;color:#ffffffdc}
+ .living-pagination{display:flex;justify-content:center;align-items:center;gap:18px;font-size:12px;letter-spacing:.12em;color:#ffffffaa}
+ .living-pagination button,.living-expanded-head button{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #ffffff30;background:#ffffff0b;color:#fff;border-radius:999px;min-width:40px;height:40px;cursor:pointer}
+ .living-pagination button:disabled{opacity:.25}
+ .living-expanded{max-width:1000px;margin:auto;padding:8px 12px;animation:living-open .32s ease both}
+ .living-expanded-head{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+ .living-expanded-head h2{flex:1;margin:0;font-size:clamp(22px,6vw,34px);line-height:1.1;color:white}
+ .living-expanded-head .living-browse-all{padding:0 10px;font-size:11px;white-space:nowrap}
+ .living-tiles{columns:2;column-gap:9px}
+ .living-tile{width:100%;height:clamp(180px,61vw,330px);margin-bottom:9px;break-inside:avoid;border-radius:25px;animation:living-emerge .42s cubic-bezier(.2,.8,.2,1) both}
+ .living-tile:nth-child(3n+2){height:clamp(220px,74vw,390px)}
+ .living-tile:nth-child(3n){height:clamp(160px,54vw,295px)}
+ .living-tile .living-caption{left:7px;right:7px;bottom:7px;padding:10px;border-radius:15px}
+ .living-tile .living-caption strong{font-size:clamp(15px,4vw,23px)}
+ @keyframes living-open{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+ @keyframes living-emerge{from{opacity:0;transform:translateY(25px) scale(.93)}to{opacity:1;transform:none}}
+ @media(min-width:850px){.living-track{padding-inline:max(8vw,calc((100vw - 680px)/2));scroll-padding-inline:max(8vw,calc((100vw - 680px)/2))}.living-tiles{columns:3}}
+ @media(prefers-reduced-motion:reduce){.living-panel{transition:none}.living-expanded,.living-tile{animation:none!important}}
+ `}</style></section>
+}
