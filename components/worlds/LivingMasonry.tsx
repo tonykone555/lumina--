@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type ReactNode} from "react";
-import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
+import {ArrowLeft,ArrowUpRight} from "lucide-react";
 import {useRouter} from "next/navigation";
 import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
 import {visualCoverFallback} from "@/lib/visual/cover-fallbacks";
@@ -22,12 +22,16 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
  <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" alt=""/><span className="living-caption"><strong>YNOT Studio</strong><ArrowUpRight size={22}/></span></button>
  {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+1} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+1);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><span><small>{w.categories.slice(0,3).map(c=>c.title).join(" · ")}</small><strong>{w.title}</strong></span><ArrowUpRight size={22}/></span></button>)}
- </div><div className="living-pagination"><button type="button" aria-label="Previous category" disabled={active===0} onClick={()=>move(active-1)}><ChevronLeft size={20}/></button><span>{String(active+1).padStart(2,"0")} / {String(count).padStart(2,"0")}</span><button type="button" aria-label="Next category" disabled={active===count-1} onClick={()=>move(active+1)}><ChevronRight size={20}/></button></div></div>
+ </div></div>
  {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
  <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
  <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}>{cat?<img src={visualCoverFallback(world.id,cat.id,item.id)} alt="" loading="lazy"/>:<Cover world={world.id} category={item.id}/>}<span className="living-caption"><strong>{item.title}</strong><ArrowUpRight size={17}/></span></button>)}</div></div>}
+ <div className="living-edge living-edge-top" aria-hidden="true"/><div className="living-edge living-edge-bottom" aria-hidden="true"/>
  <style jsx global>{`
  .living-masonry{position:relative;z-index:1;padding-top:calc(65px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));color:#fff;background:transparent}
+ .living-edge{position:fixed;left:0;right:0;pointer-events:none;z-index:20}
+ .living-edge-top{top:0;height:calc(env(safe-area-inset-top,0px) + 60px);background:linear-gradient(to bottom,#080808 0%,rgba(8,8,8,.68) 35%,transparent 100%)}
+ .living-edge-bottom{bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 48px);background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 35%,transparent 100%)}
  .living-gallery[hidden]{display:none!important}
  .living-track{display:flex;align-items:center;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:10px 8vw 12px;scroll-padding-inline:8vw}
  .living-track::-webkit-scrollbar{display:none}
@@ -46,7 +50,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-expanded-head{display:flex;align-items:center;gap:12px;margin:0 0 16px}
  .living-expanded-head h2{flex:1;margin:0;font-size:clamp(22px,6vw,34px);line-height:1.1;color:white}
  .living-expanded-head .living-browse-all{padding:0 10px;font-size:11px;white-space:nowrap}
- .living-tiles{columns:2;column-gap:9px}
+ .living-tiles{columns:2;column-gap:9px;column-fill:balance}.living-tiles:has(> .living-tile:nth-child(2):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px}.living-tiles:has(> .living-tile:nth-child(2):last-child)>.living-tile{margin:0}
  .living-tile{width:100%;height:clamp(180px,61vw,330px);margin-bottom:9px;break-inside:avoid;border-radius:25px;animation:living-emerge .42s cubic-bezier(.2,.8,.2,1) both}
  .living-tile:nth-child(3n+2){height:clamp(220px,74vw,390px)}
  .living-tile:nth-child(3n){height:clamp(160px,54vw,295px)}
