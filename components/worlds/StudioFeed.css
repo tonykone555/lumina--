@@ -231,3 +231,5 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-glass-nav-choice small{font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;text-align:left}
 .studio-glass-nav-panel{padding:0 8px 8px}
 .studio-glass-nav[data-open="true"]{border-radius:24px}
+
+.studio-glass-nav-scroll{scroll-snap-type:none!important;scroll-behavior:auto!important;position:relative}
