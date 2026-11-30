@@ -223,3 +223,11 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-glass-card{touch-action:none}
 .studio-glass-header{grid-template-columns:44px 1fr}
 @media(prefers-reduced-motion:reduce){.studio-glass-nav{transition:none}.studio-glass-nav-panel{animation:none}}
+
+/* Horizontal glass category chips, matching the reference. */
+.studio-glass-nav-scroll{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 2px 6px;touch-action:pan-x;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+.studio-glass-nav-choice{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;min-height:42px;padding:4px 13px 4px 5px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.09);color:#fff;scroll-snap-align:start;white-space:nowrap;box-shadow:none}
+.studio-glass-nav-choice>span{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #ffffff25;background:#ffffff14;font-size:13px}
+.studio-glass-nav-choice small{font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;text-align:left}
+.studio-glass-nav-panel{padding:0 8px 8px}
+.studio-glass-nav[data-open="true"]{border-radius:24px}
