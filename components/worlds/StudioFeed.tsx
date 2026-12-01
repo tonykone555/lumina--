@@ -159,7 +159,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const description=(detail?.id===current?.id?detail?.description:undefined)||current?.description||"";
  useEffect(()=>setPreview(""),[current?.id]);
  const variants=(detail?.id===current?.id?detail?.variants:undefined)||current?.variants||[];
- const gallery=Array.from(new Set([current?.image,...(Array.isArray(current?.images)?current.images:[]),...(detail?.id===current?.id&&Array.isArray(detail?.images)?detail.images:[]),...variants.flatMap(v=>[v.image,...(v.images||[])])].filter((u):u is string=>typeof u==="string"&&/^https:\/\//.test(u))));
+ const gallery=Array.from(new Set([current?.image,...(Array.isArray(current?.images)?current.images:[]),...(detail?.id===current?.id&&Array.isArray(detail?.images)?detail.images:[]),...variants.flatMap(v=>[v.image,...(Array.isArray(v.images)?v.images:[])])].filter((u):u is string=>typeof u==="string"&&/^https:\/\//.test(u))));
  const currentIndex=Math.min(index,Math.max(0,items.length-1));
  const setSafeIndex=useCallback((next:number)=>setIndex(Math.max(0,Math.min(items.length-1,Math.round(next)))),[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
@@ -187,7 +187,7 @@ export default function StudioFeed({products}:{products:Product[]}){
   let list:Array<Record<string,unknown>>=[];
   try{const stored=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(stored))list=stored.filter(x=>x&&typeof x==="object")}catch{}
   const exists=list.some(p=>String(p.id)===current.id);
-  const item={id:current.id,title:current.title,brand:current.brand,price:current.price,currency:"EUR",image:current.image,images:[current.image],url:current.sourceUrl,source:"shopify-global-catalog",section:"Studio",sections:["Studio"],badge:"Saved from Studio",note:"Saved from YNOT Studio interior catalogue"};
+  const item={id:current.id,title:current.title,brand:current.brand,price:current.price,currency:"EUR",image:current.image,images:gallery,url:current.sourceUrl,source:"shopify-global-catalog",section:"Studio",sections:["Studio"],badge:"Saved from Studio",note:"Saved from YNOT Studio interior catalogue"};
   const next=exists?list.filter(p=>String(p.id)!==current.id):[item,...list];
   try{localStorage.setItem(storageKey,JSON.stringify(next));localStorage.setItem("ynot-saved-products",JSON.stringify(next.map(p=>p.id)))}catch{}
   setSaved(next.map(p=>String(p.id)));window.dispatchEvent(new Event("ynot:saves-changed"));
@@ -259,8 +259,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
  <div className="studio-glass-details studio-reverse-sections" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  <div className="studio-reverse-photo"><img src={preview||current.image} alt={current.title} draggable={false}/></div>
- {variants.some(v=>v.image)&&<section className="studio-reverse-description"><small>Available options</small><div className="studio-reverse-gallery">{variants.filter(v=>v.image).map((v,i)=><button key={v.id||i} type="button" aria-label={v.label||"Product option"} title={v.label} onClick={()=>setPreview(v.image||"")} aria-pressed={preview===v.image}><img src={v.image} alt={v.label||"Product option"}/></button>)}</div></section>}
- {gallery.length>1&&<div className="studio-reverse-gallery" aria-label="Product images">{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
+
+ {gallery.length>1&&<div className="studio-reverse-gallery" aria-label="All product photos">{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
  <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong></div>
  <section className="studio-reverse-description"><small>Description</small><p>{description.replace(/<[^>]*>/g," ").trim()||(detailLoading?"Loading product details…":`${current.title} — offered by ${current.brand||"an independent merchant"}. Listed at ${money(current.price)}. Visit the product page for materials, dimensions and other specifications. (Catalogue summary)`)}</p></section>
  </div>
