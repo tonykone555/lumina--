@@ -274,3 +274,16 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 /* Reverse photo frame hugs the intrinsic image dimensions. */
 .studio-stage .studio-reverse-photo{display:flex!important;align-self:center;width:fit-content!important;height:auto!important;max-width:100%;max-height:calc(30dvh + 2px);flex:none;padding:0;overflow:hidden}
 .studio-stage .studio-reverse-photo>img{width:auto!important;height:auto!important;max-width:100%!important;max-height:30dvh!important;object-fit:contain!important;flex:none}
+
+.studio-stage .studio-glass-actions>.studio-shop-button{flex:1;width:auto;height:48px;border:0;border-radius:999px;background:#ff9ecb;color:#111;letter-spacing:.16em;font-weight:700}
+.studio-bag-overlay{position:fixed;inset:0;z-index:2147483000;background:#171717;color:#fff;display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 20px env(safe-area-inset-bottom,0px);font-family:inherit}
+.studio-bag-overlay header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #ffffff20}
+.studio-bag-overlay h1{font-size:23px;margin:0;font-weight:700}.studio-bag-overlay h1 span{font-weight:300}
+.studio-bag-overlay button{color:inherit;background:#ffffff0d;border:1px solid #ffffff24;border-radius:999px;padding:10px 15px;cursor:pointer}
+.studio-bag-items{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
+.studio-bag-items article{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #ffffff15;align-items:flex-start}
+.studio-bag-items article>img{width:100px;height:120px;object-fit:contain;background:#ffffff08;border-radius:16px}
+.studio-bag-items article>div{flex:1;min-width:0}.studio-bag-items h2{font-size:15px;margin:5px 0 8px;line-height:1.35}.studio-bag-items small,.studio-bag-overlay footer small{color:#aaa}
+.studio-bag-qty{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.studio-bag-qty button{font-size:12px;padding:6px 11px}
+.studio-bag-overlay footer{padding:18px 0 12px;display:grid;gap:12px;border-top:1px solid #ffffff20}.studio-bag-overlay footer>div{display:flex;justify-content:space-between;font-size:19px}
+.studio-bag-overlay footer>button:not(.studio-bag-continue){background:#ff9ecb;color:#171717;font-weight:700;padding:15px}.studio-bag-overlay footer>button:disabled{opacity:.55;cursor:not-allowed}.studio-bag-overlay footer>.studio-bag-continue{border:0;background:transparent}
