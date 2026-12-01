@@ -64,7 +64,7 @@ export async function GET(req:NextRequest){
    const key=(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:p.image,images:Array.from(new Set([p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,12),variants:Array.isArray(p.variants)?p.variants.slice(0,30):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
+    image:p.image,images:Array.from(new Set([p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))),variants:Array.isArray(p.variants)?p.variants:[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
     score:score(title,p.brand||"",price,String(p.description||""))});
   }
  }
