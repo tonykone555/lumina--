@@ -118,15 +118,15 @@ const valid=(p:Product)=>Boolean(p.id&&p.title&&p.image&&p.price>0&&p.category);
 export default function StudioFeed({products}:{products:Product[]}){
  // The global UnifiedBag owns cart state, checkout and payment options.
  useEffect(()=>{try{const old=JSON.parse(localStorage.getItem("ynot-studio-bag")||"[]"),cart=JSON.parse(localStorage.getItem("ynot-cart")||"[]");if(!Array.isArray(old)||!old.length||!Array.isArray(cart))return;const next=[...cart];for(const p of old){if(!p?.id||!p.title||!p.sourceUrl)continue;const key=p.id+":default";if(!next.some(x=>x.key===key))next.push({key,productId:p.id,title:p.title,brand:p.brand,image:p.image,quantity:Math.max(1,Math.min(10,Number(p.quantity)||1)),price:p.price,currency:"EUR",source:"shopify-global-catalog",url:p.sourceUrl,category:p.category})}localStorage.setItem("ynot-cart",JSON.stringify(next));localStorage.removeItem("ynot-studio-bag");window.dispatchEvent(new CustomEvent("ynot:bag-changed",{detail:next}))}catch{}},[]);
- const [category,setCategory]=useState<Category>("all");
+ const [category,setCategory]=useState<Category>("home");
  const [index,setIndex]=useState(0);
  const [flipped,setFlipped]=useState(false);
  useEffect(()=>setFlipped(false),[index,category]);
  const [navOpen,setNavOpen]=useState(false);
  const navRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(!navOpen)return;const close=(e:PointerEvent)=>{if(e.target instanceof Node&&!navRef.current?.contains(e.target))setNavOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setNavOpen(false)};document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key)}},[navOpen]);
- const [navStep,setNavStep]=useState<NavStep>("categories");
- const [subtype,setSubtype]=useState("");
+ const [navStep,setNavStep]=useState<NavStep>("styles");
+ const [subtype,setSubtype]=useState("sofas");
  const [style,setStyle]=useState("");
  const [saved,setSaved]=useState<string[]>([]);
  const [catalog,setCatalog]=useState<Product[]>(products);
@@ -231,6 +231,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const extra=styles.find(x=>x.key===variation)?.label||"";
  try{const params=new URLSearchParams({category:cat,term:[extra,label].filter(Boolean).join(" ")});const res=await fetch("/api/studio/catalog?"+params);if(!res.ok)return;const data=await res.json() as {products?:Product[]};setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...(data.products||[]).filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))]})}catch{}
  };
+ useEffect(()=>{const selected=new URLSearchParams(window.location.search).get("product");if(selected){setCategory("all");setSubtype("");setNavStep("categories")}else void expandSelection("home","sofas","")},[]);
  const onBubbleSelect=(key:string)=>{
   if(navStep==="categories"){
    const next=key as Category;
