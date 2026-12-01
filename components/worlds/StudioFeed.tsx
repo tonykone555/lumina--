@@ -5,6 +5,7 @@ import Link from "next/link";
 import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
 import "./StudioFeed.css";
+import StudioTools from "./StudioTools";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
 type Variant={id?:string;label?:string;image?:string;images?:string[]};
@@ -128,6 +129,10 @@ export default function StudioFeed({products}:{products:Product[]}){
  const [navStep,setNavStep]=useState<NavStep>("styles");
  const [subtype,setSubtype]=useState("sofas");
  const [style,setStyle]=useState("");
+ const [sliderMode,setSliderMode]=useState<"Browse"|"Price"|"Colour"|"Style">("Browse");
+ const [priceLimit,setPriceLimit]=useState(12000);
+ const [colour,setColour]=useState(0);
+ const colours=[{label:"All colours",test:/.*/},{label:"White / cream",test:/\b(white|cream|ivory|off-white)\b/i},{label:"Beige / taupe",test:/\b(beige|taupe|sand|oatmeal)\b/i},{label:"Brown",test:/\b(brown|tan|cognac|walnut)\b/i},{label:"Grey",test:/\b(gr[ae]y|charcoal|graphite)\b/i},{label:"Black",test:/\b(black|ebony)\b/i},{label:"Green",test:/\b(green|olive|sage)\b/i},{label:"Blue",test:/\b(blue|navy|teal)\b/i},{label:"Warm colours",test:/\b(red|pink|orange|yellow|burgundy|terracotta)\b/i}];
  const [saved,setSaved]=useState<string[]>([]);
  const [catalog,setCatalog]=useState<Product[]>(products);
  const [nextPage,setNextPage]=useState(0);
@@ -144,7 +149,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const deepLinkConsumed=useRef(false);
  const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
- const items=useMemo(()=>!style?typedItems:typedItems.filter(p=>styles.some(x=>x.key===style&&x.test(productText(p)))),[typedItems,style]);
+ const items=useMemo(()=>typedItems.filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||colours[colour].test(p.title))),[typedItems,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...styles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.products.length>=3)],[typedItems]);
  const displayBubbles=useMemo(()=>{
@@ -193,7 +198,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const currentIndex=Math.min(index,Math.max(0,items.length-1));
  const setSafeIndex=useCallback((next:number)=>setIndex(Math.max(0,Math.min(items.length-1,Math.round(next)))),[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
- useEffect(()=>{setIndex(0)},[category,subtype,style]);
+ useEffect(()=>{setIndex(0)},[category,subtype,style,priceLimit,colour]);
  const loadMore=useCallback(async()=>{
   if(loadingRef.current||nextRef.current>=14)return;
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
@@ -246,7 +251,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  };
  const backLevel=()=>{
   if(navStep==="styles"){setStyle("");setSubtype("");setNavStep("types")}
-  else if(navStep==="types"){setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}
+  else if(navStep==="types"){setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);setColour(0);setNavStep("categories")}
   setIndex(0);
  };
  const selectFromPoint=(clientY:number)=>{const el=zipper.current;if(!el)return;const b=el.getBoundingClientRect();const percent=Math.min(1,Math.max(0,(clientY-b.top)/b.height));setSafeIndex(percent*(items.length-1))};
@@ -256,7 +261,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input,.studio-glass-nav"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
  const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
  const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip,.studio-bubble-browser"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setNavOpen(false);setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
- if(!current&&!navOpen)return <main className="studio-empty"><Link href="/worlds/studio">YNOT Studio</Link><p>{loadingMore?"Finding products in this collection…":"No products found in this collection yet."}</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}} style={{padding:"12px 18px",borderRadius:30}}>All products</button>{loadError&&<button onClick={()=>void loadMore()}>Retry search</button>}</main>;
+ if(!current&&!navOpen)return <main className="studio-empty"><Link href="/worlds/studio">YNOT Studio</Link><p>{loadingMore?"Finding products in this collection…":"No products match your filters."}</p><button onClick={()=>{setPriceLimit(12000);setColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}} style={{padding:"12px 18px",borderRadius:30}}>All products</button>{loadError&&<button onClick={()=>void loadMore()}>Retry search</button>}</main>;
  if(!current)return <main className="studio-empty"><p>Finding products in this collection…</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setNavOpen(false)}}>All products</button></main>;
  const matchingWorld=normalizeCategory(current.category);
  const worldIds:Record<string,string>={home:"home-interiors",fashion:"fashion",beauty:"beauty",tech:"tech",fitness:"fitness",jewelry:"jewelry",kitchen:"kitchen",outdoor:"outdoor",pets:"pets",travel:"travel",kids:"baby-kids",auto:"automotive",electric:"electric",sports:"sports"};
@@ -272,7 +277,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  return <main className="studio-stage studio-glass-stage" tabIndex={0} aria-label="YNOT Studio product gallery" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={()=>{swipe.current=null}} onWheel={onWheel} onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a"))return;if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="Escape")setFlipped(false)}}>
  <header className="studio-glass-header"><Link href="/worlds" aria-label="Back to Masonic"><ArrowLeft size={22}/></Link><i/></header>
  <nav ref={navRef} className="studio-glass-nav" data-open={navOpen} aria-label="Studio categories" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
- <button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setNavOpen(v=>!v);setFlipped(false)}}>{category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO"}</button>
+ <button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setNavOpen(v=>!v);setFlipped(false)}}>{subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO"}</button>
  {navOpen&&<div className="studio-glass-nav-panel">
  {navStep!=="categories"&&<div className="studio-glass-nav-level"><button type="button" onClick={backLevel} aria-label="Previous category level"><ArrowLeft size={16}/></button><span>{navStep==="types"?tabs.find(t=>t.key===category)?.label:subtype.replaceAll("-"," ")}</span><button type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0);setFlipped(false);setNavOpen(false)}}>All</button></div>}
  <div className="studio-glass-nav-scroll" ref={categoryScroll} key={navStep+category+subtype}>{(displayBubbles.length>1?[...displayBubbles,...displayBubbles,...displayBubbles]:displayBubbles).map((option,i)=><button type="button" className="studio-glass-nav-choice" key={option.key+"-"+i} tabIndex={i>=displayBubbles.length?-1:0} onClick={()=>{setFlipped(false);onBubbleSelect(option.key)}}><span>{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:option.label.slice(0,1)}</span><small>{option.label}</small></button>)}</div>
@@ -285,6 +290,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
  <div className="studio-glass-media"><img src={current.image} alt={current.title} fetchPriority="high" draggable={false}/></div>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
+ <StudioTools key={current.id} product={current} category={category} subtype={subtype}/>
  </div>
  <div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
@@ -298,7 +304,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  </div>
  <div className="studio-shop-footer"><div className="studio-glass-actions"><button type="button" className="studio-shop-button" tabIndex={flipped?0:-1} onClick={()=>{try{const rows=JSON.parse(localStorage.getItem("ynot-cart")||"[]"),cart=Array.isArray(rows)?rows:[],key=current.id+":default",item={key,productId:current.id,title:current.title,brand:current.brand,image:current.image,images:gallery,price:current.price,currency:"EUR",quantity:1,source:"shopify-global-catalog",url:current.sourceUrl,category:current.category};const next=cart.some(p=>p.key===key)?cart.map(p=>p.key===key?{...p,quantity:Math.min(10,Number(p.quantity||1)+1)}:p):[...cart,item];localStorage.setItem("ynot-cart",JSON.stringify(next));window.location.assign("/bag?product="+encodeURIComponent(current.id))}catch{setToast("Unable to save product to bag")}}}>SHOP</button><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div><div className="studio-klarna-note"><strong>Klarna.</strong> Flexible payments, subject to eligibility</div></div>
  </div></div></div></div>
- {!flipped&&<div className="studio-catalog-scrub" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><input aria-label={`Browse ${tabs.find(t=>t.key===category)?.label||"all"} catalogue quickly`} type="range" min={0} max={Math.max(1,items.length-1)} value={currentIndex} disabled={items.length<2} onChange={e=>{setNavOpen(false);setSafeIndex(Number(e.target.value))}} style={{background:`linear-gradient(to right,#ffffffb0 ${progress*100}%,#ffffff24 ${progress*100}%)`}}/></div>}
+ {!flipped&&<div className="studio-catalog-scrub studio-smart-slider" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><div className="studio-slider-modes">{(["Browse","Price","Colour","Style"] as const).map(m=><button type="button" key={m} aria-pressed={sliderMode===m} onClick={()=>setSliderMode(m)}>{m}</button>)}</div><span className="studio-slider-value">{sliderMode==="Browse"?`${currentIndex+1} / ${items.length}`:sliderMode==="Price"?priceLimit===12000?"Any price":"Under "+money(priceLimit):sliderMode==="Colour"?colours[colour].label:styles.find(x=>x.key===style)?.label||"All styles"}</span><input aria-label={sliderMode+" slider"} type="range" min={sliderMode==="Price"?50:0} max={sliderMode==="Browse"?Math.max(1,items.length-1):sliderMode==="Price"?12000:sliderMode==="Colour"?colours.length-1:styles.length} step={sliderMode==="Price"?50:1} value={sliderMode==="Browse"?currentIndex:sliderMode==="Price"?priceLimit:sliderMode==="Colour"?colour:Math.max(0,styles.findIndex(x=>x.key===style)+1)} onChange={e=>{const n=Number(e.target.value);if(sliderMode==="Browse")setSafeIndex(n);else if(sliderMode==="Price")setPriceLimit(n);else if(sliderMode==="Colour")setColour(n);else setStyle(styles[n-1]?.key||"")}}/><button className="studio-slider-reset" onClick={()=>{setPriceLimit(12000);setColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button></div>}
+
  {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
  {zoom&&typeof document!=="undefined"&&createPortal(<div role="dialog" aria-modal="true" aria-label="Full screen product photos" style={{position:"fixed",inset:0,zIndex:2147483647,background:"#101010",color:"#fff",display:"flex",flexDirection:"column",padding:"env(safe-area-inset-top) 12px env(safe-area-inset-bottom)",boxSizing:"border-box",touchAction:"pan-y"}} onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape")setZoom(null);if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const i=gallery.indexOf(zoom);if(gallery.length)setZoom(gallery[(i+(e.key==="ArrowRight"?1:-1)+gallery.length)%gallery.length])}}}><header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 0"}}><button autoFocus aria-label="Close enlarged photo" onClick={()=>setZoom(null)} style={{background:"#ffffff18",color:"#fff",border:0,borderRadius:30,padding:"12px"}}><ArrowLeft size={22}/></button><span style={{fontSize:12}}>{Math.max(1,gallery.indexOf(zoom)+1)} / {Math.max(1,gallery.length)}</span><span style={{width:44}}/></header><div style={{flex:1,minHeight:0,display:"flex",alignItems:"center",justifyContent:"center",overflow:"auto",touchAction:"pan-y pinch-zoom"}} onTouchStart={e=>{zoomTouch.current=e.touches.length===1?e.touches[0].clientX:null}} onTouchEnd={e=>{const x=zoomTouch.current;zoomTouch.current=null;if(x===null||!gallery.length)return;const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>60)setZoom(gallery[(Math.max(0,gallery.indexOf(zoom))+(dx<0?1:-1)+gallery.length)%gallery.length])}}><img src={zoom} alt={current.title} draggable={false} style={{width:"100%",height:"100%",objectFit:"contain"}}/></div>{gallery.length>1&&<div style={{display:"flex",gap:8,overflowX:"auto",padding:"12px 0",flexShrink:0}}>{gallery.map((u,i)=><button key={u} aria-label={"Show photo "+(i+1)} onClick={()=>setZoom(u)} style={{flex:"0 0 64px",height:64,border:u===zoom?"2px solid #fff":"1px solid #555",borderRadius:10,overflow:"hidden",padding:0,background:"#222"}}><img src={u} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></button>)}</div>}</div>,document.body)}
  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
