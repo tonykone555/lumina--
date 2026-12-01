@@ -135,7 +135,7 @@ const productText=(p:Product)=>p.title+" "+(p.description||"");
 
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
 const storageKey="ynot-saved-items";
-const valid=(p:Product)=>Boolean(p.id&&p.title&&p.image&&p.price>0&&p.category);
+const valid=(p:Product)=>Boolean(p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&Number.isFinite(p.price)&&p.price>0&&typeof p.category==="string");
 export default function StudioFeed({products}:{products:Product[]}){
  // The global UnifiedBag owns cart state, checkout and payment options.
  useEffect(()=>{try{const old=JSON.parse(localStorage.getItem("ynot-studio-bag")||"[]"),cart=JSON.parse(localStorage.getItem("ynot-cart")||"[]");if(!Array.isArray(old)||!old.length||!Array.isArray(cart))return;const next=[...cart];for(const p of old){if(!p?.id||!p.title||!p.sourceUrl)continue;const key=p.id+":default";if(!next.some(x=>x.key===key))next.push({key,productId:p.id,title:p.title,brand:p.brand,image:p.image,quantity:Math.max(1,Math.min(10,Number(p.quantity)||1)),price:p.price,currency:"EUR",source:"shopify-global-catalog",url:p.sourceUrl,category:p.category})}localStorage.setItem("ynot-cart",JSON.stringify(next));localStorage.removeItem("ynot-studio-bag");window.dispatchEvent(new CustomEvent("ynot:bag-changed",{detail:next}))}catch{}},[]);
@@ -152,6 +152,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  const [sliderMode,setSliderMode]=useState<"Browse"|"Price"|"Colour"|"Style">("Browse");
  const [priceLimit,setPriceLimit]=useState(12000);
  const [colour,setColour]=useState(0);
+ const [draftColour,setDraftColour]=useState(0);
+ const colourDragging=useRef(false);
  const colours=[{label:"All colours",test:/.*/},{label:"White / cream",test:/\b(white|cream|ivory|off-white)\b/i},{label:"Beige / taupe",test:/\b(beige|taupe|sand|oatmeal)\b/i},{label:"Brown",test:/\b(brown|tan|cognac|walnut)\b/i},{label:"Grey",test:/\b(gr[ae]y|charcoal|graphite)\b/i},{label:"Black",test:/\b(black|ebony)\b/i},{label:"Green",test:/\b(green|olive|sage)\b/i},{label:"Blue",test:/\b(blue|navy|teal)\b/i},{label:"Warm colours",test:/\b(red|pink|orange|yellow|burgundy|terracotta)\b/i}];
  const [saved,setSaved]=useState<string[]>([]);
  const [catalog,setCatalog]=useState<Product[]>(products);
@@ -170,7 +172,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
- const items=useMemo(()=>typedItems.filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||colours[colour].test(productText(p)))),[typedItems,style,priceLimit,colour]);
+ const items=useMemo(()=>typedItems.filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test(productText(p))??true))),[typedItems,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.key===""||x.products.length>0)],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
@@ -180,7 +182,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  },[navStep,catalog,subOptions,styleOptions]);
  const categoryScroll=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
- const current=items[Math.min(index,Math.max(0,items.length-1))];
+ const current=items[Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
  const [preview,setPreview]=useState("");
  const [zoom,setZoom]=useState<string|null>(null);
  const zoomTouch=useRef<number|null>(null);
@@ -235,9 +237,9 @@ export default function StudioFeed({products}:{products:Product[]}){
   finally{loadingRef.current=false;setLoadingMore(false)}
  },[]);
  useEffect(()=>{void loadMore()},[loadMore]);
- useEffect(()=>{if(hasMore&&!loadingMore&&!loadError&&(nextPage<4||items.length-currentIndex<20||(category!=="all"&&items.length<20)))void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore]);
+ useEffect(()=>{if(!colour&&!style&&hasMore&&!loadingMore&&!loadError&&(nextPage<4||items.length-currentIndex<20||(category!=="all"&&items.length<20)))void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,colour,style]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
- useEffect(()=>{if(!current)return;const nearby=items.slice(currentIndex+1,currentIndex+5);for(const p of nearby){const image=new Image();image.src=p.image}},[items,currentIndex,current?.id]);
+ useEffect(()=>{if(!current)return;const timer=window.setTimeout(()=>{for(const p of items.slice(currentIndex+1,currentIndex+3)){const image=new Image();image.src=p.image}},250);return()=>clearTimeout(timer)},[items,currentIndex,current?.id]);
  const save=()=>{
   if(!current)return;
   let list:Array<Record<string,unknown>>=[];
@@ -272,7 +274,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  };
  const backLevel=()=>{
   if(navStep==="styles"){setStyle("");setSubtype("");setNavStep("types")}
-  else if(navStep==="types"){setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);setColour(0);setNavStep("categories")}
+  else if(navStep==="types"){setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);setColour(0);setDraftColour(0);setNavStep("categories")}
   setIndex(0);
  };
  const selectFromPoint=(clientY:number)=>{const el=zipper.current;if(!el)return;const b=el.getBoundingClientRect();const percent=Math.min(1,Math.max(0,(clientY-b.top)/b.height));setSafeIndex(percent*(items.length-1))};
@@ -304,8 +306,8 @@ export default function StudioFeed({products}:{products:Product[]}){
   finally{if(!controller.signal.aborted)setFilterLoading(false)}},350);
   return()=>{clearTimeout(timer);controller.abort()}
  },[category,subtype,style,colour]);
- const smartSlider=(<div className="studio-catalog-scrub studio-smart-slider" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><div className="studio-slider-modes">{(["Browse","Price","Colour","Style"] as const).map(m=><button type="button" key={m} aria-pressed={sliderMode===m} onClick={()=>setSliderMode(m)}>{m}</button>)}</div><span className="studio-slider-value">{sliderMode==="Browse"?`${items.length?currentIndex+1:0} / ${items.length}`:sliderMode==="Price"?priceLimit===12000?"Any price":"Under "+money(priceLimit):sliderMode==="Colour"?colours[colour].label:styles.find(x=>x.key===style)?.label||"All styles"}</span><input aria-label={sliderMode+" slider"} type="range" min={sliderMode==="Price"?50:0} max={sliderMode==="Browse"?Math.max(1,items.length-1):sliderMode==="Price"?12000:sliderMode==="Colour"?colours.length-1:sliderStyles.length} step={sliderMode==="Price"?50:1} value={sliderMode==="Browse"?currentIndex:sliderMode==="Price"?priceLimit:sliderMode==="Colour"?colour:Math.max(0,sliderStyles.findIndex(x=>x.key===style)+1)} onChange={e=>{const n=Number(e.target.value);if(sliderMode==="Browse")setSafeIndex(n);else if(sliderMode==="Price")setPriceLimit(n);else if(sliderMode==="Colour")setColour(n);else setStyle(sliderStyles[n-1]?.key||"")}}/><button className="studio-slider-reset" onClick={()=>{setPriceLimit(12000);setColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button></div>);
- if(!current)return <main className="studio-stage studio-glass-stage studio-filter-empty"><header className="studio-glass-header"><Link href="/worlds" aria-label="Back"><ArrowLeft size={22}/></Link></header><div className="studio-empty-filter-message"><p>{filterLoading||loadingMore?"Finding matching products…":"No products match these filters."}</p>{filterError&&<small>{filterError}</small>}<button onClick={()=>{setPriceLimit(12000);setColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);setColour(0);setNavStep("categories")}}>All products</button></div>{smartSlider}</main>;
+ const smartSlider=(<div className="studio-catalog-scrub studio-smart-slider" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><div className="studio-slider-modes">{(["Browse","Price","Colour","Style"] as const).map(m=><button type="button" key={m} aria-pressed={sliderMode===m} onClick={()=>setSliderMode(m)}>{m}</button>)}</div><span className="studio-slider-value">{sliderMode==="Browse"?`${items.length?currentIndex+1:0} / ${items.length}`:sliderMode==="Price"?priceLimit===12000?"Any price":"Under "+money(priceLimit):sliderMode==="Colour"?(colours[draftColour]?.label||"All colours"):styles.find(x=>x.key===style)?.label||"All styles"}</span><input onPointerDown={()=>{if(sliderMode==="Colour")colourDragging.current=true}} onPointerUp={e=>{if(sliderMode==="Colour"){colourDragging.current=false;const n=e.currentTarget.valueAsNumber;setColour(Number.isFinite(n)?Math.max(0,Math.min(colours.length-1,Math.round(n))):0)}}} onPointerCancel={()=>{colourDragging.current=false;setDraftColour(colour)}} aria-label={sliderMode+" slider"} type="range" min={sliderMode==="Price"?50:0} max={sliderMode==="Browse"?Math.max(1,items.length-1):sliderMode==="Price"?12000:sliderMode==="Colour"?colours.length-1:sliderStyles.length} step={sliderMode==="Price"?50:1} value={sliderMode==="Browse"?currentIndex:sliderMode==="Price"?priceLimit:sliderMode==="Colour"?draftColour:Math.max(0,sliderStyles.findIndex(x=>x.key===style)+1)} onChange={e=>{const n=Number(e.target.value);if(sliderMode==="Browse")setSafeIndex(n);else if(sliderMode==="Price")setPriceLimit(n);else if(sliderMode==="Colour"){const safe=Number.isFinite(n)?Math.max(0,Math.min(colours.length-1,Math.round(n))):0;setDraftColour(safe);if(!colourDragging.current)setColour(safe);}else setStyle(sliderStyles[n-1]?.key||"")}}/><button className="studio-slider-reset" onClick={()=>{setPriceLimit(12000);setColour(0);setDraftColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button></div>);
+ if(!current)return <main className="studio-stage studio-glass-stage studio-filter-empty"><header className="studio-glass-header"><Link href="/worlds" aria-label="Back"><ArrowLeft size={22}/></Link></header><div className="studio-empty-filter-message"><p>{filterLoading||loadingMore?"Finding matching products…":"No products match these filters."}</p>{filterError&&<small>{filterError}</small>}<button onClick={()=>{setPriceLimit(12000);setColour(0);setDraftColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);setColour(0);setDraftColour(0);setNavStep("categories")}}>All products</button></div>{smartSlider}</main>;
  const matchingWorld=normalizeCategory(current.category);
  const worldIds:Record<string,string>={home:"home-interiors",fashion:"fashion",beauty:"beauty",tech:"tech",fitness:"fitness",jewelry:"jewelry",kitchen:"kitchen",outdoor:"outdoor",pets:"pets",travel:"travel",kids:"baby-kids",auto:"automotive",electric:"electric",sports:"sports"};
  const selectedWorld=worldIds[matchingWorld]||"home-interiors";
