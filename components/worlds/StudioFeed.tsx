@@ -6,7 +6,7 @@ import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from
 import "./StudioFeed.css";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
-type Product={id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;description?:string;score?:number};
+type Product={id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;description?:string;images?:string[];score?:number};
 type Category="all"|"featured"|"home"|"fashion"|"beauty"|"tech"|"fitness"|"jewelry"|"kitchen"|"outdoor"|"pets"|"travel"|"kids"|"auto"|"electric"|"sports";
 const tabs:{key:Category;label:string}[]=[
  {key:"all",label:"For you"},{key:"featured",label:"Best finds"},{key:"home",label:"Home"},{key:"fashion",label:"Fashion"},{key:"beauty",label:"Beauty"},{key:"tech",label:"Tech"},{key:"fitness",label:"Fitness"},{key:"jewelry",label:"Jewelry"},{key:"kitchen",label:"Kitchen"},{key:"outdoor",label:"Outdoor"},{key:"pets",label:"Pets"},{key:"travel",label:"Travel"},{key:"kids",label:"Kids"},{key:"auto",label:"Auto"},{key:"electric",label:"Electric"},{key:"sports",label:"Sports"}
@@ -151,6 +151,9 @@ export default function StudioFeed({products}:{products:Product[]}){
  const categoryScroll=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
  const current=items[Math.min(index,Math.max(0,items.length-1))];
+ const [preview,setPreview]=useState("");
+ useEffect(()=>setPreview(""),[current?.id]);
+ const gallery=Array.from(new Set([current?.image,...(Array.isArray(current?.images)?current.images:[])].filter((u):u is string=>typeof u==="string"&&/^https:\/\//.test(u))));
  const currentIndex=Math.min(index,Math.max(0,items.length-1));
  const setSafeIndex=useCallback((next:number)=>setIndex(Math.max(0,Math.min(items.length-1,Math.round(next)))),[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
@@ -248,8 +251,12 @@ export default function StudioFeed({products}:{products:Product[]}){
  </div>
  <div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
- <img className="studio-glass-preview" src={current.image} alt="" draggable={false}/>
- <div className="studio-glass-details"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong><p>{current.description?.replace(/<[^>]*>/g," ").trim()||"Product description is not available in Studio. Visit the product page for more information."}</p></div>
+ <div className="studio-glass-details studio-reverse-sections" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
+ <div className="studio-reverse-photo"><img src={preview||current.image} alt={current.title} draggable={false}/></div>
+ {gallery.length>1&&<div className="studio-reverse-gallery" aria-label="Product images">{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
+ <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong></div>
+ {current.description?.replace(/<[^>]*>/g," ").trim()&&<section className="studio-reverse-description"><small>Description</small><p>{current.description.replace(/<[^>]*>/g," ").trim()}</p></section>}
+ </div>
  <div className="studio-glass-actions"><Link tabIndex={flipped?0:-1} href={masonryHref} onClick={()=>{try{sessionStorage.setItem("ynot-studio-product:"+current.id,JSON.stringify(current))}catch{}}}>Go to product page <ArrowUpRight size={19}/></Link><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div>
  </div></div></div></div>
  {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
