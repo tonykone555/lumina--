@@ -241,3 +241,18 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-glass-front .studio-glass-title-bubble{border:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important;justify-content:center;text-align:center;padding:8px 12px;font-size:16px}
 .studio-glass-title-bubble span{text-align:center}
 .studio-glass-title-bubble>svg{display:none}
+
+.studio-glass-reverse{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px!important;gap:12px}
+.studio-glass-reverse::after{display:none!important}
+.studio-reverse-sections{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 2px 8px;touch-action:pan-y}
+.studio-reverse-photo{align-self:center;flex:none;display:flex;overflow:hidden;border:1px solid #ffffff40;border-radius:26px}
+.studio-reverse-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:30dvh;object-fit:contain}
+.studio-reverse-heading{padding:4px 8px}
+.studio-reverse-heading .studio-glass-price{display:block;font-size:clamp(34px,9vw,54px);font-weight:600;letter-spacing:-.05em}
+.studio-reverse-description{flex:none;padding:16px;border:1px solid #ffffff25;border-radius:24px;background:linear-gradient(145deg,#ffffff14,#ffffff06)}
+.studio-reverse-description p{margin:8px 0 0}
+.studio-reverse-gallery{display:flex;flex:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
+.studio-reverse-gallery button{flex:0 0 60px;height:60px;border:1px solid #ffffff30;border-radius:15px;overflow:hidden;background:#ffffff0b;padding:0}
+.studio-reverse-gallery button[aria-pressed=true]{border-color:white}
+.studio-reverse-gallery img{width:100%;height:100%;object-fit:cover}
+.studio-glass-card:has([aria-hidden="false"].studio-glass-reverse){touch-action:auto}
