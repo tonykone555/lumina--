@@ -259,6 +259,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  </div>
  <div className="studio-glass-actions"><Link tabIndex={flipped?0:-1} href={masonryHref} onClick={()=>{try{sessionStorage.setItem("ynot-studio-product:"+current.id,JSON.stringify(current))}catch{}}}>Go to product page <ArrowUpRight size={19}/></Link><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div>
  </div></div></div></div>
+ {!flipped&&<div className="studio-catalog-scrub" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><input aria-label="Browse loaded catalogue quickly" type="range" min={0} max={Math.max(1,items.length-1)} value={currentIndex} disabled={items.length<2} onChange={e=>{setNavOpen(false);setSafeIndex(Number(e.target.value))}} style={{background:`linear-gradient(to right,#ffffffb0 ${progress*100}%,#ffffff24 ${progress*100}%)`}}/></div>}
  {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
  </main>
