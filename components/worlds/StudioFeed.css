@@ -263,3 +263,10 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-catalog-scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:4px;border-radius:999px;background:#fff;border:0;box-shadow:0 0 0 12px transparent}
 .studio-catalog-scrub input::-moz-range-thumb{width:14px;height:4px;border-radius:999px;background:#fff;border:0}
 .studio-catalog-scrub input:focus-visible{outline:2px solid #ffffff80;outline-offset:8px}
+
+.studio-stage .studio-glass-face.studio-glass-reverse{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+.studio-stage .studio-reverse-sections{min-width:0;width:100%;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto;scrollbar-width:none}
+.studio-stage .studio-reverse-photo{width:100%;height:clamp(120px,25dvh,260px);max-width:100%;min-width:0;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;border-radius:26px}
+.studio-stage .studio-reverse-photo>img{position:static!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
+.studio-stage .studio-reverse-heading,.studio-stage .studio-reverse-description{min-width:0;flex-shrink:0;overflow-wrap:anywhere}
+.studio-stage .studio-reverse-gallery{min-width:0;max-width:100%}
