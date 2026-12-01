@@ -2,6 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
+import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
 import "./StudioFeed.css";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
@@ -155,10 +156,13 @@ export default function StudioFeed({products}:{products:Product[]}){
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
  const current=items[Math.min(index,Math.max(0,items.length-1))];
  const [preview,setPreview]=useState("");
+ const [zoom,setZoom]=useState<string|null>(null);
+ const zoomTouch=useRef<number|null>(null);
+ useEffect(()=>{if(!zoom)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.stopPropagation();setZoom(null)}};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close)},[zoom]);
  const [detail,setDetail]=useState<{id:string;description?:string;images?:string[];variants?:Variant[]}|null>(null);
  const [detailLoading,setDetailLoading]=useState(false);
  useEffect(()=>{
-  if(!flipped||!current)return;
+  if((!flipped&&!zoom)||!current)return;
   const controller=new AbortController(),id=current.id;
   const collect=(...values:unknown[]):string[]=>Array.from(new Set(values.flat(Infinity).filter((x):x is string=>typeof x==="string"&&/^https?:\/\//i.test(x))));
   const base={...current,url:current.sourceUrl,currency:"EUR",source:"shopify"};
@@ -181,7 +185,7 @@ export default function StudioFeed({products}:{products:Product[]}){
    if(!controller.signal.aborted)setDetailLoading(false);
   })();
   return()=>controller.abort();
- },[flipped,current?.id]);
+ },[flipped,current?.id,Boolean(zoom)]);
  const description=(detail?.id===current?.id?detail?.description:undefined)||current?.description||"";
  useEffect(()=>setPreview(""),[current?.id]);
  const variants=(detail?.id===current?.id?detail?.variants:undefined)||current?.variants||[];
@@ -249,7 +253,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const onZipperMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(scrubbing)selectFromPoint(e.clientY)};
  const onZipperUp=(e:React.PointerEvent<HTMLDivElement>)=>{setScrubbing(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)};
  const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input,.studio-glass-nav"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
- const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
+ const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-media"))setZoom(current?.image||null);else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
  const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip,.studio-bubble-browser"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setNavOpen(false);setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
  if(!current&&!navOpen)return <main className="studio-empty"><Link href="/worlds/studio">YNOT Studio</Link><p>{loadingMore?"Finding products in this collection…":"No products found in this collection yet."}</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories")}} style={{padding:"12px 18px",borderRadius:30}}>All products</button>{loadError&&<button onClick={()=>void loadMore()}>Retry search</button>}</main>;
  if(!current)return <main className="studio-empty"><p>Finding products in this collection…</p><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setNavOpen(false)}}>All products</button></main>;
@@ -284,7 +288,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
  <div className="studio-glass-details studio-reverse-sections" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
- <div className="studio-reverse-photo"><img src={preview||current.image} alt={current.title} draggable={false}/></div>
+ <div className="studio-reverse-photo" role="button" tabIndex={flipped?0:-1} aria-label="Enlarge product photo" onClick={()=>setZoom(preview||current.image)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setZoom(preview||current.image)}}}><img src={preview||current.image} alt={current.title} draggable={false}/></div>
 
  {detailLoading&&gallery.length<2&&<small style={{textAlign:"center",color:"#aaa"}}>Loading product photos…</small>}
  {gallery.length>1&&<div className="studio-reverse-gallery" aria-label="All product photos">{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
@@ -295,6 +299,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  </div></div></div></div>
  {!flipped&&<div className="studio-catalog-scrub" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><input aria-label={`Browse ${tabs.find(t=>t.key===category)?.label||"all"} catalogue quickly`} type="range" min={0} max={Math.max(1,items.length-1)} value={currentIndex} disabled={items.length<2} onChange={e=>{setNavOpen(false);setSafeIndex(Number(e.target.value))}} style={{background:`linear-gradient(to right,#ffffffb0 ${progress*100}%,#ffffff24 ${progress*100}%)`}}/></div>}
  {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
+ {zoom&&typeof document!=="undefined"&&createPortal(<div role="dialog" aria-modal="true" aria-label="Full screen product photos" style={{position:"fixed",inset:0,zIndex:2147483647,background:"#101010",color:"#fff",display:"flex",flexDirection:"column",padding:"env(safe-area-inset-top) 12px env(safe-area-inset-bottom)",boxSizing:"border-box",touchAction:"pan-y"}} onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape")setZoom(null);if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const i=gallery.indexOf(zoom);if(gallery.length)setZoom(gallery[(i+(e.key==="ArrowRight"?1:-1)+gallery.length)%gallery.length])}}}><header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 0"}}><button autoFocus aria-label="Close enlarged photo" onClick={()=>setZoom(null)} style={{background:"#ffffff18",color:"#fff",border:0,borderRadius:30,padding:"12px"}}><ArrowLeft size={22}/></button><span style={{fontSize:12}}>{Math.max(1,gallery.indexOf(zoom)+1)} / {Math.max(1,gallery.length)}</span><span style={{width:44}}/></header><div style={{flex:1,minHeight:0,display:"flex",alignItems:"center",justifyContent:"center",overflow:"auto",touchAction:"pan-y pinch-zoom"}} onTouchStart={e=>{zoomTouch.current=e.touches.length===1?e.touches[0].clientX:null}} onTouchEnd={e=>{const x=zoomTouch.current;zoomTouch.current=null;if(x===null||!gallery.length)return;const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>60)setZoom(gallery[(Math.max(0,gallery.indexOf(zoom))+(dx<0?1:-1)+gallery.length)%gallery.length])}}><img src={zoom} alt={current.title} draggable={false} style={{width:"100%",height:"100%",objectFit:"contain"}}/></div>{gallery.length>1&&<div style={{display:"flex",gap:8,overflowX:"auto",padding:"12px 0",flexShrink:0}}>{gallery.map((u,i)=><button key={u} aria-label={"Show photo "+(i+1)} onClick={()=>setZoom(u)} style={{flex:"0 0 64px",height:64,border:u===zoom?"2px solid #fff":"1px solid #555",borderRadius:10,overflow:"hidden",padding:0,background:"#222"}}><img src={u} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></button>)}</div>}</div>,document.body)}
  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
  </main>
 }
