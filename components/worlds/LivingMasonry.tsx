@@ -20,12 +20,12 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  return <section className="living-masonry" aria-label="Explore YNOT categories">
  <div className="living-gallery" hidden={!!expanded}>
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
- <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" alt=""/><span className="living-caption"><strong>YNOT Studio</strong><ArrowUpRight size={22}/></span></button>
- {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+1} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+1);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><span><small>{w.categories.slice(0,3).map(c=>c.title).join(" · ")}</small><strong>{w.title}</strong></span><ArrowUpRight size={22}/></span></button>)}
+ <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" alt=""/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
+ {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+1} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+1);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><strong>{w.title}</strong></span></button>)}
  </div></div>
  {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
  <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
- <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}>{cat?<img src={visualCoverFallback(world.id,cat.id,item.id)} alt="" loading="lazy"/>:<Cover world={world.id} category={item.id}/>}<span className="living-caption"><strong>{item.title}</strong><ArrowUpRight size={17}/></span></button>)}</div></div>}
+ <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}>{cat?<img src={visualCoverFallback(world.id,cat.id,item.id)} alt="" loading="lazy"/>:<Cover world={world.id} category={item.id}/>}<span className="living-caption"><strong>{item.title}</strong></span></button>)}</div></div>}
  <div className="living-edge living-edge-top" aria-hidden="true"/><div className="living-edge living-edge-bottom" aria-hidden="true"/>
  <style jsx global>{`
  .living-masonry{position:relative;z-index:1;padding-top:calc(65px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));color:#fff;background:transparent}
@@ -60,5 +60,17 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  @keyframes living-emerge{from{opacity:0;transform:translateY(25px) scale(.93)}to{opacity:1;transform:none}}
  @media(min-width:850px){.living-track{padding-inline:max(8vw,calc((100vw - 680px)/2));scroll-padding-inline:max(8vw,calc((100vw - 680px)/2))}.living-tiles{columns:3}}
  @media(prefers-reduced-motion:reduce){.living-panel{transition:none}.living-expanded,.living-tile{animation:none!important}}
- `}</style></section>
+ 
+ .living-panel,.living-tile{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
+ .living-panel>img,.living-tile>img{height:calc(100% - 58px)!important;border-radius:32px;border:1px solid #ffffff45;box-sizing:border-box}
+ .living-panel::after,.living-tile::after{inset:0 0 58px;border-radius:32px}
+ .living-panel>.living-caption,.living-tile>.living-caption{left:0;right:0;bottom:0;height:50px;padding:0 5px;display:flex;justify-content:center;text-align:center;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+ .living-panel>.living-caption strong{font-size:clamp(20px,5vw,30px);font-weight:400;letter-spacing:-.035em}
+ .living-panel>.living-caption b{font-weight:700}
+ .living-tile>img{height:calc(100% - 38px)!important;border-radius:25px}
+ .living-tile::after{inset:0 0 38px;border-radius:25px}
+ .living-tile>.living-caption{height:34px}
+ .living-tile>.living-caption strong{font-weight:500;font-size:clamp(14px,4vw,20px)}
+ .living-panel[data-current="true"]>.living-caption{animation:living-open .3s ease both}
+`}</style></section>
 }
