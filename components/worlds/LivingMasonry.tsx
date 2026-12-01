@@ -21,6 +21,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  useEffect(()=>{if(!expanded)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){if(category)setCategory(null);else setExpanded(null)}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[expanded,category]);
  const tiles=cat?.subcategories||world?.categories||[];
  return <section className="living-masonry" aria-label="Explore YNOT categories">
+ <div className="living-atmosphere" aria-hidden="true">{Array.from({length:8},(_,i)=><span key={i} className={"living-orb living-orb-"+i}/>)}</div>
  <div className="living-gallery" hidden={!!expanded}>
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
  <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" alt=""/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
@@ -77,5 +78,20 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-panel[data-current="true"]>.living-caption{animation:living-open .3s ease both}
  .living-cover-placeholder{position:absolute;inset:0 0 38px;border-radius:25px;background:linear-gradient(145deg,#292a2d,#141516)}
  .living-tile>img{animation:living-cover-in .5s ease both}@keyframes living-cover-in{from{opacity:.45}to{opacity:1}}
+
+ .living-masonry{isolation:isolate}
+ .living-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}
+ .living-orb{position:absolute;display:block;width:var(--size);height:var(--size);left:var(--x);top:var(--y);border-radius:50%;opacity:var(--alpha,.55);background:radial-gradient(ellipse at 29% 19%,rgba(255,255,255,.82) 0%,rgba(255,255,255,.26) 3%,transparent 12%),radial-gradient(ellipse at 76% 82%,rgba(190,205,225,.32),transparent 25%),radial-gradient(circle at 50% 48%,transparent 44%,rgba(108,124,145,.07) 65%,rgba(190,204,225,.28) 88%,rgba(230,239,250,.55) 98%);box-shadow:inset 1px 2px 3px #ffffff38,inset -2px -3px 8px #b8c6df30;animation:living-orb-drift var(--duration,22s) ease-in-out infinite alternate;animation-delay:var(--delay,0s);will-change:transform}
+ .living-orb::before{content:"";position:absolute;inset:5%;border-radius:50%;border-top:1px solid #ffffff70;border-left:1px solid #ffffff20;transform:rotate(-32deg)}
+ .living-orb-0{--size:118px;--x:-48px;--y:20%;--duration:24s;--delay:-8s}
+ .living-orb-1{--size:78px;--x:88%;--y:12%;--duration:19s;--delay:-4s}
+ .living-orb-2{--size:145px;--x:78%;--y:70%;--duration:29s;--delay:-12s;--alpha:.45}
+ .living-orb-3{--size:92px;--x:3%;--y:77%;--duration:21s;--delay:-9s}
+ .living-orb-4{--size:36px;--x:25%;--y:86%;--duration:17s;--delay:-3s;--alpha:.38}
+ .living-orb-5{--size:54px;--x:91%;--y:48%;--duration:25s;--delay:-16s}
+ .living-orb-6{--size:24px;--x:8%;--y:51%;--duration:18s;--delay:-6s;--alpha:.4}
+ .living-orb-7{--size:47px;--x:65%;--y:91%;--duration:26s;--delay:-11s;--alpha:.35}
+ @keyframes living-orb-drift{0%{transform:translate3d(-9px,20px,0) rotate(-8deg)}50%{transform:translate3d(12px,-12px,0) rotate(5deg)}100%{transform:translate3d(-5px,-48px,0) rotate(12deg)}}
+ @media(prefers-reduced-motion:reduce){.living-orb{animation:none;will-change:auto}}
 `}</style></section>
 }
