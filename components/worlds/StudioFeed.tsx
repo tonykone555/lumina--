@@ -218,10 +218,13 @@ export default function StudioFeed({products}:{products:Product[]}){
  useEffect(()=>setPreview(""),[current?.id]);
  const variants=(detail?.id===current?.id?detail?.variants:undefined)||current?.variants||[];
  const gallery=Array.from(new Set([current?.image,...(Array.isArray(current?.images)?current.images:[]),...(detail?.id===current?.id&&Array.isArray(detail?.images)?detail.images:[]),...variants.flatMap(v=>[v.image,...(Array.isArray(v.images)?v.images:[])])].filter((u):u is string=>typeof u==="string"&&/^https:\/\//.test(u))));
+ const pendingAlternative=useRef<string|null>(null);
  const currentIndex=Math.min(index,Math.max(0,items.length-1));
  const setSafeIndex=useCallback((next:number)=>setIndex(Math.max(0,Math.min(items.length-1,Math.round(next)))),[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
  useEffect(()=>{setIndex(0)},[category,subtype,style,priceLimit,colour]);
+ useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setIndex(found)}},[items]);
+
  const loadMore=useCallback(async()=>{
   if(loadingRef.current||nextRef.current>=14)return;
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
@@ -335,7 +338,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
  <div className="studio-glass-media"><img src={current.image} alt={current.title} fetchPriority="high" draggable={false}/></div>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
- <StudioTools key={current.id} product={current} category={category} subtype={subtype}/>
+ <StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>
  </div>
  <div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
