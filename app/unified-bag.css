@@ -66,3 +66,15 @@ html[data-ynot-theme="light"] .ynot-unified-bag header{background:linear-gradien
 
 html[data-ynot-theme="light"] .ynot-unified-remove{display:grid!important;visibility:visible!important;opacity:1!important;background:rgba(255,255,255,.34)!important;border-color:rgba(255,255,255,.58)!important;color:#292a27!important;-webkit-text-fill-color:#292a27!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 5px 14px rgba(50,50,46,.08)!important}
 @media(max-width:760px){.ynot-unified-remove{right:10px!important;top:10px!important;width:32px!important;height:32px!important}.ynot-unified-remove svg{width:15px!important;height:15px!important}}
+
+/* Shared full-screen checkout, above all shopping surfaces. */
+html[data-ynot-theme] body .ynot-fullscreen-bag{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:0!important;background:#171717!important;backdrop-filter:none!important;touch-action:pan-y!important}
+html[data-ynot-theme] body .ynot-fullscreen-bag>.ynot-unified-bag{width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--ynot-bag-bg,#171717)!important;color:var(--ynot-bag-fg,#fff)!important;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))!important;box-sizing:border-box!important;touch-action:pan-y!important}
+html[data-ynot-theme="light"] body .ynot-fullscreen-bag>.ynot-unified-bag{--ynot-bag-bg:#f3f2ef;--ynot-bag-fg:#222}
+.ynot-fullscreen-bag .ynot-unified-bag-scroll{width:100%;max-width:900px;margin:0 auto;overflow-y:auto!important;touch-action:pan-y!important}
+.ynot-fullscreen-bag .ynot-unified-bag>header{width:100%;max-width:900px;box-sizing:border-box;margin:0 auto}
+.ynot-fullscreen-bag .ynot-unified-checkout{background:#ff9ecb!important;color:#111!important;-webkit-text-fill-color:#111!important;width:100%;position:sticky!important;bottom:0!important;min-height:54px}
+.ynot-fullscreen-bag .ynot-bag-delivery{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:13px}
+.ynot-fullscreen-bag .ynot-bag-delivery select{max-width:60%;padding:10px;border:1px solid #888;border-radius:12px;background:var(--ynot-bag-bg,#171717);color:var(--ynot-bag-fg,#fff);font:inherit}
+.ynot-fullscreen-bag .ynot-payment-choice{display:block}
+body.ynot-bag-open{touch-action:auto!important}
