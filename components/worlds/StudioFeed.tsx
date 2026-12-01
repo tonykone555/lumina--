@@ -2,6 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
+import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
 import "./StudioFeed.css";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
@@ -115,6 +116,11 @@ const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency
 const storageKey="ynot-saved-items";
 const valid=(p:Product)=>Boolean(p.id&&p.title&&p.image&&p.price>0&&p.category);
 export default function StudioFeed({products}:{products:Product[]}){
+ const [bagOpen,setBagOpen]=useState(false);
+ const [bag,setBag]=useState<Array<Product & {quantity:number}>>([]);
+ useEffect(()=>{try{const stored=JSON.parse(localStorage.getItem("ynot-studio-bag")||"[]");if(Array.isArray(stored))setBag(stored)}catch{}},[]);
+ const changeBag=(next:Array<Product & {quantity:number}>)=>{setBag(next);try{localStorage.setItem("ynot-studio-bag",JSON.stringify(next))}catch{}};
+ useEffect(()=>{if(!bagOpen)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setBagOpen(false)};window.addEventListener("keydown",close);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",close)}},[bagOpen]);
  const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
  const [flipped,setFlipped]=useState(false);
@@ -264,10 +270,11 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong></div>
  <section className="studio-reverse-description"><small>Description</small><p>{description.replace(/<[^>]*>/g," ").trim()||(detailLoading?"Loading product details…":`${current.title} — offered by ${current.brand||"an independent merchant"}. Listed at ${money(current.price)}. Visit the product page for materials, dimensions and other specifications. (Catalogue summary)`)}</p></section>
  </div>
- <div className="studio-glass-actions"><Link tabIndex={flipped?0:-1} href={masonryHref} onClick={()=>{try{sessionStorage.setItem("ynot-studio-product:"+current.id,JSON.stringify(current))}catch{}}} style={{background:"#ff9ecb",color:"#111",letterSpacing:".16em",fontWeight:700}}>SHOP</Link><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div>
+ <div className="studio-glass-actions"><button type="button" className="studio-shop-button" tabIndex={flipped?0:-1} onClick={()=>{if(!bag.some(p=>p.id===current.id))changeBag([...bag,{...current,quantity:1}]);setBagOpen(true)}}>SHOP</button><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div>
  </div></div></div></div>
  {!flipped&&<div className="studio-catalog-scrub" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><input aria-label={`Browse ${tabs.find(t=>t.key===category)?.label||"all"} catalogue quickly`} type="range" min={0} max={Math.max(1,items.length-1)} value={currentIndex} disabled={items.length<2} onChange={e=>{setNavOpen(false);setSafeIndex(Number(e.target.value))}} style={{background:`linear-gradient(to right,#ffffffb0 ${progress*100}%,#ffffff24 ${progress*100}%)`}}/></div>}
  {loadError&&<button className="studio-glass-retry" onClick={()=>void loadMore()}>Retry loading products</button>}
+ {bagOpen&&typeof document!=="undefined"&&createPortal(<div className="studio-bag-overlay" role="dialog" aria-modal="true" aria-label="YNOT shopping bag"><header><button autoFocus type="button" aria-label="Close shopping bag" onClick={()=>setBagOpen(false)}><ArrowLeft size={24}/></button><h1>YNOT <span>Bag</span></h1><span>{bag.reduce((n,p)=>n+p.quantity,0)}</span></header><div className="studio-bag-items">{bag.length===0?<p>Your bag is empty.</p>:bag.map(p=><article key={p.id}><img src={p.image} alt={p.title}/><div><small>{p.brand}</small><h2>{p.title}</h2><strong>{money(p.price)}</strong><div className="studio-bag-qty"><button aria-label="Decrease quantity" onClick={()=>changeBag(bag.map(x=>x.id===p.id?{...x,quantity:x.quantity-1}:x).filter(x=>x.quantity>0))}>−</button><span>{p.quantity}</span><button aria-label="Increase quantity" onClick={()=>changeBag(bag.map(x=>x.id===p.id?{...x,quantity:x.quantity+1}:x))}>+</button><button onClick={()=>changeBag(bag.filter(x=>x.id!==p.id))}>Remove</button></div></div></article>)}</div><footer><div><span>Subtotal</span><strong>{money(bag.reduce((n,p)=>n+p.price*p.quantity,0))}</strong></div><small>Shipping and taxes calculated at checkout.</small><button disabled>Checkout unavailable</button><button className="studio-bag-continue" onClick={()=>setBagOpen(false)}>Continue shopping</button></footer></div>,document.body)}
  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
  </main>
 }
