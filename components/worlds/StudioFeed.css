@@ -270,3 +270,7 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-stage .studio-reverse-photo>img{position:static!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
 .studio-stage .studio-reverse-heading,.studio-stage .studio-reverse-description{min-width:0;flex-shrink:0;overflow-wrap:anywhere}
 .studio-stage .studio-reverse-gallery{min-width:0;max-width:100%}
+
+/* Reverse photo frame hugs the intrinsic image dimensions. */
+.studio-stage .studio-reverse-photo{display:flex!important;align-self:center;width:fit-content!important;height:auto!important;max-width:100%;max-height:calc(30dvh + 2px);flex:none;padding:0;overflow:hidden}
+.studio-stage .studio-reverse-photo>img{width:auto!important;height:auto!important;max-width:100%!important;max-height:30dvh!important;object-fit:contain!important;flex:none}
