@@ -4,10 +4,13 @@ import {ArrowLeft,ArrowUpRight} from "lucide-react";
 import {useRouter} from "next/navigation";
 import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
 import {visualCoverFallback} from "@/lib/visual/cover-fallbacks";
-function Cover({world,category}:{world:string;category:string}){
- const fallback=visualCoverFallback(world,category),[src,setSrc]=useState(fallback);
- useEffect(()=>{let live=true;setSrc(fallback);fetch(`/api/worlds/album-covers/feed?world=${encodeURIComponent(world)}&category=${encodeURIComponent(category)}`,{cache:"force-cache"}).then(r=>r.json()).then(j=>{if(live&&typeof j.images?.[0]==="string")setSrc(j.images[0])}).catch(()=>{});return()=>{live=false}},[world,category,fallback]);
- return <img src={src} alt="" loading="lazy" decoding="async" onError={e=>{if(e.currentTarget.src!==fallback)e.currentTarget.src=fallback}}/>;
+function Cover({world,category,subcategory}:{world:string;category:string;subcategory?:string}){
+ const [images,setImages]=useState<string[]>([]),[index,setIndex]=useState(0),[failed,setFailed]=useState<string[]>([]);
+ const valid=images.filter(u=>!failed.includes(u));
+ useEffect(()=>{const controller=new AbortController();setImages([]);setIndex(0);setFailed([]);const params=new URLSearchParams({world,category});if(subcategory)params.set("subcategory",subcategory);fetch("/api/worlds/album-covers/feed?"+params,{signal:controller.signal,cache:"no-cache"}).then(r=>r.json()).then(j=>{if(!controller.signal.aborted&&Array.isArray(j.images))setImages(Array.from(new Set<string>(j.images.filter((u:unknown)=>typeof u==="string"&&u.startsWith("https://")))))}).catch(()=>{});return()=>controller.abort()},[world,category,subcategory]);
+ useEffect(()=>{if(valid.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=setInterval(()=>setIndex(i=>(i+1)%valid.length),4200);return()=>clearInterval(timer)},[valid.length]);
+ const src=valid[index%valid.length];
+ return src?<img key={src} src={src} alt="" loading="lazy" decoding="async" onError={()=>setFailed(v=>[...v,src])}/>:subcategory?<span className="living-cover-placeholder" aria-hidden="true"/>:<img src={visualCoverFallback(world,category)} alt="" loading="lazy"/>;
 }
 export default function LivingMasonry({renderCover}:{renderCover:(id:string,title:string,index:number)=>ReactNode}){
  const router=useRouter(),[active,setActive]=useState(0),[expanded,setExpanded]=useState<string|null>(null),[category,setCategory]=useState<string|null>(null);
@@ -25,7 +28,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  </div></div>
  {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
  <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
- <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}>{cat?<img src={visualCoverFallback(world.id,cat.id,item.id)} alt="" loading="lazy"/>:<Cover world={world.id} category={item.id}/>}<span className="living-caption"><strong>{item.title}</strong></span></button>)}</div></div>}
+ <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}><Cover world={world.id} category={cat?.id||item.id} subcategory={cat?item.id:undefined}/><span className="living-caption"><strong>{item.title}</strong></span></button>)}</div></div>}
  <div className="living-edge living-edge-top" aria-hidden="true"/><div className="living-edge living-edge-bottom" aria-hidden="true"/>
  <style jsx global>{`
  .living-masonry{position:relative;z-index:1;padding-top:calc(65px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));color:#fff;background:transparent}
@@ -72,5 +75,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-tile>.living-caption{height:34px}
  .living-tile>.living-caption strong{font-weight:500;font-size:clamp(14px,4vw,20px)}
  .living-panel[data-current="true"]>.living-caption{animation:living-open .3s ease both}
+ .living-cover-placeholder{position:absolute;inset:0 0 38px;border-radius:25px;background:linear-gradient(145deg,#292a2d,#141516)}
+ .living-tile>img{animation:living-cover-in .5s ease both}@keyframes living-cover-in{from{opacity:.45}to{opacity:1}}
 `}</style></section>
 }
