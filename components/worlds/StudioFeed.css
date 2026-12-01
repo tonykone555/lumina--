@@ -287,3 +287,13 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-bag-qty{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.studio-bag-qty button{font-size:12px;padding:6px 11px}
 .studio-bag-overlay footer{padding:18px 0 12px;display:grid;gap:12px;border-top:1px solid #ffffff20}.studio-bag-overlay footer>div{display:flex;justify-content:space-between;font-size:19px}
 .studio-bag-overlay footer>button:not(.studio-bag-continue){background:#ff9ecb;color:#171717;font-weight:700;padding:15px}.studio-bag-overlay footer>button:disabled{opacity:.55;cursor:not-allowed}.studio-bag-overlay footer>.studio-bag-continue{border:0;background:transparent}
+
+/* Keep the shopping CTA visible independently of the scrolling product details. */
+.studio-stage .studio-glass-face.studio-glass-reverse{box-sizing:border-box;min-height:0;gap:8px!important}
+.studio-stage .studio-glass-details.studio-reverse-sections{flex:1 1 0%!important;min-height:0!important}
+.studio-stage .studio-shop-footer{flex:0 0 auto!important;position:relative;z-index:10;width:100%;padding:4px 2px 8px;box-sizing:border-box}
+.studio-stage .studio-shop-footer .studio-glass-actions{display:flex!important;flex-wrap:nowrap;align-items:center;width:100%;gap:8px}
+.studio-stage .studio-shop-footer .studio-glass-actions>button.studio-shop-button{display:flex!important;visibility:visible!important;opacity:1!important;flex:1 1 0%!important;min-width:0!important;width:auto!important;min-height:48px!important;height:48px!important;background:#ff9ecb!important;color:#111!important;border:0!important;border-radius:999px!important;font-size:14px!important;font-weight:700!important;letter-spacing:.16em!important}
+.studio-stage .studio-shop-footer .studio-glass-actions>button:not(.studio-shop-button){flex:0 0 44px;width:44px;padding:0}
+.studio-stage .studio-klarna-note{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:10px;line-height:1.4;color:#ffffffa8;text-align:center}
+.studio-stage .studio-klarna-note strong{color:#ffb3d5;font-weight:700;font-size:12px}
