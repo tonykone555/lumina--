@@ -111,6 +111,26 @@ const styles:Subtype[]=[
 {key:"lightweight",label:"Lightweight",test:t=>/lightweight|ultralight/i.test(t)},
 {key:"cotton",label:"Cotton",test:t=>/cotton|linen/i.test(t)},
 {key:"hydrating",label:"Hydrating",test:t=>/hydrat|moistur/i.test(t)}];
+const objectStyles:Record<string,string[]>={
+ sofas:["modern","classic","curved","modular","leather","boucle","compact","premium"],
+ chairs:["modern","classic","curved","leather","boucle","wood","compact","premium"],
+ lighting:["modern","classic","curved","wood","compact","premium","wireless","outdoor"],
+ tables:["modern","classic","curved","wood","compact","premium","outdoor"],
+ "d-cor":["modern","classic","curved","wood","cotton","premium"],
+ dresses:["modern","classic","cotton","premium"],tops:["modern","classic","cotton","lightweight"],trousers:["classic","cotton","lightweight"],outerwear:["classic","leather","cotton","lightweight","outdoor"],shoes:["classic","leather","lightweight","outdoor"],bags:["classic","leather","cotton","compact","premium"],
+ audio:["wireless","compact","premium"],phones:["compact","premium"],wearables:["wireless","lightweight","premium"],cameras:["compact","lightweight","premium"],computing:["wireless","compact","premium"],
+ skincare:["hydrating","premium"],makeup:["premium"],hair:["hydrating","premium"],fragrance:["classic","premium"],
+ "e-bikes":["lightweight","compact","premium"],scooters:["compact","lightweight","premium"]
+};
+const categoryStyles:Record<string,string[]>={
+ home:["modern","classic","curved","modular","leather","boucle","wood","compact","premium"],
+ fashion:["modern","classic","leather","cotton","lightweight","premium"],
+ tech:["wireless","compact","lightweight","premium"],beauty:["hydrating","premium"],
+ fitness:["compact","lightweight","premium","outdoor"],jewelry:["modern","classic","premium"],
+ kitchen:["modern","classic","wood","compact","premium"],outdoor:["modern","classic","wood","outdoor","compact","lightweight"],
+ pets:["compact","cotton","outdoor"],travel:["compact","lightweight","leather","premium"],kids:["cotton","compact","lightweight"],auto:["wireless","compact","leather"],electric:["wireless","compact","lightweight","premium"],sports:["lightweight","outdoor","premium"]
+};
+function applicableStyles(category:string,subtype:string){const keys=objectStyles[subtype]||categoryStyles[category];return keys?styles.filter(x=>keys.includes(x.key)):styles}
 const productText=(p:Product)=>p.title+" "+(p.description||"");
 
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
@@ -149,10 +169,10 @@ export default function StudioFeed({products}:{products:Product[]}){
  const deepLinkConsumed=useRef(false);
  const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
- const sliderStyles=useMemo(()=>category==="home"||category==="outdoor"?styles.filter(x=>["modern","classic","curved","modular","leather","boucle","wood","compact","premium","outdoor"].includes(x.key)):styles,[category]);
+ const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
  const items=useMemo(()=>typedItems.filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||colours[colour].test(productText(p)))),[typedItems,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
- const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...styles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.products.length>=3)],[typedItems]);
+ const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.key===""||x.products.length>0)],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
   if(navStep==="categories")return tabs.map(tab=>({key:tab.key,label:tab.label,products:tab.key==="all"?catalog:tab.key==="featured"?catalog.filter(p=>Number(p.score||0)>=63):catalog.filter(p=>normalizeCategory(p.category)===tab.key)}));
   if(navStep==="types")return subOptions;
