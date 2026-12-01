@@ -166,7 +166,31 @@ export default function StudioFeed({products}:{products:Product[]}){
  const [preview,setPreview]=useState("");
  const [detail,setDetail]=useState<{id:string;description?:string;images?:string[];variants?:Variant[]}|null>(null);
  const [detailLoading,setDetailLoading]=useState(false);
- useEffect(()=>{if(!flipped||!current)return;const controller=new AbortController();const id=current.id;setDetailLoading(true);const q=new URLSearchParams({q:current.title,country:"FR",source:"shopify",category_load:"1"});fetch("/api/catalog?"+q,{signal:controller.signal}).then(r=>r.json()).then(j=>{const p=j.products?.find((p:any)=>String(p.id)===id);if(p&&!controller.signal.aborted)setDetail({id,description:p.description,images:p.images,variants:p.variants})}).catch(()=>{}).finally(()=>{if(!controller.signal.aborted)setDetailLoading(false)});return()=>controller.abort()},[flipped,current?.id]);
+ useEffect(()=>{
+  if(!flipped||!current)return;
+  const controller=new AbortController(),id=current.id;
+  const collect=(...values:unknown[]):string[]=>Array.from(new Set(values.flat(Infinity).filter((x):x is string=>typeof x==="string"&&/^https?:\/\//i.test(x))));
+  const base={...current,url:current.sourceUrl,currency:"EUR",source:"shopify"};
+  let enriched:any=base;
+  const publish=()=>{if(controller.signal.aborted)return;const images=collect(current.image,current.images,enriched.image,enriched.images,current.variants?.map(v=>[v.image,v.images]),Array.isArray(enriched.variants)?enriched.variants.map((v:any)=>[v.image,v.images]):[]);setDetail({id,description:enriched.description||current.description,images,variants:Array.isArray(enriched.variants)&&enriched.variants.length?enriched.variants:current.variants});};
+  setDetailLoading(true);
+  void (async()=>{
+   try{
+    const response=await fetch("/api/commerce/product/"+encodeURIComponent(id),{cache:"no-store",signal:controller.signal});
+    const data=await response.json();
+    if(response.ok&&data.product){enriched={...base,...data.product,id,images:collect(base.image,base.images,data.product.image,data.product.images),price:base.price,currency:base.currency};publish()}
+   }catch{}
+   if(controller.signal.aborted)return;
+   try{
+    const response=await fetch("/api/commerce/product-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enriched),cache:"no-store",signal:controller.signal});
+    const data=await response.json();
+    if(response.ok&&data.product){const previous=enriched;enriched={...previous,...data.product,id,images:collect(previous.image,previous.images,data.product.image,data.product.images),price:base.price,currency:base.currency};}
+   }catch{}
+   publish();
+   if(!controller.signal.aborted)setDetailLoading(false);
+  })();
+  return()=>controller.abort();
+ },[flipped,current?.id]);
  const description=(detail?.id===current?.id?detail?.description:undefined)||current?.description||"";
  useEffect(()=>setPreview(""),[current?.id]);
  const variants=(detail?.id===current?.id?detail?.variants:undefined)||current?.variants||[];
@@ -271,6 +295,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div className="studio-glass-details studio-reverse-sections" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  <div className="studio-reverse-photo"><img src={preview||current.image} alt={current.title} draggable={false}/></div>
 
+ {detailLoading&&gallery.length<2&&<small style={{textAlign:"center",color:"#aaa"}}>Loading product photos…</small>}
  {gallery.length>1&&<div className="studio-reverse-gallery" aria-label="All product photos">{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
  <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong></div>
  <section className="studio-reverse-description"><small>Description</small><p>{description.replace(/<[^>]*>/g," ").trim()||(detailLoading?"Loading product details…":`${current.title} — offered by ${current.brand||"an independent merchant"}. Listed at ${money(current.price)}. Visit the product page for materials, dimensions and other specifications. (Catalogue summary)`)}</p></section>
