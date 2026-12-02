@@ -32,16 +32,17 @@ function parseRows(raw:unknown):any[]{
  const r=raw as any;
  return Array.isArray(r?.data)?r.data:Array.isArray(r?.results)?r.results:[];
 }
-export function brightTikTokConfigured(){return Boolean(process.env.BRIGHTDATA_API_TOKEN?.trim())}
-export async function brightTikTokFeed(category:string):Promise<BrightVideo[]>{
- const token=process.env.BRIGHTDATA_API_TOKEN?.trim();
+export function brightTikTokConfigured(){return Boolean((process.env.BRIGHTDATA_API_KEY||process.env.BRIGHTDATA_API_TOKEN)?.trim())}
+export async function brightTikTokFeed(category:string,search=""):Promise<BrightVideo[]>{
+ const token=(process.env.BRIGHTDATA_API_KEY||process.env.BRIGHTDATA_API_TOKEN)?.trim();
  if(!token)return[];
  const key=typeOfCategory(category);
- const hit=memory.get(key);
+ const term=search.trim().slice(0,100);const cacheKey=key+"|"+term.toLowerCase();
+ const hit=memory.get(cacheKey);
  if(hit&&Date.now()-hit.at<6*3600000)return hit.videos;
  const queries=key==="all"?Object.values(TOPICS).map(v=>v[0]):TOPICS[key];
  // Bound the first fetch to 3 product searches, keeping scrape costs limited.
- const selected=queries.slice(0,3);
+ const selected=term?[term]:queries.slice(0,1);
  const endpoint=`https://api.brightdata.com/datasets/v3/scrape?dataset_id=${DATASET}&format=json`;
  const payload=selected.map(q=>({url:"https://www.tiktok.com/search?lang=en&q="+encodeURIComponent(q),num_of_posts:10,country:""}));
  const controller=new AbortController();
@@ -71,7 +72,7 @@ export async function brightTikTokFeed(category:string):Promise<BrightVideo[]>{
    if(videos.length===20)break;
   }
   console.info("Bright Data product videos",{category:key,searches:selected.length,raw:rows.length,accepted:videos.length});
-  if(videos.length)memory.set(key,{at:Date.now(),videos});
+  if(videos.length){if(memory.size>=100){const oldest=memory.keys().next().value;if(oldest!==undefined)memory.delete(oldest)}memory.set(cacheKey,{at:Date.now(),videos})}
   return videos;
  }catch(error){console.warn("Bright Data product video discovery error",error instanceof Error?error.message:"UNKNOWN");return[]}
  finally{clearTimeout(stop)}
