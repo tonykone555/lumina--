@@ -51,7 +51,7 @@ export async function POST(req:NextRequest){
     if(!Number.isFinite(retail)||retail<=0||!Number.isFinite(cost)||cost<=0||retail<=cost)throw new Error("PRODUCT_PRICE_NOT_VERIFIED");
     const product=manualProcurementProduct({id,title:String(found.title),brand:found.brand,price:cost,currency:sourceCurrency,url:String(selected.url||found.url),image:selected.image||found.image,source:"shopify-global-catalog",variantId:variant?String(variant.id):undefined,category:raw.category});
     const customerPrice=await convertMoney(retail,sourceCurrency,currency);
-    const displayed=await convertMoney(Number(raw.price),String(raw.currency||currency),currency);if(!Number.isFinite(displayed)||Math.abs(displayed-customerPrice)>0.02)throw new Error("PRODUCT_PRICE_CHANGED_REFRESH_BAG");
+
     // YNOT handles procurement and delivery; no unverified shipping surcharge is charged.
     prepared.push({product,quantity,customerPrice,shipping:{amount:0,currency,country:region.country,source:"operator"},variantLabel:variant?String(variant.label||""):undefined,sourceCurrency});continue;
    }
@@ -64,6 +64,9 @@ export async function POST(req:NextRequest){
    const shipping={...shippingRaw,amount:shippingAmount,currency};
    prepared.push({product,quantity,customerPrice,shipping,variantLabel:raw.variantLabel,sourceCurrency});
   }
+  const refreshed=prepared.map((p,i)=>({index:i,price:Math.round(p.customerPrice*100)/100,currency,quantity:p.quantity}));
+  const changed=refreshed.some((p,i)=>!Number.isFinite(Number(items[i].price))||Math.round(Number(items[i].price)*100)!==Math.round(p.price*100)||String(items[i].currency||"EUR").toUpperCase()!==currency);
+  if(changed)return NextResponse.json({error:"PRICE_UPDATED",items:refreshed,subtotal:Math.round(prepared.reduce((sum,p)=>sum+Math.round(p.customerPrice*100)*p.quantity,0))/100,shipping:Math.round(prepared.reduce((sum,p)=>sum+p.shipping.amount*p.quantity,0)*100)/100,currency},{status:409});
   const lineItems:Stripe.Checkout.SessionCreateParams.LineItem[]=prepared.map(({product,quantity,customerPrice,variantLabel})=>({quantity,price_data:{currency:currency.toLowerCase(),unit_amount:Math.round(customerPrice*100),product_data:{name:variantLabel?`${product.title} — ${variantLabel}`:product.title,images:product.image?[product.image]:undefined,metadata:{ynotProductId:product.id.slice(0,200),variantId:product.variantId||"",supplierUrl:product.url.slice(0,500),supplierPrice:String(product.price),supplierCurrency:product.currency}}}}));
   const shippingTotal=prepared.reduce((sum,item)=>sum+Number(item.shipping.amount||0)*item.quantity,0);
   if(shippingTotal>0)lineItems.push({quantity:1,price_data:{currency:currency.toLowerCase(),unit_amount:Math.round(shippingTotal*100),product_data:{name:`Shipping reserve to ${region.country}`}}});
