@@ -3,7 +3,7 @@ import {timingSafeEqual} from "node:crypto";
 export const runtime="nodejs";
 const dataset="gd_lyclm20il4r5helnj";
 const root="https://api.brightdata.com/datasets/v3";
-const key=()=>process.env.BRIGHTDATA_API_TOKEN||process.env.BRIGHTDATA_API_KEY;
+const key=()=>process.env.BRIGHTDATA_API_KEY||process.env.BRIGHTDATA_API_TOKEN;
 const headers=()=>({Authorization:"Bearer "+key(),"Content-Type":"application/json"});
 function authorized(req:NextRequest){const secret=process.env.YNOT_OPERATOR_SECRET||"";const given=req.headers.get("authorization")||"";const expected="Bearer "+secret;return !!secret&&Buffer.byteLength(given)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(given),Buffer.from(expected))}
 export async function POST(req:NextRequest){
