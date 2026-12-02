@@ -8,6 +8,7 @@ import {stripeClient} from "@/lib/commerce/stripe";
 import {convertMoney,countryCurrency} from "@/lib/commerce/currency";
 
 export const runtime="nodejs";
+export const maxDuration=60;
 
 type CartItem=Partial<CheckoutProduct>&{productId?:string;quantity?:number;supplierPrice?:number;variantLabel?:string};
 type PaymentPreference="now"|"klarna";
@@ -36,6 +37,24 @@ export async function POST(req:NextRequest){
   const currency=countryCurrency(region.country);
   const prepared=[] as Array<{product:CheckoutProduct;quantity:number;customerPrice:number;shipping:{amount:number;currency:string;country:string;source?:string};variantLabel?:string;sourceCurrency:string}>;
   for(const raw of items){
+   if(String(raw.source||"")==="shopify-global-catalog"){
+    const id=String(raw.id||raw.productId||""),title=String(raw.title||"").trim().slice(0,240),quantity=Math.max(1,Math.min(10,Math.floor(Number(raw.quantity)||1)));
+    if(!id||!title)throw new Error("INVALID_PRODUCT");
+    const origin=process.env.NEXT_PUBLIC_APP_URL||"https://ynotworld.app";
+    const lookup=new URL("/api/catalog",origin);lookup.search=new URLSearchParams({q:title,country:region.country,source:"shopify"}).toString();
+    const response=await fetch(lookup,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw new Error("CATALOG_TEMPORARILY_UNAVAILABLE");
+    const data=await response.json(),found=(Array.isArray(data.products)?data.products:[]).find((p:any)=>String(p.id)===id);
+    if(!found)throw new Error("PRODUCT_NOT_AVAILABLE_FOR_DESTINATION");
+    const variant=raw.variantId?(Array.isArray(found.variants)?found.variants:[]).find((v:any)=>String(v.id)===String(raw.variantId)&&v.available!==false):null;
+    if(raw.variantId&&!variant)throw new Error("VARIANT_NOT_AVAILABLE");
+    const selected=variant||found,sourceCurrency=String(selected.currency||found.currency||"EUR").toUpperCase(),retail=Number(selected.retailPrice??selected.price),cost=Number(selected.supplierPrice??found.supplierPrice);
+    if(!Number.isFinite(retail)||retail<=0||!Number.isFinite(cost)||cost<=0||retail<=cost)throw new Error("PRODUCT_PRICE_NOT_VERIFIED");
+    const product=manualProcurementProduct({id,title:String(found.title),brand:found.brand,price:cost,currency:sourceCurrency,url:String(selected.url||found.url),image:selected.image||found.image,source:"shopify-global-catalog",variantId:variant?String(variant.id):undefined,category:raw.category});
+    const customerPrice=await convertMoney(retail,sourceCurrency,currency);
+    const displayed=await convertMoney(Number(raw.price),String(raw.currency||currency),currency);if(!Number.isFinite(displayed)||Math.abs(displayed-customerPrice)>0.02)throw new Error("PRODUCT_PRICE_CHANGED_REFRESH_BAG");
+    // YNOT handles procurement and delivery; no unverified shipping surcharge is charged.
+    prepared.push({product,quantity,customerPrice,shipping:{amount:0,currency,country:region.country,source:"operator"},variantLabel:variant?String(variant.label||""):undefined,sourceCurrency});continue;
+   }
    const input=normalizeCartProduct(raw),quantity=Math.max(1,Math.min(10,Math.floor(Number(raw.quantity)||1))),operatorFlow=checkoutMode(input).mode==="merchant";
    if(operatorFlow&&!manualProcurementEnabled())throw new Error("MERCHANT_CHECKOUT_ONLY");
    const product=operatorFlow?manualProcurementProduct(input):await revalidateProduct(input),base=pricedCheckout(product),isEtsy=String(product.source||"").toLowerCase()==="etsy",etsy=isEtsy?etsyProductPrice(product.price):null,rawCustomerPrice=etsy?.ynotProductPrice??base.luminaPrice;
@@ -45,7 +64,7 @@ export async function POST(req:NextRequest){
    const shipping={...shippingRaw,amount:shippingAmount,currency};
    prepared.push({product,quantity,customerPrice,shipping,variantLabel:raw.variantLabel,sourceCurrency});
   }
-  const lineItems:Stripe.Checkout.SessionCreateParams.LineItem[]=prepared.map(({product,quantity,customerPrice,variantLabel})=>({quantity,price_data:{currency:currency.toLowerCase(),unit_amount:Math.round(customerPrice*100),product_data:{name:variantLabel?`${product.title} — ${variantLabel}`:product.title,images:product.image?[product.image]:undefined}}}));
+  const lineItems:Stripe.Checkout.SessionCreateParams.LineItem[]=prepared.map(({product,quantity,customerPrice,variantLabel})=>({quantity,price_data:{currency:currency.toLowerCase(),unit_amount:Math.round(customerPrice*100),product_data:{name:variantLabel?`${product.title} — ${variantLabel}`:product.title,images:product.image?[product.image]:undefined,metadata:{ynotProductId:product.id.slice(0,200),variantId:product.variantId||"",supplierUrl:product.url.slice(0,500),supplierPrice:String(product.price),supplierCurrency:product.currency}}}}));
   const shippingTotal=prepared.reduce((sum,item)=>sum+Number(item.shipping.amount||0)*item.quantity,0);
   if(shippingTotal>0)lineItems.push({quantity:1,price_data:{currency:currency.toLowerCase(),unit_amount:Math.round(shippingTotal*100),product_data:{name:`Shipping reserve to ${region.country}`}}});
   const subtotal=prepared.reduce((sum,item)=>sum+item.customerPrice*item.quantity,0),total=subtotal+shippingTotal,checkoutRef=crypto.randomUUID(),summary=prepared.map(item=>`${item.product.id}:${item.product.variantId||"default"}:${item.quantity}`).join("|").slice(0,430),jar=await cookies(),creatorId=jar.get("ynot-creator-id")?.value||"",creatorRef=jar.get("ynot-creator-ref")?.value||"",creatorProductId=jar.get("ynot-creator-product")?.value||"";
