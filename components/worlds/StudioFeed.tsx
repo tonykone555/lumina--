@@ -5,6 +5,8 @@ import Link from "next/link";
 import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
 import "./StudioFeed.css";
+import StudioProductMedia from "./StudioProductMedia";
+import {findYnotOriginal} from "@/lib/catalog/ynot-originals";
 import StudioTools from "./StudioTools";
 import StudioMotion from "./StudioMotion";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
@@ -162,7 +164,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const filterCache=useRef(new Map<string,Product[]>());
  useEffect(()=>()=>{if(colourTimer.current)clearTimeout(colourTimer.current)},[]);
  useEffect(()=>{if(sliderMode!=="Colour"){colourDragging.current=false;if(colourTimer.current)clearTimeout(colourTimer.current);setDraftColour(colour)}},[sliderMode,colour]);
- const applyColour=()=>{if(colourTimer.current)clearTimeout(colourTimer.current);const chosen=colours[draftColour];if(!chosen)return;const matches=typedItems.filter(p=>p.price<=priceLimit&&(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&chosen.test(productText(p)));if(!matches.length){setColourNotice("No loaded products in "+chosen.label+". Choose another colour.");return}setColourNotice("");setNavOpen(false);setIndex(0);setFlipped(false);setZoom(null);setPreview("");setDetail(null);setDetailLoading(false);setColour(draftColour)};
+ const applyColour=()=>{if(colourTimer.current)clearTimeout(colourTimer.current);const chosen=colours[draftColour];if(!chosen)return;const matches=typedItems.filter(p=>p.price<=priceLimit&&(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&chosen.test.test(productText(p)));if(!matches.length){setColourNotice("No loaded products in "+chosen.label+". Choose another colour.");return}setColourNotice("");setNavOpen(false);setIndex(0);setFlipped(false);setZoom(null);setPreview("");setDetail(null);setDetailLoading(false);setColour(draftColour)};
  const colours=[{label:"All colours",test:/.*/},{label:"White / cream",test:/\b(white|cream|ivory|off-white)\b/i},{label:"Beige / taupe",test:/\b(beige|taupe|sand|oatmeal)\b/i},{label:"Brown",test:/\b(brown|tan|cognac|walnut)\b/i},{label:"Grey",test:/\b(gr[ae]y|charcoal|graphite)\b/i},{label:"Black",test:/\b(black|ebony)\b/i},{label:"Green",test:/\b(green|olive|sage)\b/i},{label:"Blue",test:/\b(blue|navy|teal)\b/i},{label:"Warm colours",test:/\b(red|pink|orange|yellow|burgundy|terracotta)\b/i}];
  const [saved,setSaved]=useState<string[]>([]);
  const [catalog,setCatalog]=useState<Product[]>(products);
@@ -181,7 +183,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
- const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test(productText(p))??true)))},[typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
+ const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true)))},[typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.key===""||x.products.length>0)],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
@@ -349,12 +351,12 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div key={current.id} className="studio-glass-card" data-flipped={flipped}>
  <div className="studio-glass-inner">
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
- <div className="studio-glass-media"><img src={current.image} alt={current.title} decoding="async" draggable={false} onLoad={e=>{e.currentTarget.style.visibility="visible"}} onError={e=>{e.currentTarget.style.visibility="hidden"}}/></div>
+ <StudioProductMedia image={current.image} title={current.title} clip={findYnotOriginal(current)} active={!flipped}/>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
  {sliderMode!=="Colour"&&<StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>}
  </div>
  {flipped&&<div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
- <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
+ <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product media"><ArrowLeft size={21}/></button>
  <div className="studio-glass-details studio-reverse-sections" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  <div className="studio-reverse-photo" role="button" tabIndex={flipped?0:-1} aria-label="Enlarge product photo" onClick={()=>setZoom(preview||current.image)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setZoom(preview||current.image)}}}><img src={preview||current.image} alt={current.title} draggable={false}/></div>
 

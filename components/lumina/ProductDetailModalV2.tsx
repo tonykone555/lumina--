@@ -1,9 +1,10 @@
 "use client";
 
-import {useEffect,useMemo,useRef,useState} from "react";
+import {Fragment,useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {ChevronDown,ShoppingBag,Sparkles,X,ExternalLink} from "lucide-react";
 import "./ProductDetailModalV2.css";
+import {originalMp4, originalPoster, findYnotOriginal} from "@/lib/catalog/ynot-originals";
 import ProductAiMotion from "./ProductAiMotion";
 import ProductVideoRail from "./ProductVideoRail";
 
@@ -131,6 +132,7 @@ export default function ProductDetailModalV2({
     if(Math.abs(dx)>=64&&Math.abs(dx)>Math.abs(dy)*1.25)onSwipeProduct(dx<0?1:-1);
   };
 
+  const original=findYnotOriginal(product);
   return <div className="ynot-pv2-backdrop" role="presentation" onClick={onClose}>
     <aside className="ynot-pv2" data-ynot-product={JSON.stringify(product)} role="dialog" aria-modal="true" aria-label={clean(product.title)} onClick={e=>e.stopPropagation()} onTouchStart={touchStart} onTouchEnd={touchEnd}>
       <button className="ynot-pv2-close" onClick={onClose} aria-label="Close product"><X/></button>
@@ -138,7 +140,7 @@ export default function ProductDetailModalV2({
       <section className="ynot-pv2-gallery">
         <button className="ynot-pv2-hero" type="button" onClick={cycleImage} aria-label={images.length>1?"Show next product image":"Product image"}>
           <img src={product.image} alt={clean(product.title)} draggable={false}/>
-          <ProductAiMotion product={product}/>
+          {!original&&<ProductAiMotion product={product}/>}
           {images.length>1&&<span className="ynot-pv2-images-button" aria-hidden="true">Images · {activeIndex+1}/{images.length}</span>}
         </button>
         {images.length>1&&<div className="ynot-pv2-thumbs" aria-label="Product images">
@@ -177,6 +179,12 @@ export default function ProductDetailModalV2({
         </div>
       </section>
 
+      {original&&<section aria-label="YNOT product film" style={{padding:"4px 18px 16px"}}>
+        <h3 style={{fontSize:14,margin:"0 0 8px"}}>YNOT product film</h3>
+        <video key={original.id} src={originalMp4(original.id)} poster={originalPoster(original.id)}
+          aria-label={original.title+" product video"} controls playsInline muted preload="none"
+          style={{width:"100%",maxHeight:"min(52vh,400px)",objectFit:"contain",background:"#171714",borderRadius:12}}/>
+      </section>}
       <section className="ynot-pv2-video-rail" style={{padding:"4px 18px 12px"}}>
         <ProductVideoRail product={product} maxItems={6}/>
       </section>
@@ -212,7 +220,7 @@ export default function ProductDetailModalV2({
           Description {descriptionOpen?"−":"+"}
         </button>
         {descriptionOpen&&<div className="ynot-pv2-description">
-          {descriptionSections(product.description||("Discover more details about "+clean(product.title)+".")).map((section,index,sections)=><React.Fragment key={index}>
+          {descriptionSections(product.description||("Discover more details about "+clean(product.title)+".")).map((section,index,sections)=><Fragment key={index}>
             <div className="ynot-pv2-description-block">
               {index>0&&<h4>{index===1?"Product details":index===2?"Designed with details in mind":"More to discover"}</h4>}
               <p>{section}</p>
@@ -220,7 +228,7 @@ export default function ProductDetailModalV2({
             {index < sections.length-1 && images.length>0 && <button className="ynot-pv2-description-image" type="button" onClick={()=>activateImage(images[(index+1)%images.length])} aria-label={"View product image "+((index+1)%images.length+1)}>
               <img src={images[(index+1)%images.length]} alt={clean(product.title)+" — product detail "+(index+1)} loading="lazy"/>
             </button>}
-          </React.Fragment>)}
+          </Fragment>)}
           {product.url&&<a href={product.url} target="_blank" rel="noopener noreferrer">Original product <ExternalLink/></a>}
         </div>}
       </section>
