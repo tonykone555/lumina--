@@ -44,7 +44,8 @@ export async function GET(req:NextRequest){
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=SEARCHES.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const categoryParam=req.nextUrl.searchParams.get("category")||"";
  const term=(req.nextUrl.searchParams.get("term")||"").trim().slice(0,100);
- const queries:readonly (readonly [string,string])[]=term&&Object.hasOwn(checks,categoryParam)?[[categoryParam,term],[categoryParam,term+" products"]]:SEARCHES[pageNumber];
+ const light=req.nextUrl.searchParams.get("light")==="1";
+ const queries:readonly (readonly [string,string])[]=term&&Object.hasOwn(checks,categoryParam)?(light?[[categoryParam,term]]:[[categoryParam,term],[categoryParam,term+" products"]]):SEARCHES[pageNumber];
  const results=await Promise.allSettled(queries.map(async ([category,query])=>{
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("category_load","1");
@@ -64,11 +65,11 @@ export async function GET(req:NextRequest){
    const key=(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:p.image,images:Array.from(new Set([p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))),variants:Array.isArray(p.variants)?p.variants:[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
+    image:p.image,images:Array.from(new Set([p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
     score:score(title,p.brand||"",price,String(p.description||""))});
   }
  }
- const products=[...distinct.values()].sort((a,b)=>b.score-a.score).slice(0,280);
+ const products=[...distinct.values()].sort((a,b)=>b.score-a.score).slice(0,light?60:180);
  return NextResponse.json({products,page:pageNumber,hasMore:pageNumber+1<SEARCHES.length,searches:queries.map(([,q])=>q),source:"YNOT live multi-store catalogue"},
   {headers:{"Cache-Control":"public, s-maxage=1800, stale-while-revalidate=3600"}});
 }
