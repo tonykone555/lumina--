@@ -346,7 +346,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <div key={current.id} className="studio-glass-card" data-flipped={flipped}>
  <div className="studio-glass-inner">
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
- <div className="studio-glass-media"><img src={current.image} alt={current.title} decoding="async" draggable={false} onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src="/unique-cover.svg"}}/></div>
+ <div className="studio-glass-media"><img src={current.image} alt={current.title} decoding="async" draggable={false} onLoad={e=>{e.currentTarget.style.visibility="visible"}} onError={e=>{e.currentTarget.style.visibility="hidden"}}/></div>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
  {sliderMode!=="Colour"&&<StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>}
  </div>
