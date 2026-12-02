@@ -7,7 +7,7 @@ const headers=()=>({Authorization:"Bearer "+key(),"Content-Type":"application/js
 function authorized(req:NextRequest){const secret=process.env.YNOT_OPERATOR_SECRET||"",given=req.headers.get("authorization")||"",expected="Bearer "+secret;return !!secret&&Buffer.byteLength(given)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(given),Buffer.from(expected))}
 export async function POST(req:NextRequest){
  if(!authorized(req))return NextResponse.json({error:"Unauthorized"},{status:401});
- const dataset=process.env.BRIGHTDATA_TIKTOK_DATASET_ID||"";
+ const dataset=process.env.BRIGHTDATA_TIKTOK_DATASET_ID||"gd_lu702nij2f790tmv9h";
  if(!key()||!/^gd_[A-Za-z0-9]+$/.test(dataset))return NextResponse.json({error:"TikTok discovery dataset is not configured"},{status:503});
  const params=new URLSearchParams({dataset_id:dataset,type:"discover_new",discover_by:"keyword",format:"json",limit_per_input:"5"});
  const input=["luxury interior design","modern furniture","fashion inspiration","trending home products"].map(keyword=>({keyword,num_of_posts:5}));
