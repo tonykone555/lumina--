@@ -18,3 +18,5 @@ After checking product identity, footage and rights, run `python scripts/product
 This small first batch uses deploy assets for simplicity. Move high-volume clips to object storage before scaling. For unattended AI generation, wire a supported image-to-video API with a separate private job queue, a fixed credit limit, and manual release approval. The Google Flow browser pilot is not an unattended API integration.
 
 Pilot review note: the Wolke photo search result calls the pictured sofa a three-seater, but the live product detail resolver currently returns a four-seater and a different lead photo for the same catalog ID. Do not release that clip with a product link until the intended variant has been resolved and the link verified.
+
+Studio uses the approved clip before the photo when both the exact product ID and the photographed image match. The current clip loops muted only while its card is facing forward; people can pause or switch to the still photo. Reduced-motion preferences prevent autoplay. A missing, mismatched, or failed film leaves the photo in place.

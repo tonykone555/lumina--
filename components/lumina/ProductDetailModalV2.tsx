@@ -4,7 +4,7 @@ import {Fragment,useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {ChevronDown,ShoppingBag,Sparkles,X,ExternalLink} from "lucide-react";
 import "./ProductDetailModalV2.css";
-import {originalMp4, originalPoster, ynotOriginals} from "@/lib/catalog/ynot-originals";
+import {originalMp4, originalPoster, findYnotOriginal} from "@/lib/catalog/ynot-originals";
 import ProductAiMotion from "./ProductAiMotion";
 import ProductVideoRail from "./ProductVideoRail";
 
@@ -132,7 +132,7 @@ export default function ProductDetailModalV2({
     if(Math.abs(dx)>=64&&Math.abs(dx)>Math.abs(dy)*1.25)onSwipeProduct(dx<0?1:-1);
   };
 
-  const original=ynotOriginals.find(clip=>clip.productId===product.id);
+  const original=findYnotOriginal(product);
   return <div className="ynot-pv2-backdrop" role="presentation" onClick={onClose}>
     <aside className="ynot-pv2" data-ynot-product={JSON.stringify(product)} role="dialog" aria-modal="true" aria-label={clean(product.title)} onClick={e=>e.stopPropagation()} onTouchStart={touchStart} onTouchEnd={touchEnd}>
       <button className="ynot-pv2-close" onClick={onClose} aria-label="Close product"><X/></button>

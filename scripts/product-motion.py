@@ -138,7 +138,7 @@ def publish_candidate(clip):
     shutil.copyfile(movie,ASSETS / movie.name)
     shutil.copyfile(poster,ASSETS / poster.name)
     current=[p for p in read_json(PUBLISHED) if p["id"] != clip["id"] and p["productId"] != clip["productId"]]
-    current.append({k:v for k,v in clip.items() if k != "image"})
+    current.append({**{k:v for k,v in clip.items() if k != "image"}, "referenceImage":clip["image"]})
     write_json(PUBLISHED,current)
 
 def main():
