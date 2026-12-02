@@ -1,0 +1,28 @@
+[
+  {
+    "id": "wolke-sofa",
+    "productId": "gid://shopify/p/5H2pTX1JtD1qzisK4TvpgR",
+    "title": "Wolke Sofa",
+    "subtitle": "Teddy bouclé",
+    "category": "home",
+    "kind": "flow"
+  },
+  {
+    "id": "isla-armchair",
+    "productId": "gid://shopify/p/5HBOFwLZzJHJ2SxPrvCfXa",
+    "title": "Isla Armchair",
+    "subtitle": "Velvet upholstery",
+    "category": "home",
+    "kind": "photo",
+    "image": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ19WES69621-136987_5690f9dc4be38fa9f78fc66f0cba6ca4_dtl_1.jpg"
+  },
+  {
+    "id": "vintage-pendant",
+    "productId": "gid://shopify/p/72JmOlfEr9obvWoPnauVZR",
+    "title": "Vintage Glass Pendant",
+    "subtitle": "Sculptural lighting",
+    "category": "home",
+    "kind": "photo",
+    "image": "https://cdn.shopify.com/s/files/1/0576/9370/0155/files/size_g_ec7094c1-5f10-4117-90dc-3ac110652c0a.jpg"
+  }
+]
