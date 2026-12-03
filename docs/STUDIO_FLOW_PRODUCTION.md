@@ -9,3 +9,14 @@ The catalogue is the verified 30-piece list; the original Morsbach route and its
 5. POST `{"action":"publish","productId":"<exact ID>","accuracyVerified":true}` with the claim token. This creates the exact product registry record once. Verify the mute/loop, original photo gallery and SHARE deep link in Studio before moving on.
 
 `node scripts/test-studio-production.cjs` mocks storage to test concurrency, per-product boundaries, order, scoped media operations, approval gate, expiry, and revocation. Test the original route separately with `node scripts/test-studio-pilot.cjs`.
+
+### Owner-reviewed skips (December 3, 2026)
+
+The exact catalogue IDs and reasons for rejected renders are recorded in
+`data/merchant/ynot-studio-showcase-reviewed-skips.json`. These entries are
+not published and are not eligible for production upload grants. A claim still
+requires the nearest preceding **non-skipped** product to be published; a
+missing or otherwise unpublished product is not an implicit skip. No Blob
+record or placeholder video is created for a skipped item. Any future replacement
+requires a deliberate review and removal of that entry before it can receive
+authorization.

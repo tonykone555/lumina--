@@ -6,7 +6,8 @@ function load(path,resolve,extras={}){
 async function test(){
  const pilot=load("lib/catalog/studio-pilot.ts",n=>n.startsWith("@/data/")?require("../data/merchant/ynot-live-premium-70-pendant-chairs-review.json"):require(n));
  const roster=require("../data/merchant/ynot-studio-showcase-production.json");
- const logic=load("lib/catalog/studio-production.ts",n=>n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
+ const reviewedSkips=require("../data/merchant/ynot-studio-showcase-reviewed-skips.json");
+ const logic=load("lib/catalog/studio-production.ts",n=>n.endsWith("reviewed-skips.json")?reviewedSkips:n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
  assert.equal(roster.length,30);assert.equal(new Set(roster.map(row=>row.id)).size,30);assert.equal(logic.scopeFor(roster[0].id),null);
  class NotFound extends Error{}
  const blobs=new Map();
@@ -19,13 +20,21 @@ async function test(){
  const client={handleUpload:async({body,onBeforeGenerateToken})=>onBeforeGenerateToken(body.payload.pathname)};
  const route=load("app/api/studio/showcases/production/route.ts",n=>n==="@vercel/blob"?stub:n==="@vercel/blob/client"?client:n==="@/lib/catalog/studio-pilot"?pilot:n==="@/lib/catalog/studio-production"?logic:require(n),
  {fetch:async url=>new Response(blobs.get(new URL(url).pathname.slice(1)).content)});
- const id=roster[1].id,nextId=roster[2].id,scope=logic.scopeFor(id);
+ const id=roster[6].id,nextId=roster[7].id,scope=logic.scopeFor(id);
+ const readyPath=product=>`studio-showcase/ready/${pilot.sha(product.id)}.json`;
+ assert.deepEqual(Object.keys(reviewedSkips),[1,2,3,4,5,9,13].map(i=>roster[i].id));
+ for(const skip of Object.keys(reviewedSkips))assert.equal(logic.scopeFor(skip),null);
+ assert.equal(scope.predecessorPath,readyPath(roster[0]));
+ assert.equal(logic.scopeFor(roster[10].id).predecessorPath,readyPath(roster[8]));
+ assert.equal(logic.scopeFor(roster[14].id).predecessorPath,readyPath(roster[12]));
+ assert.equal(logic.scopeFor(roster[18].id).predecessorPath,readyPath(roster[17]));
  const bootstrap=pilot.token(), other=pilot.token();
  const grantRows=[{productId:id,digest:pilot.sha(bootstrap),expiresAt:Date.now()+60000},{productId:nextId,digest:pilot.sha(other),expiresAt:Date.now()+60000}];
  process.env.YNOT_SHOWCASE_PRODUCTION_GRANTS=JSON.stringify(grantRows);
  assert.equal(logic.grantFor(JSON.stringify([...grantRows,grantRows[0]]),scope),null);
  assert.equal(logic.grantFor(JSON.stringify(grantRows),scope,Date.now()+120000),null);
  const req=(key,body,productId=id)=>new next.NextRequest("https://ynotworld.app/api/studio/showcases/production?"+new URLSearchParams({productId}),{method:body?"POST":"GET",headers:key?{Authorization:"Bearer "+key}:{},body:body?JSON.stringify(body):undefined});
+ assert.equal((await route.POST(req(bootstrap,{action:"claim"},roster[1].id))).status,401);
  assert.equal((await route.POST(req(bootstrap,{action:"claim"},nextId))).status,401);
  assert.equal((await route.POST(req(bootstrap,{action:"claim"}))).status,409);
  blobs.set(scope.predecessorPath,{contentType:"application/json"});
