@@ -12,7 +12,7 @@ export default function SeamlessPageEdges(){
  const pathname=usePathname();
  useEffect(()=>{
   const root=document.documentElement;
-  const browsing=pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
+  const browsing=(pathname==="/"&&!!document.querySelector("main.worlds"))||pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
   root.setAttribute("data-ynot-viewport-bleed","true");
   if(browsing){
    const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));const previous=metas.map(m=>m.content);const added=metas.length?null:document.createElement("meta");if(added){added.name="theme-color";document.head.appendChild(added);metas.push(added)};metas.forEach(m=>m.content="#080808");
