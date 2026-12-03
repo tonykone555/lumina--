@@ -9,7 +9,7 @@ import StudioTools from "./StudioTools";
 import StudioMotion from "./StudioMotion";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
-type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string};
+type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
 const photoIdentity=(url:string)=>{try{const u=new URL(url);return u.origin+u.pathname}catch{return ""}};
 function ShowcaseVideo({media,product,active=true,controls=false}:{media:Showcase;product:Product;active?:boolean;controls?:boolean}){const [failed,setFailed]=useState(false);const ref=useRef<HTMLVideoElement>(null);useEffect(()=>{const v=ref.current;if(!v)return;if(active)void v.play().catch(()=>{});else v.pause()},[active]);if(failed)return <img src={product.image} alt={product.title}/>;return <div className="studio-showcase-hero"><video ref={ref} src={media.videoUrl} poster={product.image} muted autoPlay={active} loop playsInline controls={controls} preload="auto" onError={()=>setFailed(true)}/>{!controls&&<div className="studio-showcase-caption"><small>YNOT {product.category.toUpperCase()}</small><strong>{media.title||product.title}</strong>{media.subtitle&&<span>{media.subtitle}</span>}<em>AI-generated showcase</em></div>}</div>}
 type Variant={id?:string;label?:string;image?:string;images?:string[]};
@@ -146,7 +146,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  useEffect(()=>{let alive=true;fetch("/api/studio/showcases").then(r=>r.json()).then(d=>{if(alive&&Array.isArray(d.showcases))setShowcases(Object.fromEntries(d.showcases.filter((v:Showcase)=>v&&typeof v.productId==="string"&&typeof v.videoUrl==="string"&&v.videoUrl.startsWith("https://")).map((v:Showcase)=>[v.productId,v])))}).catch(()=>{});return()=>{alive=false}},[]);
  // The global UnifiedBag owns cart state, checkout and payment options.
  useEffect(()=>{try{const old=JSON.parse(localStorage.getItem("ynot-studio-bag")||"[]"),cart=JSON.parse(localStorage.getItem("ynot-cart")||"[]");if(!Array.isArray(old)||!old.length||!Array.isArray(cart))return;const next=[...cart];for(const p of old){if(!p?.id||!p.title||!p.sourceUrl)continue;const key=p.id+":default";if(!next.some(x=>x.key===key))next.push({key,productId:p.id,title:p.title,brand:p.brand,image:p.image,quantity:Math.max(1,Math.min(10,Number(p.quantity)||1)),price:p.price,currency:"EUR",source:"shopify-global-catalog",url:p.sourceUrl,category:p.category})}localStorage.setItem("ynot-cart",JSON.stringify(next));localStorage.removeItem("ynot-studio-bag");window.dispatchEvent(new CustomEvent("ynot:bag-changed",{detail:next}))}catch{}},[]);
- const [category,setCategory]=useState<Category>("home");
+ const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
  const [flipped,setFlipped]=useState(false);
  useEffect(()=>setFlipped(false),[index,category]);
@@ -154,7 +154,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const navRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(!navOpen)return;const close=(e:PointerEvent)=>{if(e.target instanceof Node&&!navRef.current?.contains(e.target))setNavOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setNavOpen(false)};document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key)}},[navOpen]);
  const [navStep,setNavStep]=useState<NavStep>("styles");
- const [subtype,setSubtype]=useState("sofas");
+ const [subtype,setSubtype]=useState("");
  const [style,setStyle]=useState("");
  const [sliderMode,setSliderMode]=useState<"Browse"|"Price"|"Colour"|"Style">("Browse");
  const [motionOpen,setMotionOpen]=useState(false);
@@ -187,7 +187,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
- const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true)))},[typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
+ const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true))).sort((a,b)=>{const eligible=(p:Product)=>{const v=showcases[p.id];return v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))?v:undefined};const av=eligible(a),bv=eligible(b);return Number(!!bv)-Number(!!av)||(av&&bv?(Date.parse(bv.updatedAt||"")||0)-(Date.parse(av.updatedAt||"")||0):0)})},[showcases,typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.key===""||x.products.length>0)],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
@@ -198,7 +198,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const categoryScroll=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
  const current=items[Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
- const candidate=current?showcases[current.id]:undefined;
+ const candidate=current&&showcases[current.id]?.qualityStatus!=="rejected"?showcases[current.id]:undefined;
  const showcase=candidate?.referenceImage&&current&&photoIdentity(candidate.referenceImage)!==photoIdentity(current.image)?undefined:candidate;
  const [preview,setPreview]=useState("");
  const [zoom,setZoom]=useState<string|null>(null);
@@ -260,7 +260,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  useEffect(()=>{void loadMore()},[loadMore]);
  useEffect(()=>{if(!motionOpen&&sliderMode==="Browse"&&!colour&&!style&&hasMore&&!loadingMore&&!loadError&&nextPage<4&&items.length-currentIndex<8)void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,colour,style,sliderMode,nextPage,motionOpen]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
- useEffect(()=>{if(motionOpen||!current||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined;const timer=window.setTimeout(()=>{const p=items[currentIndex+1];if(p){image=new Image();image.decoding="async";image.src=p.image}},500);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src")}},[items,currentIndex,current?.id,sliderMode,colour,style,motionOpen]);
+ useEffect(()=>{if(motionOpen||!current||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{const p=items[currentIndex+1];if(p){const v=showcases[p.id];if(v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))){video=document.createElement("video");video.preload="auto";video.muted=true;video.src=v.videoUrl;video.load()}else{image=new Image();image.decoding="async";image.src=p.image}}},500);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[items,currentIndex,current?.id,sliderMode,colour,style,motionOpen,showcases]);
  const save=()=>{
   if(!current)return;
   let list:Array<Record<string,unknown>>=[];
