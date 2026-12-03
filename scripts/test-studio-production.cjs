@@ -22,11 +22,12 @@ async function test(){
  {fetch:async url=>new Response(blobs.get(new URL(url).pathname.slice(1)).content)});
  const id=roster[6].id,nextId=roster[7].id,scope=logic.scopeFor(id);
  const readyPath=product=>`studio-showcase/ready/${pilot.sha(product.id)}.json`;
- assert.deepEqual(Object.keys(reviewedSkips),[1,2,3,4,5,9,13].map(i=>roster[i].id));
+ assert.deepEqual(Object.keys(reviewedSkips),[1,2,3,4,5,9,13,14].map(i=>roster[i].id));
  for(const skip of Object.keys(reviewedSkips))assert.equal(logic.scopeFor(skip),null);
  assert.equal(scope.predecessorPath,readyPath(roster[0]));
  assert.equal(logic.scopeFor(roster[10].id).predecessorPath,readyPath(roster[8]));
- assert.equal(logic.scopeFor(roster[14].id).predecessorPath,readyPath(roster[12]));
+ assert.equal(logic.scopeFor(roster[15].id).predecessorPath,readyPath(roster[12]));
+ assert.equal(logic.scopeFor(roster[16].id).predecessorPath,readyPath(roster[15]));
  assert.equal(logic.scopeFor(roster[18].id).predecessorPath,readyPath(roster[17]));
  const bootstrap=pilot.token(), other=pilot.token();
  const grantRows=[{productId:id,digest:pilot.sha(bootstrap),expiresAt:Date.now()+60000},{productId:nextId,digest:pilot.sha(other),expiresAt:Date.now()+60000}];
