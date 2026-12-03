@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {studioCoverImage} from "@/lib/visual/studio-cover";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -62,10 +63,11 @@ export async function GET(req:NextRequest){
    const category=result.value.category,price=Number(p.price);
    if(!id||!title||rejection.test(title)||!checks[category]?.test(title)||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(!Number.isFinite(price)||price<5||price>12000||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
+   const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
    const key=(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:p.image,images:Array.from(new Set([p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
+    image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
     score:score(title,p.brand||"",price,String(p.description||""))});
   }
  }
