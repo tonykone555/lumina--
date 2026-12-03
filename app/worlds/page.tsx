@@ -41,4 +41,4 @@ html[data-ynot-document-scroll="true"]:has(.worlds),html[data-ynot-document-scro
 .worlds-header-controls .worlds-profile-trigger,.worlds .worlds-search-pill{background:#242424!important;border:1px solid #ffffff20!important}
 .worlds .worlds-search-pill[data-open="false"]{width:min(48vw,260px)!important}
 .worlds .worldsFloat{background:transparent!important;box-shadow:none!important}
-`}</style><YnotWorldOrb canBack={false} onBack={()=>router.back()} onSearch={q=>router.push(`/worlds/electric/ride/dirt-bikes?q=${encodeURIComponent(q)}`)}/>{headerReady&&createPortal(<><AuthGate openRequest={profileRequest} topLayer/><SavedNotebook/></>,document.body)}</main>}
+`}</style>{headerReady&&createPortal(<><AuthGate openRequest={profileRequest} topLayer/><SavedNotebook/></>,document.body)}</main>}
