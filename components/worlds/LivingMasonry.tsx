@@ -12,12 +12,8 @@ function Cover({world,category,subcategory}:{world:string;category:string;subcat
  const src=valid[index%valid.length];
  return src?<img key={src} src={src} alt="" loading="lazy" decoding="async" onError={()=>setFailed(v=>[...v,src])}/>:subcategory?<span className="living-cover-placeholder" aria-hidden="true"/>:<img src={visualCoverFallback(world,category)} alt="" loading="lazy"/>;
 }
-function StudioCover({active}:{active:boolean}){
- const [media,setMedia]=useState<{videoUrl:string;referenceImage?:string}|null>(null),[failed,setFailed]=useState(false),[playing,setPlaying]=useState(false);
- const ref=useRef<HTMLVideoElement>(null);
- useEffect(()=>{const controller=new AbortController();fetch("/api/studio/showcases",{signal:controller.signal,cache:"no-store"}).then(r=>r.json()).then(d=>{const v=Array.isArray(d.showcases)?d.showcases.find((x:any)=>x.productId==="gid://shopify/p/wbC0QVMeZ0YzbQJGDyDdK"&&typeof x.videoUrl==="string"&&x.videoUrl.startsWith("https://")&&x.qualityStatus!=="rejected"):null;if(v&&!controller.signal.aborted)setMedia(v)}).catch(()=>{});return()=>controller.abort()},[]);
- useEffect(()=>{const v=ref.current;if(!v)return;const motion=matchMedia("(prefers-reduced-motion: reduce)");const update=()=>{if(active&&!document.hidden&&!motion.matches)void v.play().catch(()=>{});else v.pause()};update();document.addEventListener("visibilitychange",update);motion.addEventListener("change",update);return()=>{v.pause();document.removeEventListener("visibilitychange",update);motion.removeEventListener("change",update)}},[active,media,failed]);
- return <span className="living-studio-cover"><img src={media?.referenceImage||"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"} alt="" decoding="async"/>{media&&!failed&&<video ref={ref} src={media.videoUrl} muted loop playsInline preload="metadata" aria-hidden="true" data-playing={playing} onPlaying={()=>setPlaying(true)} onError={()=>setFailed(true)}/>}<small>AI-generated preview</small></span>
+function StudioCover(){
+ return <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="" loading="eager" decoding="async" />;
 }
 export default function LivingMasonry({renderCover}:{renderCover:(id:string,title:string,index:number)=>ReactNode}){
  const router=useRouter(),[active,setActive]=useState(0),[expanded,setExpanded]=useState<string|null>(null),[category,setCategory]=useState<string|null>(null);
@@ -28,14 +24,13 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  useEffect(()=>{if(!expanded)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){if(category)setCategory(null);else setExpanded(null)}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[expanded,category]);
  const tiles=cat?.subcategories||world?.categories||[];
  return <section className="living-masonry" aria-label="Explore YNOT categories">
- <div className="living-atmosphere" aria-hidden="true">{Array.from({length:8},(_,i)=><span key={i} className={"living-orb living-orb-"+i}/>)}</div>
  <div className="living-gallery" hidden={!!expanded}>
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
- <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover active={active===0&&!expanded}/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
+ <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
  <button type="button" className="living-panel living-motion-panel" data-current={active===1} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/motion")}}><span className="living-motion-art" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" focusable="false"><defs><linearGradient id="motion-silver" x1="30" y1="24" x2="208" y2="214" gradientUnits="userSpaceOnUse"><stop stopColor="#f4f4f3"/><stop offset=".52" stopColor="#85898e"/><stop offset="1" stopColor="#d0d2d3"/></linearGradient></defs><rect x="76" y="22" width="104" height="174" rx="26" stroke="#96999d" strokeOpacity=".22" transform="rotate(13 128 109)"/><rect x="58" y="32" width="104" height="174" rx="26" fill="#222326" stroke="url(#motion-silver)" strokeWidth="1.5"/><path d="M101 99Q98 97 98 102V138Q98 143 102 140L131 122Q135 119 131 116Z" fill="url(#motion-silver)"/></svg><small>01 / DISCOVER</small></span><span className="living-caption"><strong><b>YNOT</b> Motion</strong></span></button>
  <button type="button" className="living-panel living-unique-panel" data-current={active===2} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/unique")}}><span className="living-unique-local-cover" aria-hidden="true"><img src="/unique-cover.svg" alt="" loading="eager" decoding="async"/><span className="living-unique-fallback">U</span></span><span className="living-caption"><strong><b>YNOT</b> Unique</strong></span></button>
  {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+3} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+3);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><strong>{w.title}</strong></span></button>)}
- </div></div>
+ </div><div className="living-colour-marks" aria-hidden="true"><i/><i/><i/><i/></div></div>
  {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
  <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
  <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}><Cover world={world.id} category={cat?.id||item.id} subcategory={cat?item.id:undefined}/><span className="living-caption"><strong>{item.title}</strong></span></button>)}</div></div>}
@@ -111,5 +106,16 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-motion-art>small{bottom:8%;color:#a0a1a1;font-size:10px;font-weight:400;letter-spacing:.24em}
  .living-motion-panel::after,.living-unique-panel::after{background:none;border:0}
  @media(prefers-reduced-motion:reduce){.living-orb{animation:none;will-change:auto}}
+
+ .living-masonry{background:transparent!important;padding-bottom:24px!important}
+ .living-edge{display:none!important}
+ .living-panel{height:clamp(300px,62dvh,700px)}
+ .living-panel>img{object-fit:cover!important;object-position:center!important}
+ .living-panel>.living-caption strong{font-size:clamp(24px,6vw,35px)}
+ .living-colour-marks{display:flex;justify-content:center;align-items:center;gap:26px;margin:12px auto 20px;pointer-events:none}
+ .living-colour-marks i{position:relative;width:19px;height:19px;color:#76a9dc}
+ .living-colour-marks i:nth-child(2){color:#86c19a}.living-colour-marks i:nth-child(3){color:#e8c568}.living-colour-marks i:nth-child(4){color:#dd8282}
+ .living-colour-marks i::before,.living-colour-marks i::after{content:"";position:absolute;left:8px;top:-2px;width:2px;height:23px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
+ .living-colour-marks i::after{transform:rotate(-45deg)}
 `}</style></section>
 }
