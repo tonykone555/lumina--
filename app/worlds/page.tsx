@@ -36,8 +36,8 @@ export default function Worlds(){const router=useRouter();const [headerReady,set
  .worlds>.worldGrid>.studio-feature-world{grid-column:span 2!important;height:clamp(285px,85vw,420px)!important;border-radius:28px!important}
  .worlds>.worldGrid>.world:not(.studio-feature-world)>.copy{padding:10px 9px!important;left:7px!important;right:7px!important;bottom:7px!important;border-radius:15px!important}
 }`}</style><style jsx global>{`.worlds .worlds-header-spacer{display:block!important;box-sizing:border-box;height:calc(68px + env(safe-area-inset-top,0px));width:100%;flex-shrink:0;pointer-events:none;background:transparent}.worlds .living-masonry{padding-top:0!important}.worlds .living-track{padding-top:4px!important}.worlds .worldsFloat{top:calc(8px + env(safe-area-inset-top,0px))!important}.worlds-header-controls .worlds-profile-trigger{top:calc(9px + env(safe-area-inset-top,0px))!important}.worlds .worlds-search-pill[data-open="false"]{height:46px!important}.worlds .worldsFloat .welcomeEditorial{display:none!important}.worlds{top:0!important;margin-bottom:0!important}
-html:has(.worlds),body:has(.worlds){background:#777675!important}
-.worlds{background:radial-gradient(ellipse at 48% 12%,#9b9996 0%,#81807e 46%,#666563 100%)!important;min-height:100dvh!important}
+html[data-ynot-document-scroll="true"]:has(.worlds),html[data-ynot-document-scroll="true"] body:has(.worlds),html:has(.worlds),body:has(.worlds){background:#808080!important}
+.worlds{background:linear-gradient(180deg,#808080 0%,#929292 45%,#808080 100%)!important;min-height:100dvh!important}
 .worlds-header-controls .worlds-profile-trigger,.worlds .worlds-search-pill{background:#242424!important;border:1px solid #ffffff20!important}
 .worlds .worlds-search-pill[data-open="false"]{width:min(48vw,260px)!important}
 .worlds .worldsFloat{background:transparent!important;box-shadow:none!important}
