@@ -112,9 +112,9 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-panel>img{object-fit:cover!important;object-position:center!important}
  .living-panel>.living-caption strong{font-size:clamp(24px,6vw,35px)}
  .living-colour-marks{display:flex;justify-content:center;align-items:center;gap:26px;margin:12px auto 20px;pointer-events:none}
- .living-colour-marks i{position:relative;width:19px;height:19px;color:#76a9dc}
- .living-colour-marks i:nth-child(2){color:#86c19a}.living-colour-marks i:nth-child(3){color:#e8c568}.living-colour-marks i:nth-child(4){color:#dd8282}
- .living-colour-marks i::before,.living-colour-marks i::after{content:"";position:absolute;left:8px;top:-2px;width:2px;height:23px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
+ .living-colour-marks i{position:relative;width:19px;height:19px;color:#0060e8}
+ .living-colour-marks i:nth-child(2){color:#00ef75}.living-colour-marks i:nth-child(3){color:#ffe000}.living-colour-marks i:nth-child(4){color:#ff263b}
+ .living-colour-marks i::before,.living-colour-marks i::after{content:"";position:absolute;left:7.5px;top:-2px;width:3px;height:23px;background:currentColor;border-radius:1.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.32);transform:rotate(45deg)}
  .living-colour-marks i::after{transform:rotate(-45deg)}
 `}</style></section>
 }
