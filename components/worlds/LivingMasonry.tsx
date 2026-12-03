@@ -116,5 +116,6 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-colour-marks i:nth-child(2){color:#86c19a}.living-colour-marks i:nth-child(3){color:#e8c568}.living-colour-marks i:nth-child(4){color:#dd8282}
  .living-colour-marks i::before,.living-colour-marks i::after{content:"";position:absolute;left:8px;top:-2px;width:2px;height:23px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
  .living-colour-marks i::after{transform:rotate(-45deg)}
+ .living-colour-marks i::before,.living-colour-marks i::after{box-shadow:0 0 4px currentColor,0 0 9px color-mix(in srgb,currentColor 32%,transparent)}
 `}</style></section>
 }
