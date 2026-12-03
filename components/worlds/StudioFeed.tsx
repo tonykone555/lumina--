@@ -140,7 +140,7 @@ const productText=(p:Product)=>String(p.title||"").slice(0,400)+" "+(typeof p.de
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
 const storageKey="ynot-saved-items";
 const valid=(p:Product)=>Boolean(p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&Number.isFinite(p.price)&&p.price>0&&typeof p.category==="string");
-export default function StudioFeed({products}:{products:Product[]}){
+export default function StudioFeed({products,showcaseProducts}:{products:Product[];showcaseProducts:Product[]}){
  const [showcases,setShowcases]=useState<Record<string,Showcase>>({});
  const [videoZoom,setVideoZoom]=useState(false);
  useEffect(()=>{let alive=true;fetch("/api/studio/showcases").then(r=>r.json()).then(d=>{if(alive&&Array.isArray(d.showcases))setShowcases(Object.fromEntries(d.showcases.filter((v:Showcase)=>v&&typeof v.productId==="string"&&typeof v.videoUrl==="string"&&v.videoUrl.startsWith("https://")).map((v:Showcase)=>[v.productId,v])))}).catch(()=>{});return()=>{alive=false}},[]);
@@ -168,7 +168,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  const filterCache=useRef(new Map<string,Product[]>());
  useEffect(()=>()=>{if(colourTimer.current)clearTimeout(colourTimer.current)},[]);
  useEffect(()=>{if(sliderMode!=="Colour"){colourDragging.current=false;if(colourTimer.current)clearTimeout(colourTimer.current);setDraftColour(colour)}},[sliderMode,colour]);
- const applyColour=()=>{if(colourTimer.current)clearTimeout(colourTimer.current);const chosen=colours[draftColour];if(!chosen)return;const matches=typedItems.filter(p=>p.price<=priceLimit&&(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&chosen.test.test(productText(p)));if(!matches.length){setColourNotice("No loaded products in "+chosen.label+". Choose another colour.");return}setColourNotice("");setNavOpen(false);setIndex(0);setFlipped(false);setZoom(null);setPreview("");setDetail(null);setDetailLoading(false);setColour(draftColour)};
+ const applyColour=()=>{if(colourTimer.current)clearTimeout(colourTimer.current);const chosen=colours[draftColour];if(!chosen)return;const matches=typedItems.filter(p=>p.price<=priceLimit&&(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&chosen.test.test(productText(p)));if(!matches.length){setColourNotice("No loaded products in "+chosen.label+". Choose another colour.");return}setColourNotice("");setNavOpen(false);chooseIndex(0);setFlipped(false);setZoom(null);setPreview("");setDetail(null);setDetailLoading(false);setColour(draftColour)};
  const colours=[{label:"All colours",test:/.*/},{label:"White / cream",test:/\b(white|cream|ivory|off-white)\b/i},{label:"Beige / taupe",test:/\b(beige|taupe|sand|oatmeal)\b/i},{label:"Brown",test:/\b(brown|tan|cognac|walnut)\b/i},{label:"Grey",test:/\b(gr[ae]y|charcoal|graphite)\b/i},{label:"Black",test:/\b(black|ebony)\b/i},{label:"Green",test:/\b(green|olive|sage)\b/i},{label:"Blue",test:/\b(blue|navy|teal)\b/i},{label:"Warm colours",test:/\b(red|pink|orange|yellow|burgundy|terracotta)\b/i}];
  const [saved,setSaved]=useState<string[]>([]);
  const [catalog,setCatalog]=useState<Product[]>(products);
@@ -184,7 +184,16 @@ export default function StudioFeed({products}:{products:Product[]}){
  const swipe=useRef<{x:number;y:number;at:number}|null>(null);
  const lastWheel=useRef(0);
  const deepLinkConsumed=useRef(false);
- const categoryItems=useMemo(()=>category==="all"?catalog:category==="featured"?catalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):catalog.filter(p=>normalizeCategory(p.category)===category),[category,catalog]);
+ const [linkedProduct,setLinkedProduct]=useState("");
+ useEffect(()=>{setLinkedProduct(new URLSearchParams(location.search).get("product")||"")},[]);
+ const chooseIndex=(n:number|((previous:number)=>number))=>{setLinkedProduct("");setIndex(n)};
+
+ const publishedCatalog=useMemo(()=>{
+  const ids=new Set(catalog.map(p=>p.id));
+  const published=showcaseProducts.filter(p=>!ids.has(p.id)&&showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image));
+  return [...catalog,...published];
+ },[catalog,showcaseProducts,showcases]);
+ const categoryItems=useMemo(()=>category==="all"?publishedCatalog:category==="featured"?publishedCatalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):publishedCatalog.filter(p=>normalizeCategory(p.category)===category),[category,publishedCatalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
  const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true))).sort((a,b)=>{const eligible=(p:Product)=>{const v=showcases[p.id];return v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))?v:undefined};const av=eligible(a),bv=eligible(b);return Number(!!bv)-Number(!!av)||(av&&bv?(Date.parse(bv.updatedAt||"")||0)-(Date.parse(av.updatedAt||"")||0):0)})},[showcases,typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
@@ -197,7 +206,8 @@ export default function StudioFeed({products}:{products:Product[]}){
  },[navStep,catalog,subOptions,styleOptions]);
  const categoryScroll=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
- const current=items[Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
+ const linkedIndex=linkedProduct?items.findIndex(p=>p.id===linkedProduct):-1;
+ const current=items[linkedIndex>=0?linkedIndex:Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
  const candidate=current&&showcases[current.id]?.qualityStatus!=="rejected"?showcases[current.id]:undefined;
  const showcase=candidate?.referenceImage&&current&&photoIdentity(candidate.referenceImage)!==photoIdentity(current.image)?undefined:candidate;
  const [preview,setPreview]=useState("");
@@ -237,10 +247,10 @@ export default function StudioFeed({products}:{products:Product[]}){
  const variants=flipped&&Array.isArray(rawVariants)?rawVariants.filter(v=>v&&typeof v==="object").slice(0,12):[];
  const gallery=Array.from(new Set([current?.image,...(flipped&&Array.isArray(current?.images)?current.images.slice(0,12):[]),...(flipped&&detail?.id===current?.id&&Array.isArray(detail?.images)?detail.images.slice(0,12):[]),...variants.flatMap(v=>[v.image,...(Array.isArray(v.images)?v.images.slice(0,4):[])])].filter((u):u is string=>typeof u==="string"&&/^https:\/\//.test(u)))).slice(0,30);
  const pendingAlternative=useRef<string|null>(null);
- const currentIndex=Math.min(index,Math.max(0,items.length-1));
- const setSafeIndex=useCallback((next:number)=>setIndex(Math.max(0,Math.min(items.length-1,Math.round(next)))),[items.length]);
+ const currentIndex=linkedIndex>=0?linkedIndex:Math.min(index,Math.max(0,items.length-1));
+ const setSafeIndex=useCallback((next:number)=>{setLinkedProduct("");setIndex(Math.max(0,Math.min(items.length-1,Math.round(next))))},[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
- useEffect(()=>{setIndex(0)},[category,subtype,style,priceLimit,colour]);
+ useEffect(()=>{chooseIndex(0)},[category,subtype,style,priceLimit,colour]);
  useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setIndex(found)}},[items]);
 
  const loadMore=useCallback(async()=>{
@@ -291,12 +301,12 @@ export default function StudioFeed({products}:{products:Product[]}){
   }else{
    setStyle(key);setNavOpen(false);void expandSelection(category,subtype,key);
   }
-  setIndex(0);
+  chooseIndex(0);
  };
  const backLevel=()=>{
   if(navStep==="styles"){setStyle("");setSubtype("");setNavStep("types")}
   else if(navStep==="types"){setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setNavStep("categories")}
-  setIndex(0);
+  chooseIndex(0);
  };
  const selectFromPoint=(clientY:number)=>{const el=zipper.current;if(!el)return;const b=el.getBoundingClientRect();const percent=Math.min(1,Math.max(0,(clientY-b.top)/b.height));setSafeIndex(percent*(items.length-1))};
  const onZipperDown=(e:React.PointerEvent<HTMLDivElement>)=>{e.preventDefault();e.stopPropagation();setScrubbing(true);e.currentTarget.setPointerCapture(e.pointerId);selectFromPoint(e.clientY)};
@@ -348,7 +358,7 @@ export default function StudioFeed({products}:{products:Product[]}){
  <nav ref={navRef} className="studio-glass-nav" data-open={navOpen} aria-label="Studio categories" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  <button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setNavOpen(v=>!v);setFlipped(false)}}>{subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO"}</button>
  {navOpen&&<div className="studio-glass-nav-panel">
- {navStep!=="categories"&&<div className="studio-glass-nav-level"><button type="button" onClick={backLevel} aria-label="Previous category level"><ArrowLeft size={16}/></button><span>{navStep==="types"?tabs.find(t=>t.key===category)?.label:subtype.replaceAll("-"," ")}</span><button type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");setIndex(0);setFlipped(false);setNavOpen(false)}}>All</button></div>}
+ {navStep!=="categories"&&<div className="studio-glass-nav-level"><button type="button" onClick={backLevel} aria-label="Previous category level"><ArrowLeft size={16}/></button><span>{navStep==="types"?tabs.find(t=>t.key===category)?.label:subtype.replaceAll("-"," ")}</span><button type="button" onClick={()=>{setCategory("all");setSubtype("");setStyle("");setNavStep("categories");chooseIndex(0);setFlipped(false);setNavOpen(false)}}>All</button></div>}
  <div className="studio-glass-nav-scroll" ref={categoryScroll} key={navStep+category+subtype}>{(displayBubbles.length>1?[...displayBubbles,...displayBubbles,...displayBubbles]:displayBubbles).map((option,i)=><button type="button" className="studio-glass-nav-choice" key={option.key+"-"+i} tabIndex={i>=displayBubbles.length?-1:0} onClick={()=>{setFlipped(false);onBubbleSelect(option.key)}}><span>{option.products[0]?.image?<img src={option.products[0].image} alt="" loading="lazy"/>:option.label.slice(0,1)}</span><small>{option.label}</small></button>)}</div>
  {navStep==="types"&&<button type="button" className="studio-glass-nav-all" onClick={()=>setNavOpen(false)}>View all {tabs.find(t=>t.key===category)?.label} products</button>}
  </div>}
