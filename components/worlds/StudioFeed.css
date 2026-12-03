@@ -326,3 +326,18 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-showcase-thumb{position:relative}.studio-showcase-thumb span{position:absolute;inset:0;display:grid;place-items:center;color:white;background:#0005;font-size:20px}
 .studio-showcase-full{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:12px;background:#111;color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box}
 .studio-showcase-full>.studio-showcase-hero{flex:1;min-height:0}.studio-showcase-full>button{align-self:flex-start;border:0;border-radius:10px;background:#ffffff16;color:white;padding:10px}.studio-showcase-full>strong{font-size:18px}.studio-showcase-full>small{font-size:11px;color:#aaa}.studio-showcase-full-strip{display:flex;gap:8px;overflow-x:auto;flex-shrink:0}.studio-showcase-full-strip button{width:64px;height:64px;flex-shrink:0;border:1px solid #ffffff25;border-radius:7px;overflow:hidden;padding:0;background:#222}.studio-showcase-full-strip img{width:100%;height:100%;object-fit:cover}
+
+
+/* Vertical showcases: fit the frame to the media, never crop the product. */
+.studio-glass-front .studio-glass-media:has(>.studio-showcase-hero){
+ flex:none;width:min(calc(100cqw - 2px),calc((100cqh - 78px)*0.5625));height:auto;
+ aspect-ratio:9/16;max-height:calc(100cqh - 78px);border-radius:26px;
+}
+.studio-glass-front .studio-glass-media:has(>.studio-showcase-hero) .studio-showcase-hero{width:100%;height:100%;aspect-ratio:9/16}
+.studio-glass-front .studio-showcase-hero video{width:100%;height:100%;object-fit:contain}
+.studio-glass-front .studio-showcase-caption{padding:32px 12px 12px;gap:4px}
+.studio-glass-front .studio-showcase-caption strong{font-size:clamp(17px,4.2vw,26px)}
+.studio-glass-front .studio-showcase-caption small{font-size:9px;letter-spacing:.18em}
+.studio-glass-front .studio-showcase-caption span{font-size:11px}
+.studio-stage .studio-reverse-photo:has(>.studio-showcase-hero){width:auto!important;height:30dvh!important;aspect-ratio:9/16;max-width:100%;max-height:30dvh}
+.studio-reverse-photo .studio-showcase-hero{width:100%;height:100%;aspect-ratio:9/16}
