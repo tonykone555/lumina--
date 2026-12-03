@@ -2,8 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {cookies} from "next/headers";
 import type Stripe from "stripe";
 import crypto from "node:crypto";
-import {checkoutEnabled,checkoutMode,manualProcurementEnabled,manualProcurementProduct,manualShippingFor,pricedCheckout,revalidateProduct,resolveShipping,type CheckoutProduct,type Region} from "@/lib/commerce/checkout";
-import {etsyProductPrice} from "@/lib/commerce/etsy-pricing";
+import {checkoutEnabled,manualProcurementProduct,type CheckoutProduct,type Region} from "@/lib/commerce/checkout";
 import {stripeClient} from "@/lib/commerce/stripe";
 import {convertMoney,countryCurrency} from "@/lib/commerce/currency";
 
@@ -37,11 +36,11 @@ export async function POST(req:NextRequest){
   const currency=countryCurrency(region.country);
   const prepared=[] as Array<{product:CheckoutProduct;quantity:number;customerPrice:number;shipping:{amount:number;currency:string;country:string;source?:string};variantLabel?:string;sourceCurrency:string}>;
   for(const raw of items){
-   if(String(raw.source||"")==="shopify-global-catalog"){
+   {
     const id=String(raw.id||raw.productId||""),title=String(raw.title||"").trim().slice(0,240),quantity=Math.max(1,Math.min(10,Math.floor(Number(raw.quantity)||1)));
     if(!id||!title)throw new Error("INVALID_PRODUCT");
     const origin=process.env.NEXT_PUBLIC_APP_URL||"https://ynotworld.app";
-    const lookup=new URL("/api/catalog",origin);lookup.search=new URLSearchParams({q:title,country:region.country,source:"shopify"}).toString();
+    const lookup=new URL("/api/catalog",origin);lookup.search=new URLSearchParams({q:title,country:region.country,source:String(raw.source||"").toLowerCase()==="channel3"?"channel3":id.startsWith("gid://shopify/")||String(raw.source||"").includes("shopify")?"shopify":"all"}).toString();
     const response=await fetch(lookup,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw new Error("CATALOG_TEMPORARILY_UNAVAILABLE");
     const data=await response.json(),found=(Array.isArray(data.products)?data.products:[]).find((p:any)=>String(p.id)===id);
     if(!found)throw new Error("PRODUCT_NOT_AVAILABLE_FOR_DESTINATION");
@@ -49,20 +48,13 @@ export async function POST(req:NextRequest){
     if(raw.variantId&&!variant)throw new Error("VARIANT_NOT_AVAILABLE");
     const selected=variant||found,sourceCurrency=String(selected.currency||found.currency||"EUR").toUpperCase(),retail=Number(selected.retailPrice??selected.price),cost=Number(selected.supplierPrice??found.supplierPrice);
     if(!Number.isFinite(retail)||retail<=0||!Number.isFinite(cost)||cost<=0||retail<=cost)throw new Error("PRODUCT_PRICE_NOT_VERIFIED");
-    const product=manualProcurementProduct({id,title:String(found.title),brand:found.brand,price:cost,currency:sourceCurrency,url:String(selected.url||found.url),image:selected.image||found.image,source:"shopify-global-catalog",variantId:variant?String(variant.id):undefined,category:raw.category});
+    const product=manualProcurementProduct({id,title:String(found.title),brand:found.brand,price:cost,currency:sourceCurrency,url:String(selected.url||found.url),image:selected.image||found.image,source:String(found.source||"ynot-catalogue"),variantId:variant?String(variant.id):undefined,category:raw.category});
     const customerPrice=await convertMoney(retail,sourceCurrency,currency);
 
     // YNOT handles procurement and delivery; no unverified shipping surcharge is charged.
     prepared.push({product,quantity,customerPrice,shipping:{amount:0,currency,country:region.country,source:"operator"},variantLabel:variant?String(variant.label||""):undefined,sourceCurrency});continue;
    }
-   const input=normalizeCartProduct(raw),quantity=Math.max(1,Math.min(10,Math.floor(Number(raw.quantity)||1))),operatorFlow=checkoutMode(input).mode==="merchant";
-   if(operatorFlow&&!manualProcurementEnabled())throw new Error("MERCHANT_CHECKOUT_ONLY");
-   const product=operatorFlow?manualProcurementProduct(input):await revalidateProduct(input),base=pricedCheckout(product),isEtsy=String(product.source||"").toLowerCase()==="etsy",etsy=isEtsy?etsyProductPrice(product.price):null,rawCustomerPrice=etsy?.ynotProductPrice??base.luminaPrice;
-   if(!operatorFlow&&!isEtsy&&base.state!=="buy-with-lumina")throw new Error("PRODUCT_NOT_AVAILABLE_FOR_YNOT_CHECKOUT");
-   const shippingRaw=operatorFlow?manualShippingFor(product,region):await resolveShipping(product,region),sourceCurrency=String(product.currency||raw.currency||"EUR").toUpperCase(),shippingCurrency=String(shippingRaw.currency||sourceCurrency).toUpperCase();
-   const [customerPrice,shippingAmount]=await Promise.all([convertMoney(rawCustomerPrice,sourceCurrency,currency),convertMoney(Number(shippingRaw.amount||0),shippingCurrency,currency)]);
-   const shipping={...shippingRaw,amount:shippingAmount,currency};
-   prepared.push({product,quantity,customerPrice,shipping,variantLabel:raw.variantLabel,sourceCurrency});
+
   }
   const refreshed=prepared.map((p,i)=>({index:i,price:Math.round(p.customerPrice*100)/100,currency,quantity:p.quantity}));
   const changed=refreshed.some((p,i)=>!Number.isFinite(Number(items[i].price))||Math.round(Number(items[i].price)*100)!==Math.round(p.price*100)||String(items[i].currency||"EUR").toUpperCase()!==currency);
