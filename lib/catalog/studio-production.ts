@@ -1,12 +1,17 @@
+import reviewedSkips from "@/data/merchant/ynot-studio-showcase-reviewed-skips.json";
 import roster from "@/data/merchant/ynot-studio-showcase-production.json";
 import {getGrant, matches, MAX_LEASE_MS, sha, token, type Claim} from "@/lib/catalog/studio-pilot";
 
+const skipped = new Set(Object.keys(reviewedSkips));
+
 export function scopeFor(productId:string|null) {
  const index=roster.findIndex(product=>product.id===productId);
- if(index<1)return null; // Existing Morsbach pilot remains isolated.
+ if(index<1||skipped.has(roster[index].id))return null; // The pilot and rejected entries cannot receive this route’s grants.
+ let previous=index-1;
+ while(previous>0&&skipped.has(roster[previous].id))previous--;
  const product=roster[index];
  const hash=sha(product.id);
- return {product, hash, claimPath:`studio-showcase/production/${hash}.json`, readyPath:`studio-showcase/ready/${hash}.json`, predecessorPath:`studio-showcase/ready/${sha(roster[index-1].id)}.json`};
+ return {product, hash, claimPath:`studio-showcase/production/${hash}.json`, readyPath:`studio-showcase/ready/${hash}.json`, predecessorPath:`studio-showcase/ready/${sha(roster[previous].id)}.json`};
 }
 export type Scope=NonNullable<ReturnType<typeof scopeFor>>;
 export function grantFor(raw:string|undefined,scope:Scope,now=Date.now()){
