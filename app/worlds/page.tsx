@@ -36,9 +36,11 @@ export default function Worlds(){const router=useRouter();const [headerReady,set
  .worlds>.worldGrid>.studio-feature-world{grid-column:span 2!important;height:clamp(285px,85vw,420px)!important;border-radius:28px!important}
  .worlds>.worldGrid>.world:not(.studio-feature-world)>.copy{padding:10px 9px!important;left:7px!important;right:7px!important;bottom:7px!important;border-radius:15px!important}
 }`}</style><style jsx global>{`.worlds .worlds-header-spacer{display:block!important;box-sizing:border-box;height:calc(68px + env(safe-area-inset-top,0px));width:100%;flex-shrink:0;pointer-events:none;background:transparent}.worlds .living-masonry{padding-top:0!important}.worlds .living-track{padding-top:4px!important}.worlds .worldsFloat{top:calc(8px + env(safe-area-inset-top,0px))!important}.worlds-header-controls .worlds-profile-trigger{top:calc(9px + env(safe-area-inset-top,0px))!important}.worlds .worlds-search-pill[data-open="false"]{height:46px!important}.worlds .worldsFloat .welcomeEditorial{display:none!important}.worlds{top:0!important;margin-bottom:0!important}
-html[data-ynot-document-scroll="true"]:has(.worlds),html[data-ynot-document-scroll="true"] body:has(.worlds),html:has(.worlds),body:has(.worlds){background:#808080!important}
-.worlds{background:linear-gradient(180deg,#808080 0%,#929292 45%,#808080 100%)!important;min-height:100dvh!important}
-.worlds-header-controls .worlds-profile-trigger,.worlds .worlds-search-pill{background:#242424!important;border:1px solid #ffffff20!important}
+html[data-ynot-document-scroll="true"]:has(.worlds),html[data-ynot-document-scroll="true"] body:has(.worlds),html:has(.worlds),body:has(.worlds){background:#0b0b0b!important}
+.worlds{background:linear-gradient(180deg,#0b0b0b 0%,#303030 40%,#303030 60%,#0b0b0b 100%)!important;min-height:100dvh!important}
+.worlds-header-controls .worlds-profile-trigger,.worlds .worldsFloat .worlds-search-pill{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 48%,rgba(255,255,255,.075))!important;border:1px solid rgba(255,255,255,.32)!important;box-shadow:inset 0 1px 5px rgba(255,255,255,.18),inset 0 -1px 4px rgba(255,255,255,.08)!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
+.worlds .living-edge-top{background:linear-gradient(to bottom,#0b0b0b,transparent)!important}
+.worlds .living-edge-bottom{background:linear-gradient(to top,#0b0b0b,transparent)!important}
 .worlds .worlds-search-pill[data-open="false"]{width:min(48vw,260px)!important}
 .worlds .worldsFloat{background:transparent!important;box-shadow:none!important}
 `}</style><YnotWorldOrb canBack={false} onBack={()=>router.back()} onSearch={q=>router.push(`/worlds/electric/ride/dirt-bikes?q=${encodeURIComponent(q)}`)}/>{headerReady&&createPortal(<><AuthGate openRequest={profileRequest} topLayer/><SavedNotebook/></>,document.body)}</main>}
