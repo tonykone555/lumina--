@@ -36,9 +36,15 @@ export default function Worlds(){const router=useRouter();const [headerReady,set
  .worlds>.worldGrid>.studio-feature-world{grid-column:span 2!important;height:clamp(285px,85vw,420px)!important;border-radius:28px!important}
  .worlds>.worldGrid>.world:not(.studio-feature-world)>.copy{padding:10px 9px!important;left:7px!important;right:7px!important;bottom:7px!important;border-radius:15px!important}
 }`}</style><style jsx global>{`.worlds .worlds-header-spacer{display:block!important;box-sizing:border-box;height:calc(68px + env(safe-area-inset-top,0px));width:100%;flex-shrink:0;pointer-events:none;background:transparent}.worlds .living-masonry{padding-top:0!important}.worlds .living-track{padding-top:4px!important}.worlds .worldsFloat{top:calc(8px + env(safe-area-inset-top,0px))!important}.worlds-header-controls .worlds-profile-trigger{top:calc(9px + env(safe-area-inset-top,0px))!important}.worlds .worlds-search-pill[data-open="false"]{height:46px!important}.worlds .worldsFloat .welcomeEditorial{display:none!important}.worlds{top:0!important;margin-bottom:0!important}
-html:has(.worlds),body:has(.worlds){background:#777675!important}
-.worlds{background:radial-gradient(ellipse at 48% 12%,#9b9996 0%,#81807e 46%,#666563 100%)!important;min-height:100dvh!important}
-.worlds-header-controls .worlds-profile-trigger,.worlds .worlds-search-pill{background:#242424!important;border:1px solid #ffffff20!important}
+/* One continuous viewport wallpaper, including the Safari safe-area surface. */
+html[data-ynot-document-scroll="true"]:has(.worlds),html[data-ynot-document-scroll="true"] body:has(.worlds),html:has(.worlds),body:has(.worlds){background:#101113 radial-gradient(ellipse at 50% 40%,#393b3e 0%,#292b2e 30%,#1b1c1e 58%,#101113 87%,#101113 100%) fixed center / 100% 100% no-repeat!important}
+html[data-ynot-document-scroll="true"] body .worlds,.worlds{background:transparent!important;min-height:100dvh!important}
+.worlds-header-controls .worlds-profile-trigger,.worlds .worlds-search-pill{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:none!important}
+.worlds .living-panel>img,.worlds .living-tile>img,.worlds .living-motion-art{border:1px solid rgba(255,255,255,.16)!important}
+.worlds .living-panel::after,.worlds .living-tile::after{border:0!important;background:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.045)!important}
+.worlds .living-motion-panel::after{box-shadow:none!important}
+.worlds .living-edge{display:none!important}
+
 .worlds .worlds-search-pill[data-open="false"]{width:min(48vw,260px)!important}
 .worlds .worldsFloat{background:transparent!important;box-shadow:none!important}
 `}</style>{headerReady&&createPortal(<><AuthGate openRequest={profileRequest} topLayer/><SavedNotebook/></>,document.body)}</main>}
