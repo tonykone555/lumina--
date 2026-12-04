@@ -328,5 +328,16 @@
     "category": "home",
     "overlayTitle": "Avourio Oak Sideboard",
     "overlaySubtitle": "Ribbed oak, softly lit."
+  },
+  {
+    "id": "gid://shopify/p/4uqA46vqsm0ibQ0mvVbCIm",
+    "title": "La Lumière Échelonnée",
+    "brand": "Tizonaa",
+    "price": 203.5,
+    "image": "https://cdn.shopify.com/s/files/1/0718/9826/7969/files/14_a2a298fc-5871-4f78-acd2-ffb4ebf6ee67.png",
+    "category": "Lighting",
+    "sourceUrl": "https://tizonaa.com/products/la-lumiere-echelonnee",
+    "overlayTitle": "La Lumière Échelonnée",
+    "overlaySubtitle": "Warm light through fluted glass."
   }
 ]
