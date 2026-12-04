@@ -7,8 +7,9 @@ async function test(){
  const pilot=load("lib/catalog/studio-pilot.ts",n=>n.startsWith("@/data/")?require("../data/merchant/ynot-live-premium-70-pendant-chairs-review.json"):require(n));
  const roster=require("../data/merchant/ynot-studio-showcase-production.json");
  const reviewedSkips=require("../data/merchant/ynot-studio-showcase-reviewed-skips.json");
- const logic=load("lib/catalog/studio-production.ts",n=>n.endsWith("reviewed-skips.json")?reviewedSkips:n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
- assert.equal(roster.length,30);assert.equal(new Set(roster.map(row=>row.id)).size,30);assert.equal(logic.scopeFor(roster[0].id),null);
+ const release=require("../data/merchant/ynot-studio-showcase-approved-release.json");
+ const logic=load("lib/catalog/studio-production.ts",n=>n.endsWith("approved-release.json")?release:n.endsWith("reviewed-skips.json")?reviewedSkips:n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
+ assert.equal(roster.length,31);assert.equal(new Set(roster.map(row=>row.id)).size,31);assert.equal(logic.scopeFor(roster[0].id),null);
  class NotFound extends Error{}
  const blobs=new Map();
  const stub={
@@ -28,7 +29,10 @@ async function test(){
  assert.equal(logic.scopeFor(roster[10].id).predecessorPath,readyPath(roster[8]));
  assert.equal(logic.scopeFor(roster[15].id).predecessorPath,readyPath(roster[12]));
  assert.equal(logic.scopeFor(roster[16].id).predecessorPath,readyPath(roster[15]));
- assert.equal(logic.scopeFor(roster[18].id).predecessorPath,readyPath(roster[17]));
+ const releasePositions=[18,19,20,21,22,24,25,27,29,30,31];
+ assert.deepEqual(Object.keys(release),releasePositions.map(pos=>roster[pos-1].id));
+ for(const [index,pos] of releasePositions.entries())assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[(index?releasePositions[index-1]:16)-1]));
+ for(const pos of [17,23,26,28])assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[pos-2]));
  const bootstrap=pilot.token(), other=pilot.token();
  const grantRows=[{productId:id,digest:pilot.sha(bootstrap),expiresAt:Date.now()+60000},{productId:nextId,digest:pilot.sha(other),expiresAt:Date.now()+60000}];
  process.env.YNOT_SHOWCASE_PRODUCTION_GRANTS=JSON.stringify(grantRows);

@@ -1,3 +1,4 @@
+import approvedRelease from "@/data/merchant/ynot-studio-showcase-approved-release.json";
 import reviewedSkips from "@/data/merchant/ynot-studio-showcase-reviewed-skips.json";
 import roster from "@/data/merchant/ynot-studio-showcase-production.json";
 import {getGrant, matches, MAX_LEASE_MS, sha, token, type Claim} from "@/lib/catalog/studio-pilot";
@@ -10,8 +11,11 @@ export function scopeFor(productId:string|null) {
  let previous=index-1;
  while(previous>0&&skipped.has(roster[previous].id))previous--;
  const product=roster[index];
+ const overrides:Readonly<Record<string,string>>=approvedRelease;
+ // The owner approved this exact release order for verified clips only. Other jobs retain their original predecessor.
+ const predecessorId=overrides[product.id]||roster[previous].id;
  const hash=sha(product.id);
- return {product, hash, claimPath:`studio-showcase/production/${hash}.json`, readyPath:`studio-showcase/ready/${hash}.json`, predecessorPath:`studio-showcase/ready/${sha(roster[previous].id)}.json`};
+ return {product, hash, claimPath:`studio-showcase/production/${hash}.json`, readyPath:`studio-showcase/ready/${hash}.json`, predecessorPath:`studio-showcase/ready/${sha(predecessorId)}.json`};
 }
 export type Scope=NonNullable<ReturnType<typeof scopeFor>>;
 export function grantFor(raw:string|undefined,scope:Scope,now=Date.now()){
