@@ -25,12 +25,12 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  const tiles=cat?.subcategories||world?.categories||[];
  return <section className="living-masonry" aria-label="Explore YNOT categories">
  <div className="living-gallery" hidden={!!expanded}>
- {active===0&&<div className="living-studio-intro"><span className="living-studio-eyebrow">YNOT STUDIO</span><h1>Discover beyond the ordinary.</h1><p>Objects that inspire. Ideas that improve everyday life.</p></div>}
+ {active===0&&<div className="living-studio-intro"><span className="living-studio-wordmark"><b>YNOT</b> Studio</span><div className="living-colour-marks living-studio-marks" aria-hidden="true"><i/><i/><i/><i/></div><h1>Discover beyond the ordinary.</h1><p>Objects that inspire. Ideas that improve everyday life.</p></div>}
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
- <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
+ <button type="button" className="living-panel living-studio-panel" aria-label="Enter YNOT Studio" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover/></button>
  <button type="button" className="living-panel living-motion-panel" data-current={active===1} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/motion")}}><span className="living-motion-art" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" focusable="false"><defs><linearGradient id="motion-silver" x1="30" y1="24" x2="208" y2="214" gradientUnits="userSpaceOnUse"><stop stopColor="#f4f4f3"/><stop offset=".52" stopColor="#85898e"/><stop offset="1" stopColor="#d0d2d3"/></linearGradient></defs><rect x="76" y="22" width="104" height="174" rx="26" stroke="#96999d" strokeOpacity=".22" transform="rotate(13 128 109)"/><rect x="58" y="32" width="104" height="174" rx="26" fill="#222326" stroke="url(#motion-silver)" strokeWidth="1.5"/><path d="M101 99Q98 97 98 102V138Q98 143 102 140L131 122Q135 119 131 116Z" fill="url(#motion-silver)"/></svg><small>01 / DISCOVER</small></span><span className="living-caption"><strong><b>YNOT</b> Motion</strong></span></button>
  {worlds.map((w,i)=><button type="button" key={w.id} className="living-panel" data-current={active===i+2} onClick={e=>{if(dragged.current&&e.detail!==0)return;setActive(i+2);setExpanded(w.id);setCategory(null)}}>{renderCover(w.id,w.title,i)}<span className="living-caption"><strong>{w.title}</strong></span></button>)}
- </div><div className="living-colour-marks" aria-hidden="true"><i/><i/><i/><i/></div></div>
+ </div>{active!==0&&<div className="living-colour-marks" aria-hidden="true"><i/><i/><i/><i/></div>}</div>
  {world&&<div className="living-expanded" key={world.id+"/"+(category||"")} onTouchStart={e=>{gesture.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(start&&start.x<45&&t.clientX-start.x>85&&Math.abs(t.clientY-start.y)<65)back()}}>
  <div className="living-expanded-head"><button type="button" onClick={back} aria-label="Go back"><ArrowLeft size={22}/></button><h2>{cat?.title||world.title}</h2><button type="button" className="living-browse-all" onClick={()=>router.push(`/worlds/${world.id}${category?"/"+category:""}`)}>View all <ArrowUpRight size={15}/></button></div>
  <div className="living-tiles">{tiles.map((item,i)=><button type="button" key={item.id} className="living-tile" style={{animationDelay:`${Math.min(i,10)*45}ms`}} onClick={()=>cat?router.push(`/worlds/${world.id}/${cat.id}/${item.id}`):setCategory(item.id)}><Cover world={world.id} category={cat?.id||item.id} subcategory={cat?item.id:undefined}/><span className="living-caption"><strong>{item.title}</strong></span></button>)}</div></div>}
@@ -42,7 +42,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-edge-bottom{bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 48px);background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 35%,transparent 100%)}
  .living-gallery[hidden]{display:none!important}
  .living-studio-intro{max-width:680px;margin:0 auto;padding:5px 16px 10px;text-align:center;color:#fff;animation:living-open .5s ease both}
- .living-studio-eyebrow{display:block;font-size:9px;font-weight:600;letter-spacing:.24em;color:#ffffffa8;margin-bottom:7px}
+ .living-studio-wordmark{display:block;font-size:clamp(24px,6vw,35px);font-weight:400;line-height:1.04;letter-spacing:-.035em;color:#fff}.living-studio-wordmark b{font-weight:700}
  .living-studio-intro h1{margin:0;font-size:clamp(20px,5.6vw,32px);font-weight:500;line-height:1.16;letter-spacing:-.045em}
  .living-studio-intro p{margin:6px auto 0;color:#ffffffb8;font-size:clamp(10px,2.7vw,13px);line-height:1.4;letter-spacing:.005em}
  @media(prefers-reduced-motion:reduce){.living-studio-intro{animation:none}}
@@ -124,5 +124,8 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-colour-marks i::before,.living-colour-marks i::after{content:"";position:absolute;left:8px;top:-2px;width:2px;height:23px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
  .living-colour-marks i::after{transform:rotate(-45deg)}
  .living-colour-marks i::before,.living-colour-marks i::after{box-shadow:0 0 4px currentColor,0 0 9px color-mix(in srgb,currentColor 32%,transparent)}
+ .living-studio-intro .living-studio-marks{margin:12px auto 15px;gap:22px}
+ .living-studio-panel>img{height:100%!important}
+ .living-studio-panel::after{inset:0!important}
 `}</style></section>
 }
