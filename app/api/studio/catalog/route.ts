@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import newsTitles from "@/data/merchant/studio-news-titles.json";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
 
@@ -84,7 +85,10 @@ export async function GET(req:NextRequest){
  ];
  if(search){for(const [pattern,alternatives] of synonyms){if(!pattern.test(term))continue;for(const alternative of alternatives)searchVariants.push(term.replace(pattern,alternative));break}}
 
- const schedule:readonly (readonly [string,string])[]=search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
+ const editions=newsTitles.editions as {date:string;titles:string[]}[];
+ const freshTitles=[...editions].sort((a,b)=>b.date.localeCompare(a.date)).flatMap(e=>e.titles);
+ const newsSchedule=[...new Set([...freshTitles,...newsTitles.starterTitles])].filter(t=>typeof t==="string"&&t.trim()).map(t=>["all",t] as const);
+ const schedule:readonly (readonly [string,string])[]=categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
  const url=new URL("/api/catalog",req.nextUrl.origin);
@@ -92,7 +96,7 @@ export async function GET(req:NextRequest){
  let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
  const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
- const nextCursor=data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
+ const nextCursor=categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
