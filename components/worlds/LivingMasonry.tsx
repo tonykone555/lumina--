@@ -25,6 +25,7 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  const tiles=cat?.subcategories||world?.categories||[];
  return <section className="living-masonry" aria-label="Explore YNOT categories">
  <div className="living-gallery" hidden={!!expanded}>
+ <div className="living-studio-intro"><h1>Discover beyond the ordinary.</h1><p>Objects that inspire. Ideas that improve everyday life.</p></div>
  <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
  <button type="button" className="living-panel" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover/><span className="living-caption"><strong><b>YNOT</b> Studio</strong></span></button>
  <button type="button" className="living-panel living-motion-panel" data-current={active===1} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/motion")}}><span className="living-motion-art" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" focusable="false"><defs><linearGradient id="motion-silver" x1="30" y1="24" x2="208" y2="214" gradientUnits="userSpaceOnUse"><stop stopColor="#f4f4f3"/><stop offset=".52" stopColor="#85898e"/><stop offset="1" stopColor="#d0d2d3"/></linearGradient></defs><rect x="76" y="22" width="104" height="174" rx="26" stroke="#96999d" strokeOpacity=".22" transform="rotate(13 128 109)"/><rect x="58" y="32" width="104" height="174" rx="26" fill="#222326" stroke="url(#motion-silver)" strokeWidth="1.5"/><path d="M101 99Q98 97 98 102V138Q98 143 102 140L131 122Q135 119 131 116Z" fill="url(#motion-silver)"/></svg><small>01 / DISCOVER</small></span><span className="living-caption"><strong><b>YNOT</b> Motion</strong></span></button>
@@ -40,6 +41,11 @@ export default function LivingMasonry({renderCover}:{renderCover:(id:string,titl
  .living-edge-top{top:0;height:calc(env(safe-area-inset-top,0px) + 60px);background:linear-gradient(to bottom,#080808 0%,rgba(8,8,8,.68) 35%,transparent 100%)}
  .living-edge-bottom{bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 48px);background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 35%,transparent 100%)}
  .living-gallery[hidden]{display:none!important}
+ .living-studio-intro{max-width:680px;margin:0 auto;padding:5px 16px 10px;text-align:center;color:#fff;animation:living-open .5s ease both}
+ .living-studio-intro h1{margin:0;font-size:clamp(20px,5.6vw,32px);font-weight:500;line-height:1.16;letter-spacing:-.045em}
+ .living-studio-intro p{margin:6px auto 0;color:#ffffffb8;font-size:clamp(10px,2.7vw,13px);line-height:1.4;letter-spacing:.005em}
+ @media(prefers-reduced-motion:reduce){.living-studio-intro{animation:none}}
+
  .living-track{display:flex;align-items:center;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:10px 8vw 12px;scroll-padding-inline:8vw}
  .living-track::-webkit-scrollbar{display:none}
  .living-panel,.living-tile{position:relative;isolation:isolate;overflow:hidden;padding:0;display:block;border:1px solid #ffffff45;border-radius:32px;background:#28292c;color:white;text-align:left;cursor:pointer;box-shadow:none;transform:translateZ(0)}
