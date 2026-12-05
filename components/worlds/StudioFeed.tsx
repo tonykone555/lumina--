@@ -305,7 +305,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   finally{loadingRef.current=false;setLoadingMore(false)}
  },[]);
  useEffect(()=>{void loadMore()},[loadMore]);
- useEffect(()=>{if(!searchQuery&&!motionOpen&&sliderMode==="Browse"&&!colour&&!style&&hasMore&&!loadingMore&&!loadError&&items.length-currentIndex<8)void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,colour,style,sliderMode,nextPage,motionOpen,searchQuery]);
+ useEffect(()=>{if(searchQuery||motionOpen||!hasMore||loadingMore||loadError||category!=="all"&&category!=="featured")return;const timer=window.setTimeout(()=>void loadMore(),items.length-currentIndex<12?250:2500);return()=>clearTimeout(timer)},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,nextPage,motionOpen,searchQuery]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
  useEffect(()=>{if(motionOpen||!current||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{const p=items[currentIndex+1];if(p){const v=showcases[p.id];if(v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))){video=document.createElement("video");video.preload="auto";video.muted=true;video.src=v.videoUrl;video.load()}else{image=new Image();image.decoding="async";image.src=p.image}}},500);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[items,currentIndex,current?.id,sliderMode,colour,style,motionOpen,showcases]);
  const save=()=>{
