@@ -5,6 +5,7 @@ import Link from "next/link";
 import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2} from "lucide-react";
 import "./StudioFeed.css";
+import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import StudioTools from "./StudioTools";
 import StudioMotion from "./StudioMotion";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
@@ -139,7 +140,7 @@ const productText=(p:Product)=>String(p.title||"").slice(0,400)+" "+(typeof p.de
 
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
 const storageKey="ynot-saved-items";
-const valid=(p:Product)=>Boolean(p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&Number.isFinite(p.price)&&p.price>0&&typeof p.category==="string");
+const valid=(p:Product)=>Boolean(p&&!excludedStudioProduct(p)&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&Number.isFinite(p.price)&&p.price>0&&typeof p.category==="string");
 export default function StudioFeed({products,showcaseProducts}:{products:Product[];showcaseProducts:Product[]}){
  const [showcases,setShowcases]=useState<Record<string,Showcase>>({});
  const [videoZoom,setVideoZoom]=useState(false);
@@ -171,12 +172,14 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const applyColour=()=>{if(colourTimer.current)clearTimeout(colourTimer.current);const chosen=colours[draftColour];if(!chosen)return;const matches=typedItems.filter(p=>p.price<=priceLimit&&(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&chosen.test.test(productText(p)));if(!matches.length){setColourNotice("No loaded products in "+chosen.label+". Choose another colour.");return}setColourNotice("");setNavOpen(false);chooseIndex(0);setFlipped(false);setZoom(null);setPreview("");setDetail(null);setDetailLoading(false);setColour(draftColour)};
  const colours=[{label:"All colours",test:/.*/},{label:"White / cream",test:/\b(white|cream|ivory|off-white)\b/i},{label:"Beige / taupe",test:/\b(beige|taupe|sand|oatmeal)\b/i},{label:"Brown",test:/\b(brown|tan|cognac|walnut)\b/i},{label:"Grey",test:/\b(gr[ae]y|charcoal|graphite)\b/i},{label:"Black",test:/\b(black|ebony)\b/i},{label:"Green",test:/\b(green|olive|sage)\b/i},{label:"Blue",test:/\b(blue|navy|teal)\b/i},{label:"Warm colours",test:/\b(red|pink|orange|yellow|burgundy|terracotta)\b/i}];
  const [saved,setSaved]=useState<string[]>([]);
- const [catalog,setCatalog]=useState<Product[]>(products);
+ const [catalog,setCatalog]=useState<Product[]>(()=>products.filter(valid));
  const [nextPage,setNextPage]=useState(0);
  const [loadingMore,setLoadingMore]=useState(false);
  const [loadError,setLoadError]=useState(false);
  const loadingRef=useRef(false);
  const nextRef=useRef(0);
+ const cursorRef=useRef("");
+ const moreRef=useRef(true);
  const [hasMore,setHasMore]=useState(true);
  const [toast,setToast]=useState("");
  const [scrubbing,setScrubbing]=useState(false);
@@ -190,13 +193,13 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
 
  const publishedCatalog=useMemo(()=>{
   const ids=new Set(catalog.map(p=>p.id));
-  const published=showcaseProducts.filter(p=>!ids.has(p.id)&&showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image));
+  const published=showcaseProducts.filter(p=>valid(p)&&!ids.has(p.id)&&showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image));
   return [...catalog,...published];
  },[catalog,showcaseProducts,showcases]);
  const categoryItems=useMemo(()=>category==="all"?publishedCatalog:category==="featured"?publishedCatalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):publishedCatalog.filter(p=>normalizeCategory(p.category)===category),[category,publishedCatalog]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
- const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true))).sort((a,b)=>{const eligible=(p:Product)=>{const v=showcases[p.id];return v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))?v:undefined};const av=eligible(a),bv=eligible(b);return Number(!!bv)-Number(!!av)||(av&&bv?(Date.parse(bv.updatedAt||"")||0)-(Date.parse(av.updatedAt||"")||0):0)})},[showcases,typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
+ const items=useMemo(()=>{const seen=new Set<string>();return [...typedItems,...filterProducts.filter(p=>(category==="all"||category==="featured"||normalizeCategory(p.category)===category)&&(!subtype||matchesSubtype(p,subtype)))].filter(p=>valid(p)&&!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&p.price<=priceLimit&&(!colour||(colours[colour]?.test.test(productText(p))??true))).sort((a,b)=>{const eligible=(p:Product)=>{const v=showcases[p.id];return v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))?v:undefined};const av=eligible(a),bv=eligible(b);return Number(!!bv)-Number(!!av)||(av&&bv?(Date.parse(bv.updatedAt||"")||0)-(Date.parse(av.updatedAt||"")||0):0)})},[showcases,typedItems,filterProducts,category,subtype,style,priceLimit,colour]);
  const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(p.title))})).filter(x=>x.products.length>0),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))})).filter(x=>x.key===""||x.products.length>0)],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
@@ -254,21 +257,21 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setIndex(found)}},[items]);
 
  const loadMore=useCallback(async()=>{
-  if(loadingRef.current||nextRef.current>=14)return;
+  if(loadingRef.current||!moreRef.current)return;
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
   const page=nextRef.current;
   try{
-   const response=await fetch("/api/studio/catalog?page="+page,{cache:"force-cache",signal:AbortSignal.timeout(35000)});
+   const response=await fetch("/api/studio/catalog?"+new URLSearchParams({page:String(page),cursor:cursorRef.current}),{cache:"no-store",signal:AbortSignal.timeout(35000)});
    if(!response.ok)throw new Error("CATALOG_UNAVAILABLE");
-   const data=await response.json() as {products?:Product[];hasMore?:boolean};
+   const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
-   setCatalog(previous=>{const keys=new Set(previous.map(p=>p.id));const titles=new Set(previous.map(p=>(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"")));const fresh=incoming.filter(p=>{const key=(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"");if(keys.has(p.id)||titles.has(key))return false;keys.add(p.id);titles.add(key);return true});return [...previous,...fresh].slice(0,1000)});
-   nextRef.current=page+1;setNextPage(nextRef.current);setHasMore(Boolean(data.hasMore)&&nextRef.current<14&&page<13);
+   setCatalog(previous=>{const keys=new Set(previous.map(p=>p.id));const titles=new Set(previous.map(p=>(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"")));const fresh=incoming.filter(p=>{const key=(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"");if(keys.has(p.id)||titles.has(key))return false;keys.add(p.id);titles.add(key);return true});return [...previous,...fresh]});
+   nextRef.current=data.nextPage??page+1;cursorRef.current=data.nextCursor||"";moreRef.current=Boolean(data.hasMore);setNextPage(n=>n+1);setHasMore(moreRef.current);
   }catch{setLoadError(true)}
   finally{loadingRef.current=false;setLoadingMore(false)}
  },[]);
  useEffect(()=>{void loadMore()},[loadMore]);
- useEffect(()=>{if(!motionOpen&&sliderMode==="Browse"&&!colour&&!style&&hasMore&&!loadingMore&&!loadError&&nextPage<4&&items.length-currentIndex<8)void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,colour,style,sliderMode,nextPage,motionOpen]);
+ useEffect(()=>{if(!motionOpen&&sliderMode==="Browse"&&!colour&&!style&&hasMore&&!loadingMore&&!loadError&&items.length-currentIndex<8)void loadMore()},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,colour,style,sliderMode,nextPage,motionOpen]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
  useEffect(()=>{if(motionOpen||!current||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{const p=items[currentIndex+1];if(p){const v=showcases[p.id];if(v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))){video=document.createElement("video");video.preload="auto";video.muted=true;video.src=v.videoUrl;video.load()}else{image=new Image();image.decoding="async";image.src=p.image}}},500);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[items,currentIndex,current?.id,sliderMode,colour,style,motionOpen,showcases]);
  const save=()=>{
@@ -284,12 +287,31 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  };
  const share=async()=>{if(!current)return;const url=window.location.origin+"/worlds/studio?product="+encodeURIComponent(current.id);try{if(navigator.share)await navigator.share({title:current.title,url});else{await navigator.clipboard.writeText(url);setToast("Link copied")}}catch{}};
  useEffect(()=>{if(deepLinkConsumed.current)return;const params=new URLSearchParams(window.location.search);const selected=params.get("product");if(!selected){deepLinkConsumed.current=true;return}const idx=items.findIndex(p=>p.id===selected);if(idx>=0){setIndex(idx);deepLinkConsumed.current=true}},[items]);
+ const selectionRef=useRef<AbortController|null>(null);
  const expandSelection=async(cat:Category,sub:string,variation:string)=>{
+ selectionRef.current?.abort();
  if(cat==="all"||cat==="featured")return;
- const label=primary(cat).find(x=>x.key===sub)?.label||cat;
+ const controller=new AbortController();selectionRef.current=controller;
+ const label=primary(cat).find(x=>x.key===sub)?.label||"";
  const extra=styles.find(x=>x.key===variation)?.label||"";
- try{const params=new URLSearchParams({category:cat,term:[extra,label].filter(Boolean).join(" ")});const res=await fetch("/api/studio/catalog?"+params);if(!res.ok)return;const data=await res.json() as {products?:Product[]};setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...(Array.isArray(data.products)?data.products:[]).filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))].slice(0,1000)})}catch{}
+ const term=[extra,label].filter(Boolean).join(" ");
+ let page=0,cursor="";
+ setFilterLoading(true);setFilterError("");
+ try{
+  while(!controller.signal.aborted){
+   const params=new URLSearchParams({category:cat,term,page:String(page),cursor});
+   const res=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:"no-store"});if(!res.ok)throw Error("Catalogue unavailable");
+   const data=await res.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
+   if(controller.signal.aborted)return;
+   setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...(Array.isArray(data.products)?data.products:[]).filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))]});
+   if(!data.hasMore)break;
+   const next=data.nextPage??page+1,nextCursor=data.nextCursor||"";if(next===page&&nextCursor===cursor)break;page=next;cursor=nextCursor;
+   await new Promise(resolve=>setTimeout(resolve,300));
+  }
+ }catch{if(!controller.signal.aborted)setFilterError("Catalogue loading interrupted. Re-select the category to retry.")}
+ finally{if(!controller.signal.aborted)setFilterLoading(false)}
  };
+ useEffect(()=>()=>selectionRef.current?.abort(),[]);
  useEffect(()=>{const selected=new URLSearchParams(window.location.search).get("product");if(selected){setCategory("all");setSubtype("");setNavStep("categories")}else void expandSelection("home","sofas","")},[]);
  const onBubbleSelect=(key:string)=>{
   if(navStep==="categories"){
@@ -334,7 +356,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
    const data=await response.json();
    if(controller.signal.aborted)return;
    const fresh=(Array.isArray(data.products)?data.products:[]).filter(valid);
-   const limited=fresh.slice(0,60);filterCache.current.set(cacheKey,limited);if(filterCache.current.size>12){const oldest=filterCache.current.keys().next().value;if(oldest!==undefined)filterCache.current.delete(oldest)}setFilterProducts(limited);
+   const limited=fresh;filterCache.current.set(cacheKey,limited);if(filterCache.current.size>12){const oldest=filterCache.current.keys().next().value;if(oldest!==undefined)filterCache.current.delete(oldest)}setFilterProducts(limited);
   }catch{if(!controller.signal.aborted)setFilterError("Could not load additional matches. Change the filter to retry.")}
   finally{if(!controller.signal.aborted)setFilterLoading(false)}},450);
   return()=>{clearTimeout(timer);controller.abort()}
@@ -369,7 +391,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
  <div className="studio-glass-media">{showcase?<ShowcaseVideo key={showcase.videoUrl} media={showcase} product={current} active={!flipped&&!navOpen}/>:<img src={current.image} alt={current.title} decoding="async" draggable={false} onLoad={e=>{e.currentTarget.style.visibility="visible"}} onError={e=>{e.currentTarget.style.visibility="hidden"}}/>}</div>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
- {sliderMode!=="Colour"&&<StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>}
+ {sliderMode!=="Colour"&&<StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{if(excludedStudioProduct(p))return;pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>}
  </div>
  {flipped&&<div className="studio-glass-face studio-glass-reverse" aria-hidden={!flipped}>
  <button type="button" className="studio-glass-return" tabIndex={flipped?0:-1} onClick={()=>setFlipped(false)} aria-label="Return to product image"><ArrowLeft size={21}/></button>
