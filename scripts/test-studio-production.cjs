@@ -9,7 +9,7 @@ async function test(){
  const reviewedSkips=require("../data/merchant/ynot-studio-showcase-reviewed-skips.json");
  const release=require("../data/merchant/ynot-studio-showcase-approved-release.json");
  const logic=load("lib/catalog/studio-production.ts",n=>n.endsWith("approved-release.json")?release:n.endsWith("reviewed-skips.json")?reviewedSkips:n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
- assert.equal(roster.length,42);assert.equal(new Set(roster.map(row=>row.id)).size,42);assert.equal(logic.scopeFor(roster[0].id),null);
+ assert.equal(roster.length,45);assert.equal(new Set(roster.map(row=>row.id)).size,45);assert.equal(logic.scopeFor(roster[0].id),null);
  class NotFound extends Error{}
  const blobs=new Map();
  const stub={
@@ -29,7 +29,7 @@ async function test(){
  assert.equal(logic.scopeFor(roster[10].id).predecessorPath,readyPath(roster[8]));
  assert.equal(logic.scopeFor(roster[15].id).predecessorPath,readyPath(roster[12]));
  assert.equal(logic.scopeFor(roster[16].id).predecessorPath,readyPath(roster[15]));
- const releasePositions=[18,19,20,21,22,24,25,27,29,30,31,32,33,34,35,36,37,38,39,40,41,42];
+ const releasePositions=[18,19,20,21,22,24,25,27,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45];
  assert.deepEqual(Object.keys(release),releasePositions.map(pos=>roster[pos-1].id));
  for(const [index,pos] of releasePositions.entries())assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[(index?releasePositions[index-1]:16)-1]));
  for(const pos of [17,23,26,28])assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[pos-2]));
