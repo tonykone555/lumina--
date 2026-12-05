@@ -74,7 +74,8 @@ export async function POST(req:NextRequest){
   if(!clip||clip.pathname!==claim.uploadPath||clip.contentType!=="video/mp4"||clip.size<1||clip.size>MAX_BYTES)return reply({error:"SHOWCASE_MP4_NOT_AVAILABLE"},422);
   if(claim.expiresAt<=Date.now())return unauthorized();
   const {id,image,overlayTitle,overlaySubtitle}=scope.product;
-  const showcase={productId:id,videoUrl:clip.url,title:overlayTitle,subtitle:overlaySubtitle,referenceImage:image,duration:5,source:"google-flow",qualityStatus:"verified",updatedAt:new Date().toISOString()};
+  const duration="publishedDuration" in scope.product ? scope.product.publishedDuration : 5;
+  const showcase={productId:id,videoUrl:clip.url,title:overlayTitle,subtitle:overlaySubtitle,referenceImage:image,duration,source:"google-flow",qualityStatus:"verified",updatedAt:new Date().toISOString()};
   try{await create(scope.readyPath,showcase)}catch(err){
    if(await metadata(scope.readyPath))return reply({error:"SHOWCASE_ALREADY_COMPLETED"},409);
    throw err;

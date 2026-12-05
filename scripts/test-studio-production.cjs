@@ -9,7 +9,7 @@ async function test(){
  const reviewedSkips=require("../data/merchant/ynot-studio-showcase-reviewed-skips.json");
  const release=require("../data/merchant/ynot-studio-showcase-approved-release.json");
  const logic=load("lib/catalog/studio-production.ts",n=>n.endsWith("approved-release.json")?release:n.endsWith("reviewed-skips.json")?reviewedSkips:n.startsWith("@/data/")?roster:n==="@/lib/catalog/studio-pilot"?pilot:require(n));
- assert.equal(roster.length,31);assert.equal(new Set(roster.map(row=>row.id)).size,31);assert.equal(logic.scopeFor(roster[0].id),null);
+ assert.equal(roster.length,42);assert.equal(new Set(roster.map(row=>row.id)).size,42);assert.equal(logic.scopeFor(roster[0].id),null);
  class NotFound extends Error{}
  const blobs=new Map();
  const stub={
@@ -29,7 +29,7 @@ async function test(){
  assert.equal(logic.scopeFor(roster[10].id).predecessorPath,readyPath(roster[8]));
  assert.equal(logic.scopeFor(roster[15].id).predecessorPath,readyPath(roster[12]));
  assert.equal(logic.scopeFor(roster[16].id).predecessorPath,readyPath(roster[15]));
- const releasePositions=[18,19,20,21,22,24,25,27,29,30,31];
+ const releasePositions=[18,19,20,21,22,24,25,27,29,30,31,32,33,34,35,36,37,38,39,40,41,42];
  assert.deepEqual(Object.keys(release),releasePositions.map(pos=>roster[pos-1].id));
  for(const [index,pos] of releasePositions.entries())assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[(index?releasePositions[index-1]:16)-1]));
  for(const pos of [17,23,26,28])assert.equal(logic.scopeFor(roster[pos-1].id).predecessorPath,readyPath(roster[pos-2]));
@@ -68,6 +68,15 @@ async function test(){
  const claim=logic.newClaim(scope,Date.now()-1,k);
  assert.equal((await route.POST(req(other,{action:"claim"},nextId))).status,201);
  assert.ok(claim.expiresAt<Date.now());
+ const outdoor=roster[31];const os=logic.scopeFor(outdoor.id);assert.equal(outdoor.publishedDuration,4.125);
+ const scoped=pilot.token();process.env.YNOT_SHOWCASE_PRODUCTION_GRANTS=JSON.stringify([{productId:outdoor.id,digest:pilot.sha(scoped),expiresAt:Date.now()+60000}]);
+ blobs.set(os.predecessorPath,{contentType:"application/json"});
+ const oClaim=await route.POST(req(scoped,{action:"claim"},outdoor.id));assert.equal(oClaim.status,201);
+ const oJob=await oClaim.json(); assert.equal(oJob.job.duration,5);
+ blobs.set(oJob.job.uploadPath,{contentType:"video/mp4"});
+ const oPub=await route.POST(req(oJob.claimToken,{action:"publish",productId:outdoor.id,accuracyVerified:true},outdoor.id));
+ assert.equal(oPub.status,201);assert.equal((await oPub.json()).showcase.duration,4.125);
+ assert.equal((await route.GET(req(oJob.claimToken,undefined,outdoor.id))).status,401);
  console.log("PASS: atomic claim/publish, product and upload isolation, no retry generation, expiration and revocation.");
 }
 test().catch(error=>{console.error(error);process.exitCode=1;});
