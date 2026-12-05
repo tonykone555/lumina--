@@ -1,0 +1,8 @@
+export const discoveryTags=[
+ {label:"Lifestyle",tags:[["comfort","More comfort","ergonomic comfort accessories"],["sleep","Better sleep","sleep comfort accessories"],["essentials","Everyday essentials","useful everyday accessories"],["space","Small spaces","space saving furniture"],["work","Work smarter","ergonomic desk accessories"]]},
+ {label:"Discover",tags:[["inventions","Unexpected inventions","innovative practical gadgets"],["trending","New discoveries","innovative consumer products"],["hidden","Hidden gems","unique functional designer objects"],["smart","Smart gadgets","smart home gadgets"],["future","Future technology","innovative consumer electronics"]]},
+ {label:"Aesthetic",tags:[["minimal","Minimalist","minimalist design"],["futuristic","Futuristic","futuristic design"],["luxury","Luxury","luxury designer"],["organic","Organic","organic natural design"],["scandi","Scandinavian","Scandinavian design"],["spaceage","Space age","space age design"]]},
+ {label:"Purpose",tags:[["time","Save time","time saving household tools"],["organise","Stay organised","storage organization"],["travel","Travel better","travel convenience accessories"],["outdoor","Outdoor living","outdoor living furniture accessories"],["wellness","Wellness & comfort","everyday wellness relaxation accessories"]]}
+] as const;
+export function selectedTagTerms(ids:string[]){return discoveryTags.flatMap(g=>g.tags.filter(t=>ids.includes(t[0])).map(t=>t[2]))}
+export function tagSearchTerms(ids:string[]){const terms=selectedTagTerms(ids);return [...new Set([...(terms.length>1?[terms.join(" ")]:[]),...terms])].map(t=>t.slice(0,100))}
