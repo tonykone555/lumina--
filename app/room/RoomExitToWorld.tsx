@@ -9,8 +9,9 @@ export default function RoomExitToWorld(){
    if(!exit)return;
    event.preventDefault();
    event.stopPropagation();
-   try{sessionStorage.setItem("ynot-room-world-handoff","1")}catch{}
-   window.location.assign("/?q=furniture&from=room");
+   event.stopImmediatePropagation();
+   try{sessionStorage.removeItem("ynot-room-world-handoff")}catch{}
+   window.location.replace("/worlds");
   };
   document.addEventListener("click",onClick,true);
   return()=>document.removeEventListener("click",onClick,true);
