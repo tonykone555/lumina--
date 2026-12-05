@@ -8,6 +8,7 @@ import "./StudioFeed.css";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import StudioTools from "./StudioTools";
 import StudioMotion from "./StudioMotion";
+import {discoveryTags,selectedTagTerms} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
@@ -156,13 +157,14 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const [searchBusy,setSearchBusy]=useState(false);
  const [searchError,setSearchError]=useState("");
  const [searchMore,setSearchMore]=useState(false);
- const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController}|null>(null);
+ const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController;tags?:string}|null>(null);
  const searchInput=useRef<HTMLInputElement>(null);
  const loadSearch=useCallback(async()=>{
   const job=searchJob.current;if(!job||job.busy||!job.more)return;
   job.busy=true;setSearchBusy(true);setSearchError("");
   try{
    const params=new URLSearchParams({search:"1",term:job.query,category:job.scope,page:String(job.page),cursor:job.cursor});
+   if(job.tags)params.set("tags",job.tags);
    const response=await fetch("/api/studio/catalog?"+params,{signal:job.controller.signal,cache:"no-store"});
    if(!response.ok)throw Error("Search unavailable");
    const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
@@ -423,6 +425,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   return()=>{clearTimeout(timer);controller.abort()}
  },[category,subtype,style,colour]);
  const submitSearch=(e:React.FormEvent)=>{e.preventDefault();const query=searchDraft.trim();if(!query)return;searchJob.current?.controller.abort();searchJob.current={query,scope:searchScope,page:0,cursor:"",more:true,busy:false,controller:new AbortController()};setSearchQuery(query);setSearchResults([]);setSearchMore(true);setSearchOpen(false);setNavOpen(false);setFlipped(false);setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setSliderMode("Browse");chooseIndex(0);void loadSearch()};
+ useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("view")==="grid")setGridView(true);const ids=(params.get("tags")||"").split(",").slice(0,6);if(!selectedTagTerms(ids).length)return;const labels=discoveryTags.flatMap(g=>g.tags.filter(t=>ids.includes(t[0])).map(t=>t[1]));const query=labels.join(" + ");searchJob.current?.controller.abort();searchJob.current={query,scope:"all",page:0,cursor:"",more:true,busy:false,controller:new AbortController(),tags:ids.join(",")};setCategory("all");setSubtype("");setNavStep("categories");setSearchQuery(query);setSearchResults([]);setSearchMore(true);chooseIndex(0);void loadSearch()},[loadSearch]);
  useEffect(()=>{if(!searchQuery||!searchMore||searchBusy||searchError||motionOpen)return;const timer=window.setTimeout(()=>void loadSearch(),items.length-currentIndex<12?180:1800);return()=>clearTimeout(timer)},[searchQuery,searchMore,searchBusy,searchError,items.length,currentIndex,loadSearch,motionOpen]);
  const searchHeader=<button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setSearchOpen(false);setNavOpen(v=>!v);setFlipped(false)}}>{searchQuery||(subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO")}</button>;
  const searchControls=<div className="studio-side-search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><button type="button" className="studio-side-search-trigger" aria-label="Search products" aria-expanded={searchOpen} onClick={()=>{setNavOpen(false);setSearchScope(category==="featured"||category==="news"?"all":category);setSearchOpen(v=>!v)}}>{searchOpen?<X size={20}/>:<Search size={20}/>}</button>{searchQuery&&!searchOpen&&<button type="button" className="studio-side-clear" aria-label="Clear search" onClick={()=>{clearSearch();chooseIndex(0)}}><X size={13}/></button>}{searchOpen&&<form className="studio-search-form" onSubmit={submitSearch}><div><Search size={17}/><input ref={searchInput} value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="Discover anything..." aria-label="Search Shopify products"/><button type="submit">Find</button></div><div className="studio-search-scopes"><button type="button" aria-pressed={searchScope==="all"} onClick={()=>setSearchScope("all")}>All products</button>{category!=="all"&&category!=="featured"&&category!=="news"&&<button type="button" aria-pressed={searchScope===category} onClick={()=>setSearchScope(category)}>{tabs.find(t=>t.key===category)?.label}</button>}</div></form>}</div>;
