@@ -461,5 +461,39 @@
     "category": "home",
     "overlayTitle": "Cassiopeia Illuminated Arch Mirror",
     "overlaySubtitle": "A soft line of light."
+  },
+  {
+    "id": "gid://shopify/p/5I0RwW5Tyyh07sKpmELh9C",
+    "title": "Mirador 111DA 3x6m E-motion+ Pergola",
+    "brand": "MIRADOR EU",
+    "price": 5461.65,
+    "image": "https://cdn.shopify.com/s/files/1/0701/9203/8051/files/111DAemotion-charcoal-MAIN-1-3x6m_9c77c3d0-2e2d-4ffd-9d47-1f9e2cdec3a0.png",
+    "sourceUrl": "https://www.miradoroutdoor.eu",
+    "category": "furniture",
+    "overlayTitle": "Mirador 3 × 6 m E-motion+ Pergola",
+    "overlaySubtitle": "An outdoor room at dusk.",
+    "publishedDuration": 4.041667
+  },
+  {
+    "id": "gid://shopify/p/2zaGXZfhL1ANWhH7TLwOGv",
+    "title": "TOV Furniture Mora Cream Outdoor Sofa",
+    "brand": "Grayson Living",
+    "price": 1356.91,
+    "image": "https://cdn.shopify.com/s/files/1/1837/7823/files/TOV-O54723.media.01.jpg",
+    "sourceUrl": "https://www.graysonliving.com",
+    "category": "furniture",
+    "overlayTitle": "Mora Cream Outdoor Sofa",
+    "overlaySubtitle": "Textured wicker and pale upholstery."
+  },
+  {
+    "id": "gid://shopify/p/3WSfRRX4SOF3YoW95g8QNv",
+    "title": "HOUE Nami Garden Lounge Chair",
+    "brand": "Holloways of Ludlow",
+    "price": 329.38,
+    "image": "https://cdn.shopify.com/s/files/1/0705/0664/3680/files/0a66ff26-d27d-4e2d-b795-32626092a21c.jpg",
+    "sourceUrl": "https://www.hollowaysofludlow.com",
+    "category": "furniture",
+    "overlayTitle": "HOUE Nami Lounge Chair",
+    "overlaySubtitle": "An open line outdoors."
   }
 ]
