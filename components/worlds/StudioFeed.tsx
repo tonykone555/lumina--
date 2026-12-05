@@ -149,6 +149,11 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{try{const old=JSON.parse(localStorage.getItem("ynot-studio-bag")||"[]"),cart=JSON.parse(localStorage.getItem("ynot-cart")||"[]");if(!Array.isArray(old)||!old.length||!Array.isArray(cart))return;const next=[...cart];for(const p of old){if(!p?.id||!p.title||!p.sourceUrl)continue;const key=p.id+":default";if(!next.some(x=>x.key===key))next.push({key,productId:p.id,title:p.title,brand:p.brand,image:p.image,quantity:Math.max(1,Math.min(10,Number(p.quantity)||1)),price:p.price,currency:"EUR",source:"shopify-global-catalog",url:p.sourceUrl,category:p.category})}localStorage.setItem("ynot-cart",JSON.stringify(next));localStorage.removeItem("ynot-studio-bag");window.dispatchEvent(new CustomEvent("ynot:bag-changed",{detail:next}))}catch{}},[]);
  const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
+ const categoryPositions=useRef(new Map<Category,string>());
+ const restorePosition=useRef<{category:Category;id:string}|null>(null);
+ const [slideDirection,setSlideDirection]=useState<"left"|"right"|null>(null);
+ const [slideSerial,setSlideSerial]=useState(0);
+ const neighbourCache=useRef(new Set<Category>());
  const [flipped,setFlipped]=useState(false);
  useEffect(()=>setFlipped(false),[index,category]);
  const [navOpen,setNavOpen]=useState(false);
@@ -253,7 +258,8 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const currentIndex=linkedIndex>=0?linkedIndex:Math.min(index,Math.max(0,items.length-1));
  const setSafeIndex=useCallback((next:number)=>{setLinkedProduct("");setIndex(Math.max(0,Math.min(items.length-1,Math.round(next))))},[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
- useEffect(()=>{chooseIndex(0)},[category,subtype,style,priceLimit,colour]);
+ useEffect(()=>{if(restorePosition.current?.category!==category)chooseIndex(0)},[category,subtype,style,priceLimit,colour]);
+ useEffect(()=>{const target=restorePosition.current;if(!target||target.category!==category)return;const found=items.findIndex(p=>p.id===target.id);if(found>=0){chooseIndex(found);restorePosition.current=null}},[category,items]);
  useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setIndex(found)}},[items]);
 
  const loadMore=useCallback(async()=>{
@@ -316,7 +322,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const onBubbleSelect=(key:string)=>{
   if(navStep==="categories"){
    const next=key as Category;
-   setCategory(next);setSubtype("");setStyle("");
+   restorePosition.current=null;setSlideDirection(null);setCategory(next);setSubtype("");setStyle("");
    setNavStep(next==="all"||next==="featured"?"categories":"types");if(next==="all"||next==="featured")setNavOpen(false);void expandSelection(next,"","");
   }else if(navStep==="types"){
    setSubtype(key);setStyle("");setNavStep("styles");void expandSelection(category,key,"");
@@ -334,8 +340,24 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const onZipperDown=(e:React.PointerEvent<HTMLDivElement>)=>{e.preventDefault();e.stopPropagation();setScrubbing(true);e.currentTarget.setPointerCapture(e.pointerId);selectFromPoint(e.clientY)};
  const onZipperMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(scrubbing)selectFromPoint(e.clientY)};
  const onZipperUp=(e:React.PointerEvent<HTMLDivElement>)=>{setScrubbing(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)};
- const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input,.studio-glass-nav"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
- const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
+ const categoryOrder=tabs.filter(t=>t.key!=="featured").map(t=>t.key);
+ const adjacent=(cat:Category,step:number)=>categoryOrder[(Math.max(0,categoryOrder.indexOf(cat))+step+categoryOrder.length)%categoryOrder.length];
+ useEffect(()=>{
+  const controller=new AbortController();
+  const timer=window.setTimeout(()=>{for(const cat of [adjacent(category,-1),adjacent(category,1)]){
+   if(cat==="all"||neighbourCache.current.has(cat))continue;
+   void fetch("/api/studio/catalog?"+new URLSearchParams({category:cat,light:"1"}),{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error("Preload failed");const d=await r.json();if(controller.signal.aborted)return;const incoming:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid);setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});for(const p of incoming.slice(0,3)){const im=new Image();im.src=p.image;const media=showcases[p.id];if(media?.qualityStatus==="verified"){const v=document.createElement("video");v.preload="metadata";v.src=media.videoUrl;v.load()}}neighbourCache.current.add(cat)}).catch(()=>{});
+  }},250);
+  return()=>{clearTimeout(timer);controller.abort()};
+ },[category,showcases]);
+ const slideCategory=(step:number)=>{
+  if(current)categoryPositions.current.set(category,current.id);
+  const next=adjacent(category,step);const remembered=categoryPositions.current.get(next);
+  restorePosition.current=remembered?{category:next,id:remembered}:null;
+  setSlideDirection(step>0?"left":"right");setSlideSerial(n=>n+1);setCategory(next);setSubtype("");setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setSliderMode("Browse");setNavStep("categories");setNavOpen(false);setFlipped(false);chooseIndex(0);void expandSelection(next,"","");
+ };
+ const onStageDown=(e:React.PointerEvent<HTMLElement>)=>{if(flipped||(e.target as HTMLElement).closest("button,a,input,.studio-glass-nav,.studio-smart-slider,.studio-tools-panel"))return;swipe.current={x:e.clientX,y:e.clientY,at:Date.now()}};
+ const onStageUp=(e:React.PointerEvent<HTMLElement>)=>{const start=swipe.current;swipe.current=null;if(!start)return;const dy=e.clientY-start.y;const dx=e.clientX-start.x;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){slideCategory(dx<0?1:-1)}else if(Math.abs(dy)>52&&Math.abs(dy)>Math.abs(dx)){setNavOpen(false);setFlipped(false);setSafeIndex(currentIndex+(dy<0?1:-1))}else if(Math.hypot(dx,dy)<12&&(e.target as HTMLElement).closest(".studio-glass-card"))setFlipped(v=>!v)};
  const onWheel=(e:React.WheelEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest(".studio-project-panel,.studio-zip,.studio-bubble-browser"))return;if(Math.abs(e.deltaY)<12)return;const now=Date.now();if(now-lastWheel.current<360)return;lastWheel.current=now;setNavOpen(false);setSafeIndex(currentIndex+(e.deltaY>0?1:-1))};
  const [filterLoading,setFilterLoading]=useState(false);
  const [filterError,setFilterError]=useState("");
@@ -375,7 +397,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const masonryParams=new URLSearchParams({studio:"1",product:current.id,title:current.title,brand:current.brand||"",image:current.image,price:String(current.price),url:current.sourceUrl||"",description:typeof current.description==="string"?current.description.slice(0,600):"",origin:"studio"});
  const masonryHref=categoryPath?"/worlds/"+selectedWorld+"/"+categoryPath+"?"+masonryParams.toString():"/worlds/studio?product="+encodeURIComponent(current.id);
  const progress=items.length>1?currentIndex/(items.length-1):0;
- return <main className="studio-stage studio-glass-stage" tabIndex={0} aria-label="YNOT Studio product gallery" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={()=>{swipe.current=null}} onWheel={onWheel} onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="Escape")setFlipped(false)}}>
+ return <main className="studio-stage studio-glass-stage" tabIndex={0} aria-label="YNOT Studio product gallery" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={()=>{swipe.current=null}} onWheel={onWheel} onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="ArrowLeft")slideCategory(-1);else if(e.key==="ArrowRight")slideCategory(1);else if(e.key==="Escape")setFlipped(false)}}>
  <header className="studio-glass-header"><Link href="/worlds" aria-label="Back to Masonic"><ArrowLeft size={22}/></Link><i/></header>
  <nav ref={navRef} className="studio-glass-nav" data-open={navOpen} aria-label="Studio categories" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  <button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setNavOpen(v=>!v);setFlipped(false)}}>{subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO"}</button>
@@ -385,7 +407,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  {navStep==="types"&&<button type="button" className="studio-glass-nav-all" onClick={()=>setNavOpen(false)}>View all {tabs.find(t=>t.key===category)?.label} products</button>}
  </div>}
  </nav>
- <div className="studio-glass-viewport">
+ <div className="studio-glass-viewport" data-category-slide={slideDirection||undefined} key={slideSerial}>
  <div key={current.id} className="studio-glass-card" data-flipped={flipped}>
  <div className="studio-glass-inner">
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
