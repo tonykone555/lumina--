@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import newsTitles from "@/data/merchant/studio-news-titles.json";
+import {newsTitles} from "@/lib/studio/news-store";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
 
@@ -85,9 +85,9 @@ export async function GET(req:NextRequest){
  ];
  if(search){for(const [pattern,alternatives] of synonyms){if(!pattern.test(term))continue;for(const alternative of alternatives)searchVariants.push(term.replace(pattern,alternative));break}}
 
- const editions=newsTitles.editions as {date:string;titles:string[]}[];
- const freshTitles=[...editions].sort((a,b)=>b.date.localeCompare(a.date)).flatMap(e=>e.titles);
- const newsSchedule=[...new Set([...freshTitles,...newsTitles.starterTitles])].filter(t=>typeof t==="string"&&t.trim()).map(t=>["all",t] as const);
+ let newsSchedule:readonly (readonly [string,string])[]=[];
+ if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
+
  const schedule:readonly (readonly [string,string])[]=categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
