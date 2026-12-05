@@ -370,9 +370,9 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-browse-value-row{position:relative;display:flex;align-items:center;justify-content:center;min-height:20px;width:100%;padding:0 36px;box-sizing:border-box}.studio-browse-value-row .studio-grid-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;height:30px;border-radius:10px;background:#ffffff0b!important;border:1px solid #ffffff24}.studio-browse-value-row .studio-grid-toggle[aria-pressed=true]{background:#ffffff24!important}.studio-browse-value-row .studio-grid-toggle svg{width:16px;height:16px}
 
 /* Mobile Studio: independent action and browse bands, intrinsic media masonry. */
-.studio-glass-stage:has(.studio-smart-slider) .studio-glass-viewport{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+.studio-glass-stage:has(.studio-smart-slider) .studio-glass-viewport{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)!important}
 .studio-glass-front{gap:10px!important;justify-content:center!important;box-sizing:border-box;padding-bottom:8px!important}
-.studio-glass-front .studio-glass-media{flex:1 1 auto!important;min-height:0!important;max-height:calc(100% - 112px)!important}
+.studio-glass-front .studio-glass-media{flex:0 1 auto!important;min-height:0!important;max-height:calc(100% - 96px)!important}
 .studio-glass-front .studio-glass-media>img{max-height:100%!important}
 .studio-glass-front .studio-glass-title-bubble{flex:0 0 auto!important;min-height:32px!important;padding:4px 8px!important}
 .studio-glass-front .studio-tool-actions{flex:0 0 auto!important;min-height:38px;gap:7px!important;margin:4px auto 0!important;max-width:100%;padding:0 3px;box-sizing:border-box}
@@ -390,3 +390,10 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-grid-video{display:none!important}
 @media(min-width:650px){.studio-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}}
 @media(min-width:1000px){.studio-product-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Showcase: frame exactly matches the portrait clip; never stretch the flex box. */
+.studio-glass-front:has(>.studio-glass-media>.studio-showcase-hero){display:grid!important;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;align-content:stretch;gap:8px!important;padding-bottom:8px!important}
+.studio-glass-front .studio-glass-media:has(>.studio-showcase-hero){flex:none!important;align-self:stretch;justify-self:center;box-sizing:border-box;width:auto!important;height:100%!important;max-height:100%!important;max-width:100%!important;aspect-ratio:9/16!important;min-width:0!important;min-height:0!important;border-radius:26px;overflow:hidden}
+.studio-glass-front .studio-glass-media:has(>.studio-showcase-hero) .studio-showcase-hero{position:relative;width:100%!important;height:100%!important;aspect-ratio:9/16!important;overflow:hidden;border-radius:inherit}
+.studio-glass-front .studio-showcase-hero video{display:block;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:inherit}
+.studio-glass-front:has(>.studio-glass-media>.studio-showcase-hero):not(:has(.studio-tool-actions)){grid-template-rows:minmax(0,1fr) auto}
