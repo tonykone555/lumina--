@@ -50,7 +50,8 @@ export async function GET(req:NextRequest){
  const cursor=req.nextUrl.searchParams.get("cursor")||"";
  const selected=Object.hasOwn(categoryQueries,categoryParam);
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
- const schedule:readonly (readonly [string,string])[]=search?[[selected?categoryParam:"all",term]]:selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):SEARCHES.flat();
+ const searchVariants=[term];if(search&&/\bsofas?\b/i.test(term)){for(const replacement of ["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"])searchVariants.push(term.replace(/\bsofas?\b/i,replacement))}else if(search&&/\bmirrors?\b/i.test(term)){for(const replacement of ["wall mirror","floor mirror","standing mirror"])searchVariants.push(term.replace(/\bmirrors?\b/i,replacement))}else if(search&&/\b(?:lamps?|lights?)\b/i.test(term)){const match=term.match(/\b(?:lamps?|lights?)\b/i);if(match)searchVariants.push(term.replace(match[0],/lamp/i.test(match[0])?"light":"lamp"))}
+ const schedule:readonly (readonly [string,string])[]=search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):SEARCHES.flat();
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
  const url=new URL("/api/catalog",req.nextUrl.origin);
@@ -65,10 +66,10 @@ export async function GET(req:NextRequest){
   for(const p of result.value.products){
    const title=String(p.title||"").trim(),id=String(p.id||"");
    const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category,price=Number(p.price);
-   if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
+   if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(!Number.isFinite(price)||price<=0||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
-   const key=(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
+   const key=search?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
