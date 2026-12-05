@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {newsTitles} from "@/lib/studio/news-store";
+import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
 
@@ -52,7 +53,9 @@ export async function GET(req:NextRequest){
  const cursor=req.nextUrl.searchParams.get("cursor")||"";
  const selected=Object.hasOwn(categoryQueries,categoryParam);
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
- const searchVariants=[term];
+ const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
+ const tagTerms=tagSearchTerms(tagIds);
+ const searchVariants=tagTerms.length?tagTerms:[term];
  // Expand product nouns, never remove material, colour, model or price constraints.
  const synonyms:[RegExp,string[]][]=[
  [/\bsofas?\b/i,["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"]],
@@ -83,7 +86,7 @@ export async function GET(req:NextRequest){
  [/\b(?:football boots?|soccer cleats?)\b/i,["football boots","soccer cleats"]],
  [/\b(?:tennis rackets?|tennis racquets?)\b/i,["tennis racket","tennis racquet"]]
  ];
- if(search){for(const [pattern,alternatives] of synonyms){if(!pattern.test(term))continue;for(const alternative of alternatives)searchVariants.push(term.replace(pattern,alternative));break}}
+ if(search&&!tagTerms.length){for(const [pattern,alternatives] of synonyms){if(!pattern.test(term))continue;for(const alternative of alternatives)searchVariants.push(term.replace(pattern,alternative));break}}
 
  let newsSchedule:readonly (readonly [string,string])[]=[];
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
@@ -96,7 +99,7 @@ export async function GET(req:NextRequest){
  let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
  const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
- const nextCursor=categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
+ const nextCursor=!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
