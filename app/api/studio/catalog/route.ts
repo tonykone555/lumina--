@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
 
 export const runtime="nodejs";
@@ -40,29 +41,31 @@ function score(title:string,brand:string,price:number,description:string){
  if(title.length<=90)n+=5;
  return n;
 }
+const categoryQueries:Record<string,string[]>={home:["furniture","pendant lights","ceiling lights","floor lamps","table lamps","wall lights","sofas","armchairs","dining chairs","coffee tables","dining tables","side tables","desks","beds","cabinets","shelving","mirrors","rugs","vases"],fashion:["dresses","shirts","tops","trousers","jeans","skirts","jackets","coats","shoes","sneakers","boots","handbags"],beauty:["skincare","face serum","moisturizer","makeup","lipstick","shampoo","hair styling","perfume"],tech:["headphones","earbuds","speakers","phones","smart watches","cameras","laptops","tablets","keyboards","monitors","projectors"],fitness:["fitness equipment","dumbbells","kettlebells","resistance bands","yoga mats","pilates","running shoes","gym gear"],jewelry:["necklaces","earrings","rings","bracelets","jewelry"],kitchen:["coffee machines","cookware","dinnerware","kitchen appliances","air fryers","kettles","blenders","cutlery"],outdoor:["outdoor furniture","garden lighting","pergolas","camping tents","garden tools","grills"],pets:["dog beds","dog leashes","cat trees","cat toys","pet accessories","aquariums"],travel:["luggage","suitcases","backpacks","travel accessories","packing cubes"],kids:["baby products","strollers","kids clothing","educational toys","playsets","nursery furniture"],auto:["car accessories","car detailing","car organizers","dashboard accessories","car phone mounts"],electric:["electric bikes","electric scooters","electric dirt bikes","electric motorcycles","electric surfboards","efoils"],sports:["football","basketball","tennis","sports equipment","golf","cycling","swimming","padel","badminton","volleyball"]};
 export async function GET(req:NextRequest){
  const pageNumber=Number(req.nextUrl.searchParams.get("page")||"0");
- if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=SEARCHES.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const categoryParam=req.nextUrl.searchParams.get("category")||"";
  const term=(req.nextUrl.searchParams.get("term")||"").trim().slice(0,100);
  const light=req.nextUrl.searchParams.get("light")==="1";
- const queries:readonly (readonly [string,string])[]=term&&Object.hasOwn(checks,categoryParam)?(light?[[categoryParam,term]]:[[categoryParam,term],[categoryParam,term+" products"]]):SEARCHES[pageNumber];
- const results=await Promise.allSettled(queries.map(async ([category,query])=>{
-  const url=new URL("/api/catalog",req.nextUrl.origin);
-  url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("category_load","1");
-  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(23000)});
-  if(!response.ok)throw new Error("CATALOG_UNAVAILABLE");
-  const data=await response.json() as {products?:CatalogProduct[]};
-  return {category,query,products:Array.isArray(data.products)?data.products:[]};
- }));
+ const cursor=req.nextUrl.searchParams.get("cursor")||"";
+ const selected=Object.hasOwn(categoryQueries,categoryParam);
+ const schedule:readonly (readonly [string,string])[]=selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):SEARCHES.flat();
+ if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
+ const [category,query]=schedule[pageNumber];
+ const url=new URL("/api/catalog",req.nextUrl.origin);
+ url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(cursor)url.searchParams.set("cursor",cursor);
+ let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
+ try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
+ const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
+ const nextCursor=data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
    const title=String(p.title||"").trim(),id=String(p.id||"");
    const category=result.value.category,price=Number(p.price);
-   if(!id||!title||rejection.test(title)||!checks[category]?.test(title)||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
-   if(!Number.isFinite(price)||price<5||price>12000||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
+   if(!id||!title||excludedStudioProduct({id,title})||rejection.test(title)||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
+   if(!Number.isFinite(price)||price<=0||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
    const key=(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
@@ -71,7 +74,7 @@ export async function GET(req:NextRequest){
     score:score(title,p.brand||"",price,String(p.description||""))});
   }
  }
- const products=[...distinct.values()].sort((a,b)=>b.score-a.score).slice(0,light?60:180);
- return NextResponse.json({products,page:pageNumber,hasMore:pageNumber+1<SEARCHES.length,searches:queries.map(([,q])=>q),source:"YNOT live multi-store catalogue"},
+ const products=[...distinct.values()].sort((a,b)=>b.score-a.score);
+ return NextResponse.json({products,page:pageNumber,hasMore:!!nextCursor||pageNumber+1<schedule.length,nextPage:nextCursor?pageNumber:pageNumber+1,nextCursor,searches:[query],source:"YNOT live multi-store catalogue"},
   {headers:{"Cache-Control":"public, s-maxage=1800, stale-while-revalidate=3600"}});
 }
