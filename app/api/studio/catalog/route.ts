@@ -42,6 +42,7 @@ function score(title:string,brand:string,price:number,description:string){
  return n;
 }
 const categoryQueries:Record<string,string[]>={home:["furniture","pendant lights","ceiling lights","floor lamps","table lamps","wall lights","sofas","armchairs","dining chairs","coffee tables","dining tables","side tables","desks","beds","cabinets","shelving","mirrors","rugs","vases"],fashion:["dresses","shirts","tops","trousers","jeans","skirts","jackets","coats","shoes","sneakers","boots","handbags"],beauty:["skincare","face serum","moisturizer","makeup","lipstick","shampoo","hair styling","perfume"],tech:["headphones","earbuds","speakers","phones","smart watches","cameras","laptops","tablets","keyboards","monitors","projectors"],fitness:["fitness equipment","dumbbells","kettlebells","resistance bands","yoga mats","pilates","running shoes","gym gear"],jewelry:["necklaces","earrings","rings","bracelets","jewelry"],kitchen:["coffee machines","cookware","dinnerware","kitchen appliances","air fryers","kettles","blenders","cutlery"],outdoor:["outdoor furniture","garden lighting","pergolas","camping tents","garden tools","grills"],pets:["dog beds","dog leashes","cat trees","cat toys","pet accessories","aquariums"],travel:["luggage","suitcases","backpacks","travel accessories","packing cubes"],kids:["baby products","strollers","kids clothing","educational toys","playsets","nursery furniture"],auto:["car accessories","car detailing","car organizers","dashboard accessories","car phone mounts"],electric:["electric bikes","electric scooters","electric dirt bikes","electric motorcycles","electric surfboards","efoils"],sports:["football","basketball","tennis","sports equipment","golf","cycling","swimming","padel","badminton","volleyball"]};
+const categorySchedule:readonly (readonly [string,string])[]=Array.from({length:Math.max(...Object.values(categoryQueries).map(q=>q.length))},(_,i)=>Object.entries(categoryQueries).flatMap(([category,queries])=>queries[i]?[[category,queries[i]] as const]:[])).flat();
 export async function GET(req:NextRequest){
  const pageNumber=Number(req.nextUrl.searchParams.get("page")||"0");
  const categoryParam=req.nextUrl.searchParams.get("category")||"";
@@ -50,8 +51,40 @@ export async function GET(req:NextRequest){
  const cursor=req.nextUrl.searchParams.get("cursor")||"";
  const selected=Object.hasOwn(categoryQueries,categoryParam);
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
- const searchVariants=[term];if(search&&/\bsofas?\b/i.test(term)){for(const replacement of ["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"])searchVariants.push(term.replace(/\bsofas?\b/i,replacement))}else if(search&&/\bmirrors?\b/i.test(term)){for(const replacement of ["wall mirror","floor mirror","standing mirror"])searchVariants.push(term.replace(/\bmirrors?\b/i,replacement))}else if(search&&/\b(?:lamps?|lights?)\b/i.test(term)){const match=term.match(/\b(?:lamps?|lights?)\b/i);if(match)searchVariants.push(term.replace(match[0],/lamp/i.test(match[0])?"light":"lamp"))}
- const schedule:readonly (readonly [string,string])[]=search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):SEARCHES.flat();
+ const searchVariants=[term];
+ // Expand product nouns, never remove material, colour, model or price constraints.
+ const synonyms:[RegExp,string[]][]=[
+ [/\bsofas?\b/i,["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"]],
+ [/\bmirrors?\b/i,["wall mirror","floor mirror","standing mirror"]],
+ [/\b(?:lamps?|lights?)\b/i,["lamp","light","lighting"]],
+ [/\b(?:armchairs?|chairs?)\b/i,["chair","armchair","accent chair"]],
+ [/\b(?:sneakers?|trainers?)\b/i,["sneakers","trainers","athletic shoes"]],
+ [/\b(?:handbags?|purses?)\b/i,["handbag","purse"]],
+ [/\b(?:moisturizers?|moisturisers?)\b/i,["moisturizer","moisturiser","hydrating cream"]],
+ [/\b(?:perfumes?|fragrances?)\b/i,["perfume","fragrance","eau de parfum"]],
+ [/\b(?:headphones?|headsets?)\b/i,["headphones","headset"]],
+ [/\b(?:smartphones?|mobile phones?)\b/i,["smartphone","mobile phone"]],
+ [/\b(?:dumbbells?|hand weights?)\b/i,["dumbbell","hand weights"]],
+ [/\b(?:yoga mats?|exercise mats?)\b/i,["yoga mat","exercise mat"]],
+ [/\b(?:earrings?|ear rings?)\b/i,["earrings","ear rings"]],
+ [/\b(?:necklaces?|pendant necklaces?)\b/i,["necklace","pendant necklace"]],
+ [/\b(?:coffee makers?|coffee machines?)\b/i,["coffee maker","coffee machine"]],
+ [/\b(?:cookware|cooking pots?)\b/i,["cookware","cooking pots"]],
+ [/\b(?:pergolas?|garden pergolas?)\b/i,["pergola","garden pergola"]],
+ [/\b(?:sun loungers?|chaise lounges?)\b/i,["sun lounger","chaise lounge"]],
+ [/\b(?:cat trees?|cat towers?)\b/i,["cat tree","cat tower"]],
+ [/\b(?:dog beds?|pet beds?)\b/i,["dog bed","pet bed"]],
+ [/\b(?:suitcases?|luggage)\b/i,["suitcase","luggage"]],
+ [/\b(?:backpacks?|rucksacks?)\b/i,["backpack","rucksack"]],
+ [/\b(?:strollers?|pushchairs?|prams?)\b/i,["stroller","pushchair","pram"]],
+ [/\b(?:car phone mounts?|car phone holders?)\b/i,["car phone mount","car phone holder"]],
+ [/\b(?:electric bicycles?|electric bikes?|e-bikes?|ebikes?)\b/i,["electric bike","electric bicycle","e-bike"]],
+ [/\b(?:football boots?|soccer cleats?)\b/i,["football boots","soccer cleats"]],
+ [/\b(?:tennis rackets?|tennis racquets?)\b/i,["tennis racket","tennis racquet"]]
+ ];
+ if(search){for(const [pattern,alternatives] of synonyms){if(!pattern.test(term))continue;for(const alternative of alternatives)searchVariants.push(term.replace(pattern,alternative));break}}
+
+ const schedule:readonly (readonly [string,string])[]=search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
  const url=new URL("/api/catalog",req.nextUrl.origin);
