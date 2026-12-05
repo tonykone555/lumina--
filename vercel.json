@@ -3,5 +3,11 @@
     "deploymentEnabled": {
       "ynot-batch": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/studio-news",
+      "schedule": "0 7 * * *"
+    }
+  ]
 }
