@@ -240,7 +240,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const lastWheel=useRef(0);
  const deepLinkConsumed=useRef(false);
  const [linkedProduct,setLinkedProduct]=useState("");
- useEffect(()=>{setLinkedProduct(new URLSearchParams(location.search).get("product")||"")},[]);
+ useEffect(()=>{const id=new URLSearchParams(location.search).get("product")||"";setLinkedProduct(id);if(!id)return;try{const raw=sessionStorage.getItem("ynot-find-product");if(!raw)return;const p=JSON.parse(raw);if(p?.id!==id||!valid(p)||typeof p.sourceUrl!=="string"||!p.sourceUrl.startsWith("https://")||!p.image.startsWith("https://"))return;setCatalog(old=>[p,...old.filter(x=>x.id!==id)]);}catch{}},[]);
  const chooseIndex=(n:number|((previous:number)=>number))=>{setLinkedProduct("");setIndex(n)};
 
  const publishedCatalog=useMemo(()=>{
