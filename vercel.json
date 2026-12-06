@@ -11,7 +11,7 @@
     },
     {
       "path": "/api/media?refresh=1",
-      "schedule": "15 * * * *"
+      "schedule": "15 7 * * *"
     }
   ]
 }
