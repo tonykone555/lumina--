@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/studio-news",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/media?refresh=1",
+      "schedule": "15 * * * *"
     }
   ]
 }
