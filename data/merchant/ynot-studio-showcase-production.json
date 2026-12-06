@@ -495,5 +495,17 @@
     "category": "furniture",
     "overlayTitle": "HOUE Nami Lounge Chair",
     "overlaySubtitle": "An open line outdoors."
+  },
+  {
+    "id": "gid://shopify/p/1AAvb7r5u6KhRZ7IuIWMOa",
+    "title": "Origami Pleat Alabaster Floor Lamp",
+    "brand": "Vakkerlight",
+    "price": 2344.1,
+    "image": "https://cdn.shopify.com/s/files/1/0355/1320/4874/files/Origami_Pleat_Floor_Lamp__5.jpg",
+    "sourceUrl": "https://vakkerlight.com",
+    "category": "home",
+    "overlayTitle": "Origami Pleat Alabaster Floor Lamp",
+    "overlaySubtitle": "Pleated stone. A soft pool of light.",
+    "publishedDuration": 3.875
   }
 ]
