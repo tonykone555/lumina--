@@ -13,9 +13,37 @@ async function importLatest(token:string){const headers={Authorization:"Bearer "
 const tabTopics:Record<string,string[]>={"For you":topics,Sofas:[topics[0]],Chairs:[topics[1]],Tables:[topics[2]],Lighting:[topics[3]],Bedrooms:[topics[4]],Outdoor:[topics[5]],Interiors:[topics[6]],Accessories:[topics[7]],Reels:["designer furniture reels"]};
 const tabPatterns:Record<string,RegExp>={Sofas:/sofa|couch|sectional/i,Chairs:/chair|armchair|seating/i,Tables:/table|travertine/i,Lighting:/light|lamp|pendant/i,Bedrooms:/bedroom|designer beds|headboard/i,Outdoor:/outdoor|garden|pergola|patio|terrace/i,Interiors:/interior|room|architect/i,Accessories:/mirror|decorative|accessor/i};
 const matching=(feed:Feed,tab:string)=>feed.posts.filter(p=>tab==="For you"||tab==="Reels"&&p.kind==="reel"||tabPatterns[tab]?.test(p.topic+" "+p.caption));
+const brightBrands:Record<string,string[]>={Sofas:["ligne_roset","bebitalia"],Chairs:["vitra","fritzhansen"],Tables:["cassinaofficial","poliform_official"],Lighting:["flos","tomdixonstudio"],Bedrooms:["molteniandc","poliform_official"],Outdoor:["kettal","dedon"],Interiors:["dezeen","archdigest"],Accessories:["fermliving","kartell_official"]};
+const brightBase="https://api.brightdata.com/datasets/v3";
+async function brightFeed(tab:string,cached:Feed){
+ const key=process.env.BRIGHTDATA_API_TOKEN||process.env.BRIGHTDATA_API_KEY;if(!key)return null;
+ const headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
+ const day=new Date().toISOString().slice(0,10),prefix="ynot-media/bright/"+day+"/",statePath=prefix+"snapshot.json",lockPath=prefix+"lock.json";
+ const state=await list({prefix,limit:10});const snapshot=state.blobs.find(b=>b.pathname===statePath);
+ if(snapshot){
+ const s=await fetch(snapshot.url,{cache:"no-store",signal:AbortSignal.timeout(8000)});if(!s.ok)throw Error("Bright Data job state unavailable");
+ const {id,brands}=await s.json();if(typeof id!=="string"||!/^s_[a-zA-Z0-9_-]+$/.test(id))throw Error("Invalid Bright Data snapshot");
+ const p=await fetch(brightBase+"/progress/"+id,{headers,cache:"no-store",signal:AbortSignal.timeout(10000)});if(!p.ok)throw Error("Bright Data status HTTP "+p.status);const progress=await p.json();
+ if(progress.status==="failed")throw Error("Bright Data collection failed");if(progress.status!=="ready")return {posts:[],status:"collecting",provider:"Bright Data"};
+ const d=await fetch(brightBase+"/snapshot/"+id+"?format=json",{headers,cache:"no-store",signal:AbortSignal.timeout(18000)});if(d.status===202)return {posts:[],status:"collecting",provider:"Bright Data"};if(!d.ok)throw Error("Bright Data results HTTP "+d.status);
+ const raw=await d.json();const rows=Array.isArray(raw)?raw:[];const fresh=normalize(rows.map((p:any)=>{const username=String(p.user_posted||p.username||p.user_name||"").replace(/^@/,"").toLowerCase();const category=Object.keys(brightBrands).find(k=>brightBrands[k].includes(username));return {...p,caption:p.description||p.caption,ownerUsername:username,keyword:category?tabTopics[category][0]:"furniture interiors",type:p.post_type||p.type}}));
+ if(!fresh.length)return {posts:[],status:"empty",provider:"Bright Data"};
+ const seen=new Set<string>();const feed={posts:[...fresh,...cached.posts].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).slice(0,1600),collectedAt:new Date().toISOString(),runId:cached.runId};
+ await put(cachePath,JSON.stringify(feed),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json",cacheControlMaxAge:60});return {posts:matching(feed,tab),status:"cached",provider:"Bright Data"};
+ }
+ if(state.blobs.some(b=>b.pathname===lockPath))return {posts:[],status:"collecting",provider:"Bright Data"};
+ try{await put(lockPath,JSON.stringify({startedAt:Date.now()}),{access:"public",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"})}catch{return {posts:[],status:"collecting",provider:"Bright Data"}}
+ const brands=[...new Set([...(brightBrands[tab]||[]),...Object.values(brightBrands).flat()])].slice(0,16);
+ const r=await fetch(brightBase+"/trigger?dataset_id=gd_lk5ns7kz21pck8jpis&type=discover_new&discover_by=url&include_errors=true&limit_per_input=5",{method:"POST",headers,body:JSON.stringify(brands.map(b=>({url:"https://www.instagram.com/"+b+"/",num_of_posts:5}))),signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error("Bright Data trigger HTTP "+r.status);const j=await r.json();if(!j.snapshot_id)throw Error("Bright Data did not return a snapshot");
+ await put(statePath,JSON.stringify({id:j.snapshot_id,brands}),{access:"public",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});
+ return {posts:[],status:"collecting",provider:"Bright Data"};
+}
 async function categoryFeed(tab:string){
- const token=process.env.APIFY_API_TOKEN;if(!token||!process.env.BLOB_READ_WRITE_TOKEN)throw Error("Media credentials missing");
+ const token=process.env.APIFY_API_TOKEN;if(!process.env.BLOB_READ_WRITE_TOKEN)throw Error("Media storage missing");
  const cached=await readCache();const found=matching(cached,tab);if(found.length)return {posts:found,status:"cached"};
+ let brightError="";try{const result=await brightFeed(tab,cached);if(result&&result.status!=="empty")return result;}catch(e){brightError=e instanceof Error?e.message:"Bright Data unavailable";console.warn("Media discovery:",brightError)}
+ if(!token)throw Error(brightError||"Media provider not configured");
  const headers={Authorization:"Bearer "+token};
  // Use a single shared daily batch for all tabs. Do not start a paid run per visitor.
  const r=await fetch(api+"/acts/"+actor+"/runs?limit=1&desc=true",{headers,cache:"no-store",signal:AbortSignal.timeout(10000)});
