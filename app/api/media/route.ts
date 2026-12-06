@@ -5,17 +5,18 @@ export const maxDuration=60;
 const actor="themineworks~instagram-keyword-posts-scraper";
 const topics=["curved designer sofas","sculptural lounge chairs","travertine dining tables","sculptural pendant lighting","designer beds","outdoor pergola lounge","architectural interiors","designer mirrors"];
 const api="https://api.apify.com/v2";
-function previewUrl(raw:any):string|undefined{const values=[raw.thumbnailUrl,raw.thumbnail_url,raw.thumbnail,raw.displayUrl,raw.display_url,raw.imageUrl,raw.image_url,raw.coverImageUrl,raw.cover_url,raw.preview_image,raw.previewImage,raw.image,raw.images?.[0],raw.photos?.[0],raw.display_resources?.[0]?.src,raw.media?.[0]?.url];for(const value of values){const s=typeof value==="string"?value:typeof value?.url==="string"?value.url:"";try{const u=new URL(s);if(u.protocol==="https:"&&(/(^|\.)cdninstagram\.com$|(^|\.)fbcdn\.net$/.test(u.hostname)))return u.href}catch{}}return undefined}
+function previewUrl(raw:any):string|undefined{const values=[raw.thumbnailUrl,raw.thumbnail_url,raw.thumbnail,raw.displayUrl,raw.display_url,raw.imageUrl,raw.image_url,raw.coverImageUrl,raw.cover_url,raw.preview_image,raw.previewImage,raw.image,raw.images?.[0],raw.photos?.[0],raw.photos?.[0]?.url,raw.childPosts?.[0]?.displayUrl,raw.display_resources?.[0]?.src,raw.media?.[0]?.url];for(const value of values){const s=typeof value==="string"?value:typeof value?.url==="string"?value.url:"";try{const u=new URL(s);if(u.protocol==="https:"&&(/(^|\.)cdninstagram\.com$|(^|\.)fbcdn\.net$/.test(u.hostname)))return u.href}catch{}}return undefined}
 function playableVideo(raw:any):string|undefined{
  // Direct playback is opt-in for posts with confirmed media-use rights.
  const allowed=(process.env.YNOT_MEDIA_LICENSED_POST_IDS||"").split(",").map(s=>s.trim());
- const id=String(raw.url||raw.postUrl||raw.permalink||"").match(/\/(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/)?.[1];
+ const id=String(raw.url||raw.postUrl||raw.permalink||raw.post_url||"").match(/\/(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/)?.[1];
  if(!id||!allowed.includes(id))return undefined;
  for(const v of [raw.videoUrl,raw.video_url,raw.videoPlayUrl,raw.video_play_url,raw.video_versions?.[0]?.url,raw.videos?.[0],raw.video?.url,raw.video]){const s=typeof v==="string"?v:typeof v?.url==="string"?v.url:"";try{const u=new URL(s);if(u.protocol==="https:"&&/(^|\.)cdninstagram\.com$|(^|\.)fbcdn\.net$/.test(u.hostname))return u.href}catch{}}
  return undefined;
 }
 function normalize(rows:unknown[]){const seen=new Set<string>();return rows.flatMap((raw:any)=>{if(!raw||typeof raw!=="object")return [];let u:URL;try{u=new URL(raw.url||raw.postUrl||raw.permalink||"");}catch{return []}if(u.protocol!=="https:"||!["www.instagram.com","instagram.com"].includes(u.hostname))return [];const m=u.pathname.match(/^\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)\/?$/);if(!m||seen.has(m[2]))return [];seen.add(m[2]);return [{id:m[2],url:"https://www.instagram.com/"+(m[1]==="reels"?"reel":m[1])+"/"+m[2]+"/",kind:m[1]!=="p"||/video|reel/i.test(String(raw.type||raw.mediaType||""))?"reel":"post",caption:String(raw.caption?.text||raw.caption||raw.text||"").slice(0,1200),creator:String(raw.ownerUsername||raw.username||raw.owner?.username||"").slice(0,100),topic:String(raw.keyword||raw.searchKeyword||raw.searchQuery||"").slice(0,100),thumbnail:previewUrl(raw),videoUrl:playableVideo(raw)}]});}
 const cachePath="ynot-media/feed-v1.json";
+const photoActor="coregent~instagram-posts-scraper";
 type Feed={posts:ReturnType<typeof normalize>;collectedAt?:string;runId?:string};
 async function readCache():Promise<Feed>{if(!process.env.BLOB_READ_WRITE_TOKEN)return {posts:[]};const r=await list({prefix:cachePath,limit:1});const b=r.blobs.find(b=>b.pathname===cachePath);if(!b)return {posts:[]};const d=await fetch(b.url,{cache:"no-store",signal:AbortSignal.timeout(8000)});if(!d.ok)throw Error("Cache unavailable");return await d.json()}
 async function importLatest(token:string){const headers={Authorization:"Bearer "+token};const r=await fetch(api+"/acts/"+actor+"/runs/last?status=SUCCEEDED",{headers,cache:"no-store",signal:AbortSignal.timeout(12000)});if(r.status===404)return null;if(!r.ok)throw Error("Apify lookup failed");const j=await r.json();const id=j.data?.defaultDatasetId;if(!id||!/^\w+$/.test(id))return null;const old=await readCache();if(old.runId===j.data.id&&old.posts.some(p=>p.thumbnail))return old;const d=await fetch(api+"/datasets/"+id+"/items?clean=true&limit=250",{headers,cache:"no-store",signal:AbortSignal.timeout(15000)});if(!d.ok)throw Error("Dataset retrieval failed");const rows=await d.json();const fresh=normalize(Array.isArray(rows)?rows:[]);if(!fresh.length)return old;const seen=new Set<string>();const feed={posts:[...fresh,...old.posts].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).slice(0,1600),collectedAt:j.data.finishedAt,runId:j.data.id};await put(cachePath,JSON.stringify(feed),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json",cacheControlMaxAge:60});return feed}
@@ -48,9 +49,40 @@ async function brightFeed(tab:string,cached:Feed){
  await put(statePath,JSON.stringify({id:j.snapshot_id,brands}),{access:"public",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});
  return {posts:[],status:"collecting",provider:"Bright Data"};
 }
+async function collectPhotos(cached:Feed){
+ const token=process.env.APIFY_API_TOKEN;if(!token)return {posts:matching(cached,"Photos"),status:"cached"};
+ const headers={Authorization:"Bearer "+token};
+ const prefix="ynot-media/photos/"+new Date().toISOString().slice(0,10)+"/";
+ const state=await list({prefix,limit:10});
+ const job=state.blobs.find(b=>b.pathname===prefix+"run.json");
+ const lock=state.blobs.find(b=>b.pathname===prefix+"lock.json");
+ if(job){
+  const res=await fetch(job.url,{cache:"no-store",signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error("Photo job unavailable");
+  const {id}=await res.json();if(typeof id!=="string"||!/^\w+$/.test(id))throw Error("Invalid photo run");
+  const r=await fetch(api+"/actor-runs/"+id,{headers,cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Photo run status "+r.status);
+  const run=(await r.json()).data;
+  if(["RUNNING","READY","TIMING-OUT"].includes(run.status))return {posts:matching(cached,"Photos"),status:"collecting",provider:"Apify photos"};
+  if(run.status!=="SUCCEEDED")return {posts:matching(cached,"Photos"),status:"failed",provider:"Apify photos"};
+  const dataset=run.defaultDatasetId;if(!dataset||!/^\w+$/.test(dataset))throw Error("Photo dataset unavailable");
+  const d=await fetch(api+"/datasets/"+dataset+"/items?clean=true&limit=100",{headers,cache:"no-store",signal:AbortSignal.timeout(12000)});if(!d.ok)throw Error("Photo dataset HTTP "+d.status);
+  const rows=await d.json();
+  const fresh=normalize(Array.isArray(rows)?rows.map((p:any)=>({...p,keyword:"furniture interiors"})):[]).filter(p=>p.kind==="post"&&p.thumbnail);
+  const seen=new Set<string>();const feed={...cached,posts:[...fresh,...cached.posts].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).slice(0,1600)};
+  if(fresh.length)await put(cachePath,JSON.stringify(feed),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json",cacheControlMaxAge:60});
+  return {posts:matching(feed,"Photos"),status:"cached",provider:"Apify photos"};
+ }
+ if(lock)return {posts:matching(cached,"Photos"),status:"collecting",provider:"Apify photos"};
+ try{await put(prefix+"lock.json","{}",{access:"public",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"})}catch{return {posts:matching(cached,"Photos"),status:"collecting",provider:"Apify photos"}}
+ const brands=[...new Set(Object.values(brightBrands).flat())].slice(0,12);
+ const r=await fetch(api+"/acts/"+photoActor+"/runs?timeout=180&maxTotalChargeUsd=1&maxItems=100",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({urls:brands.map(b=>"https://www.instagram.com/"+b+"/"),mediaTypes:["IMAGE","CAROUSEL"],maxPosts:100}),signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error("Photo actor start HTTP "+r.status);
+ const id=(await r.json()).data?.id;if(!id)throw Error("Photo actor did not return run ID");
+ await put(prefix+"run.json",JSON.stringify({id}),{access:"public",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});
+ return {posts:matching(cached,"Photos"),status:"collecting",provider:"Apify photos"};
+}
 async function categoryFeed(tab:string){
  const token=process.env.APIFY_API_TOKEN;if(!process.env.BLOB_READ_WRITE_TOKEN)throw Error("Media storage missing");
- const cached=await readCache();const found=matching(cached,tab);const needsPhotos=tab==="Photos"||tab!=="Reels"&&found.filter(p=>p.kind==="post").length<Math.min(14,Math.ceil(found.length*.7));if(found.length&&needsPhotos){try{const result=await brightFeed(tab,cached);if(result?.status==="cached"&&result.posts.length)return result;if(result?.status==="collecting")return {posts:found,status:"collecting",provider:"Bright Data"};}catch(e){console.warn("Media photo discovery:",e instanceof Error?e.message:"unavailable")}}if(found.length){if(!cached.posts.some(p=>p.thumbnail)&&token){try{const upgraded=await importLatest(token);const result=matching(upgraded||cached,tab);if(result.length)return {posts:result,status:"cached"};}catch{}}return {posts:found,status:"cached"};}
+ const cached=await readCache();if(tab==="Photos")return collectPhotos(cached);const found=matching(cached,tab);const needsPhotos=tab==="Photos"||tab!=="Reels"&&found.filter(p=>p.kind==="post").length<Math.min(14,Math.ceil(found.length*.7));if(found.length&&needsPhotos){try{const result=await brightFeed(tab,cached);if(result?.status==="cached"&&result.posts.length)return result;if(result?.status==="collecting")return {posts:found,status:"collecting",provider:"Bright Data"};}catch(e){console.warn("Media photo discovery:",e instanceof Error?e.message:"unavailable")}}if(found.length){if(!cached.posts.some(p=>p.thumbnail)&&token){try{const upgraded=await importLatest(token);const result=matching(upgraded||cached,tab);if(result.length)return {posts:result,status:"cached"};}catch{}}return {posts:found,status:"cached"};}
  let brightError="";try{const result=await brightFeed(tab,cached);if(result&&result.status!=="empty")return result;if(tab==="Photos")return {posts:found,status:"empty",provider:"Bright Data"};}catch(e){brightError=e instanceof Error?e.message:"Bright Data unavailable";console.warn("Media discovery:",brightError)}
  if(!token)throw Error(brightError||"Media provider not configured");
  const headers={Authorization:"Bearer "+token};
