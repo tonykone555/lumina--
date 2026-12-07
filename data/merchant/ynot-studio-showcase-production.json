@@ -507,5 +507,27 @@
     "overlayTitle": "Origami Pleat Alabaster Floor Lamp",
     "overlaySubtitle": "Pleated stone. A soft pool of light.",
     "publishedDuration": 3.875
+  },
+  {
+    "id": "gid://shopify/p/4Jb3lyoJhx0JkmSxmnhZ5N",
+    "title": "Arenal Outdoor Rocking Chair | San Geronimo Pattern",
+    "brand": "MasayaCo",
+    "price": 2776.48,
+    "image": "https://cdn.shopify.com/s/files/1/1026/2987/files/5013_ArenalRockingChair_SanGeronimoPattern_SealedTeak_Lifestyle03_20260724_MasayaCo.jpg",
+    "sourceUrl": "https://www.masayaco.com",
+    "category": "furniture",
+    "overlayTitle": "Arenal San Geronimo Outdoor Rocker",
+    "overlaySubtitle": "A pattern made to rock."
+  },
+  {
+    "id": "gid://shopify/p/YGA48lcWQEUuzd8ilTMgn",
+    "title": "Outdoor Pendant Light Saigon, various sizes",
+    "brand": "Westwing",
+    "price": 102.42,
+    "image": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ25PRH09349-388513_5f98050febadcafc78995c04947294d0_mod_2.jpg",
+    "sourceUrl": "https://store.westwing.com",
+    "category": "home",
+    "overlayTitle": "Saigon Outdoor Pendant",
+    "overlaySubtitle": "After-dark light from above."
   }
 ]
