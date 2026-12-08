@@ -1,13 +1,19 @@
 import {NextRequest,NextResponse} from "next/server";
+import {GET as checkAdmin} from "../../../admin/me/route";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store, private"};
 export async function POST(req:NextRequest){
- // Testers use their own key; never expose or mint tokens against YNOT's shared billing account.
+ // Shared Xmax billing is restricted to verified, approved YNOT administrators.
  if(req.headers.get("origin")!==req.nextUrl.origin)return NextResponse.json({error:"Invalid origin"},{status:403,headers});
  let body:any;try{body=await req.json()}catch{return NextResponse.json({error:"Invalid request"},{status:400,headers})}
  const provider=body.provider==="xmax"?"xmax":"decart";
- const key=typeof body.key==="string"?body.key.trim():"";
+ let key=typeof body.key==="string"?body.key.trim():"";
+ if(provider==="xmax"&&!key){
+  try{const check=await checkAdmin(req);const result=await check.json();if(!result?.admin)return NextResponse.json({error:"Sign in with an approved YNOT admin account to use the configured Xmax key, or enter your own key."},{status:403,headers})}catch{return NextResponse.json({error:"Could not verify admin access."},{status:503,headers})}
+  key=process.env.XMAX_API_KEY?.trim()||"";
+  if(!key)return NextResponse.json({error:"Xmax is not configured for this deployment."},{status:503,headers});
+ }
  if(!key||key.length>512||/[\r\n]/.test(key))return NextResponse.json({error:"Enter a valid API key."},{status:400,headers});
  if(provider==="xmax"){
   if(!key.startsWith("uk-"))return NextResponse.json({error:"Enter a valid Xmax permanent API key (uk-). It will only be exchanged for a limited temporary key."},{status:400,headers});
