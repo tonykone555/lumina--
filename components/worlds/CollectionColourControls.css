@@ -21,3 +21,12 @@
 .yn-palette-builder .yn-palette-explore:disabled{opacity:.38;cursor:default}
 .yn-collections>.yn-palette-builder{width:calc(100% - 24px)}
 @media(min-width:650px){.yn-palette-swatches{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* The original, full colour palette stays visible before the photographic tiles. */
+.living-colour-tile.living-solid-colour{aspect-ratio:1.55}
+.living-colour-tile.living-solid-colour::after{background:linear-gradient(180deg,transparent 30%,#0002 50%,#000b)}
+.collection-solid-mosaic>button{aspect-ratio:1.55!important}
+.collection-solid-mosaic .collection-shade{background:linear-gradient(180deg,transparent 28%,#0003 55%,#000b)}
+.collection-solid-mosaic{margin-bottom:20px!important}
+.collection-palette-section-title{max-width:1440px;margin:22px auto 12px;padding:0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#fff9}
+.living-collections-scroll .yn-palette-builder{margin-bottom:8px}
