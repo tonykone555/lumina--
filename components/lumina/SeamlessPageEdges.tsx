@@ -27,7 +27,7 @@ export default function SeamlessPageEdges(){
   }
   return()=>root.removeAttribute("data-ynot-viewport-bleed");
  },[pathname]);
- return <><div className="ynot-worlds-top-shadow" aria-hidden="true"/><style jsx global>{`
+ return <style jsx global>{`
  html[data-ynot-document-scroll="true"],html[data-ynot-document-scroll="true"] body{background:#080808!important;}
  /* No top/bottom fences on YNOT's scrolling documents. Page content itself
     reaches the viewport edge. Navigation floats above the scrolling cards. */
@@ -105,16 +105,5 @@ export default function SeamlessPageEdges(){
    clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;
   }
  }
-
- /* A translucent edge shadow, never an opaque bezel or reserved band. */
- .ynot-worlds-top-shadow{display:none;pointer-events:none}
- @media(max-width:899px){
-  html[data-ynot-document-scroll="true"] body:has(main.worlds,main.page > .grid,main.page > .albums,main.page > .products) .ynot-worlds-top-shadow{
-   display:block;position:fixed;top:0;left:0;right:0;
-   height:calc(env(safe-area-inset-top,0px) + 82px);
-   z-index:69;pointer-events:none;
-   background:linear-gradient(to bottom,rgba(0,0,0,.48) 0%,rgba(0,0,0,.26) 34%,rgba(0,0,0,.09) 69%,transparent 100%);
-  }
- }
- `}</style></>;
+ `}</style>;
 }
