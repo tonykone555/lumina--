@@ -238,9 +238,10 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const zipper=useRef<HTMLDivElement>(null);
  const swipe=useRef<{x:number;y:number;at:number}|null>(null);
  const lastWheel=useRef(0);
- const deepLinkConsumed=useRef(false);
  const [linkedProduct,setLinkedProduct]=useState("");
- useEffect(()=>{const id=new URLSearchParams(location.search).get("product")||"";setLinkedProduct(id);if(!id)return;try{const raw=sessionStorage.getItem("ynot-find-product");if(!raw)return;const p=JSON.parse(raw);if(p?.id!==id||!valid(p)||typeof p.sourceUrl!=="string"||!p.sourceUrl.startsWith("https://")||!p.image.startsWith("https://"))return;setCatalog(old=>[p,...old.filter(x=>x.id!==id)]);}catch{}},[]);
+ const [linkReady,setLinkReady]=useState(false);
+ const filterIdentity=useRef(JSON.stringify([category,subtype,style,priceLimit,colour]));
+ useEffect(()=>{const id=new URLSearchParams(location.search).get("product")||"";setLinkedProduct(id);setLinkReady(true);if(!id)return;try{const raw=sessionStorage.getItem("ynot-find-product");if(!raw)return;const p=JSON.parse(raw);if(p?.id!==id||!valid(p)||typeof p.sourceUrl!=="string"||!p.sourceUrl.startsWith("https://")||!p.image.startsWith("https://"))return;setCatalog(old=>[p,...old.filter(x=>x.id!==id)]);}catch{}},[]);
  const chooseIndex=(n:number|((previous:number)=>number))=>{setLinkedProduct("");setIndex(n)};
 
  const publishedCatalog=useMemo(()=>{
@@ -262,7 +263,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const categoryScroll=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!navOpen)return;const el=categoryScroll.current;if(!el||displayBubbles.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let frame=0,last=0,position=0,pausedUntil=0;const pause=()=>{pausedUntil=performance.now()+2200};const tick=(now:number)=>{const dt=last?Math.min(now-last,50):0;last=now;const second=el.children[displayBubbles.length] as HTMLElement|undefined;const first=el.children[0] as HTMLElement|undefined;const cycle=second&&first?second.offsetLeft-first.offsetLeft:0;if(now<pausedUntil||el.matches(":hover")||el.contains(document.activeElement)){position=el.scrollLeft}else if(cycle>0&&el.scrollWidth>el.clientWidth){position=(position+dt*.025)%cycle;el.scrollLeft=position}frame=requestAnimationFrame(tick)};el.addEventListener("pointerdown",pause);el.addEventListener("pointerup",pause);el.addEventListener("touchend",pause);el.addEventListener("wheel",pause);frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);el.removeEventListener("pointerdown",pause);el.removeEventListener("pointerup",pause);el.removeEventListener("touchend",pause);el.removeEventListener("wheel",pause)}},[navOpen,navStep,category,subtype,displayBubbles.length]);
  const linkedIndex=linkedProduct?items.findIndex(p=>p.id===linkedProduct):-1;
- const current=items[linkedIndex>=0?linkedIndex:Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
+ const current=linkedProduct?items[linkedIndex]:items[Math.max(0,Math.min(Number.isFinite(index)?index:0,items.length-1))];
  const candidate=current&&showcases[current.id]?.qualityStatus!=="rejected"?showcases[current.id]:undefined;
  const showcase=candidate?.referenceImage&&current&&photoIdentity(candidate.referenceImage)!==photoIdentity(current.image)?undefined:candidate;
  const [preview,setPreview]=useState("");
@@ -308,9 +309,10 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const toggleGrid=()=>{setFlipped(false);setNavOpen(false);setSearchOpen(false);if(gridView&&gridScroll.current)gridPositions.current.set(gridKey,gridScroll.current.scrollTop);setGridView(v=>!v)};
  const setSafeIndex=useCallback((next:number)=>{setLinkedProduct("");setIndex(Math.max(0,Math.min(items.length-1,Math.round(next))))},[items.length]);
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(value))setSaved(value.filter(x=>typeof x==="string"))}catch{}},[]);
- useEffect(()=>{if(restorePosition.current?.category!==category)chooseIndex(0)},[category,subtype,style,priceLimit,colour]);
+ // Only reset on an actual filter change, never during initial hydration.
+ useEffect(()=>{const key=JSON.stringify([category,subtype,style,priceLimit,colour]);if(key===filterIdentity.current)return;filterIdentity.current=key;if(restorePosition.current?.category!==category)chooseIndex(0)},[category,subtype,style,priceLimit,colour]);
  useEffect(()=>{const target=restorePosition.current;if(!target||target.category!==category)return;const found=items.findIndex(p=>p.id===target.id);if(found>=0){chooseIndex(found);restorePosition.current=null}},[category,items]);
- useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setIndex(found)}},[items]);
+ useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setLinkedProduct(items[found].id);setIndex(found)}},[items]);
 
  const loadMore=useCallback(async()=>{
   if(loadingRef.current||!moreRef.current)return;
@@ -342,7 +344,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   setToast(exists?"Removed from Saves":"Saved");
  };
  const share=async()=>{if(!current)return;const url=window.location.origin+"/worlds/studio?product="+encodeURIComponent(current.id);try{if(navigator.share)await navigator.share({title:current.title,url});else{await navigator.clipboard.writeText(url);setToast("Link copied")}}catch{}};
- useEffect(()=>{if(deepLinkConsumed.current)return;const params=new URLSearchParams(window.location.search);const selected=params.get("product");if(!selected){deepLinkConsumed.current=true;return}const idx=items.findIndex(p=>p.id===selected);if(idx>=0){setIndex(idx);deepLinkConsumed.current=true}},[items]);
+ // The selected ID remains authoritative while catalogue/showcase data reorders the feed.
  const selectionRef=useRef<AbortController|null>(null);
  const expandSelection=async(cat:Category,sub:string,variation:string)=>{
  selectionRef.current?.abort();
@@ -449,7 +451,8 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  {loadError&&!searchQuery&&(category==="all"||category==="featured")&&<button type="button" className="studio-grid-more" onClick={()=>void loadMore()}>Retry loading products</button>}
  </div>;
  const smartSlider=(<div className="studio-catalog-scrub studio-smart-slider" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><div className="studio-slider-modes">{(["Browse","Price","Colour","Style"] as const).map(m=><button type="button" key={m} aria-pressed={sliderMode===m} onClick={()=>setSliderMode(m)}>{m}</button>)}<button type="button" onClick={()=>setMotionOpen(true)}>Motion</button></div><div className="studio-browse-value-row"><span className="studio-slider-value">{sliderMode==="Browse"?`${items.length?currentIndex+1:0} / ${items.length}`:sliderMode==="Price"?priceLimit===12000?"Any price":"Under "+money(priceLimit):sliderMode==="Colour"?(colours[draftColour]?.label||"All colours"):styles.find(x=>x.key===style)?.label||"All styles"}</span><button type="button" className="studio-grid-toggle" aria-label={gridView?"Switch to swipe view":"Switch to grid view"} aria-pressed={gridView} onClick={toggleGrid}>{gridView?<Square size={19}/>:<Grid2X2 size={19}/>}</button></div><input onPointerDown={e=>{e.stopPropagation()}} onPointerUp={e=>{e.stopPropagation()}} aria-label={sliderMode+" slider"} type="range" min={sliderMode==="Price"?50:0} max={sliderMode==="Browse"?Math.max(1,items.length-1):sliderMode==="Price"?12000:sliderMode==="Colour"?colours.length-1:sliderStyles.length} step={sliderMode==="Price"?50:1} value={sliderMode==="Browse"?currentIndex:sliderMode==="Price"?priceLimit:sliderMode==="Colour"?draftColour:Math.max(0,sliderStyles.findIndex(x=>x.key===style)+1)} onChange={e=>{const n=Number(e.target.value);if(sliderMode==="Browse")setSafeIndex(n);else if(sliderMode==="Price")setPriceLimit(n);else if(sliderMode==="Colour"){const safe=Number.isFinite(n)?Math.max(0,Math.min(colours.length-1,Math.round(n))):0;setDraftColour(safe);setColourNotice("");}else setStyle(sliderStyles[n-1]?.key||"")}}/>{sliderMode==="Colour"&&draftColour!==colour&&<button type="button" className="studio-slider-reset" onClick={applyColour}>Apply colour</button>}{sliderMode==="Colour"&&colourNotice&&<small role="status" style={{fontSize:11,color:"#fff",textAlign:"center"}}>{colourNotice}</small>}<button className="studio-slider-reset" onClick={()=>{setPriceLimit(12000);if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button></div>);
- if(motionOpen)return <StudioMotion category={category} subtype={subtype} products={items.slice(0,4)} onClose={()=>setMotionOpen(false)} onSelect={id=>{const i=items.findIndex(p=>p.id===id);if(i>=0)setIndex(i);setFlipped(false);setMotionOpen(false)}}/>;
+ if(!linkReady||(linkedProduct&&linkedIndex<0))return <main className="studio-stage studio-glass-stage studio-filter-empty"><header className="studio-glass-header"><Link href="/worlds" aria-label="Back"><ArrowLeft size={22}/></Link></header><div className="studio-empty-filter-message"><p role="status">{linkReady&&(loadError||!hasMore)?"The selected product could not be loaded.":"Opening your selected product…"}</p>{linkReady&&loadError&&<button type="button" onClick={()=>void loadMore()}>Retry</button>}{linkReady&&<button type="button" onClick={()=>chooseIndex(0)}>Browse Studio</button>}</div></main>;
+ if(motionOpen)return <StudioMotion category={category} subtype={subtype} products={items.slice(0,4)} onClose={()=>setMotionOpen(false)} onSelect={id=>{const i=items.findIndex(p=>p.id===id);if(i>=0){setLinkedProduct(items[i].id);setIndex(i)}setFlipped(false);setMotionOpen(false)}}/>;
  if(!current)return <main className="studio-stage studio-glass-stage studio-filter-empty"><nav ref={navRef} className="studio-glass-nav" data-open={navOpen} aria-label="Studio categories and search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
  {searchHeader}
  {navOpen&&<div className="studio-glass-nav-panel">
