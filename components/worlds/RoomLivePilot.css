@@ -6,3 +6,28 @@ html:has(.yn-room-live),body:has(.yn-room-live){overflow-y:auto!important;overfl
 @media(min-width:650px){.yn-live-feeds>div{aspect-ratio:16/10}.yn-live-products button{width:145px;min-width:145px}}
 
 .yn-live-models{display:flex;gap:6px;margin:0 0 12px}.yn-live-models>button{flex:1}.yn-xmax-output{position:absolute;inset:0;overflow:hidden}.yn-xmax-output>div{width:100%;height:100%}.yn-live-feeds .yn-live-empty{pointer-events:none}
+
+/* Single aligned camera canvas, with an accessible draggable comparison handle. */
+.yn-live-feeds.yn-live-compare{display:block}
+.yn-live-compare>.yn-live-stage{width:100%;max-height:62dvh;aspect-ratio:4/3;background:#090a0b;display:block;position:relative;overflow:hidden;border-radius:16px;box-sizing:border-box}
+.yn-live-stage>video{object-fit:contain}
+.yn-live-stage .yn-xmax-output{z-index:1;pointer-events:none}
+.yn-live-stage .yn-live-before,.yn-live-stage .yn-live-after{position:absolute;top:10px;z-index:4;font-size:11px;line-height:1.2;padding:6px 9px;border-radius:8px;color:#fff;background:#000a;pointer-events:none}
+.yn-live-before{left:10px}.yn-live-after{right:10px}
+.yn-live-stage .yn-live-reticle{left:27.5%;top:32.5%}
+.yn-live-divider{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:5;pointer-events:none;transform:translateX(-50%);box-shadow:0 0 10px #0008}
+.yn-live-divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;background:#222b;backdrop-filter:blur(8px);color:#fff;font-size:19px;white-space:nowrap}
+.yn-room-live .yn-live-compare-range{position:absolute;inset:0;width:100%!important;height:100%;margin:0;padding:0!important;z-index:6;opacity:0;cursor:ew-resize;touch-action:pan-y;appearance:none;-webkit-appearance:none}
+.yn-live-stage:focus-within{outline:2px solid #c5f58a;outline-offset:2px}
+.yn-live-compare-range::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:100%;background:transparent}
+.yn-live-compare-range::-moz-range-thumb{width:2px;height:100%;background:transparent;border:none}
+.yn-live-compare>.yn-live-compare-caption{display:flex;align-items:center;justify-content:space-between;aspect-ratio:auto;background:transparent;border:0;padding:4px 2px;color:#b9b9b9;font-size:11px;gap:8px}
+.yn-live-compare-caption button{font-size:10px;padding:5px 8px}
+.yn-live-connecting{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;border-radius:12px;background:#000b;padding:8px 12px;font-size:12px;white-space:nowrap}
+.yn-live-carousel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.yn-live-carousel-heading h2{margin-bottom:8px}.yn-live-carousel-heading span{font-size:10px;color:#bcbcbc}
+.yn-live-product-nav{display:flex;justify-content:flex-end;gap:5px}.yn-live-product-nav:empty{display:none}.yn-live-product-nav button{padding:3px 12px;font-size:16px}
+.yn-live-products{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.yn-live-products button{flex:0 0 124px;min-width:124px;scroll-snap-align:start}
+.yn-live-products button[aria-pressed=true]{border:2px solid #c5f58a;box-shadow:inset 0 0 0 1px #c5f58a55}
+@media(min-width:650px){.yn-live-products button{flex-basis:155px;min-width:155px}.yn-live-compare>.yn-live-stage{max-height:65vh}}
