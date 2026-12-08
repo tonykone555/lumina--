@@ -1,17 +1,17 @@
 import {NextRequest,NextResponse} from "next/server";
-import {GET as checkAdmin} from "../../../admin/me/route";
+import {timingSafeEqual} from "node:crypto";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store, private"};
-async function approved(req:NextRequest){const result=await checkAdmin(req);return (await result.json())?.admin===true}
+function approved(req:NextRequest){const expected=process.env.ROOM_LIVE_PILOT_ACCESS?.trim()||"";const actual=req.headers.get("x-room-live-access")||"";return expected.length>=32&&actual.length===expected.length&&timingSafeEqual(Buffer.from(actual),Buffer.from(expected));}
 export async function GET(req:NextRequest){
  // Report configuration availability only, never the secret or its value.
- const configured=Boolean(process.env.XMAX_API_KEY?.trim());
+ const configured=Boolean(process.env.XMAX_API_KEY?.trim()&&process.env.ROOM_LIVE_PILOT_ACCESS?.trim());
  try{return NextResponse.json({provider:"xmax",configured,authorized:await approved(req)},{headers})}catch{return NextResponse.json({provider:"xmax",configured,authorized:false},{headers})}
 }
 export async function POST(req:NextRequest){
  if(req.headers.get("origin")!==req.nextUrl.origin)return NextResponse.json({error:"Invalid origin"},{status:403,headers});
- try{if(!await approved(req))return NextResponse.json({error:"Sign in with an approved YNOT administrator account to start Room Live."},{status:403,headers})}catch{return NextResponse.json({error:"Could not verify admin access."},{status:503,headers})}
+ try{if(!await approved(req))return NextResponse.json({error:"Open your private Room Live test link to start."},{status:403,headers})}catch{return NextResponse.json({error:"Could not verify pilot access."},{status:503,headers})}
  const key=process.env.XMAX_API_KEY?.trim();
  if(!key)return NextResponse.json({error:"Xmax is not configured for this deployment. Check Vercel production settings."},{status:503,headers});
  if(!key.startsWith("uk-")||/[\r\n]/.test(key))return NextResponse.json({error:"Xmax configuration is invalid. Check the permanent key in Vercel."},{status:503,headers});
