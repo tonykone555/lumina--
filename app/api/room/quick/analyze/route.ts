@@ -4,8 +4,10 @@ export const runtime="nodejs";
 export const maxDuration=60;
 
 const GEMINI_KEY=process.env.GEMINI_API_KEY||process.env.GOOGLE_GENERATIVE_AI_API_KEY||process.env.GOOGLE_API_KEY;
-const configuredGemini=process.env.GEMINI_VISION_MODEL?.trim();
-const GEMINI_MODELS=[...new Set([configuredGemini,"gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"].filter(Boolean) as string[])];
+const configuredGemini=process.env.GEMINI_VISION_MODEL?.trim().replace(/^models\//,"");
+// Prefer the current multimodal Flash model; never retry retired 2.x endpoints.
+const supportedModels=["gemini-3.8-flash","gemini-3.5-flash-lite"];
+const GEMINI_MODELS=[...new Set([...(configuredGemini&&supportedModels.includes(configuredGemini)?[configuredGemini]:[]),...supportedModels])];
 
 const schema={type:"object",additionalProperties:false,properties:{sceneTitle:{type:"string"},roomType:{type:"string"},sceneKind:{type:"string"},sceneDescription:{type:"string"},styleDescription:{type:"string"},opportunitySummary:{type:"string"},objects:{type:"array",items:{type:"object",additionalProperties:false,properties:{id:{type:"string"},label:{type:"string"},category:{type:"string"},searchQuery:{type:"string"},alternateQueries:{type:"array",items:{type:"string"}},confidence:{type:"number"},box_2d:{type:"array",items:{type:"integer"}},mask:{type:"array",items:{type:"array",items:{type:"integer"}}}},required:["id","label","category","searchQuery","alternateQueries","confidence","box_2d","mask"]}},suggestionSpots:{type:"array",items:{type:"object",additionalProperties:false,properties:{id:{type:"string"},label:{type:"string"},reason:{type:"string"},suggestedCategories:{type:"array",items:{type:"string"}},searchQuery:{type:"string"},point_2d:{type:"array",items:{type:"integer"}}},required:["id","label","reason","suggestedCategories","searchQuery","point_2d"]}}},required:["sceneTitle","roomType","sceneKind","sceneDescription","styleDescription","opportunitySummary","objects","suggestionSpots"]};
 
@@ -38,17 +40,17 @@ async function scanGemini(bytes:string,mime:string){
   function strip(o:any){if(o&&typeof o==="object"){delete o.additionalProperties;for(const v of Object.values(o))strip(v)}}
   strip(geminiSchema);
   for(const model of GEMINI_MODELS){
-    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),model==="gemini-3.8-flash"?28000:22000);
     try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mime,data:bytes}}]}],generationConfig:{responseMimeType:"application/json",responseSchema:geminiSchema,temperature:0,thinkingConfig:{thinkingLevel:"minimal"}}})});
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mime,data:bytes}}]}],generationConfig:{responseMimeType:"application/json",responseSchema:geminiSchema,maxOutputTokens:16384,thinkingConfig:{thinkingLevel:model==="gemini-3.8-flash"?"low":"minimal"}}})});
       const raw=await r.json().catch(()=>({}));
-      if(!r.ok){last=raw?.error?.message||`${model} failed`;continue}
-      const answer=raw?.candidates?.[0]?.content?.parts?.find((p:any)=>typeof p?.text==="string")?.text;
+      if(!r.ok){last=`${model} returned HTTP ${r.status}`;console.warn("YNOT_ROOM_GEMINI_ATTEMPT",{model,status:r.status});continue}
+      const answer=(raw?.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("");
       if(!answer){last=`${model} returned no analysis`;continue}
       const parsed=normalize(JSON.parse(answer));
       if(valid(parsed))return {ok:true as const,data:parsed,model};
       last=`${model} returned no usable detected objects`;
-    }catch(e){last=e instanceof Error?(e.name==="AbortError"?`${model} timed out`:e.message):"Gemini scanner failed"}finally{clearTimeout(timeout)}
+    }catch(e){last=e instanceof Error&&e.name==="AbortError"?`${model} timed out`:`${model} returned an invalid or unavailable analysis`}finally{clearTimeout(timeout)}
   }
   return {ok:false as const,error:last||"Gemini scanner failed"};
 }
