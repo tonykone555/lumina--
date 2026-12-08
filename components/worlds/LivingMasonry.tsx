@@ -5,7 +5,7 @@ import {useRouter} from "next/navigation";
 import {discoveryTags} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
 import {collectionCovers,colourCollections,visualCollections,collectionColourBackground} from "@/lib/visual/collections";
-import {ColourMosaic,PaletteBuilder} from "./CollectionColourControls";
+import {PaletteBuilder} from "./CollectionColourControls";
 import {visualCoverFallback} from "@/lib/visual/cover-fallbacks";
 function Cover({world,category,subcategory}:{world:string;category:string;subcategory?:string}){
  const [images,setImages]=useState<string[]>([]),[index,setIndex]=useState(0),[failed,setFailed]=useState<string[]>([]);
@@ -86,10 +86,8 @@ export default function LivingMasonry({renderCover,onFind}:{renderCover:(id:stri
    <div className="living-colour-grid">{[colourCollections[colourCollections.length-1],...colourCollections.slice(0,-1)].map(c=><button type="button" className="living-colour-tile living-solid-colour" key={c.id} style={{background:collectionColourBackground(c.id,c.tone)}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
    <h3>Mix your colours</h3>
    <PaletteBuilder onExplore={slug=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",slug)}catch{}router.push("/worlds/collections/"+slug)}}/>
-   <h3>Product mosaics</h3>
-   <div className="living-colour-grid">{[colourCollections[colourCollections.length-1],...colourCollections.slice(0,-1)].map(c=><button type="button" className="living-colour-tile living-photo-colour" key={c.id} style={{background:collectionColourBackground(c.id,c.tone)}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><ColourMosaic id={c.id}/><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
    <h3>Visual collections</h3>
-   <div className="living-colour-grid">{visualCollections.map(c=><button type="button" className="living-colour-tile living-theme-tile" key={c.id} style={{backgroundColor:c.tone}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><img src={collectionCovers[c.id]} alt="" loading="lazy" decoding="async"/><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
+   <div className="living-colour-grid">{visualCollections.map(c=><button type="button" className="living-colour-tile living-theme-tile" key={c.id} style={{backgroundColor:c.tone}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><img src={collectionCovers[c.id]} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
   </div>
  </div>
  <button type="button" className="living-panel living-room-panel" data-current={active===2} aria-label="Explore YNOT Room" onClick={e=>{if(!dragged.current||e.detail===0)router.push("/room")}}><RoomPromoVideo active={active===2&&!expanded}/><span className="living-room-copy"><small>One scan. More possibilities.</small><span>Photo · Products · Shop</span><span className="living-room-cta">Explore YNOT Room <ArrowUpRight size={16}/></span></span></button>

@@ -1,9 +1,4 @@
 
-.yn-colour-photo-grid,.living-colour-tile .yn-colour-photo-grid{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;pointer-events:none;z-index:0!important}
-.yn-colour-photo-grid img,.living-colour-tile .yn-colour-photo-grid img{display:block;position:static!important;width:100%!important;height:100%!important;min-width:0;min-height:0;object-fit:cover!important;object-position:center;background:transparent;border-radius:0!important}
-.living-colour-tile.living-photo-colour{aspect-ratio:1/1}
-.living-colour-tile.living-photo-colour::after{z-index:1;background:linear-gradient(180deg,#0001,transparent 45%,#000b 82%,#000d)}
-.living-colour-tile.living-photo-colour>span:not(.yn-colour-photo-grid),.living-colour-tile.living-photo-colour>svg{z-index:2}
 .collection-mosaic .collection-shade,.collection-mosaic .collection-label,.collection-mosaic .collection-arrow{z-index:1}
 .collection-mosaic .collection-shade{background:linear-gradient(180deg,#0001,transparent 35%,#0004 54%,#000d 100%)}
 .yn-palette-builder{box-sizing:border-box;padding:12px 10px 14px;margin:0 auto 18px;max-width:780px;width:100%;border:1px solid #ffffff24;background:#ffffff06;color:#fff;text-align:left;border-radius:14px}
@@ -28,5 +23,4 @@
 .collection-solid-mosaic>button{aspect-ratio:1.55!important}
 .collection-solid-mosaic .collection-shade{background:linear-gradient(180deg,transparent 28%,#0003 55%,#000b)}
 .collection-solid-mosaic{margin-bottom:20px!important}
-.collection-palette-section-title{max-width:1440px;margin:22px auto 12px;padding:0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#fff9}
 .living-collections-scroll .yn-palette-builder{margin-bottom:8px}
