@@ -1,10 +1,10 @@
 export const visualCollections=[
- {id:"liquid-metal",title:"Liquid Metal",subtitle:"Chrome · Silver · Reflective",description:"Reflective finishes, polished metal and sculptural forms.",terms:["chrome table lamp","chrome chair","silver metallic handbag","stainless steel sculptural vase"],match:/\b(chrome|chromed|silver|metallic|stainless steel|polished steel)\b/i,tone:"#78848b"},
- {id:"soft-living",title:"Soft Living",subtitle:"Bouclé · Cream · Curves",description:"Tactile fabrics, gentle curves and quiet neutral tones.",terms:["cream boucle chair","curved boucle sofa","ivory textured cushion","cream knit cardigan"],match:/boucl[eé]|\b(cream|ivory|curved|sherpa|teddy|knit)\b/i,tone:"#aa9580"},
- {id:"transparent-world",title:"Transparent World",subtitle:"Glass · Acrylic · Light",description:"Translucent materials and objects that let light through.",terms:["clear acrylic chair","transparent glass lamp","clear glass vase","transparent acrylic handbag"],match:/\b(transparent|clear|glass|acrylic|lucite|translucent)\b/i,tone:"#758e98"},
- {id:"black-edition",title:"Black Edition",subtitle:"Black · Matte · Industrial",description:"Deep black finishes, bold silhouettes and understated technology.",terms:["matte black electric bike","black wireless headphones","matte black floor lamp","black leather handbag"],match:/\b(black|obsidian|noir)\b/i,tone:"#303237"},
- {id:"future-objects",title:"Future Objects",subtitle:"Space age · Sculptural · Unexpected",description:"Unconventional forms and playful, forward-looking design.",terms:["space age table lamp","futuristic sculptural chair","levitating lamp","futuristic digital clock"],match:/space.?age|futurist|levitat|sculptur|\b(ufo|orbital)\b/i,tone:"#8a6b8e"},
- {id:"earth-elements",title:"Earth Elements",subtitle:"Stone · Wood · Nature",description:"Natural materials, earthy textures and organic shapes.",terms:["travertine coffee table","walnut table lamp","rattan chair","linen handbag"],match:/travertine|walnut|rattan|linen|\b(stone|wood|wooden|oak)\b/i,tone:"#887660"}
+ {id:"liquid-metal",title:"Liquid Metal",subtitle:"Chrome · Silver · Reflective",description:"Reflective finishes, polished metal and sculptural forms.",terms:["chrome table lamp","chrome chair","silver metallic handbag","stainless steel sculptural vase","chrome floor lamp","chrome side table","silver metallic sneakers","chrome mirror","polished stainless steel coffee maker","silver headphones"],match:/\b(chrome|chromed|silver|metallic|stainless steel|polished steel)\b/i,tone:"#78848b"},
+ {id:"soft-living",title:"Soft Living",subtitle:"Bouclé · Cream · Curves",description:"Tactile fabrics, gentle curves and quiet neutral tones.",terms:["cream boucle chair","curved boucle sofa","ivory textured cushion","cream knit cardigan","boucle ottoman","cream lounge chair","ivory rug","cream linen bedding","curved upholstered bed","cream shoulder bag"],match:/boucl[eé]|\b(cream|ivory|curved|sherpa|teddy|knit)\b/i,tone:"#aa9580"},
+ {id:"transparent-world",title:"Transparent World",subtitle:"Glass · Acrylic · Light",description:"Translucent materials and objects that let light through.",terms:["clear acrylic chair","transparent glass lamp","clear glass vase","transparent acrylic handbag","clear acrylic side table","clear glass pendant light","transparent storage","clear acrylic desk","glass coffee table","transparent phone case"],match:/\b(transparent|clear|glass|acrylic|lucite|translucent)\b/i,tone:"#758e98"},
+ {id:"black-edition",title:"Black Edition",subtitle:"Black · Matte · Industrial",description:"Deep black finishes, bold silhouettes and understated technology.",terms:["matte black electric bike","black wireless headphones","matte black floor lamp","black leather handbag","black dining chair","black sunglasses","black sneakers","black coffee machine","black desk","black watch"],match:/\b(black|obsidian|noir)\b/i,tone:"#303237"},
+ {id:"future-objects",title:"Future Objects",subtitle:"Space age · Sculptural · Unexpected",description:"Unconventional forms and playful, forward-looking design.",terms:["space age table lamp","futuristic sculptural chair","levitating lamp","futuristic digital clock","sculptural pendant light","space age mirror","futuristic speaker","sculptural coffee table","levitating planter","sculptural handbag"],match:/space.?age|futurist|levitat|sculptur|\b(ufo|orbital)\b/i,tone:"#8a6b8e"},
+ {id:"earth-elements",title:"Earth Elements",subtitle:"Stone · Wood · Nature",description:"Natural materials, earthy textures and organic shapes.",terms:["travertine coffee table","walnut table lamp","rattan chair","linen handbag","oak desk","natural stone lamp","walnut mirror","wooden dining chair","rattan pendant light","linen clothing"],match:/travertine|walnut|rattan|linen|\b(stone|wood|wooden|oak)\b/i,tone:"#887660"}
 ] as const;
 export type VisualCollection=typeof visualCollections[number];
 
@@ -17,3 +17,24 @@ export const collectionCovers:Record<string,string>={
  "future-objects":"https://cdn.shopify.com/s/files/1/0710/5386/9302/files/Space_Age_Ambient_UFO_Acrylic_Table_Lamp_orange.jpg",
  "earth-elements":"https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ24FER45467-214085_75409afc066d72f3ce88d050bce82764_dtl_1.jpg"
 };
+
+export type CollectionDefinition={id:string;title:string;subtitle:string;description:string;terms:readonly string[];match:RegExp;tone:string};
+const colourTypes=["accent chair","table lamp","handbag","sneakers","headphones","coffee table","sofa","jacket","watch","kitchen appliance","rug","desk"];
+const palettes=[
+ {id:"white",title:"White & Ivory",tone:"#eeebe5",words:"white",match:/\b(white|ivory|off[ -]white|ecru|pearl white)\b/i,secondary:"ivory"},
+ {id:"beige",title:"Beige & Sand",tone:"#c8b095",words:"beige",match:/\b(beige|sand|taupe|oatmeal|cream)\b/i,secondary:"cream"},
+ {id:"black",title:"Black",tone:"#232326",words:"black",match:/\b(black|noir|obsidian|ebony)\b/i,secondary:"matte black"},
+ {id:"grey",title:"Grey & Charcoal",tone:"#858991",words:"grey",match:/\b(gr[ae]y|charcoal|graphite|slate)\b/i,secondary:"charcoal"},
+ {id:"brown",title:"Brown & Cognac",tone:"#81543c",words:"brown",match:/\b(brown|cognac|tan|chocolate|caramel)\b/i,secondary:"cognac"},
+ {id:"red",title:"Red & Burgundy",tone:"#a82139",words:"red",match:/\b(red|burgundy|crimson|scarlet|maroon|bordeaux)\b/i,secondary:"burgundy"},
+ {id:"orange",title:"Orange & Terracotta",tone:"#cc6d36",words:"orange",match:/\b(orange|terracotta|rust|burnt orange)\b/i,secondary:"terracotta"},
+ {id:"yellow",title:"Yellow",tone:"#edc54a",words:"yellow",match:/\b(yellow|mustard|lemon|ochre)\b/i,secondary:"mustard"},
+ {id:"green",title:"Green & Olive",tone:"#597747",words:"green",match:/\b(green|olive|sage|emerald|forest green)\b/i,secondary:"sage"},
+ {id:"blue",title:"Blue & Navy",tone:"#325ea2",words:"blue",match:/\b(blue|navy|cobalt|indigo|azure)\b/i,secondary:"navy"},
+ {id:"purple",title:"Purple & Lilac",tone:"#8363a2",words:"purple",match:/\b(purple|lilac|lavender|violet|plum|mauve)\b/i,secondary:"lilac"},
+ {id:"pink",title:"Pink & Rose",tone:"#d58fa7",words:"pink",match:/\b(pink|blush|fuchsia|dusty rose|rose pink)\b/i,secondary:"blush"},
+ {id:"silver",title:"Silver & Chrome",tone:"#b8c0c6",words:"silver",match:/\b(silver|chrome|chromed|polished steel)\b/i,secondary:"chrome"},
+ {id:"gold",title:"Gold & Brass",tone:"#bd9850",words:"gold",match:/\b(gold|golden|brass|champagne gold)\b/i,secondary:"brass"}
+] as const;
+export const colourCollections:CollectionDefinition[]=palettes.map(c=>({id:"colour-"+c.id,title:c.title,subtitle:c.words+" · "+c.secondary,description:"Discover "+c.title.toLowerCase()+" products across different worlds.",tone:c.tone,match:c.match,terms:[...colourTypes.map((type,i)=>(i%3===2?c.secondary:c.words)+" "+type),...["pendant light","lounge chair","accessories"].map(type=>c.secondary+" "+type)]}));
+export const allCollections:readonly CollectionDefinition[]=[...visualCollections,...colourCollections];
