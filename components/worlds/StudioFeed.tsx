@@ -12,6 +12,7 @@ import {discoveryTags,selectedTagTerms} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
 const photoIdentity=(url:string)=>{try{const u=new URL(url);return u.origin+u.pathname}catch{return ""}};
 function GridShowcaseVideo({media,product}:{media:Showcase;product:Product}){
  const ref=useRef<HTMLVideoElement>(null),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[playing,setPlaying]=useState(false),[failed,setFailed]=useState(false),[ratio,setRatio]=useState("9 / 16");
@@ -25,7 +26,7 @@ function MasonryTile({children,onClick,label}:{children:React.ReactNode;onClick:
  useEffect(()=>{const el=ref.current;if(!el)return;const measure=()=>setSpan(Math.ceil(el.getBoundingClientRect().height+12));measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect()},[]);
  return <button type="button" className="studio-grid-product" aria-label={label} onClick={onClick} style={{gridRowEnd:"span "+span}}><span className="studio-grid-tile-inner" ref={ref}>{children}</span></button>
 }
-function ShowcaseVideo({media,product,active=true,controls=false}:{media:Showcase;product:Product;active?:boolean;controls?:boolean}){const [failed,setFailed]=useState(false);const ref=useRef<HTMLVideoElement>(null);useEffect(()=>{const v=ref.current;if(!v)return;if(active)void v.play().catch(()=>{});else v.pause()},[active]);if(failed)return <img src={product.image} alt={product.title}/>;return <div className="studio-showcase-hero"><video ref={ref} src={media.videoUrl} poster={product.image} muted autoPlay={active} loop playsInline controls={controls} preload="auto" onError={()=>setFailed(true)}/>{!controls&&<div className="studio-showcase-caption"><small>YNOT {product.category.toUpperCase()}</small><strong>{media.title||product.title}</strong>{media.subtitle&&<span>{media.subtitle}</span>}</div>}</div>}
+function ShowcaseVideo({media,product,active=true,controls=false}:{media:Showcase;product:Product;active?:boolean;controls?:boolean}){const [failed,setFailed]=useState(false);const ref=useRef<HTMLVideoElement>(null);useEffect(()=>{const v=ref.current;if(!v)return;if(active)void v.play().catch(()=>{});else v.pause()},[active,media.videoUrl]);if(failed)return <img src={product.image} alt={product.title}/>;return <div className="studio-showcase-hero"><video ref={ref} src={active?media.videoUrl:undefined} poster={product.image} muted autoPlay={active} loop playsInline controls={controls} preload={active?"auto":"none"} onError={()=>setFailed(true)}/>{!controls&&<div className="studio-showcase-caption"><small>YNOT {product.category.toUpperCase()}</small><strong>{media.title||product.title}</strong>{media.subtitle&&<span>{media.subtitle}</span>}</div>}</div>}
 type Variant={id?:string;label?:string;image?:string;images?:string[]};
 type Product={variants?:Variant[];id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;description?:string;images?:string[];score?:number};
 type Category="news"|"all"|"featured"|"home"|"fashion"|"beauty"|"tech"|"fitness"|"jewelry"|"kitchen"|"outdoor"|"pets"|"travel"|"kids"|"auto"|"electric"|"sports";
@@ -177,7 +178,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   try{
    const params=new URLSearchParams({search:"1",term:job.query,category:job.scope,page:String(job.page),cursor:job.cursor});
    if(job.tags)params.set("tags",job.tags);
-   const response=await fetch("/api/studio/catalog?"+params,{signal:job.controller.signal,cache:"no-store"});
+   const response=await fetch(studioCatalogueUrl(params),{signal:job.controller.signal});
    if(!response.ok)throw Error("Search unavailable");
    const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
    if(searchJob.current!==job||job.controller.signal.aborted)return;
@@ -272,25 +273,27 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{if(!zoom)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.stopPropagation();setZoom(null)}};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close)},[zoom]);
  const [detail,setDetail]=useState<{id:string;description?:string;images?:string[];variants?:Variant[]}|null>(null);
  const [detailLoading,setDetailLoading]=useState(false);
+ const detailCache=useRef(new Map<string,{id:string;description?:string;images?:string[];variants?:Variant[]}>());
  useEffect(()=>{
   if((!flipped&&!zoom)||!current)return;
-  const controller=new AbortController(),id=current.id;
+  const id=current.id;const cached=detailCache.current.get(id);if(cached){setDetail(cached);setDetailLoading(false);return}
+  const controller=new AbortController();let enrichedSuccessfully=false;
   const collect=(...values:unknown[]):string[]=>Array.from(new Set(values.flat(Infinity).filter((x):x is string=>typeof x==="string"&&/^https?:\/\//i.test(x))));
   const base={...current,url:current.sourceUrl,currency:"EUR",source:"shopify"};
   let enriched:any=base;
-  const publish=()=>{if(controller.signal.aborted)return;const images=collect(current.image,current.images,enriched.image,enriched.images,current.variants?.map(v=>[v.image,v.images]),Array.isArray(enriched.variants)?enriched.variants.map((v:any)=>[v.image,v.images]):[]);setDetail({id,description:enriched.description||current.description,images,variants:Array.isArray(enriched.variants)&&enriched.variants.length?enriched.variants:current.variants});};
+  const publish=()=>{if(controller.signal.aborted)return;const images=collect(current.image,current.images,enriched.image,enriched.images,current.variants?.map(v=>[v.image,v.images]),Array.isArray(enriched.variants)?enriched.variants.map((v:any)=>[v.image,v.images]):[]);const result={id,description:enriched.description||current.description,images,variants:Array.isArray(enriched.variants)&&enriched.variants.length?enriched.variants:current.variants};setDetail(result);if(enrichedSuccessfully){detailCache.current.set(id,result);if(detailCache.current.size>50){const oldest=detailCache.current.keys().next().value;if(oldest!==undefined)detailCache.current.delete(oldest)}}};
   setDetailLoading(true);
   void (async()=>{
    try{
     const response=await fetch("/api/commerce/product/"+encodeURIComponent(id),{cache:"no-store",signal:controller.signal});
     const data=await response.json();
-    if(response.ok&&data.product){enriched={...base,...data.product,id,images:collect(base.image,base.images,data.product.image,data.product.images),price:base.price,currency:base.currency};publish()}
+    if(response.ok&&data.product){enrichedSuccessfully=true;enriched={...base,...data.product,id,images:collect(base.image,base.images,data.product.image,data.product.images),price:base.price,currency:base.currency};publish()}
    }catch{}
    if(controller.signal.aborted)return;
    try{
     const response=await fetch("/api/commerce/product-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enriched),cache:"no-store",signal:controller.signal});
     const data=await response.json();
-    if(response.ok&&data.product){const previous=enriched;enriched={...previous,...data.product,id,images:collect(previous.image,previous.images,data.product.image,data.product.images),price:base.price,currency:base.currency};}
+    if(response.ok&&data.product){enrichedSuccessfully=true;const previous=enriched;enriched={...previous,...data.product,id,images:collect(previous.image,previous.images,data.product.image,data.product.images),price:base.price,currency:base.currency};}
    }catch{}
    publish();
    if(!controller.signal.aborted)setDetailLoading(false);
@@ -319,7 +322,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
   const page=nextRef.current;
   try{
-   const response=await fetch("/api/studio/catalog?"+new URLSearchParams({page:String(page),cursor:cursorRef.current}),{cache:"no-store",signal:AbortSignal.timeout(35000)});
+   const response=await fetch(studioCatalogueUrl(new URLSearchParams({page:String(page),cursor:cursorRef.current})),{signal:AbortSignal.timeout(35000)});
    if(!response.ok)throw new Error("CATALOG_UNAVAILABLE");
    const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
@@ -328,10 +331,13 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   }catch{setLoadError(true)}
   finally{loadingRef.current=false;setLoadingMore(false)}
  },[]);
- useEffect(()=>{void loadMore()},[loadMore]);
- useEffect(()=>{if(searchQuery||motionOpen||!hasMore||loadingMore||loadError||category!=="all"&&category!=="featured")return;const timer=window.setTimeout(()=>void loadMore(),items.length-currentIndex<12?250:2500);return()=>clearTimeout(timer)},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,nextPage,motionOpen,searchQuery]);
+ useEffect(()=>{const timer=window.setTimeout(()=>void loadMore(),1200);return()=>clearTimeout(timer)},[loadMore]);
+ useEffect(()=>{if(searchQuery||motionOpen||flipped||!hasMore||loadingMore||loadError||category!=="all"&&category!=="featured")return;if((gridView?items.length-gridLimit:items.length-currentIndex)>36)return;const timer=window.setTimeout(()=>void loadMore(),items.length-currentIndex<12?150:1200);return()=>clearTimeout(timer)},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,nextPage,motionOpen,searchQuery,gridView,gridLimit,flipped]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
- useEffect(()=>{if(motionOpen||!current||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{const p=items[currentIndex+1];if(p){const v=showcases[p.id];if(v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))){video=document.createElement("video");video.preload="auto";video.muted=true;video.src=v.videoUrl;video.load()}else{image=new Image();image.decoding="async";image.src=p.image}}},500);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[items,currentIndex,current?.id,sliderMode,colour,style,motionOpen,showcases]);
+ const upcoming=items[currentIndex+1];const upcomingImage=upcoming?.image||"";
+ const upcomingShowcase=upcoming?showcases[upcoming.id]:undefined;
+ const upcomingVideo=upcomingShowcase&&upcomingShowcase.qualityStatus!=="rejected"&&(!upcomingShowcase.referenceImage||photoIdentity(upcomingShowcase.referenceImage)===photoIdentity(upcomingImage))?upcomingShowcase.videoUrl:"";
+ useEffect(()=>{if(motionOpen||gridView||flipped||navOpen||!upcomingImage||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{image=new Image();image.decoding="async";image.fetchPriority="low";image.src=upcomingImage;if(upcomingVideo){video=document.createElement("video");video.preload="metadata";video.muted=true;video.src=upcomingVideo;video.load()}},900);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[upcomingImage,upcomingVideo,sliderMode,colour,style,motionOpen,gridView,flipped,navOpen]);
  const save=()=>{
   if(!current)return;
   let list:Array<Record<string,unknown>>=[];
@@ -358,7 +364,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  try{
   while(!controller.signal.aborted){
    const params=new URLSearchParams({category:cat,term,page:String(page),cursor});
-   const res=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:"no-store"});if(!res.ok)throw Error("Catalogue unavailable");
+   const res=await fetch(studioCatalogueUrl(params),{signal:controller.signal});if(!res.ok)throw Error("Catalogue unavailable");
    const data=await res.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
    if(controller.signal.aborted)return;
    const append=cat==="news"?setNewsProducts:setCatalog;append(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...(Array.isArray(data.products)?data.products:[]).filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))]});
@@ -396,13 +402,14 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const categoryOrder=tabs.map(t=>t.key);
  const adjacent=(cat:Category,step:number)=>categoryOrder[(Math.max(0,categoryOrder.indexOf(cat))+step+categoryOrder.length)%categoryOrder.length];
  useEffect(()=>{
+  if(searchQuery||flipped||motionOpen||gridView)return;
   const controller=new AbortController();
   const timer=window.setTimeout(()=>{for(const cat of [adjacent(category,-1),adjacent(category,1)]){
    if(cat==="all"||cat==="featured"||cat==="news"||neighbourCache.current.has(cat))continue;
-   void fetch("/api/studio/catalog?"+new URLSearchParams({category:cat,light:"1"}),{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error("Preload failed");const d=await r.json();if(controller.signal.aborted)return;const incoming:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid);setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});for(const p of incoming.slice(0,3)){const im=new Image();im.src=p.image;const media=showcases[p.id];if(media?.qualityStatus==="verified"){const v=document.createElement("video");v.preload="metadata";v.src=media.videoUrl;v.load()}}neighbourCache.current.add(cat)}).catch(()=>{});
-  }},250);
+   void fetch(studioCatalogueUrl(new URLSearchParams({category:cat,light:"1"})),{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error("Preload failed");const d=await r.json();if(controller.signal.aborted)return;const incoming:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid);setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});for(const p of incoming.slice(0,2)){const im=new Image();im.decoding="async";im.fetchPriority="low";im.src=p.image}neighbourCache.current.add(cat)}).catch(()=>{});
+  }},2000);
   return()=>{clearTimeout(timer);controller.abort()};
- },[category,showcases]);
+ },[category,searchQuery,flipped,motionOpen,gridView]);
  const selectCategory=(next:Category,step:number)=>{
   if(searchQuery){clearSearch();}
   if(current)categoryPositions.current.set(category,current.id);
@@ -428,7 +435,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   const term=[colourTerms[colour],styleTerm,base].filter(Boolean).join(" ");
    const cacheKey=cat+"|"+term;const cached=filterCache.current.get(cacheKey);if(cached){setFilterProducts(cached);setFilterLoading(false);return}
   const timer=window.setTimeout(async()=>{try{
-   const response=await fetch("/api/studio/catalog?"+new URLSearchParams({category:cat,term,light:"1"}),{signal:controller.signal});
+   const response=await fetch(studioCatalogueUrl(new URLSearchParams({category:cat,term,light:"1"})),{signal:controller.signal});
    if(!response.ok)throw Error("Catalogue search unavailable");
    const data=await response.json();
    if(controller.signal.aborted)return;
@@ -438,7 +445,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   finally{if(!controller.signal.aborted)setFilterLoading(false)}},450);
   return()=>{clearTimeout(timer);controller.abort()}
  },[category,subtype,style,colour]);
- const submitSearch=(e:React.FormEvent)=>{e.preventDefault();const query=searchDraft.trim();if(!query)return;searchJob.current?.controller.abort();searchJob.current={query,scope:searchScope,page:0,cursor:"",more:true,busy:false,controller:new AbortController()};setSearchQuery(query);setSearchResults([]);setSearchMore(true);setSearchOpen(false);setNavOpen(false);setFlipped(false);setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setSliderMode("Browse");chooseIndex(0);void loadSearch()};
+ const submitSearch=(e:React.FormEvent)=>{e.preventDefault();const query=searchDraft.trim();if(!query)return;selectionRef.current?.abort();setFilterLoading(false);searchJob.current?.controller.abort();searchJob.current={query,scope:searchScope,page:0,cursor:"",more:true,busy:false,controller:new AbortController()};setSearchQuery(query);setSearchResults([]);setSearchMore(true);setSearchOpen(false);setNavOpen(false);setFlipped(false);setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setSliderMode("Browse");chooseIndex(0);void loadSearch()};
  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("view")==="grid")setGridView(true);const ids=(params.get("tags")||"").split(",").slice(0,6);if(!selectedTagTerms(ids).length)return;const labels=discoveryTags.flatMap(g=>g.tags.filter(t=>ids.includes(t[0])).map(t=>t[1]));const query=labels.join(" + ");searchJob.current?.controller.abort();searchJob.current={query,scope:"all",page:0,cursor:"",more:true,busy:false,controller:new AbortController(),tags:ids.join(",")};setCategory("all");setSubtype("");setNavStep("categories");setSearchQuery(query);setSearchResults([]);setSearchMore(true);chooseIndex(0);void loadSearch()},[loadSearch]);
  useEffect(()=>{if(!searchQuery||!searchMore||searchBusy||searchError||motionOpen)return;const timer=window.setTimeout(()=>void loadSearch(),items.length-currentIndex<12?180:1800);return()=>clearTimeout(timer)},[searchQuery,searchMore,searchBusy,searchError,items.length,currentIndex,loadSearch,motionOpen]);
  const searchHeader=<button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setSearchOpen(false);setNavOpen(v=>!v);setFlipped(false)}}>{searchQuery||(subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO")}</button>;
@@ -488,7 +495,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  <div key={current.id} className="studio-glass-card" data-flipped={flipped}>
  <div className="studio-glass-inner">
  <div className="studio-glass-face studio-glass-front" aria-hidden={flipped}>
- <div className="studio-glass-media">{showcase?<ShowcaseVideo key={showcase.videoUrl} media={showcase} product={current} active={!flipped&&!navOpen}/>:<img src={current.image} alt={current.title} decoding="async" draggable={false} onLoad={e=>{e.currentTarget.style.visibility="visible"}} onError={e=>{e.currentTarget.style.visibility="hidden"}}/>}</div>
+ <div className="studio-glass-media">{showcase?<ShowcaseVideo key={showcase.videoUrl} media={showcase} product={current} active={!flipped&&!navOpen}/>:<img src={current.image} alt={current.title} fetchPriority="high" decoding="async" draggable={false} onLoad={e=>{e.currentTarget.style.visibility="visible"}} onError={e=>{e.currentTarget.style.visibility="hidden"}}/>}</div>
  <button type="button" className="studio-glass-flip studio-glass-title-bubble" tabIndex={flipped?-1:0} onClick={()=>setFlipped(true)} aria-label="Show product price and description"><span>{current.title}</span><ArrowUpRight size={20}/></button>
  {sliderMode!=="Colour"&&<StudioTools key={current.id} product={current} category={category} subtype={subtype} searchTerm={[colours[colour]?.label==="All colours"?"":colours[colour]?.label,styles.find(x=>x.key===style)?.label,subtype?primary(category).find(x=>x.key===subtype)?.label:""].filter(Boolean).join(" ")||undefined} onSelect={p=>{if(excludedStudioProduct(p))return;pendingAlternative.current=p.id;setCatalog(prev=>prev.some(x=>x.id===p.id)?prev:[...prev,{...p,brand:(p as Product).brand||"Independent store"}]);setCategory("all");setSubtype("");setStyle("");if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setPriceLimit(12000);setNavStep("categories");setFlipped(false);setSliderMode("Browse")}}/>}
  </div>

@@ -118,5 +118,5 @@ export async function GET(req:NextRequest){
  }
  const products=[...distinct.values()];if(!search)products.sort((a,b)=>b.score-a.score);
  return NextResponse.json({products,page:pageNumber,hasMore:!!nextCursor||pageNumber+1<schedule.length,nextPage:nextCursor?pageNumber:pageNumber+1,nextCursor,searches:[query],source:"YNOT live multi-store catalogue"},
-  {headers:{"Cache-Control":"public, s-maxage=1800, stale-while-revalidate=3600"}});
+  {headers:{"Cache-Control":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }
