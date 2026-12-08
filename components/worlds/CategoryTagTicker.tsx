@@ -7,7 +7,7 @@ export default function CategoryTagTicker({text}:{text:string}){
  const [visible,setVisible]=useState(false);
  useEffect(()=>{
   const el=frame.current,measure=line.current;if(!el||!measure)return;
-  const sync=()=>{const width=measure.getBoundingClientRect().width;setMetrics({overflow:width>el.clientWidth+1,duration:Math.max(7,(width+24)/26)})};
+  const sync=()=>{const width=measure.getBoundingClientRect().width-(parseFloat(getComputedStyle(measure).paddingRight)||0);setMetrics({overflow:width>el.clientWidth+1,duration:Math.max(7,(width+24)/26)})};
   sync();const resize=new ResizeObserver(sync);resize.observe(el);resize.observe(measure);
   const observer=new IntersectionObserver(entries=>setVisible(entries[0]?.isIntersecting??false));observer.observe(el);
   return()=>{resize.disconnect();observer.disconnect()};
