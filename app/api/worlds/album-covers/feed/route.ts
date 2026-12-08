@@ -46,4 +46,5 @@ const q=[clean(s||c||w),clean(s?c:w),"product photography"].join(" ");
 const response=await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=5&orientation=portrait`,{headers:{Authorization:PEXELS},next:{revalidate:86400}});
 if(response.ok){const data=await response.json();images=(Array.isArray(data.photos)?data.photos:[]).map((p:any)=>String(p?.src?.large||p?.src?.portrait||"")).filter((u:string)=>u.startsWith("https://")).slice(0,3)}
 }catch{}}
-return NextResponse.json({images},{headers:{"Cache-Control":"public, s-maxage=3600, stale-while-revalidate=86400"}})}
+if(!images.length&&process.env.VERCEL_ENV==="preview"){try{const url=new URL("https://ynotworld.app/api/worlds/album-covers/feed");url.searchParams.set("world",w);if(c)url.searchParams.set("category",c);if(s)url.searchParams.set("subcategory",s);const response=await fetch(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(response.ok){const data=await response.json();images=Array.isArray(data.images)?data.images.filter((u:unknown)=>typeof u==="string"&&u.startsWith("https://")).slice(0,5):[]}}catch{}}
+return NextResponse.json({images},{headers:{"Cache-Control":images.length?"public, s-maxage=3600, stale-while-revalidate=86400":"no-store"}})}
