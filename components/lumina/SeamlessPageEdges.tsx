@@ -15,10 +15,15 @@ export default function SeamlessPageEdges(){
   const browsing=(pathname==="/"&&!!document.querySelector("main.worlds"))||pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
   root.setAttribute("data-ynot-viewport-bleed","true");
   if(browsing){
-   const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));const previous=metas.map(m=>m.content);const added=metas.length?null:document.createElement("meta");if(added){added.name="theme-color";document.head.appendChild(added);metas.push(added)};metas.forEach(m=>m.content="#080808");
+   // Let Safari sample the scrolling page instead of forcing a solid black
+   // status-bar tint when its native toolbar changes between expanded/collapsed.
+   const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+   const saved=metas.map(m=>({node:m,media:m.getAttribute("media")}));
+   // Retain Next.js-owned metadata nodes; disable their fixed tint only here.
+   metas.forEach(m=>m.setAttribute("media","not all"));
    root.setAttribute("data-ynot-document-scroll","true");
    // Leave scrolling to the user and Safari: no artificial scroll offset.
-   return()=>{metas.forEach((m,i)=>{if(m!==added)m.content=previous[i]});added?.remove();root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed")};
+   return()=>{saved.forEach(({node,media})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media)});root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed")};
   }
   return()=>root.removeAttribute("data-ynot-viewport-bleed");
  },[pathname]);
@@ -78,6 +83,26 @@ export default function SeamlessPageEdges(){
   html[data-ynot-viewport-bleed="true"] .ynot-pv2-backdrop,
   html[data-ynot-viewport-bleed="true"] .yr-product-fullscreen{
    inset:0!important;border:0!important;border-radius:0!important;
+  }
+ }
+
+ /* Keep the native status-area sampling free of any site-owned opaque canopy.
+    Only the floating controls use safe-area offsets, never the scrolling grid. */
+ @media(max-width:899px){
+  html[data-ynot-document-scroll="true"] body main.page:has(>.grid,>.albums,>.products)::before,
+  html[data-ynot-document-scroll="true"] body main.page:has(>.grid,>.albums,>.products)::after,
+  html[data-ynot-document-scroll="true"] body .yn-category-header::before,
+  html[data-ynot-document-scroll="true"] body .yn-category-header::after{
+   content:none!important;display:none!important;background:none!important;
+  }
+  html[data-ynot-document-scroll="true"] body .yn-category-header{
+   background:transparent!important;box-shadow:none!important;
+   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  html[data-ynot-document-scroll="true"] body main.page:has(>.grid,>.albums,>.products),
+  html[data-ynot-document-scroll="true"] body main.page>:is(.grid,.albums,.products){
+   padding-top:0!important;margin-top:0!important;border-top:0!important;
+   clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;
   }
  }
  `}</style>;
