@@ -5,6 +5,7 @@ import {useRouter} from "next/navigation";
 import {discoveryTags} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
 import {collectionCovers,colourCollections,visualCollections,collectionColourBackground} from "@/lib/visual/collections";
+import {ColourMosaic,PaletteBuilder} from "./CollectionColourControls";
 import {visualCoverFallback} from "@/lib/visual/cover-fallbacks";
 function Cover({world,category,subcategory}:{world:string;category:string;subcategory?:string}){
  const [images,setImages]=useState<string[]>([]),[index,setIndex]=useState(0),[failed,setFailed]=useState<string[]>([]);
@@ -82,7 +83,8 @@ export default function LivingMasonry({renderCover,onFind}:{renderCover:(id:stri
  <div className="living-panel living-collections-panel" data-current={active===1}>
   <div ref={collectionsScroll} className="living-collections-scroll" role="region" aria-label="Browse collections" tabIndex={0} onClickCapture={e=>{if(dragged.current&&e.detail!==0){e.preventDefault();e.stopPropagation();dragged.current=false}}}>
    <h3>By colour</h3>
-   <div className="living-colour-grid">{[colourCollections[colourCollections.length-1],...colourCollections.slice(0,-1)].map(c=><button type="button" className="living-colour-tile" key={c.id} style={{background:collectionColourBackground(c.id,c.tone)}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
+   <PaletteBuilder onExplore={slug=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",slug)}catch{}router.push("/worlds/collections/"+slug)}}/>
+   <div className="living-colour-grid">{[colourCollections[colourCollections.length-1],...colourCollections.slice(0,-1)].map(c=><button type="button" className="living-colour-tile living-photo-colour" key={c.id} style={{background:collectionColourBackground(c.id,c.tone)}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><ColourMosaic id={c.id}/><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
    <h3>Visual collections</h3>
    <div className="living-colour-grid">{visualCollections.map(c=><button type="button" className="living-colour-tile living-theme-tile" key={c.id} style={{backgroundColor:c.tone}} onClick={()=>{try{sessionStorage.setItem("ynot-worlds-return",JSON.stringify({index:1,left:track.current?.scrollLeft||0,scroll:window.scrollY}));sessionStorage.setItem("ynot-collection-menu-entry",c.id)}catch{}router.push("/worlds/collections/"+c.id)}}><img src={collectionCovers[c.id]} alt="" loading="lazy" decoding="async"/><span>{c.title}</span><ArrowUpRight size={15}/></button>)}</div>
   </div>

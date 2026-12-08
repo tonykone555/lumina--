@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import {ArrowLeft,ArrowUpRight} from "lucide-react";
-import {visualCollections,colourCollections,allCollections,collectionCovers,collectionColourBackground} from "@/lib/visual/collections";
+import {visualCollections,colourCollections,getCollection,paletteIds,collectionCovers,collectionColourBackground} from "@/lib/visual/collections";
+import {ColourMosaic,PaletteBuilder} from "./CollectionColourControls";
 import WorldsCategoryHeader from "@/components/worlds/WorldsCategoryHeader";
 import YnotWorldOrb from "@/components/electric/YnotWorldOrb";
 type Product={id:string;title:string;image:string;price:number;sourceUrl:string;brand?:string;category?:string;description?:string;images?:string[]};
@@ -12,13 +13,13 @@ const taskKey=(task:Task)=>JSON.stringify([task.term,task.page,task.cursor]);
 const price=(n:number)=>new Intl.NumberFormat("en",{style:"currency",currency:"EUR"}).format(n);
 function valid(p:any):p is Product{return !!p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&p.image.startsWith("https://")&&typeof p.sourceUrl==="string"&&p.sourceUrl.startsWith("https://")&&Number.isFinite(p.price)&&p.price>0}
 export default function VisualCollections({slug}:{slug?:string}){
- const router=useRouter(),collection=allCollections.find(c=>c.id===slug);
- const byColour=slug==="colours"||Boolean(collection?.id.startsWith("colour-"));
+ const router=useRouter(),collection=getCollection(slug);
+ const byColour=slug==="colours"||Boolean(collection?.id.startsWith("colour-")||collection?.id.startsWith("palette-"));
  const [products,setProducts]=useState<Product[]>([]),[loading,setLoading]=useState(false),[failed,setFailed]=useState(false),[more,setMore]=useState(false),[limit,setLimit]=useState(72);
  const job=useRef<Job|null>(null),sentinel=useRef<HTMLDivElement>(null);
  async function load(j:Job){
   if(j.busy||j.controller.signal.aborted||!j.queue.length)return;
-  const selected=allCollections.find(c=>c.id===j.id);if(!selected)return;
+  const selected=getCollection(j.id);if(!selected)return;
   j.busy=true;setLoading(true);setFailed(false);
   const batch=j.queue.splice(0,4);
   const results=await Promise.allSettled(batch.map(async task=>{
@@ -56,7 +57,8 @@ export default function VisualCollections({slug}:{slug?:string}){
  return <main className="yn-collections"><WorldsCategoryHeader/>
   <header className="collection-intro"><button onClick={back} aria-label="Go back"><ArrowLeft size={20}/></button><span>YNOT COLLECTIONS</span><h1>{collection?.title||(byColour?"Discover by colour.":"Find your aesthetic.")}</h1><p>{collection?.description||(byColour?"Choose a shade. Explore matching products across different worlds.":"Explore colour, form and material across different worlds.")}</p>{collection&&<small>{collection.subtitle}</small>}</header>
   {!collection&&(!slug||slug==="colours")&&<div className="collection-tabs"><button type="button" aria-pressed={!byColour} onClick={()=>router.push("/worlds/collections")}>Visual collections</button><button type="button" aria-pressed={byColour} onClick={()=>router.push("/worlds/collections/colours")}>By colour</button></div>}
-  {byColour&&!collection&&<section className="collection-mosaic">{colourCollections.map(c=><button key={c.id} onClick={()=>router.push("/worlds/collections/"+c.id)} style={{background:collectionColourBackground(c.id,c.tone)}}><span className="collection-colour-surface"/><span className="collection-shade"/><span className="collection-label"><small>Explore this shade</small><strong>{c.title}</strong></span><ArrowUpRight className="collection-arrow" size={18}/></button>)}</section>}
+  {byColour&&<PaletteBuilder key={slug||"colours"} initialIds={paletteIds(slug)} onExplore={next=>{try{if(sessionStorage.getItem("ynot-collection-menu-entry")===slug)sessionStorage.setItem("ynot-collection-menu-entry",next)}catch{}if(next!==slug)router.push("/worlds/collections/"+next)}}/>}
+  {byColour&&!collection&&<section className="collection-mosaic">{[colourCollections[colourCollections.length-1],...colourCollections.slice(0,-1)].map(c=><button key={c.id} onClick={()=>router.push("/worlds/collections/"+c.id)} style={{background:collectionColourBackground(c.id,c.tone)}}><ColourMosaic id={c.id}/><span className="collection-shade"/><span className="collection-label"><small>Explore this shade</small><strong>{c.title}</strong></span><ArrowUpRight className="collection-arrow" size={18}/></button>)}</section>}
   {!collection&&!slug&&<section className="collection-mosaic">{visualCollections.map(c=><button key={c.id} onClick={()=>router.push("/worlds/collections/"+c.id)} style={{backgroundColor:c.tone}}><img src={collectionCovers[c.id]} alt="" loading="eager" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><span className="collection-shade"/><span className="collection-label"><small>{c.subtitle}</small><strong>{c.title}</strong></span><ArrowUpRight className="collection-arrow" size={18}/></button>)}</section>}
   {slug&&slug!=="colours"&&!collection&&<p className="collection-status">Collection not found. <button onClick={back}>Browse collections</button></p>}
   {collection&&<>{products.length>0&&<p className="collection-count">{products.length} matching products loaded</p>}{loading&&!products.length&&<p role="status" className="collection-status">Discovering matching products…</p>}{!loading&&failed&&<p className="collection-status">Some catalogue results are temporarily unavailable. <button onClick={()=>{if(job.current)void load(job.current)}}>Retry</button></p>}{!loading&&!products.length&&!failed&&!more&&<p className="collection-status">No matching products found right now.</p>}<section className="collection-products">{products.slice(0,limit).map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.title} loading="lazy"/><strong>{p.title}</strong><small>{price(p.price)}</small></button>)}</section>{(more||products.length>limit||loading)&&<div ref={sentinel} className="collection-infinite-sentinel" role="status" aria-live="polite">{loading&&products.length>0&&<><span className="collection-spinner" aria-hidden="true"/>Loading more products…</>}</div>}{!loading&&!failed&&!more&&products.length>0&&products.length<=limit&&<p className="collection-end">You've explored all available matches.</p>}</>}

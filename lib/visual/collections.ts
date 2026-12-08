@@ -40,3 +40,23 @@ export const colourCollections:CollectionDefinition[]=palettes.map(c=>({id:"colo
 colourCollections.push({id:"colour-multicolour",title:"Multicolour",subtitle:"Rainbow · Colour block · Mixed shades",description:"Explore expressive pieces that combine multiple colours.",tone:"#9b6caf",terms:["multicolour accent chair","multicolor table lamp","rainbow rug","colour block handbag","multicolor sneakers","multicolour pendant light","color block jacket","multicolor sofa","multicolour cushion","rainbow glass vase","multicolor watch","two tone furniture","multicolour decor","colorblock accessories"],match:/multi[ -]?colou?r|rainbow|colou?r[ -]?block|two[ -]?tone|tri[ -]?colou?r|multi[ -]?tone/i});
 export const collectionColourBackground=(id:string,tone:string)=>id==="colour-multicolour"?"linear-gradient(135deg,#d94e64 0%,#e6a650 22%,#e6d65d 36%,#65a771 53%,#507dc8 72%,#9464b1 90%)":tone;
 export const allCollections:readonly CollectionDefinition[]=[...visualCollections,...colourCollections];
+
+/** A small, curated combination of colours. Match ANY selected colour. */
+export const MAX_PALETTE_COLOURS=5;
+export function paletteIds(slug?:string):string[]{
+ if(!slug?.startsWith("palette-"))return colourCollections.some(c=>c.id===slug)?[slug!]:[];
+ const ids=slug.slice(8).split("~").map(s=>"colour-"+s);
+ if(ids.length<2||ids.length>MAX_PALETTE_COLOURS||new Set(ids).size!==ids.length||ids.some(id=>!colourCollections.some(c=>c.id===id)))return [];
+ return ids;
+}
+export function paletteSlug(ids:readonly string[]):string{
+ const valid=[...new Set(ids)].filter(id=>colourCollections.some(c=>c.id===id)).slice(0,MAX_PALETTE_COLOURS);
+ return valid.length===1?valid[0]:valid.length>1?"palette-"+valid.map(id=>id.slice(7)).join("~"):"colours";
+}
+export function getCollection(slug?:string):CollectionDefinition|undefined{
+ const direct=allCollections.find(c=>c.id===slug);if(direct)return direct;
+ const ids=paletteIds(slug);if(ids.length<2)return undefined;
+ const selected=ids.map(id=>colourCollections.find(c=>c.id===id)!);
+ const terms:string[]=[];for(let i=0;i<Math.max(...selected.map(c=>c.terms.length));i++)for(const c of selected){if(c.terms[i])terms.push(c.terms[i])}
+ return {id:slug!,title:selected.map(c=>c.title).join(" + "),subtitle:"Your palette · Match any selected colour",description:"Discover products that match at least one of your selected colours.",tone:selected[0].tone,terms:[...new Set(terms)],match:new RegExp(selected.map(c=>"(?:"+c.match.source+")").join("|"),"i")};
+}
