@@ -18,11 +18,12 @@ export default function SeamlessPageEdges(){
    // Let Safari sample the scrolling page instead of forcing a solid black
    // status-bar tint when its native toolbar changes between expanded/collapsed.
    const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
-   const saved=metas.map(m=>({node:m,parent:m.parentNode,next:m.nextSibling}));
-   metas.forEach(m=>m.remove());
+   const saved=metas.map(m=>({node:m,media:m.getAttribute("media")}));
+   // Retain Next.js-owned metadata nodes; disable their fixed tint only here.
+   metas.forEach(m=>m.setAttribute("media","not all"));
    root.setAttribute("data-ynot-document-scroll","true");
    // Leave scrolling to the user and Safari: no artificial scroll offset.
-   return()=>{saved.forEach(({node,parent,next})=>{if(!node.isConnected&&parent?.isConnected&&!document.querySelector('meta[name="theme-color"]'))parent.insertBefore(node,next?.parentNode===parent?next:null)});root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed")};
+   return()=>{saved.forEach(({node,media})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media)});root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed")};
   }
   return()=>root.removeAttribute("data-ynot-viewport-bleed");
  },[pathname]);
