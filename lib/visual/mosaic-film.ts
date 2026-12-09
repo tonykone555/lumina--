@@ -22,16 +22,16 @@ function intersect(tile:FilmTile,pose:FilmCamera,v:FilmViewport){
 }
 export function filmPlan(tiles:FilmTile[],v:FilmViewport,format:FilmFormat,take:number):FilmPlan|null{
  if(tiles.length<12||v.w<240||v.h<240)return null;
- const base=clamp(Math.max(v.w/540,v.h/850),.82,1.28);
+ const base=clamp(Math.max(v.w/540,v.h/660),.9,1.4);
  const pose=(x:number,y:number,z:number):FilmCamera=>({x:v.w/2-x*z,y:v.h/2-y*z,z});
  const large=tiles.filter(t=>t.size>=140).slice(0,24);
  const anchors=large.length?large:tiles.slice(0,12);
  const dirs=[[1,1],[-1,1],[-1,-1],[1,-1]];
- let best:FilmPlan|null=null,bestScore=-1;
+ const candidates:{plan:FilmPlan;score:number}[]=[];
  for(let j=0;j<Math.min(anchors.length,16);j++){
   const t=anchors[(j+take)%anchors.length],x=t.x+t.size/2,y=t.y+t.size/2;
   for(let k=0;k<4;k++){
-   const [dx,dy]=dirs[(k+take)%4],wide=clamp(base*.94,.72,1.3),close=clamp(base*1.35,1.1,1.7);
+   const [dx,dy]=dirs[(k+take)%4],wide=clamp(base*.94,.84,1.4),close=clamp(base*1.35,1.15,1.7);
    const p=(mx:number,my:number,z:number)=>pose(x+dx*mx,y+dy*my,z);
    const frames:FilmFrame[]=format==="discovery"?[
     {ms:0,pose:p(-105,-115,wide)},{ms:1800,pose:p(-105,-115,wide)},{ms:6000,pose:p(-38,-40,base)},{ms:9800,pose:p(0,0,close)},{ms:11800,pose:p(0,0,close)},{ms:15000,pose:p(90,105,wide)}
@@ -45,8 +45,8 @@ export function filmPlan(tiles:FilmTile[],v:FilmViewport,format:FilmFormat,take:
    for(let ms=0;ms<=FILM_MS;ms+=250){const c=filmPose(frames,ms);let area=0;for(const tile of tiles){const a=intersect(tile,c,v);if(a>0){area+=a;images.add(tile.src)}}const coverage=area/(v.w*v.h);min=Math.min(min,coverage);total+=coverage;n++}
    if(min<.82)continue;
    const rank=min*.75+(total/n)*.25-j*.0002-k*.0001;
-   if(rank>bestScore){bestScore=rank;best={frames,images:[...images],spotlight:format==="discovery"?t:undefined,coverage:min}}
+   candidates.push({score:rank,plan:{frames,images:[...images],spotlight:format==="discovery"?t:undefined,coverage:min}});
   }
  }
- return best;
+ candidates.sort((a,b)=>b.score-a.score);return candidates.length?candidates[take%Math.min(6,candidates.length)].plan:null;
 }
