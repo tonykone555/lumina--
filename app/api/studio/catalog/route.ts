@@ -94,7 +94,7 @@ export async function GET(req:NextRequest){
  let newsSchedule:readonly (readonly [string,string])[]=[];
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
 
- const schedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
+ const schedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,categorySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
  const url=new URL("/api/catalog",req.nextUrl.origin);
@@ -102,18 +102,26 @@ export async function GET(req:NextRequest){
  let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
  const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
- const nextCursor=!themed&&!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
+ const nextCursor=!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
-   const title=String(p.title||"").trim(),id=String(p.id||"");
-   const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category,price=Number(p.price);
+   let title=String(p.title||"").trim();const id=String(p.id||"");
+   const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category;let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image;
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
+   // Include products whose requested colour is in an available variant, even
+   // when the parent title has no colour. Use only its own image and EUR price.
+   if(themed&&color.id!=="all"&&!mosaicMatchesColor(title,color.id)){
+    const variant=(Array.isArray(p.variants)?p.variants:[]).find((v:any)=>v&&v.available!==false&&mosaicMatchesColor(String(v.label||v.title||""),color.id)&&Array.isArray(v.images)&&v.images.some((im:unknown)=>typeof im==="string"&&im.startsWith("https://"))&&Number(v.price)>0&&String(v.currency||p.currency||"EUR").toUpperCase()==="EUR") as any;
+    if(!variant)continue;
+    const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
+    const label=String(variant.label||variant.title||"").trim();title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;
+   }
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title,theme.id)))continue;
-   if(!Number.isFinite(price)||price<=0||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
-   const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
-   const key=search?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
+   if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
+   const cover=studioCoverImage([preferredImage,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
+   const key=search||themed?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
