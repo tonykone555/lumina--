@@ -1,0 +1,48 @@
+// Shared definitions for Mosaic, its catalogue API and recording links.
+export const MOSAIC_COLORS=[
+ {id:"all",label:"All colours",hex:"#a3a3a3",words:[]},
+ {id:"cream",label:"Cream",hex:"#e5d7bf",words:["cream","ivory","beige","off white","off-white","ecru","sand","oatmeal"]},
+ {id:"white",label:"White",hex:"#f6f5f0",words:["white","ivory","off white","off-white"]},
+ {id:"black",label:"Black",hex:"#222222",words:["black","ebony","noir"]},
+ {id:"silver",label:"Silver",hex:"#bcc3ca",words:["silver","chrome","stainless steel","polished aluminium","polished aluminum"]},
+ {id:"gold",label:"Gold",hex:"#bd9850",words:["gold","golden","brass"]},
+ {id:"brown",label:"Brown",hex:"#886247",words:["brown","walnut","chocolate","cognac","tan"]},
+ {id:"green",label:"Green",hex:"#628365",words:["green","olive","sage","emerald","forest green"]},
+ {id:"blue",label:"Blue",hex:"#587ca6",words:["blue","navy","cobalt","azure","indigo"]},
+ {id:"pink",label:"Pink",hex:"#dea3ba",words:["pink","blush","rose pink","fuchsia"]},
+ {id:"red",label:"Red",hex:"#b73e3e",words:["red","burgundy","crimson","scarlet"]},
+ {id:"yellow",label:"Yellow",hex:"#e5c34b",words:["yellow","mustard","ochre"]},
+ {id:"orange",label:"Orange",hex:"#d98049",words:["orange","terracotta","rust"]},
+ {id:"purple",label:"Purple",hex:"#9679a9",words:["purple","lavender","lilac","violet"]}
+] as const;
+type SearchPair=readonly [string,string];
+type Theme={id:string;label:string;note:string;palette:string[];queries:SearchPair[];keywords:string[]};
+export const MOSAIC_THEMES:Theme[]=[
+ {id:"all",label:"All themes",note:"Explore everything",palette:["#999","#c5c5c5","#777"],queries:[],keywords:[]},
+ {id:"chrome-world",label:"Chrome World",note:"Reflective metals and modern objects",palette:["#a8b2bc","#e5e9ec","#343c46"],queries:[["home","chrome table lamp"],["jewelry","silver necklace"],["home","chrome chair"],["kitchen","stainless steel coffee machine"],["tech","silver headphones"],["home","chrome mirror"],["fashion","silver handbag"],["home","chrome side table"]],keywords:["chrome","silver","stainless steel","aluminium","aluminum","metallic"]},
+ {id:"soft-minimalism",label:"Soft Minimalism",note:"Cream, stone and quiet textures",palette:["#ede2ce","#bba98c","#faf6ed"],queries:[["home","beige boucle sofa"],["home","travertine table"],["fashion","cream linen dress"],["home","cream ceramic lamp"],["kitchen","ivory dinnerware"],["home","beige rug"],["fashion","beige handbag"],["home","oak minimalist chair"]],keywords:["beige","cream","ivory","boucle","bouclé","travertine","linen","minimalist","oak","ecru"]},
+ {id:"dark-luxury",label:"Dark Luxury",note:"Black, walnut and dramatic materials",palette:["#262527","#573e30","#b59a65"],queries:[["home","black marble coffee table"],["fashion","black leather handbag"],["home","walnut sideboard"],["home","black pendant light"],["jewelry","black onyx ring"],["tech","black headphones"],["home","black velvet armchair"],["kitchen","black espresso machine"]],keywords:["black","noir","walnut","onyx","dark","charcoal","ebony"]},
+ {id:"colour-theory",label:"Colour Theory",note:"Playful shapes and saturated colour",palette:["#e3bf39","#ec6d8a","#4e76bf"],queries:[["home","colourful table lamp"],["fashion","pink handbag"],["home","blue armchair"],["kitchen","colourful ceramic mug"],["home","yellow stool"],["tech","colourful speaker"],["home","green velvet sofa"],["fashion","red sneakers"]],keywords:["colourful","colorful","pink","blue","yellow","green","red","orange","purple","multicolor","multicolour"]},
+ {id:"future-objects",label:"Future Objects",note:"Smart tech and innovative design",palette:["#aab9cf","#4a5669","#cbd9ce"],queries:[["tech","transparent wireless speaker"],["tech","smart ring"],["home","smart LED lamp"],["tech","portable projector"],["electric","electric scooter"],["tech","robot vacuum"],["kitchen","smart coffee machine"],["tech","smart glasses"]],keywords:["smart","wireless","transparent","robot","electric","portable projector","led","digital"]},
+ {id:"mediterranean",label:"Mediterranean",note:"Warm stone, linen and outdoor living",palette:["#d5a77c","#dcd4b9","#7b8960"],queries:[["home","terracotta vase"],["outdoor","rattan outdoor chair"],["fashion","linen dress"],["home","travertine side table"],["kitchen","ceramic dinnerware"],["outdoor","wooden outdoor lounge"],["home","olive green cushion"],["outdoor","garden pergola"]],keywords:["terracotta","rattan","linen","travertine","ceramic","outdoor","olive","wicker","pergola"]},
+ {id:"everyday-luxury",label:"Everyday Luxury",note:"Beauty, fashion and refined accessories",palette:["#f0d7ce","#b59876","#66514d"],queries:[["beauty","luxury perfume"],["jewelry","gold earrings"],["fashion","leather handbag"],["beauty","face serum"],["fashion","silk scarf"],["jewelry","pearl necklace"],["beauty","luxury skincare"],["kitchen","designer coffee cups"]],keywords:["perfume","fragrance","serum","leather","silk","gold","pearl","skincare","earrings","handbag"]},
+ {id:"architectural",label:"Architectural Objects",note:"Sculptural forms and statement furniture",palette:["#b5b3ad","#53564f","#d8cbb8"],queries:[["home","sculptural armchair"],["home","architectural pendant light"],["home","curved sofa"],["home","sculptural mirror"],["home","organic coffee table"],["home","alabaster lamp"],["home","geometric bookcase"],["home","statement vase"]],keywords:["sculptural","architectural","curved","organic","alabaster","geometric","statement"]},
+ {id:"outdoor-living",label:"Outdoor Living",note:"Gardens, terraces and open air",palette:["#647d66","#cab68d","#9b7860"],queries:[["outdoor","outdoor lounge chair"],["outdoor","garden pergola"],["outdoor","outdoor sofa"],["outdoor","garden lantern"],["outdoor","patio dining table"],["outdoor","hanging egg chair"],["outdoor","sun lounger"],["outdoor","outdoor heater"]],keywords:["outdoor","garden","patio","pergola","sun lounger","hanging chair","terrace"]},
+ {id:"fashion-beauty",label:"Fashion & Beauty",note:"Style, skincare and personal objects",palette:["#d9b2b6","#a78880","#f4e2d9"],queries:[["fashion","designer handbag"],["beauty","face serum"],["fashion","linen dress"],["jewelry","silver earrings"],["beauty","lipstick"],["fashion","sneakers"],["beauty","perfume"],["jewelry","necklace"]],keywords:["handbag","serum","dress","earrings","lipstick","sneakers","perfume","necklace","skincare"]}
+];
+export function mosaicColor(id:unknown){return MOSAIC_COLORS.find(c=>c.id===id)||MOSAIC_COLORS[0]}
+export function mosaicTheme(id:unknown){return MOSAIC_THEMES.find(t=>t.id===id)||MOSAIC_THEMES[0]}
+const generic:SearchPair[]=[["home","table lamp"],["fashion","handbag"],["jewelry","necklace"],["home","armchair"],["tech","headphones"],["kitchen","dinnerware"],["beauty","lipstick"],["home","sofa"],["outdoor","outdoor chair"],["fashion","sneakers"],["home","mirror"],["fitness","yoga mat"],["home","coffee table"],["travel","suitcase"]];
+const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const mentions=(value:string,words:readonly string[])=>{const s=" "+norm(value)+" ";return words.some(w=>s.includes(" "+norm(w)+" "))};
+export function mosaicMatchesColor(title:string,color:string){const c=mosaicColor(color);return c.id==="all"||mentions(title,c.words)}
+export function mosaicMatchesTheme(title:string,theme:string){const t=mosaicTheme(theme);return t.id==="all"||mentions(title,t.keywords)}
+export function mosaicSchedule(themeId:string,colorId:string,category:string,term:string):SearchPair[]{
+ const theme=mosaicTheme(themeId),color=mosaicColor(colorId),selected=category!=="all"&&category!=="";
+ const prefix=color.id==="all"?"":color.words[0]+" ";
+ if(term)return [[selected?category:"all",prefix+term]];
+ let source=theme.id==="all"?generic:theme.queries;
+ if(selected)source=source.filter(([c])=>c===category);
+ if(!source.length&&selected){source=generic.filter(([c])=>c===category);if(!source.length)source=[[category,category]]}
+ return source.map(([c,q])=>[c,prefix+q] as const);
+}
