@@ -7,6 +7,8 @@ export default function MosaicFilm({format,take,tiles,viewport,title,palette,loa
  const [state,setState]=useState<State>("preparing"),[plan,setPlan]=useState<FilmPlan|null>(null),[phase,setPhase]=useState(0),[failure,setFailure]=useState("");
  const raf=useRef(0),stateRef=useRef<State>("preparing"),startAt=useRef(0),keepImages=useRef<HTMLImageElement[]>([]);
  const change=(s:State)=>{stateRef.current=s;setState(s)};
+ const shownState=state==="preparing"&&!plan&&(error||!loading&&!hasMore)?"blocked":state;
+ const displayed=useRef<State>(shownState);displayed.current=shownState;
  const candidate=useMemo(()=>plan?null:filmPlan(tiles,viewport,format,take),[plan,tiles,viewport,format,take]);
  useEffect(()=>{if(!plan&&candidate){setPlan(candidate);onPose(candidate.frames[0].pose)}},[plan,candidate,onPose]);
  useEffect(()=>{if(!plan)return;let disposed=false;let timeout=0;
@@ -31,13 +33,12 @@ export default function MosaicFilm({format,take,tiles,viewport,title,palette,loa
   raf.current=requestAnimationFrame(tick);return true;
  }
  useEffect(()=>{const w=window as Window&{__ynotFilm?:{start:()=>boolean;status:()=>{state:State;duration:number;coverage:number;format:FilmFormat;title:string};exit:()=>void}};
-  w.__ynotFilm={start,status:()=>({state:stateRef.current,duration:FILM_MS/1000,coverage:plan?.coverage||0,format,title}),exit:onExit};
-  const key=(e:KeyboardEvent)=>{if(e.key==="Escape")onExit()};
-  window.addEventListener("keydown",key);
-  return()=>{delete w.__ynotFilm;window.removeEventListener("keydown",key)};
+  w.__ynotFilm={start,status:()=>({state:displayed.current,duration:FILM_MS/1000,coverage:plan?.coverage||0,format,title}),exit:onExit};
+  const key=(e:KeyboardEvent)=>{if(e.key==="Escape")onExit()};const wheel=(e:WheelEvent)=>{if(stateRef.current==="running")e.preventDefault()};
+  window.addEventListener("keydown",key);window.addEventListener("wheel",wheel,{passive:false});
+  return()=>{delete w.__ynotFilm;window.removeEventListener("keydown",key);window.removeEventListener("wheel",wheel)};
  },[plan,format,title,onExit,onPose]);
  useEffect(()=>()=>{cancelAnimationFrame(raf.current)},[]);
- const shownState=state==="preparing"&&!plan&&(error||!loading&&!hasMore)?"blocked":state;
  const formatLabel=FILM_FORMATS.find(x=>x.id===format)?.label||"The Aesthetic";
  const brand=phase===3;
  return <div className="ym-film" data-film-state={shownState} data-film-format={format} data-film-take={take} aria-label="Mosaic cinematic mode">
