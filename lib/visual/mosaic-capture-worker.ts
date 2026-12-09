@@ -29,9 +29,7 @@ function pose(t){
  return {x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,z:a.z+(b.z-a.z)*s};
 }
 async function main(){
- const imported = await import("@sparticuz/chromium");
- const packaged = imported.default || imported;
- const browser = await chromium.launch({executablePath:await packaged.executablePath(),headless:true,args:[...packaged.args,"--disable-dev-shm-usage"]});
+ const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--disable-gpu"]});
  try{
   const context=await browser.newContext({viewport,deviceScaleFactor:8/3,isMobile:!landscape,hasTouch:!landscape,locale:"en-US",reducedMotion:"no-preference",serviceWorkers:"block"});
   const page=await context.newPage();
