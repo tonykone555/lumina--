@@ -18,13 +18,15 @@ function authorized(req:NextRequest){
  const a=Buffer.from(secret),b=Buffer.from(given);
  return a.length===b.length&&timingSafeEqual(a,b);
 }
-export async function GET(){return respond({configured:configured(),duration:15,width:1080,height:1920})}
+export async function GET(){return respond({configured:configured(),duration:15,width:1080,height:1920,formats:[{id:"portrait",width:1080,height:1920},{id:"landscape",width:1920,height:1080}]})}
 export async function POST(req:NextRequest){
  if(req.headers.get("origin")!==origin||req.nextUrl.origin!==origin)return respond({error:"Capture runs on the production YNOT site."},403);
  if(!configured())return respond({error:"The capture pilot needs a dedicated access code and video storage."},503);
  if(!authorized(req))return respond({error:"Incorrect capture access code."},401);
  const body=await req.json().catch(()=>null);
  if(!body||typeof body!=="object")return respond({error:"Invalid capture request."},400);
+ const orientation=body.orientation==="landscape"?"landscape":"portrait";
+ const width=orientation==="landscape"?1920:1080,height=orientation==="landscape"?1080:1920;
  const category=typeof body.category==="string"&&allowed.has(body.category)?body.category:"all";
  const query=typeof body.query==="string"?body.query.trim().slice(0,100):"";
  // A shared time-slot lock bounds pilot spend even if the same operator opens several tabs.
@@ -45,13 +47,13 @@ export async function POST(req:NextRequest){
   if(browser.exitCode!==0)throw Error("Chromium installation failed");
   stage="recording the real Mosaic";
   await sandbox.writeFiles([{path:"capture.cjs",content:Buffer.from(MOSAIC_CAPTURE_SCRIPT)}]);
-  const run=await sandbox.runCommand({cmd:"node",args:[base+"/capture.cjs",target.href],cwd:base});
+  const run=await sandbox.runCommand({cmd:"node",args:[base+"/capture.cjs",target.href,orientation],cwd:base});
   if(run.exitCode!==0)throw Error("Mosaic recording failed");
   stage="saving MP4";
   const video=await sandbox.readFileToBuffer({path:"capture.mp4"});
   if(!video||video.length<10000||video.length>60*1024*1024)throw Error("Invalid MP4 size");
   const stored=await put("ynot-mosaic-capture/videos/"+randomUUID()+".mp4",video,{access:"public",addRandomSuffix:false,contentType:"video/mp4"});
-  return respond({url:stored.url,duration:15,width:1080,height:1920});
+  return respond({url:stored.url,duration:15,width,height,orientation});
  }catch(e){
   console.warn("Mosaic capture failed",stage,e instanceof Error?e.name:"unknown");
   return respond({error:"Capture failed while "+stage+". Check worker availability and try again."},502);
