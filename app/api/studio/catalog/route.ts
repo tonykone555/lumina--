@@ -5,6 +5,7 @@ import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
 import {mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 
+import {mosaicAudience,audienceSchedule,audienceScore,mosaicLanes,weaveMosaic} from "@/lib/visual/mosaic-audience";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
@@ -55,6 +56,8 @@ export async function GET(req:NextRequest){
  const selected=Object.hasOwn(categoryQueries,categoryParam);
  const theme=mosaicTheme(req.nextUrl.searchParams.get("mosaicTheme")),color=mosaicColor(req.nextUrl.searchParams.get("mosaicColor"));
  const themed=theme.id!=="all"||color.id!=="all";
+ const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
+ const balanced=mosaic&&!themed&&!term&&!selected&&categoryParam!=="news";
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
@@ -94,15 +97,35 @@ export async function GET(req:NextRequest){
  let newsSchedule:readonly (readonly [string,string])[]=[];
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
 
- const schedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,categorySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
- if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
- const [category,query]=schedule[pageNumber];
- const url=new URL("/api/catalog",req.nextUrl.origin);
- url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(cursor)url.searchParams.set("cursor",cursor);
- let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
- try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
- const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
- const nextCursor=!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
+ const baseSchedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,categorySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
+ const schedule=mosaic?audienceSchedule(baseSchedule,audience):baseSchedule;
+ if(!Number.isInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
+ type Upstream={products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
+ async function load(category:string,query:string,providerCursor:string){
+  const url=new URL("/api/catalog",req.nextUrl.origin);
+  url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
+  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error("CATALOG_UNAVAILABLE");const data:Upstream=await response.json();if(data.error)throw Error(data.error);
+  return {category,query,products:Array.isArray(data.products)?data.products:[],nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
+ }
+ let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;lane?:number}}[]=[];
+ let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[];
+ if(balanced){
+  const lanes=mosaicLanes(categorySchedule,audience);weights=lanes.map(l=>l.weight);
+  type LaneState={index:number;cursor:string};
+  let states:LaneState[]=lanes.map(()=>({index:0,cursor:""}));
+  if(cursor){try{if(cursor.length>16000)throw Error("invalid cursor");const parsed=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||typeof v.cursor!=="string"||v.cursor.length>1500))throw Error("invalid cursor");states=parsed}catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
+  const active=states.map((s,i)=>s.index<lanes[i].queries.length?i:-1).filter(i=>i>=0);
+  const batches=await Promise.allSettled(active.map(async i=>{const [category,query]=lanes[i].queries[states[i].index];return {...await load(category,query,states[i].cursor),lane:i}}));
+  batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const i=active[j],v=batch.value;states[i]=v.nextCursor?{index:states[i].index,cursor:v.nextCursor}:{index:states[i].index+1,cursor:""};results.push({status:"fulfilled",value:v})});
+  if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
+  hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
+  nextCursor=hasMore?Buffer.from(JSON.stringify(states)).toString("base64url"):"";
+ }else{
+  if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
+  const [category,query]=schedule[pageNumber];
+  try{const v=await load(category,query,cursor);results=[{status:"fulfilled",value:v}];nextCursor=!tagTerms.length&&categoryParam!=="news"?v.nextCursor:"";nextPage=nextCursor?pageNumber:pageNumber+1;hasMore=!!nextCursor||nextPage<schedule.length}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
+ }
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
@@ -122,14 +145,15 @@ export async function GET(req:NextRequest){
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title+" "+String(p.description||"").slice(0,2000),theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([preferredImage,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
-   const key=search||themed?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
+   const key=search||themed||balanced?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
-    score:score(title,p.brand||"",price,String(p.description||""))});
+    lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
- const products=[...distinct.values()];if(!search)products.sort((a,b)=>b.score-a.score);
- return NextResponse.json({products,page:pageNumber,hasMore:!!nextCursor||pageNumber+1<schedule.length,nextPage:nextCursor?pageNumber:pageNumber+1,nextCursor,searches:[query],source:"YNOT live multi-store catalogue"},
+ const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
+ const products=balanced?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
+ return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),source:"YNOT live multi-store catalogue"},
   {headers:{"Cache-Control":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }
