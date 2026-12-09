@@ -27,7 +27,8 @@
     "@higgsfield/client": "0.2.6",
     "modal": "0.10.1",
     "@decartai/sdk": "0.2.14",
-    "@xmaxai/web-sdk": "1.1.5"
+    "@xmaxai/web-sdk": "1.1.5",
+    "@vercel/sandbox": "5.1.0"
   },
   "devDependencies": {
     "@types/node": "22.0.0",
