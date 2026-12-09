@@ -8,6 +8,9 @@ const ffmpeg = require("ffmpeg-static");
 const base = "/vercel/sandbox";
 const target = new URL(process.argv[2]);
 if (target.origin !== "https://ynotworld.app" || target.pathname !== "/worlds/mosaic") throw Error("Unexpected recording target");
+const landscape = process.argv[3] === "landscape";
+const width = landscape ? 1920 : 1080, height = landscape ? 1080 : 1920;
+const viewport = landscape ? {width:720,height:405} : {width:405,height:720};
 const fps = 24, seconds = 15, frames = fps * seconds;
 const frameDir = base + "/capture-frames";
 fs.mkdirSync(frameDir,{recursive:true});
@@ -27,7 +30,7 @@ function pose(t){
 async function main(){
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
  try{
-  const context=await browser.newContext({viewport:{width:405,height:720},deviceScaleFactor:8/3,isMobile:true,hasTouch:true,locale:"en-US",reducedMotion:"no-preference",serviceWorkers:"block"});
+  const context=await browser.newContext({viewport,deviceScaleFactor:8/3,isMobile:!landscape,hasTouch:!landscape,locale:"en-US",reducedMotion:"no-preference",serviceWorkers:"block"});
   const page=await context.newPage();
   const response=await page.goto(target.href,{waitUntil:"domcontentloaded",timeout:35000});
   if(!response||!response.ok()||new URL(page.url()).origin!==target.origin)throw Error("Mosaic page unavailable");
@@ -48,8 +51,8 @@ async function main(){
    await page.screenshot({path:frameDir+"/"+String(i).padStart(4,"0")+".jpg",type:"jpeg",quality:94,scale:"device",animations:"disabled",timeout:10000});
   }
  }finally{await browser.close()}
- // Exact vertical dimensions, H.264 + widely supported pixel format, no audio.
- execFileSync(ffmpeg,["-hide_banner","-loglevel","error","-y","-framerate",String(fps),"-i",frameDir+"/%04d.jpg","-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart","-an",base+"/capture.mp4"],{timeout:45000,stdio:"inherit"});
+ // Exact selected dimensions, H.264 + widely supported pixel format, no audio.
+ execFileSync(ffmpeg,["-hide_banner","-loglevel","error","-y","-framerate",String(fps),"-i",frameDir+"/%04d.jpg","-vf","scale="+width+":"+height+":flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart","-an",base+"/capture.mp4"],{timeout:45000,stdio:"inherit"});
  if(fs.statSync(base+"/capture.mp4").size<10000)throw Error("Recording was empty");
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
