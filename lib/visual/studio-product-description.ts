@@ -11,6 +11,7 @@ export function formatProductDescription(raw: unknown, title="", category=""){
  for(const chunk of chunks){
   const s=chunk.replace(/^[\s–—\-:]+|[\s]+$/g,"").trim();
   if(s.length<4||noise.test(s)||/^(?:description|overview|product details|specifications|features|dimensions|materials|care|warranty|details)[:.]?$/i.test(s))continue;
+  if(/^(?:restrictions|terms|conditions|exclusions) apply[.!]?$/i.test(s)&&buckets.warranty.length){buckets.warranty[buckets.warranty.length-1]+=" "+s;continue;}
   const key=s.toLowerCase().replace(/[\W_]+/g," ").trim();if(!key||seen.has(key))continue;seen.add(key);
   let group="details";
   if(/\b(?:warranty|guarantee|garantie|garantía)\b/i.test(s))group="warranty";
