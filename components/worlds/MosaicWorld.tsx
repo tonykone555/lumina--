@@ -3,7 +3,6 @@ import {useEffect,useRef,useState,useMemo,useCallback,type PointerEvent as React
 import {useRouter} from "next/navigation";
 import {ArrowLeft,Minus,Plus,LocateFixed,RefreshCw} from "lucide-react";
 import "./MosaicWorld.css";
-import MosaicCapture from "./MosaicCapture";
 import MosaicThemes from "./MosaicThemes";
 import {mosaicColor,mosaicTheme,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 type Product={id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string};
@@ -58,6 +57,6 @@ export default function MosaicWorld({seed,initialCapture=false}:{seed:Product[];
  {hint&&<div className="ym-hint">Drag anywhere to explore</div>}
  <div className="ym-status" role="status">{error?<button onClick={()=>setError("")}><RefreshCw size={13}/> Retry catalogue</button>:busy?"Discovering more objects…":!more&&!products.length?"No matching objects · try another colour or theme":!more?"Catalogue explored · drag to revisit":products.length+" objects discovered"}</div>
  <div className="ym-controls"><button aria-label="Zoom out" onClick={()=>{stop();zoom(cam.current.z/1.25)}}><Minus size={20}/></button><span>{Math.round(camera.z*100)}%</span><button aria-label="Zoom in" onClick={()=>{stop();zoom(cam.current.z*1.25)}}><Plus size={20}/></button></div>
- {!captureMode&&<><MosaicThemes color={color} theme={theme} onApply={(c,t)=>resetFilter(category,query,c,t)}/><MosaicCapture category={category} query={query} color={color} theme={theme}/></>}
+ {!captureMode&&<MosaicThemes color={color} theme={theme} onApply={(c,t)=>resetFilter(category,query,c,t)}/>}
  </main>
 }
