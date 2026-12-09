@@ -3,6 +3,7 @@ import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
+import {mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -52,6 +53,8 @@ export async function GET(req:NextRequest){
  const light=req.nextUrl.searchParams.get("light")==="1";
  const cursor=req.nextUrl.searchParams.get("cursor")||"";
  const selected=Object.hasOwn(categoryQueries,categoryParam);
+ const theme=mosaicTheme(req.nextUrl.searchParams.get("mosaicTheme")),color=mosaicColor(req.nextUrl.searchParams.get("mosaicColor"));
+ const themed=theme.id!=="all"||color.id!=="all";
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
@@ -91,7 +94,7 @@ export async function GET(req:NextRequest){
  let newsSchedule:readonly (readonly [string,string])[]=[];
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
 
- const schedule:readonly (readonly [string,string])[]=categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
+ const schedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:categoryQueries[categoryParam].map(q=>[categoryParam,q] as const)):categorySchedule;
  if(!Number.isInteger(pageNumber)||pageNumber<0||pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  const [category,query]=schedule[pageNumber];
  const url=new URL("/api/catalog",req.nextUrl.origin);
@@ -99,7 +102,7 @@ export async function GET(req:NextRequest){
  let data:{products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  try{const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error("CATALOG_UNAVAILABLE");data=await response.json();if(data.error)throw Error(data.error)}catch{return NextResponse.json({error:"Shopify catalogue temporarily unavailable",products:[]},{status:503})}
  const results=[{status:"fulfilled" as const,value:{category,query,products:Array.isArray(data.products)?data.products:[]}}];
- const nextCursor=!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
+ const nextCursor=!themed&&!tagTerms.length&&categoryParam!=="news"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==cursor?data.pagination.cursor:"";
  const distinct=new Map<string,any>();
  for(const result of results){
   if(result.status!=="fulfilled")continue;
@@ -107,6 +110,7 @@ export async function GET(req:NextRequest){
    const title=String(p.title||"").trim(),id=String(p.id||"");
    const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category,price=Number(p.price);
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
+   if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title,theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
    const key=search?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");

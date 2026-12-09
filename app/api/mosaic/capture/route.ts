@@ -3,6 +3,7 @@ import {Sandbox} from "@vercel/sandbox";
 import {put} from "@vercel/blob";
 import {randomUUID,timingSafeEqual} from "node:crypto";
 import {MOSAIC_CAPTURE_SCRIPT} from "@/lib/visual/mosaic-capture-worker";
+import {mosaicColor,mosaicTheme} from "@/lib/visual/mosaic-themes";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -36,6 +37,8 @@ export async function POST(req:NextRequest){
  const target=new URL("/worlds/mosaic",origin);
  target.searchParams.set("capture","1");target.searchParams.set("category",category);
  if(query)target.searchParams.set("q",query);
+ const color=mosaicColor(body.color).id,theme=mosaicTheme(body.theme).id;
+ if(color!=="all")target.searchParams.set("color",color);if(theme!=="all")target.searchParams.set("theme",theme);
  let sandbox:Sandbox|undefined;
  let stage="starting isolated recording worker";
  try{
