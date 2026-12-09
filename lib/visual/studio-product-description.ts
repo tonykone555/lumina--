@@ -24,11 +24,11 @@ const fields: [Group,string][] = [
  ["nutrition","nutrition facts|nutritional information|nutrition|serving size|calories|protein|carbohydrates|fat content"]
 ];
 const headingSource=fields.map(([,pattern])=>pattern).join("|");
-const inlineHeading=new RegExp("\\b("+headingSource+")\\s*[:：]","gi");
+const inlineHeading=new RegExp("\\b("+headingSource.replace("|care|","|")+ ")\\s*[:：]","gi");
 const standaloneHeading=new RegExp("^("+headingSource+")\\s*[:：]?$","i");
 const headingAtStart=new RegExp("^("+headingSource+")\\s*[:：]\\s*","i");
 // Supplier exports frequently flatten uppercase section headings without a colon.
-const capsHeading=/\b(PRODUCT DETAILS|PRODUCT SPECIFICATIONS|KEY FEATURES?|KEY BENEFITS?|HOW TO USE|INGREDIENTS|SUMMARY|OVERVIEW|NUTRITION FACTS|CARE INSTRUCTIONS|PACKAGE CONTENTS|TECHNICAL SPECIFICATIONS|WARNINGS)\b(?=\s|$)/g;
+const capsHeading=/\b(PRODUCT DETAILS|PRODUCT SPECIFICATIONS|KEY FEATURES?|KEY BENEFITS?|HOW TO USE|INGREDIENTS|SUMMARY|OVERVIEW|NUTRITION FACTS|CARE INSTRUCTIONS|PACKAGE CONTENTS|TECHNICAL SPECIFICATIONS|WARNINGS)\b(?:\s*[:：])?(?=\s|$)/g;
 function fieldGroup(label:string):Group|undefined{return fields.find(([,p])=>new RegExp("^(?:"+p+")$","i").test(label))?.[0]}
 export function formatProductDescription(raw: unknown, title="", category=""){
  const clean=String(raw??"").slice(0,24000).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<br\s*\/?>|<\/?(?:p|div|li|ul|ol|h[1-6]|tr|td|th|section|dt|dd)\b[^>]*>/gi,"\n").replace(/<[^>]*>/g," ").replace(/&(?:nbsp|#160);/gi," ").replace(/&amp;/gi,"&").replace(/&quot;|&#34;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&times;/gi,"×").replace(/&deg;/gi,"°").replace(/[ \t]+/g," ").trim();
@@ -74,7 +74,7 @@ export function formatProductDescription(raw: unknown, title="", category=""){
  };
  // Insert boundaries for every explicit field, including inline supplier exports.
  // Preserve punctuation and pipe-separated values rather than changing the facts.
- const chunks=clean.replace(capsHeading,m=>"\n"+m+": ").replace(inlineHeading,m=>"\n"+m).replace(/\b(Our promise to you|If you have any questions|Contact us|Sign up for our newsletter)\b/gi,"\n$1").split(/\n+|[•▪●]+|;\s+|(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])/u);
+ const chunks=clean.replace(capsHeading,(_m,label)=>"\n"+label+": ").replace(inlineHeading,m=>"\n"+m).replace(/\b(Our promise to you|If you have any questions|Contact us|Sign up for our newsletter)\b/gi,"\n$1").split(/\n+|[•▪●]+|;\s+|(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])/u);
  let inherited:Group|undefined;
  for(const chunk of chunks){
   const s=chunk.replace(/^[\s–—\-:]+|[\s]+$/g,"").trim();
