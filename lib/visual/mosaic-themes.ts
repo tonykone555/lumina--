@@ -40,9 +40,9 @@ export function mosaicMatchesTheme(title:string,theme:string){const t=mosaicThem
 export function mosaicSchedule(themeId:string,colorId:string,category:string,term:string):SearchPair[]{
  const theme=mosaicTheme(themeId),color=mosaicColor(colorId),selected=category!=="all"&&category!=="";
  const prefix=color.id==="all"?"":color.words[0]+" ";
- if(term)return [[selected?category:"all",prefix+term]];
+ if(term)return [[selected?category:"all",color.id==="all"||mentions(term,color.words)?term:prefix+term]];
  let source=theme.id==="all"?generic:theme.queries;
  if(selected)source=source.filter(([c])=>c===category);
  if(!source.length&&selected){source=generic.filter(([c])=>c===category);if(!source.length)source=[[category,category]]}
- return source.map(([c,q])=>[c,prefix+q] as const);
+ return source.map(([c,q])=>[c,color.id==="all"||mentions(q,color.words)?q:prefix+q] as const);
 }
