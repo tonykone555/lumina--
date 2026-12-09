@@ -46,8 +46,8 @@ export async function POST(req:NextRequest){
     if(!found)throw new Error("PRODUCT_NOT_AVAILABLE_FOR_DESTINATION");
     const variant=raw.variantId?(Array.isArray(found.variants)?found.variants:[]).find((v:any)=>String(v.id)===String(raw.variantId)&&v.available!==false):null;
     if(raw.variantId&&!variant)throw new Error("VARIANT_NOT_AVAILABLE");
-    const selected=variant||found,sourceCurrency=String(selected.currency||found.currency||"EUR").toUpperCase(),retail=Number(selected.retailPrice??selected.price),cost=Number(selected.supplierPrice??found.supplierPrice);
-    if(!Number.isFinite(retail)||retail<=0||!Number.isFinite(cost)||cost<=0||retail<=cost)throw new Error("PRODUCT_PRICE_NOT_VERIFIED");
+    const selected=variant||found,sourceCurrency=String(selected.currency||found.currency||"EUR").toUpperCase(),retail=Number(selected.retailPrice),cost=Number(selected.supplierPrice);
+    if(selected.pricingMode!=="ynot-retail"||!Number.isFinite(retail)||retail<=0||!Number.isFinite(cost)||cost<=0||retail<=cost)throw new Error("PRODUCT_PRICE_NOT_VERIFIED");
     const product=manualProcurementProduct({id,title:String(found.title),brand:found.brand,price:cost,currency:sourceCurrency,url:String(selected.url||found.url),image:selected.image||found.image,source:String(found.source||"ynot-catalogue"),variantId:variant?String(variant.id):undefined,category:raw.category});
     const customerPrice=await convertMoney(retail,sourceCurrency,currency);
 
