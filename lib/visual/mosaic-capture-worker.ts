@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const ffmpeg = path.join(path.dirname(require.resolve("@ffmpeg-installer/linux-x64/package.json")), "ffmpeg");
-const base = "/vercel/sandbox";
+const base = __dirname;
 const target = new URL(process.argv[2]);
 if (target.origin !== "https://ynotworld.app" || target.pathname !== "/worlds/mosaic") throw Error("Unexpected recording target");
 const landscape = process.argv[3] === "landscape";
