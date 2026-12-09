@@ -30,3 +30,16 @@ body .ym-world::before,body .ym-world::after{content:none!important;display:none
 .ym-world .ym-filter input::placeholder{color:#ffffffe0;text-shadow:0 1px 4px #000e}
 .ym-world .ym-filter select option{background:#242424;color:#fff}
 .ym-world .ym-filter button{border-left:1px solid #ffffff55;border-radius:0 20px 20px 0}
+
+/* Native page scrolling allows WebKit to sample real product imagery at its chrome.
+   The 24,000px runway is recycled by the camera; only nearby tiles are rendered. */
+html[data-ynot-document-scroll]:has(.ym-world),html[data-ynot-document-scroll]:has(.ym-world) body{height:auto!important;min-height:100%!important;overflow-y:visible!important;overflow-x:clip!important;overscroll-behavior-y:auto!important;scroll-behavior:auto!important;overflow-anchor:none}
+body .ym-world{height:calc(100lvh + 24000px)!important;min-height:0!important;overflow:clip!important;overscroll-behavior:auto;overflow-anchor:none}
+.ym-surface{height:100%;min-height:0;touch-action:pan-y;overscroll-behavior:auto;overflow:clip}
+.ym-plane{inset:0 auto auto 0;width:0;height:0;overflow:visible}
+.ym-header{top:calc(var(--ym-scroll,0px) + 12px + env(safe-area-inset-top,0px))}
+.ym-filter{top:calc(var(--ym-scroll,0px) + 70px + env(safe-area-inset-top,0px))}
+.ym-controls,.ym-status,.ym-hint{bottom:auto;transform:translate(-50%,-100%)}
+.ym-controls{top:calc(var(--ym-scroll,0px) + var(--ym-view-height,100dvh) - 18px - env(safe-area-inset-bottom,0px))}
+.ym-status{top:calc(var(--ym-scroll,0px) + var(--ym-view-height,100dvh) - 77px - env(safe-area-inset-bottom,0px))}
+.ym-hint{top:calc(var(--ym-scroll,0px) + var(--ym-view-height,100dvh) - 120px - env(safe-area-inset-bottom,0px))}
