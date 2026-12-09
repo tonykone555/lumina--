@@ -410,3 +410,19 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
 .studio-glass-front .studio-showcase-hero video{display:block;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:inherit}
 .studio-glass-front .studio-tool-actions{margin-top:0!important;min-height:36px}
 .studio-glass-front .studio-glass-title-bubble{min-height:30px!important;padding:3px 8px!important}
+
+
+/* Structured product specifications: native details controls, existing Studio palette. */
+.studio-structured-description{padding:16px;display:flex;flex-direction:column;gap:8px}
+.studio-structured-description>.studio-description-overview{padding:0 0 8px;line-height:1.55}
+.studio-structured-description>.studio-description-overview p{margin:8px 0 0}
+.studio-info-section{border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 16%,transparent);min-width:0}
+.studio-info-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;cursor:pointer;font-size:14px;font-weight:600;letter-spacing:.015em}
+.studio-info-section>summary::-webkit-details-marker{display:none}
+.studio-info-section>summary:focus-visible{outline:2px solid #efa2ca;outline-offset:3px;border-radius:4px}
+.studio-info-section>summary svg{flex-shrink:0;transition:transform .18s ease;opacity:.7}
+.studio-info-section[open]>summary svg{transform:rotate(180deg)}
+.studio-info-section>ul{margin:0 0 12px;padding-left:17px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.studio-info-section>ul li+li{margin-top:7px}
+.studio-info-status{font-size:11px;opacity:.65;padding-top:5px}
+@media(prefers-reduced-motion:reduce){.studio-info-section>summary svg{transition:none}}
