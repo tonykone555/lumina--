@@ -99,7 +99,10 @@ export async function GET(req:NextRequest){
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
 
  const baseSchedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(mosaic&&audience==="men"?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
- const schedule=mosaic?audienceSchedule(baseSchedule,audience):baseSchedule;
+ const audienceQueries=mosaic?audienceSchedule(baseSchedule,audience):baseSchedule;
+ // Broad colour/theme lookups are kept, but Men's discovery leads with specific
+ // object searches so an entire first screen cannot be filled by generic clothes.
+ const schedule=mosaic&&audience==="men"&&themed&&!term?[...audienceQueries.filter(([c])=>c!=="all").slice(0,24),...audienceQueries.filter(([c])=>c==="all"),...audienceQueries.filter(([c])=>c!=="all").slice(24)]:audienceQueries;
  if(!Number.isInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  type Upstream={products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  async function load(category:string,query:string,providerCursor:string){
