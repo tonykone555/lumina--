@@ -15,7 +15,7 @@ export const dynamic="force-dynamic";
 const SEARCHES=[[["home","designer pendant light"],["fashion","women midi dress"],["beauty","face serum skincare"],["tech","wireless headphones"]],[["fitness","yoga mats"],["jewelry","silver necklace"],["kitchen","espresso coffee machine"],["outdoor","outdoor lounge chair"]],[["pets","dog beds"],["travel","cabin luggage suitcase"],["kids","baby toys"],["auto","car accessories"]],[["electric","electric dirt bike"],["sports","football training equipment"],["electric","electric scooter"],["sports","tennis racket"]],[["fitness","adjustable dumbbells"],["jewelry","gold earrings"],["kitchen","ceramic dinnerware"],["outdoor","patio furniture"]],[["pets","cat scratchers"],["travel","travel backpack"],["kids","baby stroller"],["auto","car phone mount"]],[["home","modern sofa"],["fashion","women sneakers"],["beauty","hair styling tools"],["tech","bluetooth speakers"]],[["fitness","running shoes"],["jewelry","bracelets jewelry"],["kitchen","air fryer"],["outdoor","garden lighting"]],[["pets","dog leash"],["travel","weekender bag"],["kids","kids clothing"],["auto","car organizer"]],[["home","travertine coffee table"],["fashion","handbags"],["beauty","moisturizer face cream"],["tech","digital camera"]],[["fitness","resistance bands"],["jewelry","rings jewelry"],["kitchen","cast iron cookware"],["outdoor","camping equipment"]],[["pets","cat toys"],["travel","travel accessories"],["kids","educational toys"],["auto","car detailing kit"]],
  [["electric","electric dirt bike"],["sports","football training equipment"],["electric","electric scooter"],["sports","tennis racket"]],
  [["electric","electric bicycle"],["sports","basketball accessories"],["electric","electric surfboard"],["sports","soccer ball"]]] as const;
-type CatalogProduct={id?:string;title?:string;brand?:string;price?:number;currency?:string;image?:string;images?:unknown[];variants?:unknown[];url?:string;description?:string;source?:string};
+type CatalogProduct={id?:string;title?:string;brand?:string;price?:number;supplierPrice?:number;retailPrice?:number;pricingMode?:string;currency?:string;image?:string;images?:unknown[];variants?:unknown[];url?:string;description?:string;source?:string};
 const rejection=/gift card|digital download|pattern only|manual pdf|replacement part|screen protector for|charger cable only|pillow case only|sofa cover|chair cover|slipcover|wall sticker|free shipping/i;
 const checks:Record<string,RegExp>={
  home:/pendant|lamp|light|chandelier|armchair|chair|sofa|couch|table|console|ottoman|furniture|shelf|bed|rug|vase|mirror|decor|stool/i,
@@ -105,13 +105,13 @@ export async function GET(req:NextRequest){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
    const title=String(p.title||"").trim(),id=String(p.id||"");
-   const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category,price=Number(p.price);
+   const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category,price=Number(p.retailPrice),supplierPrice=Number(p.supplierPrice);
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
-   if(!Number.isFinite(price)||price<=0||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
+   if(p.pricingMode!=="ynot-retail"||!Number.isFinite(price)||!Number.isFinite(supplierPrice)||supplierPrice<=0||price<=supplierPrice||String(p.currency||"EUR").toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([p.image,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
    const key=search?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
-   distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
+   distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,supplierPrice,retailPrice:price,currency:"EUR",pricingMode:p.pricingMode,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
     score:score(title,p.brand||"",price,String(p.description||""))});
   }
