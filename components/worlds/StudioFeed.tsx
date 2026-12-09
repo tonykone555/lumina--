@@ -5,6 +5,7 @@ import Link from "next/link";
 import {createPortal} from "react-dom";
 import {ArrowLeft,ArrowUpRight,Bookmark,Check,ChevronDown,ChevronUp,Share2,Search,X,Grid2X2,Square} from "lucide-react";
 import "./StudioFeed.css";
+import {formatProductDescription} from "@/lib/visual/studio-product-description";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import StudioTools from "./StudioTools";
 import StudioMotion from "./StudioMotion";
@@ -301,6 +302,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   return()=>controller.abort();
  },[flipped,current?.id,Boolean(zoom)]);
  const rawDescription=(detail?.id===current?.id?detail?.description:undefined)||current?.description;const description=typeof rawDescription==="string"?rawDescription:"";
+ const structuredDescription=useMemo(()=>formatProductDescription(description,current?.title||"",current?.category||""),[description,current?.title,current?.category]);
  useEffect(()=>{setPreview("");setVideoZoom(false)},[current?.id]);
  const rawVariants=(detail?.id===current?.id?detail?.variants:undefined)||current?.variants||[];
  const variants=flipped&&Array.isArray(rawVariants)?rawVariants.filter(v=>v&&typeof v==="object").slice(0,12):[];
@@ -507,7 +509,16 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  {detailLoading&&gallery.length<2&&<small style={{textAlign:"center",color:"#aaa"}}>Loading product photos…</small>}
  {(gallery.length>1||showcase)&&<div className="studio-reverse-gallery" aria-label="Product videos and photos">{showcase&&<button type="button" aria-label="View product showcase video" aria-pressed={!preview} onClick={()=>setPreview("")} className="studio-showcase-thumb"><img src={current.image} alt=""/><span>▶</span></button>}{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(!showcase||!!preview)&&(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
  <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price)}</strong></div>
- <section className="studio-reverse-description"><small>Description</small><p>{description.replace(/<[^>]*>/g," ").trim()||(detailLoading?"Loading product details…":`${current.title} — offered by ${current.brand||"an independent merchant"}. Listed at ${money(current.price)}. Visit the product page for materials, dimensions and other specifications. (Catalogue summary)`)}</p></section>
+ <section className="studio-reverse-description studio-structured-description" aria-label="Product information">
+  <small>Product information</small>
+  {structuredDescription.overview.length>0&&<div className="studio-description-overview">{structuredDescription.overview.map((line,i)=><p key={i}>{line}</p>)}</div>}
+  {structuredDescription.sections.map(section=><details className="studio-info-section" key={current.id+":"+section.key}>
+   <summary><span>{section.label}</span><ChevronDown size={17} aria-hidden="true"/></summary>
+   <ul>{section.items.map((line,i)=><li key={i}>{line}</li>)}</ul>
+  </details>)}
+  {!structuredDescription.overview.length&&!structuredDescription.sections.length&&<p>{detailLoading?"Loading product information…":"Detailed specifications have not been provided by the supplier."}</p>}
+  {detailLoading&&description&&<span className="studio-info-status" role="status">Checking for additional specifications…</span>}
+ </section>
  </div>
  {showcase&&<small style={{display:"block",fontSize:10,opacity:.75,textAlign:"center",padding:"4px 8px"}}>AI-generated product video. See original photos for exact product details.</small>}<div className="studio-shop-footer"><div className="studio-glass-actions"><button type="button" className="studio-shop-button" tabIndex={flipped?0:-1} onClick={()=>{try{const rows=JSON.parse(localStorage.getItem("ynot-cart")||"[]"),cart=Array.isArray(rows)?rows:[],key=current.id+":default",item={key,productId:current.id,title:current.title,brand:current.brand,image:current.image,images:gallery,price:current.price,currency:"EUR",quantity:1,source:"shopify-global-catalog",url:current.sourceUrl,category:current.category};const next=cart.some(p=>p.key===key)?cart.map(p=>p.key===key?{...p,quantity:Math.min(10,Number(p.quantity||1)+1)}:p):[...cart,item];localStorage.setItem("ynot-cart",JSON.stringify(next));window.location.assign("/bag?product="+encodeURIComponent(current.id))}catch{setToast("Unable to save product to bag")}}}>SHOP</button><button type="button" tabIndex={flipped?0:-1} onClick={save} aria-label={saved.includes(current.id)?"Remove from Saves":"Save product"}><Bookmark size={20} fill={saved.includes(current.id)?"currentColor":"none"}/></button><button type="button" tabIndex={flipped?0:-1} onClick={share} aria-label="Share product"><Share2 size={20}/></button></div><div className="studio-klarna-note"><strong>Klarna.</strong> Flexible payments, subject to eligibility</div></div>
  </div>}</div></div></div>}
