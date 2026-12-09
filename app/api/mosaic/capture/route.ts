@@ -40,15 +40,16 @@ export async function POST(req:NextRequest){
  let stage="starting isolated recording worker";
  try{
   sandbox=await Sandbox.create({persistent:false,timeout:255000,resources:{vcpus:2}});
-  stage="installing browser and encoder";
-  const install=await sandbox.runCommand({cmd:"npm",args:["install","--no-audit","--no-fund","--no-save","playwright@1.58.2","ffmpeg-static@5.2.0"],cwd:base});
-  if(install.exitCode!==0)throw Error("Dependency installation failed");
-  const browser=await sandbox.runCommand({cmd:"node",args:[base+"/node_modules/playwright/cli.js","install","--with-deps","--only-shell","chromium"],cwd:base});
-  if(browser.exitCode!==0)throw Error("Chromium installation failed");
+  stage="installing packaged browser and encoder";
+  const install=await sandbox.runCommand({cmd:"npm",args:["install","--prefix",base,"--registry=https://registry.npmjs.org","--no-audit","--no-fund","--no-save","--fetch-retries=1","--fetch-timeout=45000","playwright-core@1.57.0","@sparticuz/chromium@143.0.4","@ffmpeg-installer/linux-x64@4.1.0"],cwd:base});
+  if(install.exitCode!==0){console.warn("Capture package installation exit",install.exitCode,(await install.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Packaged dependencies failed")}
+  stage="checking browser and encoder";
+  const check=await sandbox.runCommand({cmd:"node",args:["-e", "const {chromium}=require('playwright-core');(async()=>{const m=await import('@sparticuz/chromium');const c=m.default||m;const b=await chromium.launch({executablePath:await c.executablePath(),headless:true,args:c.args});try{const p=await b.newPage();await p.goto('data:text/html,ready');if(await p.locator('body').innerText()!=='ready')throw Error('Browser check failed')}finally{await b.close()}const f=require('node:path').join(require('node:path').dirname(require.resolve('@ffmpeg-installer/linux-x64/package.json')),'ffmpeg');require('node:child_process').execFileSync(f,['-version']);})().catch(e=>{console.error(e.message);process.exitCode=1})"],cwd:base});
+  if(check.exitCode!==0){console.warn("Capture browser/encoder check exit",check.exitCode,(await check.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Browser or encoder check failed")}
   stage="recording the real Mosaic";
   await sandbox.writeFiles([{path:"capture.cjs",content:Buffer.from(MOSAIC_CAPTURE_SCRIPT)}]);
   const run=await sandbox.runCommand({cmd:"node",args:[base+"/capture.cjs",target.href,orientation],cwd:base});
-  if(run.exitCode!==0)throw Error("Mosaic recording failed");
+  if(run.exitCode!==0){console.warn("Capture render exit",run.exitCode,(await run.stderr()).slice(-1200).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Mosaic recording failed")}
   stage="saving MP4";
   const video=await sandbox.readFileToBuffer({path:"capture.mp4"});
   if(!video||video.length<10000||video.length>60*1024*1024)throw Error("Invalid MP4 size");
