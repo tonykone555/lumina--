@@ -45,7 +45,7 @@ export function formatProductDescription(raw: unknown, title="", category=""){
  const route=(group:Group,label=""):Group=>{
   if(group==="energy"&&!lighting)return /wattage|voltage|energy rating/i.test(label)?"power":"technical";
   if(group==="materials"&&beauty&&/composition/i.test(label))return "ingredients";
-  if(group==="size"&&/capacity/i.test(label)&&tech)return "technical";
+  if(group==="size"&&/capacity/i.test(label)&&/\b(?:tech|electronics?|computer|laptop|phone|tablet|power bank|battery)\b/i.test(context))return "technical";
   return group;
  };
  const classify=(s:string):Group=>{
@@ -102,6 +102,6 @@ export function formatProductDescription(raw: unknown, title="", category=""){
   buckets[group].push(value);
  }
  const sections: [Group,string][]=[
- ["details","Product details"],["size",beauty?"Size & volume":fashion?"Size & fit":"Size & capacity"],["skin","Skin & hair suitability"],["ingredients",beauty?"Ingredients & formulation":"Ingredients"],["benefits","Benefits & features"],["usage","How to use"],["dimensions","Dimensions & weight"],["materials",fashion?"Materials & composition":"Materials & finish"],["energy","Lighting & energy"],["technical","Technical specifications"],["power","Power & charging"],["compatibility","Compatibility"],["installation",lighting?"Installation":"Assembly & installation"],["comfort","Comfort & seating"],["nutrition","Nutrition information"],["contents","What's included"],["care","Care instructions"],["safety","Safety & precautions"],["warranty","Supplier warranty information"]];
+ ["details","Product details"],["size",beauty?"Size & volume":fashion?"Size & fit":"Size & capacity"],["skin",beauty?"Skin & hair suitability":"Suitability"],["ingredients",beauty?"Ingredients & formulation":"Ingredients"],["benefits","Benefits & features"],["usage","How to use"],["dimensions","Dimensions & weight"],["materials",fashion?"Materials & composition":"Materials & finish"],["energy","Lighting & energy"],["technical","Technical specifications"],["power","Power & charging"],["compatibility","Compatibility"],["installation",lighting?"Installation":"Assembly & installation"],["comfort","Comfort & seating"],["nutrition","Nutrition information"],["contents","What's included"],["care","Care instructions"],["safety","Safety & precautions"],["warranty","Supplier warranty information"]];
  return {overview:buckets.overview,sections:sections.map(([key,label])=>({key,label,items:buckets[key]})).filter(s=>s.items.length>0)};
 }
