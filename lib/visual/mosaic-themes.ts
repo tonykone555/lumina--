@@ -36,15 +36,31 @@ const generic:SearchPair[]=[["home","table lamp"],["fashion","handbag"],["jewelr
 const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const mentions=(value:string,words:readonly string[])=>{const s=" "+norm(value)+" ";return words.some(w=>s.includes(" "+norm(w)+" "))};
 export function mosaicMatchesColor(title:string,color:string){const c=mosaicColor(color);return c.id==="all"||mentions(title,c.words)}
-export function mosaicMatchesTheme(title:string,theme:string){const t=mosaicTheme(theme);return t.id==="all"||mentions(title,t.keywords)}
+// Broader theme vocabulary is also used for catalogue-wide search, across all departments.
+const themeDiscovery:Record<string,string[]>={
+ "chrome-world":["chrome","silver metallic","polished metal","stainless steel","brushed aluminium","mirror finish","reflective","industrial chrome"],
+ "soft-minimalism":["minimalist","cream beige","neutral tones","natural stone","boucle","linen","travertine","light oak","scandinavian","japandi","off white","sand"],
+ "dark-luxury":["dark luxury","black marble","black leather","walnut","smoked glass","charcoal","onyx","dark velvet","ebony","black and brass"],
+ "colour-theory":["colourful","colorful","multicolour","multicolor","colour block","color block","rainbow","bold colours","pastel","cobalt","fuchsia","mustard"],
+ "future-objects":["futuristic","innovative technology","smart","transparent tech","wireless","robot","electric","modular technology","wearable","led"],
+ "mediterranean":["mediterranean","terracotta","rattan","linen","travertine","ceramic","olive wood","olive green","wicker","coastal","natural woven","seagrass","warm stone","sisal","raffia","tuscan","resort"],
+ "everyday-luxury":["luxury","premium","designer","silk","leather","gold","pearl","fragrance","handcrafted","cashmere","fine jewellery","luxury skincare"],
+ "architectural":["sculptural","architectural","curved","organic shape","alabaster","geometric","brutalist","modular","abstract","statement","modernist"],
+ "outdoor-living":["outdoor","garden","patio","terrace","pergola","camping","sun lounger","outdoor dining","weather resistant","balcony","poolside"],
+ "fashion-beauty":["fashion","beauty","skincare","makeup","designer accessories","cosmetics","fragrance","jewellery","jewelry","handbag","dress","haircare"]
+};
+export function mosaicThemeWords(id:string):string[]{const theme=mosaicTheme(id);return [...new Set([...theme.keywords,...(themeDiscovery[theme.id]||[])])]}
+export function mosaicMatchesTheme(title:string,theme:string){const t=mosaicTheme(theme);return t.id==="all"||mentions(title,mosaicThemeWords(t.id))}
 export function mosaicSchedule(themeId:string,colorId:string,category:string,term:string,fullSchedule:readonly SearchPair[]=generic,termVariants:readonly string[]=[]):SearchPair[]{
  const theme=mosaicTheme(themeId),color=mosaicColor(colorId),selected=category!=="all"&&category!=="";
  const words:readonly string[]=color.id==="all"?[""]:color.words;
  const result:SearchPair[]=[],seen=new Set<string>();
  const add=(cat:string,q:string)=>{q=q.trim();const key=cat+"|"+norm(q);if(q&&!seen.has(key)){seen.add(key);result.push([cat,q])}};
  const combine=(word:string,q:string)=>!word||mentions(q,color.words)?q:word+" "+q;
+ const aesthetics=theme.id==="all"?[]:themeDiscovery[theme.id]||theme.keywords;
+ const expand=(q:string,a:string)=>!a||mentions(q,mosaicThemeWords(theme.id))?q:a+" "+q;
  const source=fullSchedule.filter(([c])=>!selected||c===category);
- if(term){for(const q of [...new Set([term,...termVariants])])for(const w of words)add(selected?category:"all",combine(w,q));return result}
+ if(term){for(const q of [...new Set([term,...termVariants])]){for(const w of words)add(selected?category:"all",combine(w,q));for(const a of aesthetics)for(const w of words)add(selected?category:"all",combine(w,expand(q,a)))}return result}
  if(theme.id==="all"&&color.id!=="all"&&!selected){
   // Search the entire provider catalogue by each colour alias, not only product nouns.
   for(const w of words)add("all",w);
@@ -52,8 +68,17 @@ export function mosaicSchedule(themeId:string,colorId:string,category:string,ter
  // Interleave cross-category queries before expanding aliases; retain the complete
  // normal catalogue schedule, including categories absent from curated themes.
  const curated=theme.queries.filter(([c])=>!selected||c===category);
+ // Themed searches retain curated starting points, then search broad aesthetic
+ // terms and every product category with thematic vocabulary. No fixed page limit.
+ for(const w of words)for(const [cat,q] of curated)add(cat,combine(w,q));
+ if(!selected&&theme.id!=="all")for(const a of aesthetics)for(const w of words)add("all",combine(w,a));
+ if(theme.id==="all"){for(const w of words)for(const [cat,q] of source)add(cat,combine(w,q))}
+ else{
+  // Round-robin categories before advancing the aesthetic word.
+  for(const a of aesthetics)for(const [cat,q] of source)for(const w of words)add(cat,combine(w,expand(q,a)));
+  for(const w of words)for(const [cat,q] of source)add(cat,combine(w,q));
+ }
  const all=[...curated,...source];
- for(const w of words)for(const [cat,q] of all)add(cat,combine(w,q));
  if(selected&&!all.length)for(const w of words)add(category,combine(w,category));
  return result;
 }
