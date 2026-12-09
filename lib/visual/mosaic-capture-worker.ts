@@ -1,10 +1,11 @@
 // Runs only inside the isolated recording VM. Captures actual Chromium pixels,
 // not an AI recreation of the catalogue. The user never supplies executable code.
 export const MOSAIC_CAPTURE_SCRIPT = String.raw`
-const { chromium } = require("playwright");
+const { chromium } = require("playwright-core");
 const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
-const ffmpeg = require("ffmpeg-static");
+const path = require("node:path");
+const ffmpeg = path.join(path.dirname(require.resolve("@ffmpeg-installer/linux-x64/package.json")), "ffmpeg");
 const base = "/vercel/sandbox";
 const target = new URL(process.argv[2]);
 if (target.origin !== "https://ynotworld.app" || target.pathname !== "/worlds/mosaic") throw Error("Unexpected recording target");
@@ -28,7 +29,9 @@ function pose(t){
  return {x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,z:a.z+(b.z-a.z)*s};
 }
 async function main(){
- const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
+ const imported = await import("@sparticuz/chromium");
+ const packaged = imported.default || imported;
+ const browser = await chromium.launch({executablePath:await packaged.executablePath(),headless:true,args:[...packaged.args,"--disable-dev-shm-usage"]});
  try{
   const context=await browser.newContext({viewport,deviceScaleFactor:8/3,isMobile:!landscape,hasTouch:!landscape,locale:"en-US",reducedMotion:"no-preference",serviceWorkers:"block"});
   const page=await context.newPage();
