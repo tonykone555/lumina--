@@ -56,3 +56,10 @@ body .ym-world{height:calc(100lvh + 24000px)!important;min-height:0!important;ov
 .ym-world[data-capture="1"] .ym-filter,.ym-world[data-capture="1"] .ym-controls,.ym-world[data-capture="1"] .ym-hint,.ym-world[data-capture="1"] .ym-status,.ym-world[data-capture="1"] .ym-header button{display:none!important}.ym-world[data-capture="1"] .ym-header{justify-content:center}.ym-world[data-capture="1"] .ym-brand{font-size:19px;letter-spacing:.28em}.ym-world[data-capture="1"] .ym-brand small{font-size:10px}
 
 .ym-capture-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ym-capture-formats button{display:grid;justify-items:center;gap:6px;padding:12px 5px;border:1px solid #ffffff35;background:#ffffff08;color:#fff;border-radius:16px;cursor:pointer;font:inherit}.ym-capture-formats button[aria-pressed="true"]{border-color:#f3f0e9;background:#ffffff18}.ym-capture-formats strong{font-size:13px;font-weight:600}.ym-capture-formats small{font-size:10px;color:#ddd;white-space:nowrap}
+
+/* Recording uses a real viewport, not the mobile browser chrome scroll runway. */
+html[data-ynot-document-scroll]:has(.ym-world[data-capture="1"]),html[data-ynot-document-scroll]:has(.ym-world[data-capture="1"]) body{height:100%!important;min-height:0!important;overflow:hidden!important}
+body .ym-world[data-capture="1"]{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important}
+.ym-world[data-capture="1"] .ym-surface{height:100dvh;overflow:hidden}
+.ym-world[data-capture="1"] .ym-plane{will-change:auto}
+.ym-world[data-capture="1"] .ym-tile{box-shadow:none}

@@ -8,7 +8,7 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
 const origin="https://ynotworld.app";
-const base="/vercel/sandbox";
+const base="/vercel/ynot-capture";
 const allowed=new Set(["all","home","fashion","beauty","tech","fitness","jewelry","kitchen","outdoor","pets","travel","kids","auto","electric","sports"]);
 const respond=(body:object,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store, private"}});
 function configured(){return (process.env.YNOT_CAPTURE_ACCESS?.trim().length||0)>=24&&Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
@@ -40,18 +40,27 @@ export async function POST(req:NextRequest){
  let stage="starting isolated recording worker";
  try{
   sandbox=await Sandbox.create({persistent:false,timeout:255000,resources:{vcpus:2}});
-  stage="installing packaged browser and encoder";
-  const install=await sandbox.runCommand({cmd:"npm",args:["install","--prefix",base,"--registry=https://registry.npmjs.org","--no-audit","--no-fund","--no-save","--fetch-retries=1","--fetch-timeout=45000","playwright-core@1.57.0","@sparticuz/chromium@143.0.4","@ffmpeg-installer/linux-x64@4.1.0"],cwd:base});
+  stage="preparing worker directory";
+  const mkdir=await sandbox.runCommand({cmd:"mkdir",args:["-p",base]});
+  if(mkdir.exitCode!==0)throw Error("Worker directory creation failed");
+  stage="installing browser controller and encoder";
+  const install=await sandbox.runCommand({cmd:"npm",args:["install","--prefix",base,"--registry=https://registry.npmjs.org","--no-audit","--no-fund","--no-save","--fetch-retries=1","--fetch-timeout=45000","playwright-core@1.57.0","@ffmpeg-installer/linux-x64@4.1.0"],cwd:base});
   if(install.exitCode!==0){console.warn("Capture package installation exit",install.exitCode,(await install.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Packaged dependencies failed")}
+  stage="installing Chromium system libraries";
+  const libs=await sandbox.runCommand({cmd:"bash",args:["-lc","apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libnspr4 libnss3 libglib2.0-0t64 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libx11-6 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 libgbm1 libxcb1 libxkbcommon0 libasound2t64"],sudo:true});
+  if(libs.exitCode!==0){console.warn("Capture system library install exit",libs.exitCode,(await libs.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Chromium system libraries failed")}
+  stage="installing compatible Chromium browser";
+  const browser=await sandbox.runCommand({cmd:"node",args:[base+"/node_modules/playwright-core/cli.js","install","--only-shell","chromium"],env:{PLAYWRIGHT_HOST_PLATFORM_OVERRIDE:"ubuntu24.04-x64"},cwd:base});
+  if(browser.exitCode!==0){console.warn("Capture browser download exit",browser.exitCode,(await browser.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Chromium download failed")}
   stage="checking browser and encoder";
-  const check=await sandbox.runCommand({cmd:"node",args:["-e", "const {chromium}=require('playwright-core');(async()=>{const m=await import('@sparticuz/chromium');const c=m.default||m;const b=await chromium.launch({executablePath:await c.executablePath(),headless:true,args:c.args});try{const p=await b.newPage();await p.goto('data:text/html,ready');if(await p.locator('body').innerText()!=='ready')throw Error('Browser check failed')}finally{await b.close()}const f=require('node:path').join(require('node:path').dirname(require.resolve('@ffmpeg-installer/linux-x64/package.json')),'ffmpeg');require('node:child_process').execFileSync(f,['-version']);})().catch(e=>{console.error(e.message);process.exitCode=1})"],cwd:base});
+  const check=await sandbox.runCommand({cmd:"node",args:["-e", "const {chromium}=require('playwright-core');(async()=>{const b=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--disable-gpu']});try{const p=await b.newPage();await p.setContent('<p id=check>ready</p>');if(await p.locator('#check').textContent()!=='ready')throw Error('Browser check failed')}finally{await b.close()}const f=require('node:path').join(require('node:path').dirname(require.resolve('@ffmpeg-installer/linux-x64/package.json')),'ffmpeg');require('node:child_process').execFileSync(f,['-version']);})().catch(e=>{console.error(e.message);process.exitCode=1})"],env:{PLAYWRIGHT_HOST_PLATFORM_OVERRIDE:"ubuntu24.04-x64"},cwd:base});
   if(check.exitCode!==0){console.warn("Capture browser/encoder check exit",check.exitCode,(await check.stderr()).slice(-1800).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Browser or encoder check failed")}
   stage="recording the real Mosaic";
-  await sandbox.writeFiles([{path:"capture.cjs",content:Buffer.from(MOSAIC_CAPTURE_SCRIPT)}]);
-  const run=await sandbox.runCommand({cmd:"node",args:[base+"/capture.cjs",target.href,orientation],cwd:base});
+  await sandbox.writeFiles([{path:base+"/capture.cjs",content:Buffer.from(MOSAIC_CAPTURE_SCRIPT)}]);
+  const run=await sandbox.runCommand({cmd:"node",args:[base+"/capture.cjs",target.href,orientation],env:{PLAYWRIGHT_HOST_PLATFORM_OVERRIDE:"ubuntu24.04-x64"},cwd:base});
   if(run.exitCode!==0){console.warn("Capture render exit",run.exitCode,(await run.stderr()).slice(-1200).replace(/https?:\/\/[^\s]+/g,"[url]"));throw Error("Mosaic recording failed")}
   stage="saving MP4";
-  const video=await sandbox.readFileToBuffer({path:"capture.mp4"});
+  const video=await sandbox.readFileToBuffer({path:base+"/capture.mp4"});
   if(!video||video.length<10000||video.length>60*1024*1024)throw Error("Invalid MP4 size");
   const stored=await put("ynot-mosaic-capture/videos/"+randomUUID()+".mp4",video,{access:"public",addRandomSuffix:false,contentType:"video/mp4"});
   return respond({url:stored.url,duration:15,width,height,orientation});

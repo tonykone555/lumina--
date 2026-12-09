@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const ffmpeg = path.join(path.dirname(require.resolve("@ffmpeg-installer/linux-x64/package.json")), "ffmpeg");
-const base = "/vercel/sandbox";
+const base = __dirname;
 const target = new URL(process.argv[2]);
 if (target.origin !== "https://ynotworld.app" || target.pathname !== "/worlds/mosaic") throw Error("Unexpected recording target");
 const landscape = process.argv[3] === "landscape";
@@ -29,9 +29,7 @@ function pose(t){
  return {x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,z:a.z+(b.z-a.z)*s};
 }
 async function main(){
- const imported = await import("@sparticuz/chromium");
- const packaged = imported.default || imported;
- const browser = await chromium.launch({executablePath:await packaged.executablePath(),headless:true,args:[...packaged.args,"--disable-dev-shm-usage"]});
+ const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--disable-gpu"]});
  try{
   const context=await browser.newContext({viewport,deviceScaleFactor:8/3,isMobile:!landscape,hasTouch:!landscape,locale:"en-US",reducedMotion:"no-preference",serviceWorkers:"block"});
   const page=await context.newPage();
