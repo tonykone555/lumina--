@@ -118,6 +118,7 @@ export async function GET(req:NextRequest){
     const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
     const label=String(variant.label||variant.title||"").trim();title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;
    }
+   if(themed&&theme.id!=="all"&&/\b(?:cookbooks?|e-bundle|e-book|meal plan|recipe book|diet plan)\b/i.test(title))continue;
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title+" "+String(p.description||"").slice(0,2000),theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([preferredImage,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
