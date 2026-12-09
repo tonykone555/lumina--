@@ -1,5 +1,5 @@
-.ym-world{position:fixed;inset:0;z-index:2147483400;background:#282a2d;color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate;overscroll-behavior:none}
-.ym-surface{position:absolute;inset:0;touch-action:none;overscroll-behavior:none;user-select:none;cursor:grab;overflow:hidden;outline:none}
+.ym-world{position:relative;z-index:2147483400;background:#282a2d;color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate;overscroll-behavior:none}
+.ym-surface{position:relative;touch-action:none;overscroll-behavior:none;user-select:none;cursor:grab;overflow:hidden;outline:none}
 .ym-surface:active{cursor:grabbing}.ym-plane{position:absolute;inset:0;transform-origin:0 0;will-change:transform;pointer-events:none}
 .ym-tile{position:absolute;display:block;padding:0;border:0;border-radius:4px;background:#626366;box-shadow:0 2px 6px #0003;overflow:hidden;pointer-events:auto;cursor:pointer}
 .ym-tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.ym-tile span{display:grid;place-items:center;height:100%;padding:5px;font-size:10px;color:white}.ym-tile:focus-visible{outline:2px solid #fff;z-index:2}
@@ -14,10 +14,10 @@
 .ym-hint,.ym-status{position:absolute;left:50%;transform:translateX(-50%);border-radius:24px;padding:9px 14px;font-size:11px;white-space:nowrap;max-width:90%;text-align:center}.ym-hint{bottom:calc(120px + env(safe-area-inset-bottom,0px));pointer-events:none}.ym-status{bottom:calc(77px + env(safe-area-inset-bottom,0px));pointer-events:none}.ym-status button{display:flex;align-items:center;gap:5px;pointer-events:auto;color:inherit;background:none;border:0;font:inherit;cursor:pointer}.ym-world button:focus-visible,.ym-world input:focus-visible,.ym-world select:focus-visible{outline:2px solid #efa2ca;outline-offset:2px}
 
 /* Full-bleed mosaic: only controls are inset, not the image surface. */
-html:has(.ym-world),html:has(.ym-world) body{background:#282a2d!important;margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important}
-body .ym-world{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;clip-path:none!important;mask-image:none!important}
+html[data-ynot-document-scroll]:has(.ym-world),html[data-ynot-document-scroll]:has(.ym-world) body{background:#080808!important;width:100%!important;height:auto!important;min-height:100%!important;margin:0!important;padding:0!important;overflow-x:clip!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:touch!important}
+body .ym-world{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;clip-path:none!important;mask-image:none!important;overflow:clip!important}
 body .ym-world::before,body .ym-world::after{content:none!important;display:none!important}
-.ym-surface{width:100%;height:100%;border:0;border-radius:0}
+.ym-surface{width:100%;height:100dvh;min-height:100svh;border:0;border-radius:0;display:block}
 .ym-header{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px))}
 .ym-brand{background:rgba(25,26,29,.32)}
 .ym-status,.ym-hint{background:rgba(25,26,29,.32)}
