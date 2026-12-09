@@ -7,7 +7,7 @@ type Product={id:string;title:string;brand:string;price:number;image:string;sour
 type Camera={x:number;y:number;z:number};
 type Point={x:number;y:number};
 const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v1";
-const INITIAL={x:12,y:70,z:1};
+const INITIAL={x:-24,y:-36,z:1.1};
 const categories=[["all","All objects"],["home","Home"],["fashion","Fashion"],["beauty","Beauty"],["tech","Tech"],["fitness","Fitness"],["jewelry","Jewelry"],["kitchen","Kitchen"],["outdoor","Outdoor"],["pets","Pets"],["travel","Travel"],["kids","Kids"],["auto","Auto"],["electric","Electric"],["sports","Sports"]];
 function valid(p:any):p is Product{return !!p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&p.image.startsWith("https://")&&typeof p.sourceUrl==="string"&&p.sourceUrl.startsWith("https://")&&Number.isFinite(p.price)&&p.price>0}
 function unique(items:Product[]){const ids=new Set<string>();return items.filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))}
