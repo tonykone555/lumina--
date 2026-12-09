@@ -37,12 +37,23 @@ const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]
 const mentions=(value:string,words:readonly string[])=>{const s=" "+norm(value)+" ";return words.some(w=>s.includes(" "+norm(w)+" "))};
 export function mosaicMatchesColor(title:string,color:string){const c=mosaicColor(color);return c.id==="all"||mentions(title,c.words)}
 export function mosaicMatchesTheme(title:string,theme:string){const t=mosaicTheme(theme);return t.id==="all"||mentions(title,t.keywords)}
-export function mosaicSchedule(themeId:string,colorId:string,category:string,term:string):SearchPair[]{
+export function mosaicSchedule(themeId:string,colorId:string,category:string,term:string,fullSchedule:readonly SearchPair[]=generic,termVariants:readonly string[]=[]):SearchPair[]{
  const theme=mosaicTheme(themeId),color=mosaicColor(colorId),selected=category!=="all"&&category!=="";
- const prefix=color.id==="all"?"":color.words[0]+" ";
- if(term)return [[selected?category:"all",color.id==="all"||mentions(term,color.words)?term:prefix+term]];
- let source=theme.id==="all"?generic:theme.queries;
- if(selected)source=source.filter(([c])=>c===category);
- if(!source.length&&selected){source=generic.filter(([c])=>c===category);if(!source.length)source=[[category,category]]}
- return source.map(([c,q])=>[c,color.id==="all"||mentions(q,color.words)?q:prefix+q] as const);
+ const words:readonly string[]=color.id==="all"?[""]:color.words;
+ const result:SearchPair[]=[],seen=new Set<string>();
+ const add=(cat:string,q:string)=>{q=q.trim();const key=cat+"|"+norm(q);if(q&&!seen.has(key)){seen.add(key);result.push([cat,q])}};
+ const combine=(word:string,q:string)=>!word||mentions(q,color.words)?q:word+" "+q;
+ const source=fullSchedule.filter(([c])=>!selected||c===category);
+ if(term){for(const q of [...new Set([term,...termVariants])])for(const w of words)add(selected?category:"all",combine(w,q));return result}
+ if(theme.id==="all"&&color.id!=="all"&&!selected){
+  // Search the entire provider catalogue by each colour alias, not only product nouns.
+  for(const w of words)add("all",w);
+ }
+ // Interleave cross-category queries before expanding aliases; retain the complete
+ // normal catalogue schedule, including categories absent from curated themes.
+ const curated=theme.queries.filter(([c])=>!selected||c===category);
+ const all=[...curated,...source];
+ for(const w of words)for(const [cat,q] of all)add(cat,combine(w,q));
+ if(selected&&!all.length)for(const w of words)add(category,combine(w,category));
+ return result;
 }
