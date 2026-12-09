@@ -4,7 +4,7 @@ import {Video, X, Download, LoaderCircle, Smartphone, Monitor} from "lucide-reac
 
 type Result={url:string;duration:number;width:number;height:number};
 const KEY="ynot-capture-pilot-access";
-export default function MosaicCapture({category,query}:{category:string;query:string}){
+export default function MosaicCapture({category,query,color="all",theme="all"}:{category:string;query:string;color?:string;theme?:string}){
  const [open,setOpen]=useState(false),[access,setAccess]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[result,setResult]=useState<Result|null>(null);
  const [configured,setConfigured]=useState<boolean|null>(null);
  const [orientation,setOrientation]=useState<"portrait"|"landscape">("portrait");
@@ -15,7 +15,7 @@ export default function MosaicCapture({category,query}:{category:string;query:st
   if(active.current||!access.trim()||configured!==true)return;
   active.current=true;setBusy(true);setMessage("Preparing the browser and recording your Mosaic…");setResult(null);
   try{
-   const r=await fetch("/api/mosaic/capture",{method:"POST",headers:{"Content-Type":"application/json","x-ynot-capture-access":access.trim()},body:JSON.stringify({category,query,orientation})});
+   const r=await fetch("/api/mosaic/capture",{method:"POST",headers:{"Content-Type":"application/json","x-ynot-capture-access":access.trim()},body:JSON.stringify({category,query,orientation,color,theme})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok||typeof d.url!=="string")throw new Error(d.error||"Capture could not finish. Please try again.");
    try{sessionStorage.setItem(KEY,access.trim())}catch{}
