@@ -7,12 +7,12 @@ export default function MosaicFilm({format,take,tiles,viewport,title,palette,loa
  const [state,setState]=useState<State>("preparing"),[plan,setPlan]=useState<FilmPlan|null>(null),[phase,setPhase]=useState(0),[failure,setFailure]=useState("");
  const raf=useRef(0),stateRef=useRef<State>("preparing"),startAt=useRef(0),keepImages=useRef<HTMLImageElement[]>([]);
  const change=(s:State)=>{stateRef.current=s;setState(s)};
- const shownState=state==="preparing"&&!plan&&(error||!loading&&!hasMore)?"blocked":state;
+ const shownState=state==="preparing"&&!plan&&(error||!loading)?"blocked":state;
  const displayed=useRef<State>(shownState);displayed.current=shownState;
  const candidate=useMemo(()=>plan?null:filmPlan(tiles,viewport,format,take),[plan,tiles,viewport,format,take]);
  useEffect(()=>{if(!plan&&candidate){setPlan(candidate);onPose(candidate.frames[0].pose)}},[plan,candidate,onPose]);
  useEffect(()=>{if(!plan)return;let disposed=false;let timeout=0;
-  const images=plan.images.map(src=>{const img=new Image();img.decoding="async";return {img,loaded:new Promise<boolean>(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=src;if(img.complete)resolve(img.naturalWidth>0)})}});
+  const images=plan.images.map(src=>{const img=new Image();img.decoding="async";return {img,loaded:new Promise<boolean>(resolve=>{const loaded=()=>{if(!img.naturalWidth){resolve(false);return}if(typeof img.decode==="function")void img.decode().then(()=>resolve(true),()=>resolve(false));else resolve(true)};img.onload=loaded;img.onerror=()=>resolve(false);img.src=src;if(img.complete)loaded()})}});
   keepImages.current=images.map(x=>x.img);
   void Promise.race([Promise.all(images.map(x=>x.loaded)),new Promise<boolean[]>(resolve=>{timeout=window.setTimeout(()=>resolve([false]),25000)})]).then(async results=>{
    window.clearTimeout(timeout);if(disposed)return;
