@@ -95,3 +95,6 @@ body .ym-world[data-capture="1"]{height:100dvh!important;max-height:100dvh!impor
 .ym-film-panel small{font-size:12px;line-height:1.45;color:#ffffffb8}.ym-film-panel strong{font-size:14px}.ym-film-panel button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff12;color:white;font:inherit;font-size:12px;cursor:pointer}
 .ym-film-panel button.ym-film-exit{position:absolute;top:8px;right:8px;width:28px;min-height:28px;border:none;background:transparent}
 .ym-film-complete{animation:ym-film-enter .25s ease both}
+
+/* Loading tiles reserve space only while the matching catalogue is expanding. */
+.ym-tile-loading{position:absolute;border-radius:7px;pointer-events:none;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)}
