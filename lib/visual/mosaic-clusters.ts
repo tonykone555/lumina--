@@ -1,4 +1,4 @@
-// Stable 13-object neighbourhoods matching the 4x4 Mosaic chunk (one 2x2 hero).
+// Larger neighbourhoods span 2–3 adjacent 13-object chunks, retaining the existing tile geometry.
 // Products are classified from catalogue metadata, not image recolouring.
 import {mosaicChunkIndex,MOSAIC_COUNT} from "./mosaic-viewport";
 export type ClusterProduct={id:string;title:string;category:string;brand?:string;image?:string;mosaicNiche?:string;mosaicTone?:string};
@@ -13,13 +13,14 @@ export const NICHE_SEARCHES:readonly (readonly [string,string])[]=[
  ["fashion","technical sling bags"],["fashion","minimalist sneakers"],["fashion","linen clothing"],["fashion","utility jackets"],["fashion","designer sunglasses"],
  ["jewelry","mechanical watches"],["jewelry","sculptural silver jewelry"],["jewelry","signet rings"],
  ["outdoor","architectural outdoor furniture"],["outdoor","portable camping lanterns"],["outdoor","compact astronomy telescopes"],["outdoor","modular camping equipment"],
- ["electric","folding electric bikes"],["electric","electric skateboards"],["auto","sim racing equipment"],["auto","portable car detailing equipment"],
+ ["tech","desktop headphone amplifiers"],["electric","electric skateboards"],["auto","sim racing equipment"],["auto","portable car detailing equipment"],
  ["fitness","compact strength training equipment"],["fitness","recovery massage equipment"],["sports","golf training gadgets"],["sports","table tennis equipment"],
  ["travel","modular travel backpacks"],["travel","technical luggage"],["beauty","fragrance discovery sets"],["beauty","precision grooming tools"],
  ["pets","modern pet furniture"],["kids","mechanical model building kits"]
 ];
 const groups:Record<string,string>={home:"home",kitchen:"kitchen",tech:"tech",fashion:"fashion",jewelry:"jewelry",beauty:"beauty",fitness:"fitness",sports:"fitness",auto:"mobility",electric:"mobility",outdoor:"outdoor",travel:"travel",pets:"pets",kids:"kids"};
 const rules:readonly [RegExp,string,string][]=[
+ [/\b(?:beds?|headboards?|dressers?|wardrobes?|nightstands?|bedside tables?)\b/i,"home","bedroom"],
  [/\b(?:kinetic|levitat\w*|ferrofluid|orrery|spinning top|mechanical puzzle|mechanical model|automaton|desk sculpture|desk toy)\b/i,"objects","kinetic objects"],
  [/\b(?:skeleton watch|wristwatch|chronograph|mechanical watch|automatic watch|watch|watches)\b/i,"jewelry","timepieces"],
  [/\b(?:sneakers?|trainers?|running shoes|loafers?|boots?|shoes?)\b/i,"fashion","footwear"],
@@ -89,7 +90,7 @@ function chunkProfile<T extends ClusterProduct>(items:T[]):Profile{
  const ps=items.map(mosaicProfile);return {group:mode(ps.map(p=>p.group)),niche:mode(ps.map(p=>p.niche)),tone:mode(ps.map(p=>p.tone)),family:mode(ps.map(p=>p.family))};
 }
 // Append completed neighbourhoods only; existing placed tiles never move.
-export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T[],incoming:readonly T[],flush=false):{placed:T[];pending:T[]}{
+export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T[],incoming:readonly T[],flush=false,homeFirst=false):{placed:T[];pending:T[]}{
  const out=[...placed],seen=new Set(out.map(p=>p.id));
  const pool:Entry<T>[]=incoming.filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).map((p,order)=>({p,profile:mosaicProfile(p),order}));
  // Fill an initial partial chunk with the closest available matching objects.
@@ -100,16 +101,31 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const neighbours:Profile[]=[];
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const j=mosaicChunkIndex(x+dx,y+dy);if(j<index){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length)neighbours.push(chunkProfile(rows))}}
   const prior=remainder?chunkProfile(out.slice(-remainder)):null;
+  // Consecutive spiral cells share edges. Hold a department for three chunks
+  // (39 objects), rather than changing aesthetic every 13 products.
+  const zoneStart=Math.floor(index/3)*3;
+  const zone=index>zoneStart?chunkProfile(out.slice(zoneStart*MOSAIC_COUNT,index*MOSAIC_COUNT)):null;
+  const entrance=homeFirst&&index<7;
+  const homeAvailable=pool.filter(e=>e.profile.group==="home").length;
+  // Let the next parallel catalogue batch supply furniture before using another
+  // category at the entrance. Relax only if the provider is genuinely sparse.
+  if(entrance&&!flush&&homeAvailable<need&&pool.length<156)break;
   const recent=new Map<string,number>();for(let j=Math.max(0,index-7);j<index;j++){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length){const p=chunkProfile(rows);recent.set(p.niche,(recent.get(p.niche)||0)+1)}}
   const buckets=new Map<string,Entry<T>[]>();for(const e of pool){const k=e.profile.group+"|"+e.profile.niche;const b=buckets.get(k)||[];b.push(e);buckets.set(k,b)}
   const byGroup=new Map<string,number>();for(const e of pool)byGroup.set(e.profile.group,(byGroup.get(e.profile.group)||0)+1);
   let anchor:Profile|null=null,best=-Infinity;const fullGroup=[...byGroup.values()].some(n=>n>=need),strongGroup=[...byGroup.values()].some(n=>n>=Math.min(8,need));
   for(const rows of buckets.values()){
    const p={...rows[0].profile,tone:mode(rows.map(e=>e.profile.tone))},groupCount=byGroup.get(p.group)||0;
+   if(entrance&&homeAvailable>=need&&p.group!=="home")continue;
    if(!prior&&fullGroup&&groupCount<need)continue;
    if(!prior&&!fullGroup&&strongGroup&&groupCount<Math.min(8,need))continue;
    // Prefer full groups, but let small specialist niches share a category.
-   let score=Math.min(13,rows.length)*2+Math.min(13,groupCount)*1.5-(recent.get(p.niche)||0)*15;
+   let score=Math.min(13,rows.length)*2+Math.min(39,groupCount)*1.5-(recent.get(p.niche)||0)*8;
+   if(entrance&&p.group==="home")score+=250;
+   if(zone&&p.group===zone.group)score+=120;
+   else if(zone&&groupDistance(zone.group,p.group)===1)score+=28;
+   // Maintain a broader interior-led mix even after the initial centre.
+   if(homeFirst&&p.group==="home")score+=22;
    if(neighbours.length)score+=neighbours.reduce((n,a)=>n+(3-groupDistance(a.group,p.group))*4+(3-toneDistance(a.tone,p.tone))*2,0)/neighbours.length;
    if(prior)score+=prior.group===p.group?80:0;
    score-=rows[0].order*.002;
@@ -121,6 +137,10 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const groupAvailable=pool.filter(e=>e.profile.group===a.group).length;
   // Hold a sparse tail for the next API batch rather than making a random mix.
   if(!flush&&!remainder&&groupAvailable<8&&pool.length<78)break;
+  // If a zone is already underway and more related stock may arrive, wait
+  // briefly rather than splitting it unnecessarily. A bounded fallback avoids
+  // blocking exploration in rare categories.
+  if(zone&&!flush&&a.group!==zone.group&&pool.length<78&&pool.some(e=>e.profile.group===zone.group))break;
   const compatible=pool.filter(e=>groupDistance(a.group,e.profile.group)<=1).length;
   if(!flush&&!remainder&&compatible<need&&pool.length<104)break;
   for(let i=0;i<Math.min(need,pool.length);i++){
@@ -128,7 +148,7 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
    for(let j=0;j<pool.length;j++){
     const e=pool[j];if(chosen.includes(e))continue;const p=e.profile;
     let score=(p.group===a.group?200:groupDistance(a.group,p.group)===1?80:0)+(p.niche===a.niche?23:0)+(3-toneDistance(a.tone,p.tone))*5;
-    score-=(families.get(p.family)||0)*13;
+    score-=(families.get(p.family)||0)*19;
     if(chosen.length){const last=chosen[chosen.length-1].profile;score+=(3-toneDistance(last.tone,p.tone))*2}
     score-=e.order*.002;
     if(score>bestScore){bestScore=score;bestIndex=j}
