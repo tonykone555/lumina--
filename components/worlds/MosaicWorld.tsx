@@ -74,7 +74,7 @@ export default function MosaicWorld({seed,initialCapture=false}:{seed:Product[];
     for(let attempt=0;attempt<3&&current();attempt++){
      try{
       const {page,cursor}=paging.current;
-      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",audience});
+      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",mosaicVersion:"4",audience});
       if(cursor)params.set("cursor",cursor);if(query){params.set("term",query);params.set("search","1")}
       const r=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:"default"});
       const d=await r.json();if(!current())return;
