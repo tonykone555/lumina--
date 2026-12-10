@@ -37,19 +37,22 @@ function accessPage(next:string){
  return html(body,script);
 }
 async function directory(req:NextRequest,uid:string){
- const h=serviceHeaders(service());
- const check=await fetch(base()+"/rest/v1/ynot_admin_access_requests?auth_user_id=eq."+encodeURIComponent(uid)+"&status=eq.approved&select=id&limit=1",{headers:h,cache:"no-store"});
- if(!check.ok||!(await check.json())?.length)return new NextResponse("Administrator access required",{status:403,headers:privateHeaders()});
+ const token=req.cookies.get("ynot-admin-session")?.value||"";
+ if(!token){const u=new URL(ACCESS_PATH,req.url);u.searchParams.set("next",DIRECTORY_PATH);return NextResponse.redirect(u)}
+ const h={apikey:anon(),Authorization:"Bearer "+token,"Content-Type":"application/json"};
+ const auth=await fetch(base()+"/auth/v1/user",{headers:h,cache:"no-store"});
+ if(!auth.ok){const u=new URL(ACCESS_PATH,req.url);u.searchParams.set("next",DIRECTORY_PATH);return NextResponse.redirect(u)}
+ const current=await auth.json();if(current.id!==uid)return new NextResponse("Administrator access required",{status:403,headers:privateHeaders()});
  const page=Math.min(10000,Math.max(0,Number(req.nextUrl.searchParams.get("page"))||0)|0),offset=page*100;
- const response=await fetch(base()+"/rest/v1/ynot_site_logins?select=display_name,email,provider,last_login_at&order=last_login_at.desc&limit=100&offset="+offset,{headers:{...h,Prefer:"count=exact"},cache:"no-store"});
- if(!response.ok)return new NextResponse("Visitor directory unavailable",{status:503,headers:privateHeaders()});
- const rows=await response.json(),total=response.headers.get("content-range")?.split("/")[1]||String(rows.length);
+ const response=await fetch(base()+"/rest/v1/rpc/ynot_read_site_directory",{method:"POST",headers:h,body:JSON.stringify({p_offset:offset}),cache:"no-store"});
+ if(!response.ok)return new NextResponse(response.status===403?"Administrator access required":"Visitor directory unavailable",{status:response.status===403?403:503,headers:privateHeaders()});
+ const data=await response.json(),rows=Array.isArray(data.rows)?data.rows:[],total=String(data.total||0);
  const table=rows.map((r:{display_name:string;email:string;provider:string;last_login_at:string})=>"<tr><td>"+escapeHtml(r.display_name||"—")+"</td><td>"+escapeHtml(r.email)+"</td><td>"+escapeHtml(r.provider)+"</td><td>"+escapeHtml(new Date(r.last_login_at).toISOString().replace("T"," ").slice(0,16)+" UTC")+"</td></tr>").join("");
  return html('<main class="directory"><header><div class="brand">YNOT</div><a href="/">Back to World</a></header><h1>Connected accounts</h1><p>'+escapeHtml(total)+' unique accounts since the entrance was enabled. Last successful sign-in, not live online status.</p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Sign-in method</th><th>Last sign-in</th></tr></thead><tbody>'+table+'</tbody></table></div><div class="nav">'+(page?'<a href="?page='+(page-1)+'">Previous</a>':'')+(Number(total)>offset+100?'<a href="?page='+(page+1)+'">Next</a>':'')+'</div></main>');
 }
 async function privateGate(req:NextRequest):Promise<NextResponse|null>{
  const secret=process.env.YNOT_SITE_PASSWORD;
- if(!secret||!base()||!anon()||!service())return process.env.NODE_ENV==="production"?new NextResponse("Private site is not configured.",{status:503,headers:privateHeaders()}):null;
+ if(!secret||!base()||!anon())return process.env.NODE_ENV==="production"?new NextResponse("Private site is not configured.",{status:503,headers:privateHeaders()}):null;
  const path=req.nextUrl.pathname;
  if(path===ACCESS_PATH){
   const next=safeNext(req.nextUrl.searchParams.get("next"));
@@ -63,12 +66,12 @@ async function privateGate(req:NextRequest):Promise<NextResponse|null>{
    if(!token||token.length>12000)return fail("Invalid session",401);
    const auth=await fetch(base()+"/auth/v1/user",{headers:{apikey:anon(),Authorization:"Bearer "+token},cache:"no-store"});
    const user=await auth.json().catch(()=>({}));if(!auth.ok||!user.id||!user.email||!user.email_confirmed_at||user.is_anonymous)return fail("A verified YNOT account is required.",401);
-   const entry={user_id:user.id,email:String(user.email).slice(0,254),display_name:String(user.user_metadata?.full_name||user.user_metadata?.name||"").slice(0,120),provider:String(user.app_metadata?.provider||"email").slice(0,40),last_login_at:new Date().toISOString()};
-   const logged=await fetch(base()+"/rest/v1/ynot_site_logins?on_conflict=user_id",{method:"POST",headers:{...serviceHeaders(service()),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(entry),cache:"no-store"});
+   const logged=await fetch(base()+"/rest/v1/rpc/ynot_record_site_login",{method:"POST",headers:{apikey:anon(),Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
    if(!logged.ok)return fail("Access service unavailable. Please try again.",503);
    const payload=String(Math.floor(Date.now()/1000)+ACCESS_SECONDS)+"."+user.id+"."+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
    const res=NextResponse.json({next:safeNext(String(form.next||"/")),user},{headers:privateHeaders()});
    res.cookies.set(ACCESS_COOKIE,payload+"."+await signature(payload,secret),{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:ACCESS_SECONDS});
+   res.cookies.set("ynot-admin-session",token,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:60*60});
    return res;
   }catch{return fail("Access service unavailable. Please try again.",503)}
  }
