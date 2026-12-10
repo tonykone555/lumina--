@@ -1,4 +1,4 @@
-// Larger neighbourhoods span 2–3 adjacent 13-object chunks, retaining the existing tile geometry.
+// Object-first departments span six adjacent 13-object chunks (78 objects).
 // Products are classified from catalogue metadata, not image recolouring.
 import {mosaicChunkIndex,MOSAIC_COUNT} from "./mosaic-viewport";
 export type ClusterProduct={id:string;title:string;category:string;brand?:string;image?:string;mosaicNiche?:string;mosaicTone?:string};
@@ -10,17 +10,25 @@ export const NICHE_SEARCHES:readonly (readonly [string,string])[]=[
  ["tech","transparent mechanical keyboards"],["tech","desktop audio equipment"],["tech","retro handheld gaming consoles"],["tech","portable projectors"],
  ["tech","desktop robotics gadgets"],["tech","analog synthesizers"],["tech","compact digital cameras"],["tech","smart home objects"],
  ["kitchen","specialty coffee brewing equipment"],["kitchen","designer ceramic tableware"],["kitchen","stainless steel espresso machines"],
- ["fashion","technical sling bags"],["fashion","minimalist sneakers"],["fashion","linen clothing"],["fashion","utility jackets"],["fashion","designer sunglasses"],
+ ["fashion","technical sling bags"],["fashion","minimalist leather card holders"],["fashion","linen clothing"],["fashion","utility jackets"],["fashion","designer sunglasses"],
  ["jewelry","mechanical watches"],["jewelry","sculptural silver jewelry"],["jewelry","signet rings"],
  ["outdoor","architectural outdoor furniture"],["outdoor","portable camping lanterns"],["outdoor","compact astronomy telescopes"],["outdoor","modular camping equipment"],
  ["tech","desktop headphone amplifiers"],["electric","electric skateboards"],["auto","sim racing equipment"],["auto","portable car detailing equipment"],
  ["fitness","compact strength training equipment"],["fitness","recovery massage equipment"],["sports","golf training gadgets"],["sports","table tennis equipment"],
- ["travel","modular travel backpacks"],["travel","technical luggage"],["beauty","fragrance discovery sets"],["beauty","precision grooming tools"],
+ ["travel","modular travel backpacks"],["travel","technical luggage"],["beauty","facial cleansing devices"],["beauty","precision grooming tools"],
  ["pets","modern pet furniture"],["kids","mechanical model building kits"]
 ];
 const groups:Record<string,string>={home:"home",kitchen:"kitchen",tech:"tech",fashion:"fashion",jewelry:"jewelry",beauty:"beauty",fitness:"fitness",sports:"fitness",auto:"mobility",electric:"mobility",outdoor:"outdoor",travel:"travel",pets:"pets",kids:"kids"};
 const rules:readonly [RegExp,string,string][]=[
- [/\b(?:beds?|headboards?|dressers?|wardrobes?|nightstands?|bedside tables?)\b/i,"home","bedroom"],
+ [/\b(?:pet beds?|dog beds?|cat beds?|dog houses?|cat trees?|cat scratchers?)\b/i,"pets","pet furniture"],
+ [/\b(?:smart watches?|smartwatches?|fitness trackers?)\b/i,"tech","wearable technology"],
+ [/\b(?:floor lamps?|table lamps?|pendant lights?|pendant lamps?|chandeliers?|wall lights?|desk lamps?|ceiling lights?)\b/i,"home","lighting"],
+ [/\b(?:outdoor|patio|garden)\s+(?:sofas?|chairs?|tables?|loungers?|furniture|benches?|dining)\b/i,"outdoor","outdoor furniture"],
+ [/\b(?:sofa beds?|sleeper sofas?)\b/i,"home","seating"],
+ [/\b(?:headboards?|platform beds?|bed frames?|mattresses?|beds?)\b/i,"home","bedroom"],
+ [/\b(?:dressers?|wardrobes?|nightstands?|bedside tables?|sideboards?|cabinets?|bookcases?|shelving|shelves|storage furniture)\b/i,"home","storage"],
+ [/\b(?:coffee tables?|side tables?|dining tables?|console tables?|desks?|workstations?)\b/i,"home","tables and desks"],
+ [/\b(?:sofas?|couches|sectionals?|loveseats?|armchairs?|lounge chairs?|dining chairs?|chairs?|ottomans?|benches?)\b/i,"home","seating"],
  [/\b(?:kinetic|levitat\w*|ferrofluid|orrery|spinning top|mechanical puzzle|mechanical model|automaton|desk sculpture|desk toy)\b/i,"objects","kinetic objects"],
  [/\b(?:skeleton watch|wristwatch|chronograph|mechanical watch|automatic watch|watch|watches)\b/i,"jewelry","timepieces"],
  [/\b(?:sneakers?|trainers?|running shoes|loafers?|boots?|shoes?)\b/i,"fashion","footwear"],
@@ -44,8 +52,10 @@ const rules:readonly [RegExp,string,string][]=[
  [/\b(?:dinnerware|tableware|cookware|cutlery|kettle|plates?|bowls?|mugs?)\b/i,"kitchen","tableware"],
  [/\b(?:pendant lights?|pendant lamps?|chandeliers?|floor lamps?|table lamps?|wall lights?|lamps?|lighting)\b/i,"home","lighting"],
  [/\b(?:sofas?|couches|sectional|loveseats?|armchairs?|lounge chairs?|dining chairs?|chairs?|ottomans?|benches?)\b/i,"home","seating"],
- [/\b(?:coffee tables?|side tables?|dining tables?|desks?|cabinets?|sideboards?|shelving|bookcases?|shelves|tables?)\b/i,"home","furniture"],
- [/\b(?:mirrors?|clocks?|vases?|rugs?|sculptures?|art prints?|decor)\b/i,"home","decor"]
+ [/\b(?:tables?|desks?)\b/i,"home","tables and desks"],
+ [/\b(?:mirrors?|wall clocks?|art prints?)\b/i,"home","wall decor"],
+ [/\b(?:rugs?|carpets?|throws?|cushions?|curtains?)\b/i,"home","textiles"],
+ [/\b(?:vases?|sculptures?|decor)\b/i,"home","decor"]
 ];
 const tones:readonly [RegExp,string][]=[
  [/\b(?:black|noir|negro|schwarz|charcoal|ebony)\b/i,"black"],
@@ -101,9 +111,10 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const neighbours:Profile[]=[];
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const j=mosaicChunkIndex(x+dx,y+dy);if(j<index){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length)neighbours.push(chunkProfile(rows))}}
   const prior=remainder?chunkProfile(out.slice(-remainder)):null;
-  // Consecutive spiral cells share edges. Hold a department for three chunks
-  // (39 objects), rather than changing aesthetic every 13 products.
-  const zoneStart=Math.floor(index/3)*3;
+  // A full department occupies six contiguous spiral chunks (78 objects).
+  // Determine the object type before the colour; do not jump to another group
+  // merely because an unrelated object happens to have the same finish.
+  const zoneStart=Math.floor(index/6)*6;
   const zone=index>zoneStart?chunkProfile(out.slice(zoneStart*MOSAIC_COUNT,index*MOSAIC_COUNT)):null;
   const entrance=homeFirst&&index<7;
   const homeAvailable=pool.filter(e=>e.profile.group==="home").length;
@@ -113,17 +124,28 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const recent=new Map<string,number>();for(let j=Math.max(0,index-7);j<index;j++){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length){const p=chunkProfile(rows);recent.set(p.niche,(recent.get(p.niche)||0)+1)}}
   const buckets=new Map<string,Entry<T>[]>();for(const e of pool){const k=e.profile.group+"|"+e.profile.niche;const b=buckets.get(k)||[];b.push(e);buckets.set(k,b)}
   const byGroup=new Map<string,number>();for(const e of pool)byGroup.set(e.profile.group,(byGroup.get(e.profile.group)||0)+1);
+  const lock=prior||zone;
+  const lockNiche=lock?pool.filter(e=>e.profile.group===lock.group&&e.profile.niche===lock.niche).length:0;
+  const lockGroup=lock?byGroup.get(lock.group)||0:0;
+  const homeLock=entrance&&homeAvailable>=need;
+  const canLock=!!lock&&(!homeLock||lock.group==="home");
+  // Allow the live loader to fetch another page for a department in progress.
+  // Bounded buffering prevents a rare object category from stalling discovery.
+  if(!flush&&!remainder&&canLock&&lockGroup<need&&lockGroup>0&&pool.length<104)break;
   let anchor:Profile|null=null,best=-Infinity;const fullGroup=[...byGroup.values()].some(n=>n>=need),strongGroup=[...byGroup.values()].some(n=>n>=Math.min(8,need));
   for(const rows of buckets.values()){
    const p={...rows[0].profile,tone:mode(rows.map(e=>e.profile.tone))},groupCount=byGroup.get(p.group)||0;
-   if(entrance&&homeAvailable>=need&&p.group!=="home")continue;
+   if(homeLock&&p.group!=="home")continue;
+   if(canLock&&lockGroup>=need&&p.group!==lock!.group)continue;
+   if(canLock&&lockNiche>=need&&(p.group!==lock!.group||p.niche!==lock!.niche))continue;
    if(!prior&&fullGroup&&groupCount<need)continue;
    if(!prior&&!fullGroup&&strongGroup&&groupCount<Math.min(8,need))continue;
    // Prefer full groups, but let small specialist niches share a category.
-   let score=Math.min(13,rows.length)*2+Math.min(39,groupCount)*1.5-(recent.get(p.niche)||0)*8;
+   let score=Math.min(78,rows.length)*4+Math.min(78,groupCount)*1.5-(recent.get(p.niche)||0)*12;
    if(entrance&&p.group==="home")score+=250;
-   if(zone&&p.group===zone.group)score+=120;
-   else if(zone&&groupDistance(zone.group,p.group)===1)score+=28;
+   if(zone&&p.group===zone.group)score+=160;
+   if(zone&&p.group===zone.group&&p.niche===zone.niche)score+=220;
+   else if(zone&&groupDistance(zone.group,p.group)===1)score+=22;
    // Maintain a broader interior-led mix even after the initial centre.
    if(homeFirst&&p.group==="home")score+=22;
    if(neighbours.length)score+=neighbours.reduce((n,a)=>n+(3-groupDistance(a.group,p.group))*4+(3-toneDistance(a.tone,p.tone))*2,0)/neighbours.length;
@@ -147,8 +169,10 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
    let bestIndex=-1,bestScore=-Infinity;
    for(let j=0;j<pool.length;j++){
     const e=pool[j];if(chosen.includes(e))continue;const p=e.profile;
-    let score=(p.group===a.group?200:groupDistance(a.group,p.group)===1?80:0)+(p.niche===a.niche?23:0)+(3-toneDistance(a.tone,p.tone))*5;
-    score-=(families.get(p.family)||0)*19;
+    let score=(p.group===a.group?800:groupDistance(a.group,p.group)===1?100:0)+(p.group===a.group&&p.niche===a.niche?360:0)+(3-toneDistance(a.tone,p.tone))*9;
+    // Keep distinct designs within the same object type; family diversity
+    // must not pull in unrelated categories.
+    score-=Math.min(10,families.get(p.family)||0)*5;
     if(chosen.length){const last=chosen[chosen.length-1].profile;score+=(3-toneDistance(last.tone,p.tone))*2}
     score-=e.order*.002;
     if(score>bestScore){bestScore=score;bestIndex=j}
