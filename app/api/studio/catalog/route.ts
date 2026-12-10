@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {searchCatalogue} from "@/lib/catalog/search-catalogue";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
@@ -117,7 +118,8 @@ export async function GET(req:NextRequest){
  async function load(category:string,query:string,providerCursor:string){
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
-  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(parallel?14000:30000)});
+  // Reuse the server catalogue directly; no unauthenticated self-request through the private entrance.
+  const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(parallel?14000:30000)}));
   if(!response.ok)throw Error("CATALOG_UNAVAILABLE");const data:Upstream=await response.json();if(data.error)throw Error(data.error);
   return {category,query,products:Array.isArray(data.products)?data.products:[],nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
