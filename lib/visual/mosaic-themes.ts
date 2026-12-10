@@ -1,19 +1,19 @@
 // Shared definitions for Mosaic, its catalogue API and recording links.
 export const MOSAIC_COLORS=[
  {id:"all",label:"All colours",hex:"#a3a3a3",words:[]},
- {id:"cream",label:"Cream",hex:"#e5d7bf",words:["cream","ivory","beige","off white","off-white","ecru","sand","oatmeal"]},
- {id:"white",label:"White",hex:"#f6f5f0",words:["white","ivory","off white","off-white"]},
- {id:"black",label:"Black",hex:"#222222",words:["black","ebony","noir"]},
- {id:"silver",label:"Silver",hex:"#bcc3ca",words:["silver","chrome","stainless steel","polished aluminium","polished aluminum"]},
- {id:"gold",label:"Gold",hex:"#bd9850",words:["gold","golden","brass"]},
- {id:"brown",label:"Brown",hex:"#886247",words:["brown","walnut","chocolate","cognac","tan"]},
- {id:"green",label:"Green",hex:"#628365",words:["green","olive","sage","emerald","forest green"]},
- {id:"blue",label:"Blue",hex:"#587ca6",words:["blue","navy","cobalt","azure","indigo"]},
- {id:"pink",label:"Pink",hex:"#dea3ba",words:["pink","blush","rose pink","fuchsia"]},
- {id:"red",label:"Red",hex:"#b73e3e",words:["red","burgundy","crimson","scarlet"]},
- {id:"yellow",label:"Yellow",hex:"#e5c34b",words:["yellow","mustard","ochre"]},
- {id:"orange",label:"Orange",hex:"#d98049",words:["orange","terracotta","rust"]},
- {id:"purple",label:"Purple",hex:"#9679a9",words:["purple","lavender","lilac","violet"]}
+ {id:"cream",label:"Cream",hex:"#e5d7bf",words:["cream","ivory","beige","off white","off-white","ecru","sand","oatmeal","offwhite","champagne","beige clair","crema","creme","elfenbein"]},
+ {id:"white",label:"White",hex:"#f6f5f0",words:["white","ivory","off white","off-white","blanc","blanche","blanco","bianco","weiss"]},
+ {id:"black",label:"Black",hex:"#222222",words:["black","ebony","noir","schwarz","negro","nero"]},
+ {id:"silver",label:"Silver",hex:"#bcc3ca",words:["silver","chrome","stainless steel","polished aluminium","polished aluminum","argent","argente","plata","silber","argento","brushed silver"]},
+ {id:"gold",label:"Gold",hex:"#bd9850",words:["gold","golden","brass","dore","dorado","oro","gold tone"]},
+ {id:"brown",label:"Brown",hex:"#886247",words:["brown","walnut","chocolate","cognac","tan","marron","brun","braun","marrone","mocha","espresso brown"]},
+ {id:"green",label:"Green",hex:"#628365",words:["green","olive","sage","emerald","forest green","vert","verde","grun","mint green","khaki"]},
+ {id:"blue",label:"Blue",hex:"#587ca6",words:["blue","navy","cobalt","azure","indigo","bleu","azul","blau","blu","teal","turquoise"]},
+ {id:"pink",label:"Pink",hex:"#dea3ba",words:["pink","blush","rose pink","fuchsia","rose","rosa","rosado","magenta","dusty pink"]},
+ {id:"red",label:"Red",hex:"#b73e3e",words:["red","burgundy","crimson","scarlet","rouge","rojo","rot","rosso","wine red"]},
+ {id:"yellow",label:"Yellow",hex:"#e5c34b",words:["yellow","mustard","ochre","jaune","amarillo","gelb","giallo","lemon yellow"]},
+ {id:"orange",label:"Orange",hex:"#d98049",words:["orange","terracotta","rust","naranja","arancione","coral","burnt orange","abricot"]},
+ {id:"purple",label:"Purple",hex:"#9679a9",words:["purple","lavender","lilac","violet","mauve","lilas","lila","violeta","morado","lilac purple","aubergine","plum"]}
 ] as const;
 type SearchPair=readonly [string,string];
 type Theme={id:string;label:string;note:string;palette:string[];queries:SearchPair[];keywords:string[]};
@@ -68,25 +68,35 @@ export function mosaicSchedule(themeId:string,colorId:string,category:string,ter
  const words:readonly string[]=color.id==="all"?[""]:color.words;
  const result:SearchPair[]=[],seen=new Set<string>();
  const add=(cat:string,q:string)=>{q=q.trim();const key=cat+"|"+norm(q);if(q&&!seen.has(key)){seen.add(key);result.push([cat,q])}};
- const combine=(word:string,q:string)=>!word||mentions(q,color.words)?q:word+" "+q;
+ const combine=(word:string,q:string)=>{
+  if(!word||mentions(q,color.words))return q;
+  // Remove conflicting basic colour adjectives from preselected aesthetic queries,
+  // but preserve the object's noun, material and the user's explicit search term.
+  const neutral=term?q:q.replace(/\b(?:black|white|cream|beige|silver|gold|brown|green|blue|pink|red|yellow|orange|purple|ivory|navy|blush|burgundy|lavender|lilac)\b\s*/gi,"").trim();
+  return word+" "+(neutral||q);
+ };
  const aesthetics=theme.id==="all"?[]:themeDiscovery[theme.id]||theme.keywords;
  const expand=(q:string,a:string)=>!a||mentions(q,mosaicThemeWords(theme.id))?q:a+" "+q;
  const source=fullSchedule.filter(([c])=>!selected||c===category);
  if(term){for(const q of [...new Set([term,...termVariants])]){for(const w of words)add(selected?category:"all",combine(w,q));for(const a of aesthetics)for(const w of words)add(selected?category:"all",combine(w,expand(q,a)))}return result}
- if(theme.id==="all"&&color.id!=="all"&&!selected){
-  // Search the entire provider catalogue by each colour alias, not only product nouns.
-  for(const w of words)add("all",w);
- }
- // Interleave cross-category queries before expanding aliases; retain the complete
- // normal catalogue schedule, including categories absent from curated themes.
  const curated=theme.queries.filter(([c])=>!selected||c===category);
- // Themed searches retain curated starting points, then search broad aesthetic
- // terms and every product category with thematic vocabulary. No fixed page limit.
+ // Mix broad and specific searches from the start. Each query retains its own
+ // provider cursor, so a sparse first page never blocks other product types.
+ const primary=words[0]||"";
+ if(theme.id==="all"&&color.id!=="all"&&!selected)add("all",primary);
+ for(const [cat,q] of curated)add(cat,combine(primary,q));
+ const leading=source.slice(0,selected?8:14);
+ if(theme.id==="all"){for(const [cat,q] of leading)add(cat,combine(primary,q))}
+ else{for(const [cat,q] of leading)add(cat,combine(primary,expand(q,aesthetics[0]||"")))}
+ // Keep broad aliases and aesthetic keywords accessible without exhausting them
+ // before category-specific results. Retain the complete catalogue schedule.
+ if(!selected){
+  if(theme.id==="all"&&color.id!=="all")for(const w of words)add("all",w);
+  else if(theme.id!=="all")for(const a of aesthetics)for(const w of words)add("all",combine(w,a));
+ }
  for(const w of words)for(const [cat,q] of curated)add(cat,combine(w,q));
- if(!selected&&theme.id!=="all")for(const a of aesthetics)for(const w of words)add("all",combine(w,a));
  if(theme.id==="all"){for(const w of words)for(const [cat,q] of source)add(cat,combine(w,q))}
  else{
-  // Round-robin categories before advancing the aesthetic word.
   for(const a of aesthetics)for(const [cat,q] of source)for(const w of words)add(cat,combine(w,expand(q,a)));
   for(const w of words)for(const [cat,q] of source)add(cat,combine(w,q));
  }
