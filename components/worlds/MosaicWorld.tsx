@@ -85,7 +85,9 @@ export default function MosaicWorld({seed,initialCapture=false}:{seed:Product[];
       const hasMore=!!d.hasMore&&Number.isInteger(nextPage)&&(page!==nextPage||cursor!==nextCursor);
       paging.current={page:hasMore?nextPage:page,cursor:nextCursor,more:hasMore,version:7};
       const incoming=unique([...pending.current,...(Array.isArray(d.products)?d.products:[])]).filter(p=>audienceSuitable(p.title,p.category,audience)&&mosaicLifestyleSuitable(p.title,p.category));
-      const arranged=appendMosaicClusters(data.current,incoming,!hasMore,category==="all"&&!query&&theme==="all"&&color==="all");const next=arranged.placed;
+      // Filtered discovery should show eligible objects as soon as they arrive, rather than waiting for 78-object departments.
+      const filtered=color!=="all"||theme!=="all"||!!query||category!=="all";
+      const arranged=appendMosaicClusters(data.current,incoming,!hasMore||filtered,category==="all"&&!query&&theme==="all"&&color==="all");const next=arranged.placed;
       emptyStreak.current=next.length===data.current.length&&arranged.pending.length===pending.current.length?emptyStreak.current+1:0;pending.current=arranged.pending;
       data.current=next;moreRef.current=hasMore;setProducts(next);setMore(hasMore);
       // Advance the request loop even when an upstream page only has duplicates
