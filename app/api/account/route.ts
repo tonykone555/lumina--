@@ -1,12 +1,26 @@
 import {NextRequest,NextResponse} from "next/server";
-import crypto from "node:crypto";
 export const runtime="nodejs";
-const base=()=>String(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,""),service=()=>String(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"");
-const serviceHeaders=()=>{const k=service();return{apikey:k,...(k.startsWith("sb_")?{}:{Authorization:`Bearer ${k}`}),"Content-Type":"application/json",Prefer:"return=representation"}};
-async function user(req:NextRequest){const token=req.headers.get("authorization")?.replace(/^Bearer\s+/i,"");if(!token)throw new Error("SIGN_IN_REQUIRED");const r=await fetch(`${base()}/auth/v1/user`,{headers:{apikey:String(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||""),Authorization:`Bearer ${token}`},cache:"no-store"}),u=await r.json();if(!r.ok||!u?.id)throw new Error("INVALID_SESSION");return u}
-async function db(path:string,init:RequestInit={}){const r=await fetch(`${base()}/rest/v1/${path}`,{...init,headers:{...serviceHeaders(),...(init.headers||{})},cache:"no-store"}),t=await r.text();if(!r.ok)throw new Error(t||"DATABASE_ERROR");return t?JSON.parse(t):null}
-function code(){return crypto.randomBytes(4).toString("hex").toUpperCase()}
-async function ensureAccount(u:any){let rows=await db(`ynot_users?auth_user_id=eq.${u.id}&select=id,display_name,email,referral_code,avatar_data,auth_provider,email_verified_at`);if(!rows?.[0]){const meta=u.user_metadata||{},name=String(meta.full_name||meta.name||u.email?.split("@")[0]||"YNOT shopper").slice(0,30),avatar=String(meta.avatar_url||meta.picture||"").slice(0,1000);rows=await db("ynot_users",{method:"POST",body:JSON.stringify({id:u.id,auth_user_id:u.id,email:u.email||null,display_name:name,avatar_data:avatar,auth_provider:String(u.app_metadata?.provider||"email"),email_verified_at:u.email_confirmed_at||null,referral_code:code(),last_seen_at:new Date().toISOString()})})}return rows[0]}
-function publicAccount(u:any,p:any){return{id:p.id,name:p.display_name||"",email:u.email||p.email||"",avatar:p.avatar_data||u.user_metadata?.avatar_url||u.user_metadata?.picture||"",provider:u.app_metadata?.provider||p.auth_provider||"email",verified:Boolean(u.email_confirmed_at||p.email_verified_at),referralCode:p.referral_code}}
-export async function GET(req:NextRequest){try{const u=await user(req);let p=await ensureAccount(u);await db(`ynot_users?id=eq.${p.id}`,{method:"PATCH",body:JSON.stringify({last_seen_at:new Date().toISOString(),email:u.email||p.email,email_verified_at:u.email_confirmed_at||p.email_verified_at})});const rows=await db(`ynot_users?id=eq.${p.id}&select=id,display_name,email,referral_code,avatar_data,auth_provider,email_verified_at`);p=rows?.[0]||p;return NextResponse.json({account:publicAccount(u,p)})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"ACCOUNT_UNAVAILABLE"},{status:401})}}
-export async function PATCH(req:NextRequest){try{const u=await user(req);const p=await ensureAccount(u);const body=await req.json().catch(()=>({}));const name=typeof body?.name==="string"?body.name.trim().slice(0,30):undefined;const avatar=typeof body?.avatar==="string"?body.avatar.slice(0,2_000_000):undefined;const patch:Record<string,unknown>={last_seen_at:new Date().toISOString()};if(name!==undefined){if(name.length<2)return NextResponse.json({error:"NAME_TOO_SHORT"},{status:400});patch.display_name=name}if(avatar!==undefined)patch.avatar_data=avatar;const rows=await db(`ynot_users?id=eq.${p.id}`,{method:"PATCH",body:JSON.stringify(patch)});const updated=rows?.[0]||{...p,...patch};return NextResponse.json({account:publicAccount(u,updated)})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"PROFILE_UPDATE_FAILED"},{status:400})}}
+export const dynamic="force-dynamic";
+const base=()=>String(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,"");
+const key=()=>String(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"");
+const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
+async function account(req:NextRequest,patch=false){
+ const token=req.headers.get("authorization")?.replace(/^Bearer\s+/i,"")||req.cookies.get("ynot-admin-session")?.value||"";
+ if(!token)return reply({error:"SIGN_IN_REQUIRED"},401);
+ if(!base()||!key())return reply({error:"ACCOUNT_SERVICE_UNAVAILABLE"},503);
+ let args:Record<string,string>={};
+ if(patch){
+  if(req.headers.get("origin")!==req.nextUrl.origin)return reply({error:"FORBIDDEN"},403);
+  const body=await req.json().catch(()=>({}));
+  if(typeof body.name==="string"){const n=body.name.trim().slice(0,30);if(n.length<2)return reply({error:"NAME_TOO_SHORT"},400);args.p_name=n}
+  if(typeof body.avatar==="string"){if(body.avatar.length>2000000||body.avatar&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(body.avatar))return reply({error:"INVALID_AVATAR"},400);args.p_avatar=body.avatar}
+ }
+ try{
+  const r=await fetch(base()+"/rest/v1/rpc/ynot_my_account",{method:"POST",headers:{apikey:key(),Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store"});
+  if(!r.ok)return reply({error:r.status===401||r.status===403?"INVALID_SESSION":"ACCOUNT_UNAVAILABLE"},r.status===401||r.status===403?401:503);
+  const data=await r.json();if(!data?.id)return reply({error:"ACCOUNT_UNAVAILABLE"},503);
+  return reply({account:data});
+ }catch{return reply({error:"ACCOUNT_UNAVAILABLE"},503)}
+}
+export async function GET(req:NextRequest){return account(req)}
+export async function PATCH(req:NextRequest){return account(req,true)}
