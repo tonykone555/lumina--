@@ -134,7 +134,7 @@ export async function GET(req:NextRequest){
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
-   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===6?decoded.states:null;
+   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===7?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
    states=parsed;
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
@@ -145,7 +145,7 @@ export async function GET(req:NextRequest){
   batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:6,states})).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:7,states})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
