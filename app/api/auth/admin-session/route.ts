@@ -19,5 +19,6 @@ export async function POST(req:NextRequest){
 export async function DELETE(){
  const out=NextResponse.json({ok:true});
  out.cookies.set("ynot-admin-session","",{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:0});
+ out.cookies.set("__Host-ynot-private","",{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:0});
  return out;
 }
