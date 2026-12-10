@@ -103,9 +103,11 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const recent=new Map<string,number>();for(let j=Math.max(0,index-7);j<index;j++){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length){const p=chunkProfile(rows);recent.set(p.niche,(recent.get(p.niche)||0)+1)}}
   const buckets=new Map<string,Entry<T>[]>();for(const e of pool){const k=e.profile.group+"|"+e.profile.niche;const b=buckets.get(k)||[];b.push(e);buckets.set(k,b)}
   const byGroup=new Map<string,number>();for(const e of pool)byGroup.set(e.profile.group,(byGroup.get(e.profile.group)||0)+1);
-  let anchor:Profile|null=null,best=-Infinity;
+  let anchor:Profile|null=null,best=-Infinity;const fullGroup=[...byGroup.values()].some(n=>n>=need),strongGroup=[...byGroup.values()].some(n=>n>=Math.min(8,need));
   for(const rows of buckets.values()){
-   const p=rows[0].profile,groupCount=byGroup.get(p.group)||0;
+   const p={...rows[0].profile,tone:mode(rows.map(e=>e.profile.tone))},groupCount=byGroup.get(p.group)||0;
+   if(!prior&&fullGroup&&groupCount<need)continue;
+   if(!prior&&!fullGroup&&strongGroup&&groupCount<Math.min(8,need))continue;
    // Prefer full groups, but let small specialist niches share a category.
    let score=Math.min(13,rows.length)*2+Math.min(13,groupCount)*1.5-(recent.get(p.niche)||0)*15;
    if(neighbours.length)score+=neighbours.reduce((n,a)=>n+(3-groupDistance(a.group,p.group))*4+(3-toneDistance(a.tone,p.tone))*2,0)/neighbours.length;
@@ -118,12 +120,14 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
   const priorRows=remainder?out.slice(-remainder):[];for(const p of priorRows){const f=mosaicProfile(p).family;families.set(f,(families.get(f)||0)+1)}
   const groupAvailable=pool.filter(e=>e.profile.group===a.group).length;
   // Hold a sparse tail for the next API batch rather than making a random mix.
-  if(!flush&&!remainder&&groupAvailable<8&&pool.length<52)break;
+  if(!flush&&!remainder&&groupAvailable<8&&pool.length<78)break;
+  const compatible=pool.filter(e=>groupDistance(a.group,e.profile.group)<=1).length;
+  if(!flush&&!remainder&&compatible<need&&pool.length<104)break;
   for(let i=0;i<Math.min(need,pool.length);i++){
    let bestIndex=-1,bestScore=-Infinity;
    for(let j=0;j<pool.length;j++){
     const e=pool[j];if(chosen.includes(e))continue;const p=e.profile;
-    let score=(p.group===a.group?100:groupDistance(a.group,p.group)===1?35:0)+(p.niche===a.niche?23:0)+(3-toneDistance(a.tone,p.tone))*5;
+    let score=(p.group===a.group?200:groupDistance(a.group,p.group)===1?80:0)+(p.niche===a.niche?23:0)+(3-toneDistance(a.tone,p.tone))*5;
     score-=(families.get(p.family)||0)*13;
     if(chosen.length){const last=chosen[chosen.length-1].profile;score+=(3-toneDistance(last.tone,p.tone))*2}
     score-=e.order*.002;
