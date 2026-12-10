@@ -53,7 +53,7 @@ function waitingPage(m:Membership){
  const title=pending?"You're on the list.":m.status==="approved"?"You're in.":"Access unavailable.";
  const message=pending?"Your access request has been received. We’ll email you when your account is approved.":m.status==="approved"?"Your access is approved. Discover your world.":"This account does not currently have permission to enter YNOT.";
  const body='<main class="entry waiting-entry"><div class="wait-backdrop" aria-hidden="true"></div><header class="entry-head"><div class="entry-mark">YNOT<span>.</span></div><div class="entry-edition"><i></i> MEMBERSHIP</div></header><section class="gate entry-gate wait-card"><div class="gate-eyebrow"><span class="gate-dot"></span> PRIVATE ACCESS</div><div class="wait-icon" aria-hidden="true">'+(pending?'◷':m.status==="approved"?'✓':'—')+'</div><h1>'+title+'</h1><p class="entry-lead">'+message+'</p><div class="wait-status">'+(pending?"AWAITING APPROVAL":m.status.toUpperCase())+'</div><form method="post" action="'+WAIT_PATH+'"><input type="hidden" name="action" value="preferences"><label class="wait-opt"><input type="checkbox" name="daily" value="1" '+(m.daily?'checked':'')+'> <span>Send me YNOT Daily — a selection of new product discoveries. Optional; you can unsubscribe at any time.</span></label><button class="entry-magic" type="submit">Save email preference</button></form><a class="button entry-submit wait-continue" href="'+(m.status==="approved"?"/":WAIT_PATH)+'">'+(m.status==="approved"?"Enter YNOT":"Check my access")+' <span>→</span></a><form method="post" action="'+WAIT_PATH+'"><button class="entry-magic" name="action" value="switch" type="submit">Sign out / use another account</button></form><p class="notice">Access is reviewed by the YNOT team. No browsing is available until your request is approved.</p></section><footer class="entry-footer"><span>YNOTWORLD.APP</span><span>DESIGNED FOR THE CURIOUS.</span></footer></main>';
- return html(body,pending?'document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.querySelector("input:focus"))location.reload()});':'');
+ return html(body,pending?'const check=async()=>{try{const r=await fetch("/ynot-access/waiting?status=1",{cache:"no-store"});if(r.redirected){location.replace("/ynot-access?next=%2Fynot-access%2Fwaiting");return}if(!r.ok)return;const d=await r.json();if(d.status==="approved")location.replace("/");else if(d.status!=="pending")location.reload()}catch{}};setInterval(()=>{if(!document.hidden)void check()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)void check()});':'');
 }
 async function approvalEmail(result:any,token:string){
  if(result.status!=="approved"||!["queued","failed"].includes(result.notification))return;
@@ -132,6 +132,7 @@ async function privateGate(req:NextRequest):Promise<NextResponse|null>{
      return new NextResponse("Invalid action",{status:400,headers:privateHeaders()});
     }
     if(req.method!=="GET"&&req.method!=="HEAD")return new NextResponse("Method not allowed",{status:405,headers:privateHeaders()});
+    if(req.nextUrl.searchParams.get("status")==="1")return NextResponse.json({status:m.status},{headers:privateHeaders()});
     return waitingPage(m);
    }
    if(m.status==="approved"){
