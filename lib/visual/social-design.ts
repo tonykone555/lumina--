@@ -28,8 +28,8 @@ export function drawSocial(ctx:CanvasRenderingContext2D,d:SocialDesign,time:numb
  const paper=dark?"#202327":"#efede7",ink=dark?"#f5f3ed":"#222322",secondary=dark?"#b9babc":"#575650";
  const a=d.assets;if(!a.length)return;
  const t=Math.max(0,Math.min(SOCIAL_DURATION,time)),ending=video&&t>=12.5;
- const mainIndex=video?Math.min(a.length-1,Math.floor(t/3.15)):0;
- const hero=a[mainIndex],local=video?(t%3.15)/3.15:0;
+ const mainIndex=video?Math.min(a.length-1,Math.floor(t/3.125)):0;
+ const hero=a[mainIndex],local=video?(t%3.125)/3.125:0;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=paper;ctx.fillRect(0,0,w,h);
  ctx.fillStyle=ink;ctx.textBaseline="top";ctx.textAlign="left";
  ctx.font="600 32px Arial";ctx.fillText("Y N O T",m,68);ctx.textAlign="right";ctx.font="500 23px Arial";ctx.fillText("DAILY / "+d.edition,w-m,74);ctx.textAlign="left";
@@ -37,28 +37,34 @@ export function drawSocial(ctx:CanvasRenderingContext2D,d:SocialDesign,time:numb
  const headline=ending?"Discover differently.":d.title;
  const titleLines=lines(ctx,headline,inner,video?100:80,2);ctx.fillStyle=ink;
  ctx.font="500 "+(video?100:80)+"px Arial";titleLines.forEach((s,i)=>ctx.fillText(s,m,video?235+i*108:166+i*88,inner));
- const top=video?480:360,bottom=video?h-340:h-185,area=bottom-top;
- if(ending){
+ const top=video?480:360,bottom=video?h-400:h-185,area=bottom-top;
+ const scene=(index:number,phase:number)=>{
+ const hero=a[index];
+ if(ending&&a.length>=4){
   const gap=12,cell=(inner-gap)/2;const hh=(area-gap)/2;
   for(let i=0;i<Math.min(4,a.length);i++)picture(ctx,a[i].image,m+(i%2)*(cell+gap),top+Math.floor(i/2)*(hh+gap),cell,hh);
- }else if(d.style==="collection"){
+ }else if(d.style==="collection"&&a.length>=4){
   const gap=12,cell=(inner-gap)/2,hh=(area-gap)/2;
-  for(let i=0;i<Math.min(4,a.length);i++){const item=a[video?(mainIndex+i)%a.length:i];picture(ctx,item.image,m+(i%2)*(cell+gap),top+Math.floor(i/2)*(hh+gap),cell,hh,1+.035*ease(local))}
+  for(let i=0;i<Math.min(4,a.length);i++){const item=a[video?(index+i)%a.length:i];picture(ctx,item.image,m+(i%2)*(cell+gap),top+Math.floor(i/2)*(hh+gap),cell,hh,1+.035*ease(phase))}
  }else if(d.style==="discovery"&&a.length>=2){
-  const gap=12,hh=area*.73;picture(ctx,hero.image,m,top,inner,hh,1+.045*ease(local));
-  const cell=(inner-gap)/2;for(let i=0;i<2;i++)picture(ctx,a[(mainIndex+i+1)%a.length].image,m+i*(cell+gap),top+hh+gap,cell,area-hh-gap);
- }else picture(ctx,hero.image,m,top,inner,area,1+.055*ease(local));
+  const gap=12,hh=area*.73;picture(ctx,hero.image,m,top,inner,hh,1+.045*ease(phase));
+  const cell=(inner-gap)/2;for(let i=0;i<2;i++)picture(ctx,a[(index+i+1)%a.length].image,m+i*(cell+gap),top+hh+gap,cell,area-hh-gap);
+ }else picture(ctx,hero.image,m,top,inner,area,1+.055*ease(phase));
+ };
+ // A short dissolve keeps the original photographs intact while preventing
+ // abrupt hard cuts between editorial scenes.
+ if(video&&!ending&&mainIndex>0&&local<.15){scene(mainIndex-1,1);ctx.globalAlpha=ease(local/.15);scene(mainIndex,local);ctx.globalAlpha=1}else scene(mainIndex,local);
  ctx.fillStyle=ink;ctx.font="500 29px Arial";
  const label=ending?"A world of objects.":d.style==="editorial"?hero.product.title:d.subtitle;
  const caption=lines(ctx,label,inner,29,2);caption.forEach((s,i)=>ctx.fillText(s,m,bottom+24+i*34,inner));
  const palette=d.palette.length?d.palette:["#a8b2bc","#e5e9ec","#343c46"];
- const py=h-(video?208:85);palette.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(m+i*54,py,44,12);ctx.strokeStyle=dark?"#ffffff25":"#00000018";ctx.strokeRect(m+i*54,py,44,12)});
+ const py=h-(video?278:85);palette.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(m+i*54,py,44,12);ctx.strokeStyle=dark?"#ffffff25":"#00000018";ctx.strokeRect(m+i*54,py,44,12)});
  ctx.fillStyle=secondary;ctx.textAlign="right";ctx.font="500 22px Arial";ctx.fillText("YNOTWORLD.APP",w-m,py-5);ctx.textAlign="left";
- if(video){ctx.font="500 21px Arial";ctx.fillText("A WORLD OF OBJECTS",m,h-156);ctx.textAlign="right";ctx.fillText(String(mainIndex+1).padStart(2,"0")+" / "+String(a.length).padStart(2,"0"),w-m,h-156)}
+ if(video){ctx.font="500 21px Arial";ctx.fillText("A WORLD OF OBJECTS",m,h-226);ctx.textAlign="right";ctx.fillText(String(mainIndex+1).padStart(2,"0")+" / "+String(a.length).padStart(2,"0"),w-m,h-226)}
  ctx.restore();
 }
 export function socialVideoMime(){
- if(typeof MediaRecorder==="undefined")return "";
+ if(typeof MediaRecorder==="undefined"||typeof MediaRecorder.isTypeSupported!=="function")return "";
  for(const mime of ["video/mp4;codecs=avc1.42001f","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"])if(MediaRecorder.isTypeSupported(mime))return mime;
  return "";
 }
