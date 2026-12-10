@@ -17,6 +17,13 @@ export function menSuitable(title:string,category:string):boolean{
  if((personal.has(category)||wearable.test(t))&&women.test(t)&&!men.test(t)&&!unisex.test(t))return false;
  return true;
 }
+// Applies to Mosaic only; does not remove products from the store or Studio.
+export function mosaicLifestyleSuitable(title:string,category:string):boolean{
+ const t=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ if(/\b(?:bicycles?|bikes?|e[- ]?bikes?|ebikes?|motorcycles?|motorbikes?|cycling bikes?|velos?|bicicletas?|fahrrad(?:er)?)\b/.test(t))return false;
+ if(/\b(?:dress shoes?|formal shoes?|oxfords?|derby shoes?|brogues?|loafers?|monk straps?|tuxedo shoes?|business shoes?|patent leather shoes?)\b/.test(t))return false;
+ return true;
+}
 export function audienceSuitable(title:string,category:string,audience:Audience):boolean{return audience!=="men"||menSuitable(title,category)}
 // Each lane starts with genuinely distinct, searchable specialist objects.
 const MEN_HOME:Pair[]=[["home","kinetic desk sculpture"],["home","sculptural concrete lamp"],["home","flip clock"],["home","modular metal shelving"],["home","magnetic levitation lamp"],["home","industrial floor lamp"],["home","mid century lounge chair"],["home","architectural desk organizer"],["home","minimalist record storage"],["home","industrial bar cart"],["home","mechanical wall clock"],["home","walnut acoustic panels"],["home","modern sculptural furniture"]];
@@ -53,35 +60,32 @@ export function audienceSchedule(schedule:readonly Pair[],audience:Audience):Pai
 }
 type Lane={weight:number;queries:Pair[]};
 export function mosaicLanes(full:readonly Pair[],audience:Audience):Lane[]{
- const home:Pair[]=[["home","modern sculptural furniture"],["home","industrial floor lamp"],["home","modern sofa"],["home","walnut desk"],["kitchen","espresso coffee machine"]];
- const tech:Pair[]=[["tech","wireless headphones"],["tech","mechanical keyboard"],["tech","gaming monitor"],["tech","portable speakers"],["tech","digital camera"]];
- const mens:Pair[]=[["fashion","men sneakers"],["fashion","men linen shirts"],["jewelry","men wristwatch"],["fashion","men jackets"],["fashion","men leather wallets"],["fashion","men cargo trousers"],["fashion","men loafers"]];
- const womens:Pair[]=[["fashion","women sneakers"],["fashion","women dresses"],["jewelry","women jewelry"],["fashion","women handbags"],["fashion","women jackets"],["fashion","women trousers"],["fashion","women boots"]];
- const fitness:Pair[]=[["fitness","adjustable dumbbells"],["sports","football training equipment"],["fitness","running shoes"],["sports","tennis racket"]];
- const mobility:Pair[]=[["electric","electric bikes"],["auto","car accessories"],["electric","electric scooter"],["auto","car detailing kit"]];
- const outdoors:Pair[]=[["outdoor","outdoor lounge furniture"],["travel","travel backpack"],["outdoor","camping equipment"],["travel","luggage"]];
- const beauty:Pair[]=audience==="women"?[["beauty","women fragrance"],["beauty","men fragrance"],["beauty","skincare"],["beauty","beard grooming"]]:[["beauty","men fragrance"],["beauty","skincare"],["beauty","beard grooming"],["beauty","women fragrance"]];
- const tail=(cats:string[])=>full.filter(([c,q])=>cats.includes(c)&&audienceSuitable(q,c,audience));
- const unique=(rows:Pair[])=>{const seen=new Set<string>();return rows.filter(([c,q])=>{const k=c+"|"+q.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
- if(audience==="men")return [
- {weight:3,queries:unique([...MEN_HOME,...tail(["home","kitchen","pets","kids"])])},
- {weight:4,queries:unique([...MEN_TECH,...tail(["tech"])])},
- {weight:3,queries:unique([...MEN_STYLE,...tail(["fashion","jewelry"]).map(([c,q])=>[c,"men "+q] as const)])},
- {weight:4,queries:unique(MEN_OBJECTS)},
- {weight:2,queries:unique([...MEN_FIT,...tail(["fitness","sports"])])},
- {weight:2,queries:unique([...MEN_MOBILITY,...tail(["auto","electric"])])},
- {weight:2,queries:unique([...MEN_OUTDOOR,...tail(["outdoor","travel"])])},
- {weight:1,queries:unique([...MEN_GROOMING,...tail(["beauty"]).map(([c,q])=>[c,"men "+q] as const)])}
- ];
+ const seating:Pair[]=[["home","modern sculptural sofa"],["home","boucle armchair"],["home","modular sofa"],["home","lounge chair"],["home","sectional sofa"],["home","dining chairs"],["home","upholstered bench"]];
+ const furniture:Pair[]=[["home","travertine coffee table"],["home","walnut sideboard"],["home","sculptural side table"],["home","modern dining table"],["home","minimalist shelving"],["home","platform bed"],["home","walnut desk"],["home","architectural cabinet"],["home","bedside table"]];
+ const decor:Pair[]=[["home","sculptural pendant light"],["home","architectural floor lamp"],["home","designer table lamp"],["home","organic wall mirror"],["home","textured rug"],["home","ceramic decorative vase"],["home","kinetic desk sculpture"],["home","modern wall clock"],["home","alabaster lighting"]];
+ const tech:Pair[]=[["tech","desktop audio equipment"],["tech","transparent mechanical keyboard"],["tech","portable projector"],["tech","retro handheld gaming console"],["tech","compact digital camera"],["tech","smart home objects"],["tech","analog synthesizer"],["tech","desktop LED matrix display"]];
+ const kitchen:Pair[]=[["kitchen","specialty coffee brewing equipment"],["kitchen","designer ceramic tableware"],["kitchen","espresso coffee machine"],["kitchen","glassware"],["kitchen","cast iron cookware"],["kitchen","kitchen appliances"]];
+ const outdoor:Pair[]=[["outdoor","architectural outdoor furniture"],["outdoor","garden lounge chair"],["outdoor","patio dining table"],["outdoor","garden lighting"],["outdoor","pergola"],["outdoor","compact camping lantern"]];
+ const neutralStyle:Pair[]=[["fashion","minimalist leather card holder"],["jewelry","mechanical watch"],["fashion","technical sling bag"],["fashion","designer sunglasses"],["jewelry","sculptural silver jewelry"]];
+ const mens:Pair[]=[["fashion","men technical bag"],["jewelry","men automatic watch"],["fashion","men linen overshirt"],["fashion","men utility jacket"]];
+ const womens:Pair[]=[["fashion","women designer bag"],["jewelry","women sculptural jewelry"],["fashion","women linen clothing"],["fashion","women sunglasses"]];
+ const mixedStyle=audience==="men"?[...neutralStyle,...mens]:audience==="women"?[...neutralStyle,...womens]:[...neutralStyle,...womens,...mens];
+ const other:Pair[]=[["home","magnetic levitation globe"],["home","mechanical wooden model kit"],["beauty","fragrance discovery set"],["home","kinetic sand art sculpture"],["fitness","compact adjustable dumbbells"],["travel","modular travel backpack"],["beauty","precision grooming tools"],["sports","table tennis equipment"],["pets","modern pet furniture"],["kids","mechanical model building kits"]];
+ const tail=(cats:string[])=>full.filter(([c,q])=>cats.includes(c)&&audienceSuitable(q,c,audience)&&mosaicLifestyleSuitable(q,c));
+ const unique=(rows:Pair[])=>{const seen=new Set<string>();return rows.filter(([c,q])=>{const k=c+"|"+q.toLowerCase();if(seen.has(k)||!audienceSuitable(q,c,audience)||!mosaicLifestyleSuitable(q,c))return false;seen.add(k);return true})};
+ const furnishing=tail(["home"]).filter(([,q])=>!/lamp|light|mirror|rug|vase|decor|clock|kinetic|sculpture/i.test(q));
+ const seatingTail=furnishing.filter(([,q])=>/sofa|chair|couch|seating|bench|ottoman/i.test(q));
+ const furnitureTail=furnishing.filter(([,q])=>!/sofa|chair|couch|seating|bench|ottoman/i.test(q));
+ const decorTail=tail(["home"]).filter(([,q])=>/lamp|light|mirror|rug|vase|decor|clock|kinetic|sculpture/i.test(q));
  return [
- {weight:5,queries:unique([...home,...tail(["home","kitchen","pets","kids"])])},
- {weight:4,queries:unique([...tech,...tail(["tech"])])},
- {weight:audience==="women"?1:2,queries:unique([...mens,...tail(["fashion","jewelry"]).map(([c,q])=>[c,"men "+q] as const)])},
- {weight:audience==="women"?3:2,queries:unique([...womens,...tail(["fashion","jewelry"]).map(([c,q])=>[c,"women "+q] as const)])},
- {weight:2,queries:unique([...fitness,...tail(["fitness","sports"])])},
- {weight:2,queries:unique([...mobility,...tail(["auto","electric"])])},
- {weight:2,queries:unique([...outdoors,...tail(["outdoor","travel"])])},
- {weight:1,queries:unique([...beauty,...tail(["beauty"])])}
+ {weight:26,queries:unique([...seating,...seatingTail])},
+ {weight:26,queries:unique([...furniture,...furnitureTail])},
+ {weight:17,queries:unique([...decor,...decorTail])},
+ {weight:12,queries:unique([...tech,...(audience==="men"?MEN_TECH:[]),...tail(["tech"])])},
+ {weight:8,queries:unique([...kitchen,...tail(["kitchen"])])},
+ {weight:6,queries:unique([...outdoor,...tail(["outdoor"])])},
+ {weight:4,queries:unique([...mixedStyle,...tail(["fashion","jewelry"]).filter(([,q])=>!/shoes?|sneakers?|trainers?|boots?/i.test(q)).map(([c,q])=>[c,audience==="all"?q:audience+" "+q] as const)])},
+ {weight:3,queries:unique([...other,...tail(["beauty","fitness","sports","travel","pets","kids"])])}
  ];
 }
 // Smooth weighted round-robin. Preserve every result, never discard excess rows.
