@@ -99,89 +99,95 @@ function mode(values:string[]):string{const counts=new Map<string,number>();for(
 function chunkProfile<T extends ClusterProduct>(items:T[]):Profile{
  const ps=items.map(mosaicProfile);return {group:mode(ps.map(p=>p.group)),niche:mode(ps.map(p=>p.niche)),tone:mode(ps.map(p=>p.tone)),family:mode(ps.map(p=>p.family))};
 }
-// Append completed neighbourhoods only; existing placed tiles never move.
+// Commit a whole department when possible, not one independently selected tile
+// chunk at a time. The 78-object run is a contiguous path through the existing
+// spiral geometry. Sparse inventory can form a smaller related section.
+const DEPARTMENT_SIZE=6*MOSAIC_COUNT;
 export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T[],incoming:readonly T[],flush=false,homeFirst=false):{placed:T[];pending:T[]}{
  const out=[...placed],seen=new Set(out.map(p=>p.id));
  const pool:Entry<T>[]=incoming.filter(p=>!seen.has(p.id)&&(seen.add(p.id),true)).map((p,order)=>({p,profile:mosaicProfile(p),order}));
- // Fill an initial partial chunk with the closest available matching objects.
- while(pool.length&&(pool.length>=MOSAIC_COUNT||flush||out.length%MOSAIC_COUNT!==0)){
-  const index=Math.floor(out.length/MOSAIC_COUNT),remainder=out.length%MOSAIC_COUNT,need=MOSAIC_COUNT-remainder;
-  if(pool.length<need&&!flush)break;
-  const {x,y}=clusterCoordinate(index);
+ while(pool.length){
+  const remainder=out.length%MOSAIC_COUNT,index=Math.floor(out.length/MOSAIC_COUNT);
+  const zoneStart=Math.floor(out.length/DEPARTMENT_SIZE)*DEPARTMENT_SIZE;
+  const room=DEPARTMENT_SIZE-(out.length-zoneStart);
+  const prior=out.length>zoneStart?chunkProfile(out.slice(zoneStart)):null;
+  const entrance=homeFirst&&out.length<91;
+  const counts=new Map<string,number>();for(const e of pool)counts.set(e.profile.group,(counts.get(e.profile.group)||0)+1);
+  const homeAvailable=counts.get("home")||0;
+  if(entrance&&!flush&&homeAvailable<Math.min(room,MOSAIC_COUNT)&&pool.length<156)break;
   const neighbours:Profile[]=[];
+  const {x,y}=clusterCoordinate(index);
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const j=mosaicChunkIndex(x+dx,y+dy);if(j<index){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length)neighbours.push(chunkProfile(rows))}}
-  const prior=remainder?chunkProfile(out.slice(-remainder)):null;
-  // A full department occupies six contiguous spiral chunks (78 objects).
-  // Determine the object type before the colour; do not jump to another group
-  // merely because an unrelated object happens to have the same finish.
-  const zoneStart=Math.floor(index/6)*6;
-  const zone=index>zoneStart?chunkProfile(out.slice(zoneStart*MOSAIC_COUNT,index*MOSAIC_COUNT)):null;
-  const entrance=homeFirst&&index<7;
-  const homeAvailable=pool.filter(e=>e.profile.group==="home").length;
-  // Let the next parallel catalogue batch supply furniture before using another
-  // category at the entrance. Relax only if the provider is genuinely sparse.
-  if(entrance&&!flush&&homeAvailable<need&&pool.length<156)break;
-  const recent=new Map<string,number>();for(let j=Math.max(0,index-7);j<index;j++){const rows=out.slice(j*MOSAIC_COUNT,(j+1)*MOSAIC_COUNT);if(rows.length){const p=chunkProfile(rows);recent.set(p.niche,(recent.get(p.niche)||0)+1)}}
-  const buckets=new Map<string,Entry<T>[]>();for(const e of pool){const k=e.profile.group+"|"+e.profile.niche;const b=buckets.get(k)||[];b.push(e);buckets.set(k,b)}
-  const byGroup=new Map<string,number>();for(const e of pool)byGroup.set(e.profile.group,(byGroup.get(e.profile.group)||0)+1);
-  const lock=prior||zone;
-  const lockNiche=lock?pool.filter(e=>e.profile.group===lock.group&&e.profile.niche===lock.niche).length:0;
-  const lockGroup=lock?byGroup.get(lock.group)||0:0;
-  const homeLock=entrance&&homeAvailable>=need;
-  const canLock=!!lock&&(!homeLock||lock.group==="home");
-  // Allow the live loader to fetch another page for a department in progress.
-  // Bounded buffering prevents a rare object category from stalling discovery.
-  if(!flush&&!remainder&&canLock&&lockGroup<need&&lockGroup>0&&pool.length<104)break;
-  let anchor:Profile|null=null,best=-Infinity;const fullGroup=[...byGroup.values()].some(n=>n>=need),strongGroup=[...byGroup.values()].some(n=>n>=Math.min(8,need));
-  for(const rows of buckets.values()){
-   const p={...rows[0].profile,tone:mode(rows.map(e=>e.profile.tone))},groupCount=byGroup.get(p.group)||0;
-   if(homeLock&&p.group!=="home")continue;
-   if(canLock&&lockGroup>=need&&p.group!==lock!.group)continue;
-   if(canLock&&lockNiche>=need&&(p.group!==lock!.group||p.niche!==lock!.niche))continue;
-   if(!prior&&fullGroup&&groupCount<need)continue;
-   if(!prior&&!fullGroup&&strongGroup&&groupCount<Math.min(8,need))continue;
-   // Prefer full groups, but let small specialist niches share a category.
-   let score=Math.min(78,rows.length)*4+Math.min(78,groupCount)*1.5-(recent.get(p.niche)||0)*12;
-   if(entrance&&p.group==="home")score+=250;
-   if(zone&&p.group===zone.group)score+=160;
-   if(zone&&p.group===zone.group&&p.niche===zone.niche)score+=220;
-   else if(zone&&groupDistance(zone.group,p.group)===1)score+=22;
-   // Maintain a broader interior-led mix even after the initial centre.
-   if(homeFirst&&p.group==="home")score+=22;
-   if(neighbours.length)score+=neighbours.reduce((n,a)=>n+(3-groupDistance(a.group,p.group))*4+(3-toneDistance(a.tone,p.tone))*2,0)/neighbours.length;
-   if(prior)score+=prior.group===p.group?80:0;
-   score-=rows[0].order*.002;
-   if(score>best){best=score;anchor=p}
-  }
-  if(!anchor)break;
-  const a=anchor,chosen:Entry<T>[]=[],families=new Map<string,number>();
-  const priorRows=remainder?out.slice(-remainder):[];for(const p of priorRows){const f=mosaicProfile(p).family;families.set(f,(families.get(f)||0)+1)}
-  const groupAvailable=pool.filter(e=>e.profile.group===a.group).length;
-  // Hold a sparse tail for the next API batch rather than making a random mix.
-  if(!flush&&!remainder&&groupAvailable<8&&pool.length<78)break;
-  // If a zone is already underway and more related stock may arrive, wait
-  // briefly rather than splitting it unnecessarily. A bounded fallback avoids
-  // blocking exploration in rare categories.
-  if(zone&&!flush&&a.group!==zone.group&&pool.length<78&&pool.some(e=>e.profile.group===zone.group))break;
-  const compatible=pool.filter(e=>groupDistance(a.group,e.profile.group)<=1).length;
-  if(!flush&&!remainder&&compatible<need&&pool.length<104)break;
-  for(let i=0;i<Math.min(need,pool.length);i++){
-   let bestIndex=-1,bestScore=-Infinity;
-   for(let j=0;j<pool.length;j++){
-    const e=pool[j];if(chosen.includes(e))continue;const p=e.profile;
-    let score=(p.group===a.group?800:groupDistance(a.group,p.group)===1?100:0)+(p.group===a.group&&p.niche===a.niche?360:0)+(3-toneDistance(a.tone,p.tone))*9;
-    // Keep distinct designs within the same object type; family diversity
-    // must not pull in unrelated categories.
-    score-=Math.min(10,families.get(p.family)||0)*5;
-    if(chosen.length){const last=chosen[chosen.length-1].profile;score+=(3-toneDistance(last.tone,p.tone))*2}
-    score-=e.order*.002;
-    if(score>bestScore){bestScore=score;bestIndex=j}
+  const previous=out.length?chunkProfile(out.slice(Math.max(0,out.length-DEPARTMENT_SIZE))):null;
+  let group="",best=-Infinity;
+  const eligible=[...counts].filter(([g])=>!entrance||homeAvailable<Math.min(room,MOSAIC_COUNT)||g==="home");
+  const priorCount=prior?counts.get(prior.group)||0:0;
+  if(prior&&priorCount>=room&&(!entrance||prior.group==="home"||homeAvailable<Math.min(room,MOSAIC_COUNT)))group=prior.group;
+  else if(prior&&priorCount>0&&(!entrance||prior.group==="home")&&!flush&&pool.length<234){
+   // A partially committed department stays coherent while further pages load.
+   if(priorCount<room)break;
+   group=prior.group;
+  }else{
+   const hasFull=eligible.some(([,n])=>n>=room);
+   for(const [g,n] of eligible){
+    if(hasFull&&n<room)continue;
+    const entries=pool.filter(e=>e.profile.group===g);
+    const tone=mode(entries.map(e=>e.profile.tone));
+    let score=Math.min(room,n)*5+Math.min(156,n)*.18;
+    if(prior?.group===g)score+=160;
+    else if(previous?.group===g&&!entrance)score-=32;
+    if(entrance&&g==="home")score+=500;
+    if(homeFirst&&g==="home")score+=10;
+    if(neighbours.length)score+=neighbours.reduce((n,a)=>n+(3-groupDistance(a.group,g))*9+(3-toneDistance(a.tone,tone))*3,0)/neighbours.length;
+    if(score>best){best=score;group=g}
    }
-   if(bestIndex<0)break;
-   const e=pool[bestIndex];chosen.push(e);families.set(e.profile.family,(families.get(e.profile.family)||0)+1);
+  }
+  if(!group)break;
+  const available=counts.get(group)||0;
+  // Reserve whole departments. A second page can complete a 78-object area;
+  // cap the wait for sparse search results instead of halting exploration.
+  if(!flush&&available<room&&pool.length<156){
+   if(!(entrance&&available>=Math.min(room,2*MOSAIC_COUNT)))break;
+  }
+  let take=Math.min(room,available);
+  if(!flush){take=remainder?Math.floor((take+remainder)/MOSAIC_COUNT)*MOSAIC_COUNT-remainder:Math.floor(take/MOSAIC_COUNT)*MOSAIC_COUNT;
+   if(take<=0){
+    // Once the buffer is large, combine tiny related groups into a single
+    // chunk. This is a fallback, not the normal department layout.
+    if(pool.length<234)break;
+    take=Math.min(room,MOSAIC_COUNT-remainder,pool.length);
+   }
+  }
+  if(flush&&take<MOSAIC_COUNT-remainder&&pool.length>take)take=Math.min(room,MOSAIC_COUNT-remainder,pool.length);
+  const chosen:Entry<T>[]=[],used=new Set<string>();
+  let last=prior||previous;
+  for(let i=0;i<take;){
+   const chunkSize=Math.min(take-i,MOSAIC_COUNT-(out.length+i)%MOSAIC_COUNT);
+   const candidates=pool.filter(e=>!used.has(e.p.id));
+   const own=candidates.filter(e=>e.profile.group===group);
+   const byNiche=new Map<string,Entry<T>[]>();for(const e of own){const b=byNiche.get(e.profile.niche)||[];b.push(e);byNiche.set(e.profile.niche,b)}
+   let niche="",nicheScore=-Infinity;
+   for(const [n,b] of byNiche){
+    const t=mode(b.map(e=>e.profile.tone));
+    const s=Math.min(chunkSize,b.length)*20+Math.min(78,b.length)*.8+(last?.group===group&&last.niche===n?22:0)+(last?(3-toneDistance(last.tone,t))*3:0);
+    if(s>nicheScore){nicheScore=s;niche=n}
+   }
+   const tone=mode((byNiche.get(niche)||own).map(e=>e.profile.tone));
+   const local:Entry<T>[]=[],families=new Map<string,number>();
+   for(let j=0;j<chunkSize;j++){
+    let pick:Entry<T>|undefined,rank=-Infinity;
+    for(const e of candidates){if(used.has(e.p.id))continue;const p=e.profile;
+     const s=(p.group===group?1000:groupDistance(group,p.group)===1?150:0)+(p.group===group&&p.niche===niche?400:0)+(3-toneDistance(tone,p.tone))*10+(local.length?(3-toneDistance(local[local.length-1].profile.tone,p.tone))*4:0)-Math.min(8,families.get(p.family)||0)*4-e.order*.002;
+     if(s>rank){rank=s;pick=e}
+    }
+    if(!pick)break;
+    used.add(pick.p.id);local.push(pick);families.set(pick.profile.family,(families.get(pick.profile.family)||0)+1);
+   }
+   if(!local.length)break;
+   chosen.push(...local);i+=local.length;last=chunkProfile(local.map(e=>e.p));
   }
   if(!chosen.length)break;
-  out.push(...chosen.map(e=>e.p));const ids=new Set(chosen.map(e=>e.p.id));for(let j=pool.length-1;j>=0;j--)if(ids.has(pool[j].p.id))pool.splice(j,1);
+  out.push(...chosen.map(e=>e.p));for(let j=pool.length-1;j>=0;j--)if(used.has(pool[j].p.id))pool.splice(j,1);
  }
  return {placed:out,pending:pool.map(e=>e.p)};
 }
