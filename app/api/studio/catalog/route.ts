@@ -47,6 +47,7 @@ function score(title:string,brand:string,price:number,description:string){
 }
 const categoryQueries:Record<string,string[]>={home:["furniture","pendant lights","ceiling lights","floor lamps","table lamps","wall lights","sofas","armchairs","dining chairs","coffee tables","dining tables","side tables","desks","beds","cabinets","shelving","mirrors","rugs","vases"],fashion:["dresses","shirts","tops","trousers","jeans","skirts","jackets","coats","shoes","sneakers","boots","handbags"],beauty:["skincare","face serum","moisturizer","makeup","lipstick","shampoo","hair styling","perfume"],tech:["headphones","earbuds","speakers","phones","smart watches","cameras","laptops","tablets","keyboards","monitors","projectors"],fitness:["fitness equipment","dumbbells","kettlebells","resistance bands","yoga mats","pilates","running shoes","gym gear"],jewelry:["necklaces","earrings","rings","bracelets","jewelry"],kitchen:["coffee machines","cookware","dinnerware","kitchen appliances","air fryers","kettles","blenders","cutlery"],outdoor:["outdoor furniture","garden lighting","pergolas","camping tents","garden tools","grills"],pets:["dog beds","dog leashes","cat trees","cat toys","pet accessories","aquariums"],travel:["luggage","suitcases","backpacks","travel accessories","packing cubes"],kids:["baby products","strollers","kids clothing","educational toys","playsets","nursery furniture"],auto:["car accessories","car detailing","car organizers","dashboard accessories","car phone mounts"],electric:["electric bikes","electric scooters","electric dirt bikes","electric motorcycles","electric surfboards","efoils"],sports:["football","basketball","tennis","sports equipment","golf","cycling","swimming","padel","badminton","volleyball"]};
 const categorySchedule:readonly (readonly [string,string])[]=Array.from({length:Math.max(...Object.values(categoryQueries).map(q=>q.length))},(_,i)=>Object.entries(categoryQueries).flatMap(([category,queries])=>queries[i]?[[category,queries[i]] as const]:[])).flat();
+function tagIdsPresent(req:NextRequest){return !!req.nextUrl.searchParams.get("tags")}
 export async function GET(req:NextRequest){
  const pageNumber=Number(req.nextUrl.searchParams.get("page")||"0");
  const categoryParam=req.nextUrl.searchParams.get("category")||"";
@@ -58,7 +59,9 @@ export async function GET(req:NextRequest){
  const themed=theme.id!=="all"||color.id!=="all";
  const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
  const balanced=mosaic&&!themed&&!term&&!selected&&categoryParam!=="news";
- const discoverySchedule=mosaic&&audience==="men"?menCatalogueSchedule(categorySchedule):categorySchedule;
+ const parallel=mosaic&&categoryParam!=="news"&&!tagIdsPresent(req);
+ const extendedSchedule=mosaic?[...categorySchedule,...categorySchedule.flatMap(([c,q])=>{const words=q.split(" ");const last=words.at(-1)||"";const singular=last.endsWith("ies")?last.slice(0,-3)+"y":last.endsWith("s")&&!last.endsWith("ss")?last.slice(0,-1):last;return singular!==last?[[c,[...words.slice(0,-1),singular].join(" ")] as const]:[]})]:categorySchedule;
+ const discoverySchedule=mosaic&&audience==="men"?menCatalogueSchedule(extendedSchedule):extendedSchedule;
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
@@ -98,31 +101,34 @@ export async function GET(req:NextRequest){
  let newsSchedule:readonly (readonly [string,string])[]=[];
  if(categoryParam==="news"&&!search){try{newsSchedule=(await newsTitles()).map(t=>["all",t] as const)}catch{return NextResponse.json({error:"NEWS catalogue temporarily unavailable"},{status:503})}}
 
- const baseSchedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(mosaic&&audience==="men"?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
+ const baseSchedule:readonly (readonly [string,string])[]=themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(mosaic?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
  const audienceQueries=mosaic?audienceSchedule(baseSchedule,audience):baseSchedule;
  // Broad colour/theme lookups are kept, but Men's discovery leads with specific
  // object searches so an entire first screen cannot be filled by generic clothes.
  const schedule=mosaic&&audience==="men"&&themed&&!term?[...audienceQueries.filter(([c])=>c!=="all").slice(0,24),...audienceQueries.filter(([c])=>c==="all"),...audienceQueries.filter(([c])=>c!=="all").slice(24)]:audienceQueries;
- if(!Number.isInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
+ if(!Number.isSafeInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  type Upstream={products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  async function load(category:string,query:string,providerCursor:string){
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
-  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(30000)});
+  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(parallel?14000:30000)});
   if(!response.ok)throw Error("CATALOG_UNAVAILABLE");const data:Upstream=await response.json();if(data.error)throw Error(data.error);
   return {category,query,products:Array.isArray(data.products)?data.products:[],nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
  let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;lane?:number}}[]=[];
  let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[];
- if(balanced){
-  const lanes=mosaicLanes(categorySchedule,audience);weights=lanes.map(l=>l.weight);
-  const width=audience==="men"?4:1;
+ if(parallel){
+  // Four independent search streams for filters and keywords; eight weighted
+  // lifestyle streams for default discovery. Every stream owns its own cursor.
+  const n=Math.min(4,schedule.length);
+  const lanes=balanced?mosaicLanes(categorySchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
+  const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[]};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>"")});
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
-   const parsed=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));
+   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===4?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
    states=parsed;
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
@@ -133,7 +139,7 @@ export async function GET(req:NextRequest){
   batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify(states)).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:4,states})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
@@ -160,7 +166,7 @@ export async function GET(req:NextRequest){
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title+" "+String(p.description||"").slice(0,2000),theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
    const cover=studioCoverImage([preferredImage,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
-   const key=search||themed||balanced?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
+   const key=search||themed||parallel?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
@@ -168,7 +174,7 @@ export async function GET(req:NextRequest){
   }
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
- const products=balanced?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
+ const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
  return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),source:"YNOT live multi-store catalogue"},
-  {headers:{"Cache-Control":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
+  {headers:{"Cache-Control":parallel?"public, max-age=30, s-maxage=120, stale-while-revalidate=180":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }
