@@ -27,7 +27,16 @@ export function mosaicCamera(c:Camera,v:Viewport,loaded:number,more:boolean):Cam
   const lo=size-right-peek,hi=-left+peek;
   return lo<=hi?Math.max(lo,Math.min(hi,value)):(lo+hi)/2;
  };
- return {z,x:axis(c.x,v.w),y:axis(c.y,v.h)};
+ const next={z,x:axis(c.x,v.w),y:axis(c.y,v.h)};
+ if(loaded<=0)return next;
+ const bounds=mosaicBounds(next,v,0);let found=false;
+ for(let y=bounds.top;y<=bounds.bottom&&!found;y++)for(let x=bounds.left;x<=bounds.right;x++)if(mosaicChunkIndex(x,y)*MOSAIC_COUNT<loaded){found=true;break}
+ if(found)return next;
+ // An incomplete outer ring must not let the user land in an entirely empty
+ // quadrant. Move back toward the nearest complete ring, while demand continues.
+ const inner=Math.max(0,radius-1),lo=-inner*MOSAIC_CHUNK*z,hi=(inner+1)*MOSAIC_CHUNK*z;
+ const fallback=(value:number,size:number)=>size-hi<=-lo?Math.max(size-hi,Math.min(-lo,value)):(size-hi-lo)/2;
+ return {z,x:fallback(next.x,v.w),y:fallback(next.y,v.h)};
 }
 // One step beyond the visible edge is reserved for the next drag even if the
 // current camera is limited by the loaded frontier.
