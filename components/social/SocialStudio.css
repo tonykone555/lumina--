@@ -33,3 +33,14 @@ html:has(.ys-shell),body:has(.ys-shell){height:auto!important;min-height:100%!im
 .ys-result{margin-top:20px;display:grid;gap:12px}.ys-result video{width:min(100%,350px);margin:auto;display:block;background:#292c28}
 .ys-caption{margin-top:24px}.ys-caption small{display:block;font-size:11px;color:#676961;margin-top:12px}
 @media(max-width:720px){.ys-shell{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 40px}.ys-grid{grid-template-columns:1fr;gap:15px}.ys-heading{padding:30px 0 24px}.ys-controls,.ys-preview,.ys-caption{padding:16px;border-radius:14px}.ys-shell input,.ys-shell select,.ys-shell textarea{font-size:16px}.ys-heading h1{font-size:44px}.ys-heading p{font-size:13px}}
+
+/* Preview the actual exported canvas, not a second approximate layout. */
+html:has(.ys-view-wrap[data-full="1"]),body:has(.ys-view-wrap[data-full="1"]){overflow:hidden!important;background:#111!important}
+.ys-shell:has(.ys-view-wrap[data-full="1"]){isolation:auto}
+.ys-view-wrap[data-full="1"]{position:fixed;inset:0;z-index:2147483646;background:#111;display:flex;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none}
+.ys-view-wrap[data-full="1"] .ys-canvas-frame{width:min(100vw,80dvh);max-width:none;max-height:100dvh;border-radius:0;box-shadow:none;margin:0}
+.ys-view-wrap[data-full="1"] .ys-canvas-frame[data-video="1"]{width:min(100vw,56.25dvh);aspect-ratio:9/16}
+.ys-full-controls{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:2}
+.ys-shell .ys-full-controls button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff50;background:#12121270;color:#fff;backdrop-filter:blur(16px);padding:0}
+.ys-canvas-frame[data-video="1"]{border-radius:0;box-shadow:none;width:min(100%,440px);background:#111}
+.ys-result video{width:min(100%,440px)}
