@@ -77,15 +77,20 @@ export function mosaicLanes(full:readonly Pair[],audience:Audience):Lane[]{
  const seatingTail=furnishing.filter(([,q])=>/sofa|chair|couch|seating|bench|ottoman/i.test(q));
  const furnitureTail=furnishing.filter(([,q])=>!/sofa|chair|couch|seating|bench|ottoman/i.test(q));
  const decorTail=tail(["home"]).filter(([,q])=>/lamp|light|mirror|rug|vase|decor|clock|kinetic|sculpture/i.test(q));
+ const interleave=(a:Pair[],b:Pair[]):Pair[]=>Array.from({length:Math.max(a.length,b.length)},(_,i)=>[a[i],b[i]].filter((p):p is Pair=>!!p)).flat();
+ const tableQueries=furniture.filter(([,q])=>/table|desk/.test(q)),storageQueries=furniture.filter(([,q])=>!/table|desk/.test(q));
+ const lightingQueries=decor.filter(([,q])=>/light|lamp/.test(q)),accentQueries=decor.filter(([,q])=>!/light|lamp/.test(q));
+ const tableTail=furnitureTail.filter(([,q])=>/table|desk/.test(q)),storageTail=furnitureTail.filter(([,q])=>!/table|desk/.test(q));
+ const style=unique([...mixedStyle,...tail(["fashion","jewelry"]).filter(([,q])=>!/shoes?|sneakers?|trainers?|boots?/i.test(q)).map(([c,q])=>[c,audience==="all"?q:audience+" "+q] as const)]);
  return [
  {weight:26,queries:unique([...seating,...seatingTail])},
- {weight:26,queries:unique([...furniture,...furnitureTail])},
- {weight:17,queries:unique([...decor,...decorTail])},
+ {weight:14,queries:unique([...tableQueries,...tableTail])},
+ {weight:12,queries:unique([...storageQueries,...storageTail])},
+ {weight:10,queries:unique([...lightingQueries,...decorTail.filter(([,q])=>/light|lamp/.test(q))])},
+ {weight:7,queries:unique([...accentQueries,...decorTail.filter(([,q])=>!/light|lamp/.test(q))])},
  {weight:12,queries:unique([...tech,...(audience==="men"?MEN_TECH:[]),...tail(["tech"])])},
- {weight:8,queries:unique([...kitchen,...tail(["kitchen"])])},
- {weight:6,queries:unique([...outdoor,...tail(["outdoor"])])},
- {weight:4,queries:unique([...mixedStyle,...tail(["fashion","jewelry"]).filter(([,q])=>!/shoes?|sneakers?|trainers?|boots?/i.test(q)).map(([c,q])=>[c,audience==="all"?q:audience+" "+q] as const)])},
- {weight:3,queries:unique([...other,...tail(["beauty","fitness","sports","travel","pets","kids"])])}
+ {weight:14,queries:unique([...interleave(kitchen,outdoor),...interleave(tail(["kitchen"]),tail(["outdoor"]))])},
+ {weight:5,queries:unique(interleave(style,[...other,...tail(["beauty","fitness","sports","travel","pets","kids"])]))}
  ];
 }
 // Smooth weighted round-robin. Preserve every result, never discard excess rows.
