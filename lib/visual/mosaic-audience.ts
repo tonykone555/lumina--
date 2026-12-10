@@ -21,7 +21,19 @@ export function menSuitable(title:string,category:string):boolean{
 export function mosaicLifestyleSuitable(title:string,category:string):boolean{
  const t=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  if(/\b(?:bicycles?|bikes?|e[- ]?bikes?|ebikes?|motorcycles?|motorbikes?|cycling bikes?|velos?|bicicletas?|fahrrad(?:er)?)\b/.test(t))return false;
- if(/\b(?:dress shoes?|formal shoes?|oxfords?|derby shoes?|brogues?|loafers?|monk straps?|tuxedo shoes?|business shoes?|patent leather shoes?)\b/.test(t))return false;
+ // Remove footwear in every audience, not just formal men's shoes. Retain
+ // unrelated equipment such as a boxing trainer, boot storage or a shoe rack.
+ const footwearStorage=/\b(?:shoe|boot|footwear)\s+(?:rack|cabinet|storage|organizer|organiser|bench|shelf|shelves)\b/.test(t);
+ const nonFootwear=/\b(?:boxing|golf|balance|fitness|suspension|abdominal|elliptical|smart boxing|personal|strength|swing)\s+trainers?\b/.test(t)||/\b(?:boot loader|car boot|boot tray|boot jack)\b/.test(t);
+ const shoes=/\b(?:shoes?|sneakers?|trainers?|footwear|boots?|sandals?|slippers?|flip[- ]?flops?|loafers?|moccasins?|espadrilles?|oxfords?|brogues?|stilettos?|pumps|clogs?|high heels?|monk straps?|ballet flats?|chaussures?|baskets de sport|baskets femme|baskets homme|bottines?|bottes?|sandales?|chaussons?|zapatos?|zapatillas?|botas?|sandalias?|scarpe|stivali|schuhe|stiefel|sneaker)\b/.test(t);
+ if(shoes&&!footwearStorage&&!nonFootwear){
+  // A pump may be a genuine mechanical object, not women's footwear.
+  if(!/\b(?:air|water|vacuum|heat|coffee|electric|hydraulic|inflation|inflator|sump|fuel|submersible|aquarium|breast|pressure)\s+pumps?\b/.test(t))return false;
+ }
+ // Exclude personal fragrances and perfume discovery sets. Fragrance-free
+ // skincare and home furnishings are not perfume.
+ const scent=t.replace(/\b(?:fragrance|perfume|parfum)[ -]free\b|\b(?:sans parfum|sin perfume|ohne parfum|unscented)\b/g,"");
+ if(/\b(?:perfumes?|parfums?|perfumeria|perfumery|fragrances?|colognes?|eau de (?:parfum|toilette|cologne)|edp|edt|attar|parfum extrait|body mists?|scent discovery set|duftwasser|profumo|profumi)\b/.test(scent))return false;
  return true;
 }
 export function audienceSuitable(title:string,category:string,audience:Audience):boolean{return audience!=="men"||menSuitable(title,category)}
@@ -70,7 +82,7 @@ export function mosaicLanes(full:readonly Pair[],audience:Audience):Lane[]{
  const mens:Pair[]=[["fashion","men technical bag"],["jewelry","men automatic watch"],["fashion","men linen overshirt"],["fashion","men utility jacket"]];
  const womens:Pair[]=[["fashion","women designer bag"],["jewelry","women sculptural jewelry"],["fashion","women linen clothing"],["fashion","women sunglasses"]];
  const mixedStyle=audience==="men"?[...neutralStyle,...mens]:audience==="women"?[...neutralStyle,...womens]:[...neutralStyle,...womens,...mens];
- const other:Pair[]=[["home","magnetic levitation globe"],["home","mechanical wooden model kit"],["beauty","fragrance discovery set"],["home","kinetic sand art sculpture"],["fitness","compact adjustable dumbbells"],["travel","modular travel backpack"],["beauty","precision grooming tools"],["sports","table tennis equipment"],["pets","modern pet furniture"],["kids","mechanical model building kits"]];
+ const other:Pair[]=[["home","magnetic levitation globe"],["home","mechanical wooden model kit"],["beauty","facial cleansing device"],["home","kinetic sand art sculpture"],["fitness","compact adjustable dumbbells"],["travel","modular travel backpack"],["beauty","precision grooming tools"],["sports","table tennis equipment"],["pets","modern pet furniture"],["kids","mechanical model building kits"]];
  const tail=(cats:string[])=>full.filter(([c,q])=>cats.includes(c)&&audienceSuitable(q,c,audience)&&mosaicLifestyleSuitable(q,c));
  const unique=(rows:Pair[])=>{const seen=new Set<string>();return rows.filter(([c,q])=>{const k=c+"|"+q.toLowerCase();if(seen.has(k)||!audienceSuitable(q,c,audience)||!mosaicLifestyleSuitable(q,c))return false;seen.add(k);return true})};
  const furnishing=tail(["home"]).filter(([,q])=>!/lamp|light|mirror|rug|vase|decor|clock|kinetic|sculpture/i.test(q));
