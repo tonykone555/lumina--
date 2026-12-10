@@ -6,6 +6,7 @@ import {studioCoverImage} from "@/lib/visual/studio-cover";
 import {mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 
 import {mosaicAudience,audienceSchedule,audienceScore,mosaicLanes,weaveMosaic,audienceSuitable,menCatalogueSchedule} from "@/lib/visual/mosaic-audience";
+import {NICHE_SEARCHES,clusterMetadata} from "@/lib/visual/mosaic-clusters";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
@@ -61,7 +62,12 @@ export async function GET(req:NextRequest){
  const balanced=mosaic&&!themed&&!term&&!selected&&categoryParam!=="news";
  const parallel=mosaic&&categoryParam!=="news"&&!tagIdsPresent(req);
  const extendedSchedule=mosaic?[...categorySchedule,...categorySchedule.flatMap(([c,q])=>{const words=q.split(" ");const last=words.at(-1)||"";const singular=last.endsWith("ies")?last.slice(0,-3)+"y":last.endsWith("s")&&!last.endsWith("ss")?last.slice(0,-1):last;return singular!==last?[[c,[...words.slice(0,-1),singular].join(" ")] as const]:[]})]:categorySchedule;
- const discoverySchedule=mosaic&&audience==="men"?menCatalogueSchedule(extendedSchedule):extendedSchedule;
+ // Rotate the niche queries by category rather than fetching an entire category first.
+ const nicheCategories=[...new Set(NICHE_SEARCHES.map(([c])=>c))];
+ const nicheGroups=nicheCategories.map(c=>NICHE_SEARCHES.filter(([cat])=>cat===c));
+ const nicheSchedule=Array.from({length:Math.max(...nicheGroups.map(g=>g.length))},(_,i)=>nicheGroups.flatMap(g=>g[i]?[g[i]]:[])).flat();
+ const enrichedSchedule=mosaic?[...nicheSchedule,...extendedSchedule]:extendedSchedule;
+ const discoverySchedule=mosaic&&audience==="men"?menCatalogueSchedule(enrichedSchedule):enrichedSchedule;
  const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
@@ -121,14 +127,14 @@ export async function GET(req:NextRequest){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
   const n=Math.min(4,schedule.length);
-  const lanes=balanced?mosaicLanes(categorySchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
+  const lanes=balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[]};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>"")});
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
-   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===4?decoded.states:null;
+   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===5?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
    states=parsed;
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
@@ -139,7 +145,7 @@ export async function GET(req:NextRequest){
   batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:4,states})).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:5,states})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
@@ -170,7 +176,7 @@ export async function GET(req:NextRequest){
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
-    lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
+    ...(mosaic?clusterMetadata({id,title,category}):{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
