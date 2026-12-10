@@ -15,7 +15,9 @@ function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((res
 })}
 async function loadAsset(p:SocialProduct):Promise<SocialAsset|null>{
  try{const u=new URL(p.image);const src=u.hostname==="cdn.shopify.com"&&u.pathname.startsWith("/s/files/")?"/_next/image?url="+encodeURIComponent(u.href)+"&w=1080&q=75":p.image;
- return {product:p,image:await loadImage(src)}}catch{return null}
+ let image:HTMLImageElement;try{image=await loadImage(src)}catch{if(src===p.image)throw Error("Image unavailable");image=await loadImage(p.image)}
+ // Reject unreadable or tainted images before they enter the composition.
+ const check=document.createElement("canvas");check.width=check.height=1;const ctx=check.getContext("2d");if(!ctx)return null;ctx.drawImage(image,0,0,1,1);ctx.getImageData(0,0,1,1);return {product:p,image}}catch{return null}
 }
 function saveBlob(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),60000)}
 export default function SocialStudio({seed,initialTheme,initialColor}:{seed:SocialProduct[];initialTheme?:string;initialColor?:string}){
@@ -26,7 +28,7 @@ export default function SocialStudio({seed,initialTheme,initialColor}:{seed:Soci
  function paint(d:SocialDesign,video:boolean,t=0){const c=canvas.current;if(!c)return;const {width,height}=socialDimensions(video);if(c.width!==width)c.width=width;if(c.height!==height)c.height=height;const ctx=c.getContext("2d");if(ctx)drawSocial(ctx,d,t,video)}
  useEffect(()=>{if(design&&!recording)paint(design,videoMode)},[design,videoMode,recording]);
  async function generate(daily=false){
-  if(loading||recording)return;job.current?.abort();cancelAnimationFrame(raf.current);clearVideo();setLoading(true);setError("");setStatus("Finding real products…");
+  if(loading||recording)return;job.current?.abort();cancelAnimationFrame(raf.current);clearVideo();setDesign(null);setCaption("");setLoading(true);setError("");setStatus("Finding real products…");
   const ctl=new AbortController();job.current=ctl;
   const edition=socialEdition(new Date()),options=MOSAIC_THEMES.filter(t=>t.id!=="all"),nextTheme=daily?options[Math.floor(Math.random()*options.length)].id:theme;
   const nextColor=daily?"all":color,nextCategory=daily?["home","home","tech","kitchen","outdoor"][Math.floor(Math.random()*5)]:category,nextStyle=daily?SOCIAL_STYLES[Math.floor(Math.random()*SOCIAL_STYLES.length)].id:style;
@@ -39,11 +41,11 @@ export default function SocialStudio({seed,initialTheme,initialColor}:{seed:Soci
    let page=0,cursor="";
    // A bounded catalogue search; the existing parallel discovery endpoint
    // handles colour/theme aliases and excludes unwanted items.
-   for(let i=0;i<3;i++){
+   for(let i=0;i<3&&rows.length<24;i++){
     const q=new URLSearchParams({page:String(page),category:nextCategory,mosaic:"1",light:"1",mosaicColor:nextColor,mosaicTheme:nextTheme,audience});
     if(cursor)q.set("cursor",cursor);if(nextPrompt){q.set("term",nextPrompt);q.set("search","1")}
     try{const res=await fetch("/api/studio/catalog?"+q,{signal:ctl.signal});if(!res.ok)break;const data=await res.json();
-     const found=Array.isArray(data.products)?data.products.filter((p:SocialProduct)=>validProduct(p)&&audienceSuitable(p.title,p.category,audience)):[];
+     const found=Array.isArray(data.products)?data.products.filter((p:SocialProduct)=>validProduct(p)&&audienceSuitable(p.title,p.category,audience)&&(nextCategory==="all"||p.category===nextCategory||nextCategory==="home"&&["furniture","chairs","lighting"].includes(p.category.toLowerCase()))):[];
      rows=[...rows,...found];if(rows.length>=24||!data.hasMore)break;
      const n=Number(data.nextPage),c=String(data.nextCursor||"");if(!Number.isInteger(n)||(n===page&&c===cursor))break;page=n;cursor=c;
     }catch(e){if(ctl.signal.aborted)throw e;break}
@@ -70,7 +72,7 @@ export default function SocialStudio({seed,initialTheme,initialColor}:{seed:Soci
   }catch(e){if(!ctl.signal.aborted)setError(e instanceof Error?e.message:"Unable to generate post")}finally{if(job.current===ctl){job.current=null;setLoading(false)}}
  }
  function preview(){if(!design||recording)return;cancelAnimationFrame(raf.current);setVideoMode(true);const start=performance.now();const tick=(now:number)=>{const t=Math.min(SOCIAL_DURATION,(now-start)/1000);paint(design,true,t);setProgress(t/SOCIAL_DURATION);if(t<SOCIAL_DURATION)raf.current=requestAnimationFrame(tick)};raf.current=requestAnimationFrame(tick)}
- function exportPost(){if(!design||recording)return;cancelAnimationFrame(raf.current);setVideoMode(false);paint(design,false);canvas.current?.toBlob(b=>{if(b)saveBlob(b,"YNOT-Daily-"+design.edition+"-"+design.theme+".png");else setError("Image export failed.")},"image/png")}
+ function exportPost(){if(!design||recording||loading)return;cancelAnimationFrame(raf.current);setVideoMode(false);paint(design,false);try{canvas.current?.toBlob(b=>{if(b)saveBlob(b,"YNOT-Daily-"+design.edition+"-"+design.theme+"-"+take+".png");else setError("Image export failed.")},"image/png")}catch{setError("Image export failed. Generate a new selection.")}}
  function exportVideo(){
   if(!design||recording||loading)return;const c=canvas.current,mime=socialVideoMime();
   if(!c||!mime||typeof c.captureStream!=="function"){setError("This browser does not support video export. Open Social Studio in a recent desktop Chromium browser.");return}
@@ -116,9 +118,9 @@ export default function SocialStudio({seed,initialTheme,initialColor}:{seed:Soci
    <div className="ys-canvas-frame" data-video={videoMode?"1":"0"}><canvas ref={canvas} width={1080} height={1350} aria-label="YNOT generated post preview"/>{!design&&<div className="ys-empty"><span>Y N O T</span><strong>Make something worth discovering.</strong><small>Choose a theme and generate your first edit.</small></div>}</div>
    {videoMode&&design&&<div className="ys-progress"><i style={{width:(progress*100)+"%"}}/></div>}
    <div className="ys-export"><button disabled={!design||recording||loading} onClick={exportPost}><Download size={16}/> PNG · 1080 × 1350</button><button disabled={!design||recording||loading} onClick={preview}><Play size={16}/> Preview film</button><button className="ys-primary" disabled={!design||recording||loading} onClick={exportVideo}><Clapperboard size={16}/>{recording?"Rendering "+Math.round(progress*100)+"%":"Make video · 15s"}</button></div>
-   {videoUrl&&<div className="ys-result"><video src={videoUrl} controls playsInline preload="metadata"/><button className="ys-primary" onClick={()=>{if(videoBlob.current&&design)saveBlob(videoBlob.current,"YNOT-Daily-"+design.edition+"-"+design.theme+"."+videoExt)}}><Download size={16}/> Download {videoExt.toUpperCase()}</button></div>}
+   {videoUrl&&<div className="ys-result"><video src={videoUrl} controls playsInline preload="metadata"/><button className="ys-primary" onClick={()=>{if(videoBlob.current&&design)saveBlob(videoBlob.current,"YNOT-Daily-"+design.edition+"-"+design.theme+"-"+take+"."+videoExt)}}><Download size={16}/> Download {videoExt.toUpperCase()}</button></div>}
    <p className="ys-note">Portrait video 1080 × 1920, silent. MP4 when supported by the browser; otherwise WebM. Keep the tab visible during export.</p>
   </section></div>
-  {design&&<section className="ys-caption"><div className="ys-section-title"><span>04</span><h2>Publish-ready caption</h2></div><textarea aria-label="Social caption" value={caption} onChange={e=>setCaption(e.target.value)} rows={5}/><div className="ys-export"><button onClick={async()=>{try{await navigator.clipboard.writeText(caption);setStatus("Caption copied.")}catch{setError("Select the caption and copy it manually.")}}><Copy size={16}/> Copy caption</button><a href={link+"&film=aesthetic".replace(/^&/,link.includes("?")?"&":"?")} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Open real Mosaic film</a></div><small>Review the products and caption before publishing. Nothing is posted automatically.</small></section>}
+  {design&&<section className="ys-caption"><div className="ys-section-title"><span>04</span><h2>Publish-ready caption</h2></div><textarea aria-label="Social caption" value={caption} onChange={e=>setCaption(e.target.value)} rows={5}/><div className="ys-export"><button onClick={async()=>{try{await navigator.clipboard.writeText(caption);setStatus("Caption copied.")}catch{setError("Select the caption and copy it manually.")}}><Copy size={16}/> Copy caption</button><a href={link+(link.includes("?")?"&":"?")+"film="+(design.style==="editorial"?"aesthetic":design.style)} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Open real Mosaic film</a></div><small>Review the products and caption before publishing. Nothing is posted automatically.</small></section>}
  </main>
 }
