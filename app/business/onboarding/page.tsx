@@ -121,5 +121,26 @@ export default function Onboarding(){
 .bo-product:active,.bo-categories button:active,.bo-settings button:active{transform:translateY(1px)}.bo button:focus-visible,.bo input:focus-visible{outline:2px solid #8ca4c1;outline-offset:3px}
 @media(max-width:700px){.bo-brand-panel,.bo-settings,.bo-categories{padding:14px;border-radius:23px}.bo-product{padding:7px}.bo-store.bo-real-studio{border-width:3px}}
 @media(prefers-reduced-motion:reduce){.bo-product{transition:none}}
+
+/* Matte, continuous canvas with solid elevated sections and no header rules. */
+.bo{background:#353638;font-family:Arial,Helvetica,sans-serif;font-weight:600}
+.bo header{background:#353638;border:0;box-shadow:none;backdrop-filter:none}
+.bo header a{border:0;background:transparent}.bo header strong{font-weight:800;letter-spacing:-.055em}.bo header small,.bo header>span{font-weight:650}
+.bo-heading>small,.bo-progress b{font-weight:700;letter-spacing:.04em}
+.bo h1{font-weight:750;letter-spacing:-.065em}.bo p{font-weight:500}
+.bo-brand-panel,.bo-settings,.bo-categories{background:#d9dbde;border:0;box-shadow:0 6px 16px #00000025}
+.bo-brand-wordmark{background:#c9ccd0;border:0;box-shadow:none;font-weight:750}
+.bo-brand-panel input,.bo-settings input{background:#f5f5f6;border:0;box-shadow:none;font-weight:600}
+.bo-brand-panel label,.bo-settings label,.bo-settings h2{font-weight:700}
+.bo-categories button,.bo-settings .bo-tools button{background:#f1f2f3;border:0;box-shadow:none;font-weight:700}
+.bo-categories button[aria-pressed=true],.bo-settings .bo-tools button[aria-pressed=true]{background:#44464a;color:#fff;box-shadow:none;transform:none}
+.bo-search{background:#e8e9eb;border:0;box-shadow:0 5px 12px #0002}.bo-search input{font-weight:600}
+.bo-inner>.bo-tools button,.bo-pagination button{background:#e8e9eb;border:0;box-shadow:none;font-weight:650}
+.bo-product{background:#d9dbde;border:0;box-shadow:0 5px 12px #0002}.bo-product strong{font-weight:700}.bo-product[aria-pressed=true]{box-shadow:0 6px 16px #0003}
+.bo-settings .bo-color-row,.bo-settings .bo-plan{border:0}.bo-plan h2{font-weight:750}
+.bo-store.bo-real-studio{background:#353638;border:3px solid #d9dbde;box-shadow:0 6px 16px #0003}.bo-store.bo-real-studio.sand{background:#4b4035}.bo-store.bo-real-studio.noir{background:#111214}
+.bo-store-top strong,.bo-back-info h3,.bo-back-info strong{font-weight:700}
+.bo-description,.bo-shop{box-shadow:none}
+.bo footer{background:#353638;border:0;box-shadow:none;backdrop-filter:none}.bo footer .primary{background:#e8e9eb;box-shadow:none;font-weight:750}
 `}</style></main>
 }
