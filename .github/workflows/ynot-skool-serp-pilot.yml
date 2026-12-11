@@ -66,10 +66,16 @@ jobs:
                       val = json.load(res)
                       return val if raw else val.get("data", {})
               except urllib.error.HTTPError as error:
-                  sys.exit(f"{label}: HTTP {error.code}; no retries.")
+                  try:
+                      kind = json.load(error).get("error", {}).get("type", "")
+                  except Exception:
+                      kind = ""
+                  if not re.fullmatch(r"[a-z0-9-]{1,60}", kind):
+                      kind = "unspecified"
+                  sys.exit(f"{label}: HTTP {error.code} ({kind}); no retries.")
               except Exception:
                   sys.exit(f"{label}: request failed; no retries.")
-          cap = Decimal("0.02")
+          cap = Decimal("0.05")
           plan = api("users/me", "Account check").get("plan") or {}
           use = api("users/me/usage/monthly", "Usage check")
           try:
@@ -82,11 +88,11 @@ jobs:
               sys.exit("Could not verify at least 0.10 USD of included free credit; no Actor started.")
           payload = {
               "queries":"site:skool.com inurl:about e-commerce Shopify débutants fournisseurs boutique communauté\nsite:skool.com inurl:about ecommerce Shopify beginner store product sourcing community",
-              "maxPagesPerQuery":1, "resultsPerPage":10, "maximumLeadsEnrichmentRecords":0,
+              "maxPagesPerQuery":1, "maximumLeadsEnrichmentRecords":0,
               "focusOnPaidAds":False, "websiteContentScraper":{"enable":False}
           }
           print("Free plan and credit headroom verified.", flush=True)
-          run = api("actors/apify~google-search-scraper/runs?waitForFinish=15&timeout=95&maxTotalChargeUsd="+str(cap), "Actor launch", payload)
+          run = api("actors/apify~google-search-scraper/runs?waitForFinish=15&maxTotalChargeUsd="+str(cap), "Actor launch", payload)
           run_id = run.get("id","")
           if not re.fullmatch(r"[a-zA-Z0-9]+", run_id):
               sys.exit("Actor returned no valid run reference; do not retry.")
