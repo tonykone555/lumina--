@@ -1,0 +1,39 @@
+name: YNOT Apify read-only check
+on:
+  push:
+    branches: [research/apify-connection-check]
+    paths: [.github/workflows/ynot-apify-connection-check.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify Apify authentication and usage access
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          token = os.environ.get("APIFY_TOKEN", "").strip()
+          if not token:
+              sys.exit("APIFY_TOKEN is not available to this workflow.")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          client = urllib.request.build_opener(NoRedirect())
+          for label, path in (("Authentication", "users/me"), ("Monthly usage access", "users/me/usage/monthly")):
+              req = urllib.request.Request("https://api.apify.com/v2/" + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
+              try:
+                  with client.open(req, timeout=15) as response:
+                      data = json.load(response).get("data")
+                      if not isinstance(data, dict):
+                          sys.exit(label + ": unexpected response.")
+              except urllib.error.HTTPError as error:
+                  sys.exit(f"{label}: HTTP {error.code}")
+              except Exception:
+                  sys.exit(label + ": request failed.")
+              print(label + ": verified.")
+          print("No Actor started. No response contents logged.")
+          PY
