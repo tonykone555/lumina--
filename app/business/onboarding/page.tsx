@@ -301,5 +301,16 @@ export default function Onboarding(){
 .bo .bo-native-circle,.bo .bo-native-brand,.bo .bo-native-grid-toggle,.bo .bo-browse-pill{border-color:#ffffff30;box-shadow:inset 0 1px 0 #ffffff12,0 2px 4px #00000012}
 .bo .bo-site{box-shadow:0 1px 0 #ffffff45,0 5px 15px #0002}
 @media(max-width:700px){.bo:not([data-preview=true])>.bo-inner{border-radius:26px 26px 0 0}}
+
+/* Subtle elevated section edges: matte face, distinct raised lower lip. */
+.bo{--admin-shadow:inset 0 1px 0 #ffffffcc,0 0 0 1px #cbd0d4,0 3px 0 #cdd1d5,0 7px 15px #20252b25}
+.bo .bo-brand-panel,.bo .bo-settings,.bo .bo-categories,.bo .bo-product{box-shadow:var(--admin-shadow)}
+.bo .bo-products{gap:15px 12px}
+.bo .bo-product[aria-pressed=true]{box-shadow:0 0 0 1px #fff,0 3px 0 #aeb3b7,0 7px 15px #20252b28}
+.bo:not([data-preview=true])>.bo-inner{box-shadow:0 -1px 0 #ffffff55,0 -7px 22px #17191c25,inset 0 2px 0 #ffffffa0}
+.bo:not([data-preview=true]) .bo-native-studio{box-shadow:0 0 0 1px #cbd0d4,0 3px 0 #cdd1d5,0 7px 15px #20252b25}
+.bo .bo-editor{gap:25px}
+.bo .bo-action-dock{box-shadow:0 0 0 1px #b8bdc24d,0 3px 0 #c5c9cd,0 10px 24px #14181e35,inset 0 1px 0 #fff}
+@media(max-width:700px){.bo .bo-products{gap:14px 10px}.bo .bo-editor{gap:18px}}
 `}</style></main>
 }
