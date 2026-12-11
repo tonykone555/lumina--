@@ -1,0 +1,118 @@
+name: YNOT Skool public search pilot
+on:
+  push:
+    branches: [research/apify-connection-check]
+    paths: [.github/workflows/ynot-skool-serp-pilot.yml]
+permissions: {}
+concurrency:
+  group: ynot-skool-one-off-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run capped discovery and encrypt results for private review
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          umask 077
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          cd "$dir"
+          cat > recipient.pem <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIEHTCCAoWgAwIBAgIUY9u6YRiYgD9o2xkhsOJw25+jk0UwDQYJKoZIhvcNAQEL
+          BQAwHjEcMBoGA1UEAwwTWU5PVCByZXNlYXJjaCBwaWxvdDAeFw0yNjEyMTExMTEz
+          MzVaFw0yNjEyMTgxMTEzMzVaMB4xHDAaBgNVBAMME1lOT1QgcmVzZWFyY2ggcGls
+          b3QwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQClvgUT6ULpPUyC/iK6
+          kofLgKqAeSh+Jk3MzEu034ct0juvMj8MEB+84orwpwHv6cspmJWoURXC4zmrfhR4
+          NkLCOajvqKMGCWfOeq8bjwwJklvIKGEVBR+Qv1O8gMtl7gXe4HnEa9Rx+oIs4tPa
+          0ACwe3FBpriligkjnpqDZADQJcsHUG2CuIwxdFegcWK609gC1tpm+WSDPRllesQP
+          8vgb9MEcpqP0zt5GE7tawXqP6DnlrLDnk5ssceZE8VgtNMn30D1ggESblKP98GDn
+          3WFimXuE3r8sJGIRfstmUG8Jum/ISyzoWyiIhkwlUk38WlCJ2iUxAXQtHQPr4ltO
+          M4YK4qA5zKRH2Rb4hNgDmz3dMgYZbTQ9Am8N4x2A1rgiD2EfoqFwgizuSQGNeToo
+          a/95i/5UakxoUVgwjyEq6lwurSh9CLh3YkLL8TDb8CtgvqZcyj3Fcv5Al65WMQoB
+          IGRrTKYCuZOcYGkOO79G68QuBCt7d3WIskGzaMC2dYZ203ECAwEAAaNTMFEwHQYD
+          VR0OBBYEFM5BBjIEF+3zqYaW7kjABMivcXvJMB8GA1UdIwQYMBaAFM5BBjIEF+3z
+          qYaW7kjABMivcXvJMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGB
+          AEBriWsbRguIEoP3Ze4gJQsZ+2vHPSawQsQPl7zT6T4zzJy7/YaoCDCpq7su8xS9
+          Rz46uF0M0LuuLw/EweZYOad8lc5ZH4sigOTL+gDpn5ZXzr2fBH7d+VrQ5yndFCSr
+          J3IQekffXc6ofWccvt/p/FGh8ByY3LVo6dVStifMSx9K7g6a6iN8Sey/8ANbMLlx
+          agAsArx1Pm82BhxlTUFamouPzAt68upr8zSuWoR9UrpvFK5xInO4fDTyaR7PaHwS
+          SzCIro9/VvKZlMmBubS0wpPF1i2KUksklesQY0QMiHnMAdNI9zL7aAqH084sIe6Z
+          6lpgZlanS6lQK41mWfyGIuoP3DcMTtqd+AMcwKkcqbpba5Vlt8OxasQcvkeHBJ41
+          ueDx48o12OEop0JcbtTTYxA+d2g2L/NfSSAAzdam9vbtQRs8/AnHccAFQmSYyx3a
+          mMMrnv4DsYaJKig1B5xl/J7gxkcAepxRZD3RmEUmi+E6olDAyz4F98Ghmjj7C9Eg
+          gA==
+          -----END CERTIFICATE-----
+          PEM
+          python3 - <<'PY'
+          import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+          from decimal import Decimal
+          token = os.environ.get("APIFY_TOKEN", "").strip()
+          if not token:
+              sys.exit("Apify secret missing; no Actor started.")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          client = urllib.request.build_opener(NoRedirect())
+          def api(path, label, body=None, raw=False):
+              req = urllib.request.Request("https://api.apify.com/v2/" + path,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization":"Bearer "+token, "Accept":"application/json","Content-Type":"application/json"})
+              try:
+                  with client.open(req, timeout=50) as res:
+                      val = json.load(res)
+                      return val if raw else val.get("data", {})
+              except urllib.error.HTTPError as error:
+                  sys.exit(f"{label}: HTTP {error.code}; no retries.")
+              except Exception:
+                  sys.exit(f"{label}: request failed; no retries.")
+          cap = Decimal("0.02")
+          plan = api("users/me", "Account check").get("plan") or {}
+          use = api("users/me/usage/monthly", "Usage check")
+          try:
+              allowance = Decimal(str(plan["monthlyUsageCreditsUsd"]))
+              spent = max(Decimal(str(use[k])) for k in ("totalUsageCreditsUsdAfterVolumeDiscount","totalUsageCreditsUsdBeforeVolumeDiscount"))
+              assert all(x.is_finite() and x >= 0 for x in (allowance,spent))
+              assert str(plan.get("tier","")).upper() == "FREE" and plan.get("monthlyBasePriceUsd") == 0
+              assert allowance - spent >= Decimal("0.10")
+          except Exception:
+              sys.exit("Could not verify at least 0.10 USD of included free credit; no Actor started.")
+          payload = {
+              "queries":"site:skool.com inurl:about e-commerce Shopify débutants fournisseurs boutique communauté\nsite:skool.com inurl:about ecommerce Shopify beginner store product sourcing community",
+              "maxPagesPerQuery":1, "resultsPerPage":10, "maximumLeadsEnrichmentRecords":0,
+              "focusOnPaidAds":False, "websiteContentScraper":{"enable":False}
+          }
+          print("Free plan and credit headroom verified.", flush=True)
+          run = api("actors/apify~google-search-scraper/runs?waitForFinish=15&timeout=95&maxTotalChargeUsd="+str(cap), "Actor launch", payload)
+          run_id = run.get("id","")
+          if not re.fullmatch(r"[a-zA-Z0-9]+", run_id):
+              sys.exit("Actor returned no valid run reference; do not retry.")
+          print("Actor accepted; checking completion.", flush=True)
+          for n in range(13):
+              if run.get("status") in {"SUCCEEDED","FAILED","ABORTED","TIMED-OUT"}:
+                  break
+              time.sleep(6)
+              run = api("actor-runs/"+run_id,"Run status")
+          status = run.get("status","")
+          ds = run.get("defaultDatasetId","")
+          result = {"status":status,"charge":run.get("usageTotalUsd"),"run":run_id,"urls":[]}
+          if status == "SUCCEEDED" and re.fullmatch(r"[a-zA-Z0-9]+", ds):
+              rows = api("datasets/"+ds+"/items?clean=1&limit=20","Dataset",raw=True)
+              unique = set()
+              for row in rows:
+                  for item in row.get("organicResults", []):
+                      parsed = urllib.parse.urlsplit(item.get("url",""))
+                      slug = parsed.path.strip("/").split("/")[0]
+                      if parsed.hostname in {"www.skool.com","skool.com"} and re.fullmatch(r"[a-zA-Z0-9-]{2,100}", slug) and slug not in {"discovery","about","login","signup","pricing","features"}:
+                          unique.add("https://www.skool.com/"+slug+"/about")
+              result["urls"] = sorted(unique)
+          with open("result.json","w") as f:
+              json.dump(result,f)
+          PY
+          openssl cms -encrypt -binary -aes256 -in result.json -outform DER -out result.cms recipient.pem
+          printf 'PRIVATE_RESULT='
+          openssl base64 -A -in result.cms
+          printf '\n'
