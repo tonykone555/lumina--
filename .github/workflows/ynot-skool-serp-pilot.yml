@@ -75,7 +75,7 @@ jobs:
                   sys.exit(f"{label}: HTTP {error.code} ({kind}); no retries.")
               except Exception:
                   sys.exit(f"{label}: request failed; no retries.")
-          cap = Decimal("0.05")
+          cap = Decimal("0.10")
           plan = api("users/me", "Account check").get("plan") or {}
           use = api("users/me/usage/monthly", "Usage check")
           try:
@@ -83,9 +83,9 @@ jobs:
               spent = max(Decimal(str(use[k])) for k in ("totalUsageCreditsUsdAfterVolumeDiscount","totalUsageCreditsUsdBeforeVolumeDiscount"))
               assert all(x.is_finite() and x >= 0 for x in (allowance,spent))
               assert str(plan.get("tier","")).upper() == "FREE" and plan.get("monthlyBasePriceUsd") == 0
-              assert allowance - spent >= Decimal("0.10")
+              assert allowance - spent >= Decimal("0.25")
           except Exception:
-              sys.exit("Could not verify at least 0.10 USD of included free credit; no Actor started.")
+              sys.exit("Could not verify at least 0.25 USD of included free credit; no Actor started.")
           payload = {
               "queries":"site:skool.com inurl:about e-commerce Shopify débutants fournisseurs boutique communauté\nsite:skool.com inurl:about ecommerce Shopify beginner store product sourcing community",
               "maxPagesPerQuery":1, "maximumLeadsEnrichmentRecords":0,
