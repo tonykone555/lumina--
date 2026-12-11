@@ -103,5 +103,23 @@ export default function Onboarding(){
 .bo-studio-controls button{border-color:#ffffff30;background:#ffffff09}.bo-store>small{color:inherit}
 .bo footer{background:#202124ed;color:#c3c6ca;border-color:#ffffff1a}.bo footer button{background:#ffffff08;border-color:#ffffff26;color:#f3f3f4}.bo footer .primary{background:#f0f1f2;color:#232528}
 @media(max-width:700px){.bo header strong{font-size:20px}.bo-inner{padding-bottom:calc(120px + env(safe-area-inset-bottom))}.bo-studio-scene{height:clamp(400px,64vh,560px)}}
+
+/* Elevated neutral content surfaces; the outer Studio canvas stays charcoal. */
+.bo-brand-panel,.bo-settings,.bo-categories{color:#292d31;color-scheme:light;background:linear-gradient(145deg,#f8f9fa,#e0e3e7);border:1px solid #fff9;border-radius:26px;box-shadow:0 12px 26px #0005,0 2px 6px #0002,inset 0 1px 0 #fff;padding:22px}
+.bo-brand-panel p,.bo-settings p{color:#535960}.bo-brand-wordmark{background:linear-gradient(145deg,#f9fafb,#c7cdd3);color:#292d31;border-color:#fff9;box-shadow:0 5px 12px #24282e18,inset 0 1px 0 #fff}
+.bo-brand-panel input,.bo-settings input{background:#ffffffb8;color:#292d31;border:1px solid #b7bdc380}.bo-brand-panel input::placeholder,.bo-settings input::placeholder{color:#777e85}
+.bo-categories button,.bo-settings .bo-tools button{background:linear-gradient(180deg,#fff,#edf0f2);color:#30353a;border:1px solid #c9cdd2;border-radius:20px;box-shadow:0 3px 6px #24272b0c,inset 0 1px 0 #fff}
+.bo-categories button[aria-pressed=true],.bo-settings .bo-tools button[aria-pressed=true]{background:#373d43;color:#fff;border-color:#373d43;box-shadow:0 4px 10px #24272b33;transform:translateY(-1px)}
+.bo-search{background:linear-gradient(180deg,#fafbfc,#e2e5e8);color:#30353a;border:1px solid #fff9;box-shadow:0 8px 18px #0004,inset 0 1px 0 #fff;color-scheme:light}
+.bo-search input{color:#292d31}.bo-search input::placeholder{color:#777e85}.bo-search button{background:#373d43;color:#fff;border:1px solid #373d43}
+.bo-inner>.bo-tools button,.bo-pagination button{background:linear-gradient(180deg,#f4f6f7,#dce0e4);color:#292d31;border:1px solid #fff8;box-shadow:0 4px 12px #0003}.bo-inner>.bo-tools button[aria-pressed=true]{background:#373d43;color:#fff;border-color:#ffffff30}
+.bo-product{background:linear-gradient(145deg,#f8f9fa,#dce1e5);color:#292d31;border:1px solid #fff9;box-shadow:0 8px 17px #0004,inset 0 1px 0 #fff;transition:transform .16s,box-shadow .16s}.bo-product small{color:#535960}.bo-product[aria-pressed=true]{outline:2px solid #aeb9c4;outline-offset:2px;box-shadow:0 10px 24px #0005;transform:translateY(-2px)}
+.bo-settings .bo-color-row,.bo-settings .bo-plan{border-color:#30333722}.bo-settings .bo-swatches button[aria-pressed=true]{outline-color:#434950}.bo-settings .bo-reset{color:#424950}
+.bo-store.bo-real-studio{box-shadow:0 14px 35px #0005,inset 0 1px 0 #ffffff66;border:5px solid #dfe3e7}
+.bo-flip-back,.bo-shop-area{background:#e5e8eb;color:#292d31}.bo-back-header button{background:#fff9;border-color:#30333725}.bo-back-info small{color:#535960}.bo-description{box-shadow:0 3px 9px #20252b16,inset 0 1px 0 #ffffff66}.bo-description p{color:inherit}.bo-shop{box-shadow:0 3px 10px #20252b20,inset 0 1px 0 #ffffff66}
+.bo footer .primary{background:linear-gradient(180deg,#fff,#e3e6e9);box-shadow:0 4px 12px #0003}
+.bo-product:active,.bo-categories button:active,.bo-settings button:active{transform:translateY(1px)}.bo button:focus-visible,.bo input:focus-visible{outline:2px solid #8ca4c1;outline-offset:3px}
+@media(max-width:700px){.bo-brand-panel,.bo-settings,.bo-categories{padding:14px;border-radius:23px}.bo-product{padding:7px}.bo-store.bo-real-studio{border-width:3px}}
+@media(prefers-reduced-motion:reduce){.bo-product{transition:none}}
 `}</style></main>
 }
