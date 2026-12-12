@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {redirect} from "next/navigation";
 import Worlds from "./worlds/page";
 import AppShell from "@/components/lumina/AppShell";
 import YnotWorldEntryRedirect from "@/components/lumina/YnotWorldEntryRedirect";
@@ -10,6 +11,7 @@ const BASE="https://ynotworld.app";
 
 export default async function Home({searchParams}:{searchParams?:Promise<Record<string,string|string[]|undefined>>}){
   const params=await searchParams;
+  if(params?.tab==="saves")redirect("/worlds?openSaves=1");
   const rawQ=Array.isArray(params?.q)?params?.q[0]:params?.q;
   const initialQuery=typeof rawQ==="string"?rawQ.trim():"";
   const jsonLd={"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":`${BASE}/#website`,url:BASE,name:"YNOT World",alternateName:["YNOT","YNOT Shop","YNOT Shopping","ynotworld.app"],description:"YNOT World is an AI shopping, visual product search and spatial product discovery platform for exploring products across stores and categories.",inLanguage:"en",publisher:{"@id":`${BASE}/#organization`}},{"@type":"Organization","@id":`${BASE}/#organization`,name:"YNOT World",alternateName:["YNOT","YNOT Shop","YNOT Shopping"],url:BASE,logo:`${BASE}/ynot-microphone.jpg`,description:"YNOT World is the shopping platform at ynotworld.app, built for AI-assisted shopping, visual product search, conversational shopping and spatial product discovery.",knowsAbout:["AI shopping","visual shopping","conversational shopping","product discovery","visual product search","fashion shopping","home shopping","beauty shopping","fitness shopping","technology shopping"]},{"@type":"SoftwareApplication","@id":`${BASE}/#app`,name:"YNOT World",alternateName:["YNOT","YNOT Shop"],applicationCategory:"ShoppingApplication",operatingSystem:"Web",url:BASE,description:"A visual, spatial and AI-powered shopping application for finding and exploring products across categories and stores.",provider:{"@id":`${BASE}/#organization`}},{"@type":"ItemList",name:"Explore shopping categories on YNOT World",itemListElement:SEO_CATEGORIES.map((category,index)=>({"@type":"ListItem",position:index+1,name:category.name,url:`${BASE}/shop/${category.slug}`}))}]};
