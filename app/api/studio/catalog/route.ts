@@ -4,7 +4,7 @@ import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
 import {studioCoverImage} from "@/lib/visual/studio-cover";
-import {mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
+import {MOSAIC_COLORS,mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme,mosaicCategoryMatches,mosaicProductCategory} from "@/lib/visual/mosaic-themes";
 
 import {mosaicAudience,audienceSchedule,audienceScore,mosaicLanes,weaveMosaic,audienceSuitable,menCatalogueSchedule,mosaicLifestyleSuitable} from "@/lib/visual/mosaic-audience";
 import {NICHE_SEARCHES,clusterMetadata} from "@/lib/visual/mosaic-clusters";
@@ -128,7 +128,7 @@ export async function GET(req:NextRequest){
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
-  const n=Math.min(4,schedule.length);
+  const n=Math.min(themed||selected?6:4,schedule.length);
   const lanes=balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[]};
@@ -136,7 +136,7 @@ export async function GET(req:NextRequest){
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
-   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===7?decoded.states:null;
+   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===8?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
    states=parsed;
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
@@ -147,7 +147,7 @@ export async function GET(req:NextRequest){
   batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:7,states})).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:8,states})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
@@ -158,31 +158,38 @@ export async function GET(req:NextRequest){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
    let title=String(p.title||"").trim();const id=String(p.id||"");
-   const category=result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category;let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image;
+   const category=mosaic?(selected?categoryParam:mosaicProductCategory(title,result.value.category)):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;
+   if(mosaic&&(!category||(selected&&!mosaicCategoryMatches(title,categoryParam))||(result.value.category!=="all"&&!mosaicCategoryMatches(title,result.value.category))))continue;
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(mosaic&&(!audienceSuitable(title,category,audience)||!mosaicLifestyleSuitable(title,category)))continue;
    // Include products whose requested colour is in an available variant, even
    // when the parent title has no colour. Use only its own image and EUR price.
-   if(themed&&color.id!=="all"&&!mosaicMatchesColor(title,color.id)){
+   if(themed&&color.id!=="all"){
     const variant=(Array.isArray(p.variants)?p.variants:[]).find((v:any)=>v&&v.available!==false&&mosaicMatchesColor(String(v.label||v.title||""),color.id)&&Array.isArray(v.images)&&v.images.some((im:unknown)=>typeof im==="string"&&im.startsWith("https://"))&&Number(v.price)>0&&String(v.currency||p.currency||"EUR").toUpperCase()==="EUR") as any;
-    if(!variant)continue;
-    const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
-    const label=String(variant.label||variant.title||"").trim();title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;
+    if(variant){
+     const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
+     const label=String(variant.label||variant.title||"").trim();if(!title.toLowerCase().includes(label.toLowerCase()))title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;preferredImages=variant.images;sourceUrl=typeof variant.url==="string"&&variant.url.startsWith("https://")?variant.url:p.url;matchedVariant=variant;
+    }else{
+     // If the listing exposes explicit colour options, never use a different
+     // option's default picture for the selected colour.
+     const hasColourOptions=(Array.isArray(p.variants)?p.variants:[]).some((v:any)=>v&&MOSAIC_COLORS.some(c=>c.id!=="all"&&mosaicMatchesColor(String(v.label||v.title||""),c.id)));
+     if(hasColourOptions||!mosaicMatchesColor(title,color.id))continue;
+    }
    }
    if(mosaic&&(!audienceSuitable(title,category,audience)||!mosaicLifestyleSuitable(title,category)))continue;
    if(themed&&theme.id!=="all"&&/\b(?:cookbooks?|e-bundle|e-book|meal plan|recipe book|diet plan)\b/i.test(title))continue;
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title+" "+String(p.description||"").slice(0,2000),theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
-   const cover=studioCoverImage([preferredImage,...(Array.isArray(p.images)?p.images:[])]);if(!cover)continue;
+   const cover=studioCoverImage([preferredImage,...preferredImages]);if(!cover)continue;
    const key=search||themed||parallel?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:cover,images:Array.from(new Set([cover,p.image,...(Array.isArray(p.images)?p.images:[])].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl:p.url,category,description:String(p.description||"").slice(0,5000),
-    ...(mosaic?clusterMetadata({id,title,category}):{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
+    image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:matchedVariant?[matchedVariant]:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl,category,description:String(p.description||"").slice(0,5000),
+    ...(mosaic?{...clusterMetadata({id,title,category}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
  const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
  return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),source:"YNOT live multi-store catalogue"},
-  {headers:{"Cache-Control":parallel?"public, max-age=30, s-maxage=120, stale-while-revalidate=180":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
+  {headers:{"Cache-Control":parallel?"public, max-age=120, s-maxage=300, stale-while-revalidate=600":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }

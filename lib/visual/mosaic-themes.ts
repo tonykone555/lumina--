@@ -41,6 +41,41 @@ export function mosaicTheme(id:unknown){return MOSAIC_THEMES.find(t=>t.id===id)|
 const generic:SearchPair[]=[["home","table lamp"],["fashion","handbag"],["jewelry","necklace"],["home","armchair"],["tech","headphones"],["kitchen","dinnerware"],["beauty","lipstick"],["home","sofa"],["outdoor","outdoor chair"],["fashion","sneakers"],["home","mirror"],["fitness","yoga mat"],["home","coffee table"],["travel","suitcase"]];
 const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const mentions=(value:string,words:readonly string[])=>{const s=" "+norm(value)+" ";return words.some(w=>s.includes(" "+norm(w)+" "))};
+
+/** Match product nouns, not the category of the upstream query. */
+const mosaicCategoryWords:Record<string,RegExp>={
+ home:/\b(?:furniture|sofas?|couches?|loveseats?|sectionals?|armchairs?|chairs?|stools?|tables?|desks?|consoles?|sideboards?|cabinets?|dressers?|shelves|shelf|shelving|bookcases?|beds?|headboards?|ottomans?|rugs?|vases?|mirrors?|lamps?|lights?|lighting|chandeliers?|luminaires?|pendants?|cushions?|curtains?|decor|décor|canapés?|fauteuils?|chaises?|suspensions?)\b/i,
+ fashion:/\b(?:dresses|dress|shirts?|t shirts?|tees?|tops?|blouses?|sweaters?|cardigans?|hoodies?|trousers?|pants?|jeans|skirts?|coats?|jackets?|sneakers?|trainers?|boots?|shoes?|loafers?|sandals?|handbags?|totes?|purses?|jumpsuits?|blazers?|shorts|leggings|clothing|apparel|swimwear|bikinis?|swimsuits?|scarves|hats?|caps?|wallets?|suits?|waistcoats?|vests?|socks|robes?|chemises?|pantalons?)\b/i,
+ beauty:/\b(?:serums?|skincare|moisturiz\w*|moisturis\w*|creams?|lipsticks?|makeup|make up|concealers?|foundation|mascara|shampoo|conditioners?|perfumes?|fragrance|hair|cosmetics?|cleansers?|sunscreen|grooming|beard|nail|blush|eyeshadow|balms?)\b/i,
+ tech:/\b(?:headphones?|earbuds?|earphones?|speakers?|smartwatches?|watches|cameras?|smartphones?|phones?|laptops?|tablets?|keyboards?|mouse|mice|monitors?|projectors?|electronics|microphones?|computers?|gaming|routers?|chargers?|power banks?|robot vacuums?|smart rings?)\b/i,
+ fitness:/\b(?:yoga|dumbbells?|kettlebells?|resistance bands?|exercise|gym|fitness|running|training|pilates|workout|weight benches?|treadmills?|barbells?|weights|exercise bikes?)\b/i,
+ jewelry:/\b(?:necklaces?|earrings?|bracelets?|rings?|jewelry|jewellery|gemstones?|chains?|cufflinks?|charms?|bijoux|colliers?)\b/i,
+ kitchen:/\b(?:coffee|espresso|air fryers?|cookware|cooking|dinnerware|plates?|cups?|mugs?|pots?|pans?|cutlery|kettles?|blenders?|toasters?|kitchen|bowls?|tableware|utensils?)\b/i,
+ outdoor:/\b(?:outdoor|patio|garden|camping|tents?|pergolas?|lanterns?|lawn|grills?|balcony|terrace|sun loungers?|hammocks?|gazebos?|poolside|picnic|deck chairs?)\b/i,
+ pets:/\b(?:dogs?|cats?|pets?|leashes|leash|scratchers?|kennels?|aquariums?|puppies|kittens|pet carriers?)\b/i,
+ travel:/\b(?:suitcases?|luggage|backpacks?|rucksacks?|travel|weekenders?|duffles?|duffels?|packing cubes?|carry on|passport holders?)\b/i,
+ kids:/\b(?:baby|babies|toddler|kids|children|childrens|strollers?|toys?|nursery|playsets?|prams?|pushchairs?|infant|cribs?)\b/i,
+ auto:/\b(?:cars?|auto|vehicle|automotive|detailing|dashboard|seat covers?|carphone|motorcycle accessories|roof racks?)\b/i,
+ electric:/\b(?:electric (?:bikes?|bicycles?|scooters?|motorcycles?|dirt bikes?|surfboards?|skateboards?)|ebikes?|e bikes?|escooters?|e scooters?|efoils?|e foils?|electric mobility)\b/i,
+ sports:/\b(?:football|soccer|basketball|tennis|rackets?|racquets?|sports?|golf|cycling|swimming|padel|badminton|volleyball|boxing|cricket|rugby|baseball|skateboarding|surfboards?)\b/i
+};
+export function mosaicCategoryMatches(title:string,category:string){
+ if(category==="all"||!category)return true;
+ const t=norm(title);
+ if(/\b(?:gift cards?|digital downloads?|replacement parts?|slipcovers?|wall stickers?)\b/.test(t))return false;
+ if(category==="home"&&/\b(?:phone cases?|necklace|earrings?|pendant jewelry|pendant jewellery|dollhouse|miniature furniture|table tennis|desk mats?|chair covers?|sofa covers?)\b/.test(t))return false;
+ if(category==="jewelry"&&/\b(?:lamp|light|lighting|chandelier|curtain rings?|smart ring)\b/.test(t))return false;
+ if(category==="fashion"&&/\b(?:shoe racks?|shoe cabinets?|bag organizers?|laundry bags?|dress forms?|dress racks?|chair covers?|phone cases?)\b/.test(t))return false;
+ return mosaicCategoryWords[category]?.test(t)??false;
+}
+/** Normalize curated source categories without trusting query-derived categories. */
+export function mosaicProductCategory(title:string,category:string){
+ const aliases:Record<string,string>={lighting:"home",furniture:"home",chairs:"home",decor:"home",homeware:"home",jewellery:"jewelry",electronics:"tech",outdoors:"outdoor",clothing:"fashion",skin:"beauty",hair:"beauty"};
+ const cat=aliases[category]||category;
+ if(cat&&cat!=="all"&&mosaicCategoryMatches(title,cat))return cat;
+ return ["electric","pets","kids","auto","outdoor","jewelry","beauty","tech","travel","fashion","kitchen","fitness","sports","home"].find(c=>mosaicCategoryMatches(title,c))||"";
+}
+
 export function mosaicMatchesColor(title:string,color:string){const c=mosaicColor(color);return c.id==="all"||mentions(title,c.words)}
 // Broader theme vocabulary is also used for catalogue-wide search, across all departments.
 const themeDiscovery:Record<string,string[]>={
@@ -84,11 +119,11 @@ export function mosaicSchedule(themeId:string,colorId:string,category:string,ter
  // provider cursor, so a sparse first page never blocks other product types.
  const primary=words[0]||"";
  // Put grey/gray and chrome into the earliest independent search lanes.
- const early=color.id==="silver"?["silver","grey","gray","chrome"]:[primary];
+ const early=color.id==="silver"?["silver","grey","gray","chrome"]:words.slice(0,4);
  if(theme.id==="all"&&color.id!=="all"&&!selected)for(const w of early)add("all",w);
  for(const [cat,q] of curated)add(cat,combine(primary,q));
- const leading=source.slice(0,selected?8:14);
- if(theme.id==="all"){for(let j=0;j<leading.length;j++){const [cat,q]=leading[j];add(cat,combine(early[j%early.length],q))}}
+ const leading=source.slice(0,selected?12:14);
+ if(theme.id==="all"){for(let j=0;j<leading.length;j++){const [cat,q]=leading[j];add(cat,combine(early[j%early.length]||primary,q))}}
  else{for(const [cat,q] of leading)add(cat,combine(primary,expand(q,aesthetics[0]||"")))}
  // Keep broad aliases and aesthetic keywords accessible without exhausting them
  // before category-specific results. Retain the complete catalogue schedule.
