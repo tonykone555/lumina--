@@ -128,7 +128,7 @@ export async function GET(req:NextRequest){
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
-  const n=Math.min(search?6:themed||selected?6:4,schedule.length);
+  const n=Math.min(req.nextUrl.searchParams.get("find")==="1"?3:search?6:themed||selected?6:4,schedule.length);
   const lanes=balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[]};
