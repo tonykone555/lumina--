@@ -59,18 +59,51 @@ async function shopify(q:string,country:string,cursor?:string,signal?:AbortSigna
   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,180));
  }
  if(!r?.ok||!Array.isArray(c?.products))throw new Error("SHOPIFY_UNAVAILABLE");const products:P[]=c.products.map((x:any)=>{const pr=x?.price_range?.min||x?.variants?.[0]?.price,rawMedia=mediaValues([x?.media,x?.images,x?.image_urls,x?.image,x?.featured_image,x?.featuredImage]),images=imageMedia(rawMedia),videos=videoMedia(rawMedia),variants=(x?.variants||[]).map((v:any)=>{const vm=mediaValues([v?.media,v?.images,v?.image_urls,v?.image,v?.featured_image,v?.featuredImage]),vi=imageMedia(vm),vv=videoMedia(vm);return{id:String(v.id||""),label:clean(v.title||v.name||"Option"),price:v?.price?Number(v.price.amount)/100:null,currency:v?.price?.currency||pr?.currency,url:v.url||v?.seller?.url||x.url,available:v.available!==false,image:vi[0]||images[0]||"",images:vi,videos:vv}});const allImages=uniq([images,variants.map((v:any)=>v.images||[]),variants.map((v:any)=>v.image||"")]);const rating=Number(x?.rating??x?.average_rating??x?.review_rating??x?.aggregateRating?.ratingValue)||null,reviewCount=Number(x?.review_count??x?.reviews_count??x?.rating_count??x?.aggregateRating?.reviewCount??x?.aggregateRating?.ratingCount)||0;return{id:String(x.id),title:clean(x.title),brand:clean(x?.seller?.name||x?.variants?.[0]?.seller?.name||"Shopify merchant"),price:pr?Number(pr.amount)/100:null,currency:pr?.currency||"USD",image:allImages[0]||images[0]||"",images:allImages,videos:uniq([videos,variants.map((v:any)=>v.videos)]).slice(0,8),url:x.url||x?.variants?.[0]?.seller?.url||"#",description:clean(x.description)||clean(x.descriptionHtml),variants,tags:[],source:"shopify-global-catalog",rating,reviewCount,shipFromCountry:clean(x?.ship_from_country||x?.shipping_origin_country||x?.origin_country||x?.seller?.country||x?.merchant?.country),shipFromPostalCode:clean(x?.ship_from_postal_code||x?.shipping_origin_postal_code||x?.seller?.postal_code||x?.seller?.postalCode||x?.merchant?.postal_code||x?.merchant?.postalCode||x?.seller?.address?.postal_code||x?.seller?.address?.postalCode||x?.merchant?.address?.postal_code||x?.merchant?.address?.postalCode),shipFromCity:clean(x?.ship_from_city||x?.shipping_origin_city||x?.seller?.city||x?.merchant?.city||x?.seller?.address?.city||x?.merchant?.address?.city),shipFromState:clean(x?.ship_from_state||x?.shipping_origin_state||x?.seller?.state||x?.seller?.province||x?.merchant?.state||x?.merchant?.province||x?.seller?.address?.state||x?.seller?.address?.province||x?.merchant?.address?.state||x?.merchant?.address?.province),shippingCost:Number(x?.shipping_cost?.amount??x?.shipping?.cost?.amount??x?.shipping_price?.amount??NaN),deliveryDaysMin:Number(x?.delivery_estimate?.min_days??x?.shipping?.min_delivery_days??x?.delivery?.min_days??NaN),deliveryDaysMax:Number(x?.delivery_estimate?.max_days??x?.shipping?.max_delivery_days??x?.delivery?.max_days??NaN)}});return{products,pagination:c.pagination||{}}}
-function queryVariants(q:string){
- const base=stripPrice(q).trim();
- const core=words(base).slice(0,6).join(" ");
- const variants=[
-  base,
-  core,
-  `${core} parts`,
-  `${core} accessories`,
-  `${core} replacement`,
-  `${core} equipment`
- ].map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
- return [...new Set(variants)].slice(0,5);
+// Expand real product nouns while preserving explicit colour, material and model modifiers.
+const productAliases:string[][]=[
+ ["sofa","couch","settee","loveseat","canape","canapé"],
+ ["armchair","accent chair","fauteuil","sillon","sillón"],
+ ["pendant light","hanging lamp","pendant lamp","suspension luminaire","lampara colgante","lámpara colgante"],
+ ["floor lamp","standing lamp","lampadaire","lampara de pie","lámpara de pie"],
+ ["table lamp","desk lamp","lampe de table","lampara de mesa","lámpara de mesa"],
+ ["coffee table","cocktail table","table basse","mesa de centro"],
+ ["sideboard","buffet cabinet","credenza","buffet meuble","aparador"],
+ ["wardrobe","closet","armoire","armario"],
+ ["mirror","wall mirror","miroir","espejo"],
+ ["bookshelf","bookcase","bibliotheque","bibliothèque","estanteria","estantería"],
+ ["sneaker","trainer","basket","zapatilla"],
+ ["handbag","purse","sac a main","sac à main","bolso"],
+ ["dress","robe","vestido"],["jacket","veste","chaqueta"],
+ ["trousers","pants","pantalon","pantalones"],["hoodie","hooded sweatshirt","sweat a capuche","sweat à capuche","sudadera"],
+ ["headphone","headset","casque audio","auricular"],["earbud","in ear headphone","ecouteur","écouteur"],
+ ["phone","smartphone","mobile phone","telephone","téléphone","movil","móvil"],
+ ["perfume","fragrance","parfum"],["moisturizer","moisturiser","hydrating cream","creme hydratante","crème hydratante"],
+ ["necklace","collier","collar"],["earring","boucle d oreille","pendiente"],
+ ["dumbbell","hand weight","haltere","haltère","mancuerna"],
+ ["pergola","gazebo"],["suitcase","luggage","valise","maleta"],
+ ["backpack","rucksack","sac a dos","sac à dos","mochila"],
+ ["air fryer","airfryer","friteuse sans huile","freidora de aire"],
+ ["coffee machine","coffee maker","machine a cafe","machine à café","cafetera"],
+ ["electric bike","ebike","e-bike","electric bicycle","velo electrique","vélo électrique","bicicleta electrica"]
+];
+const searchNorm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const searchTypos:Record<string,string>={soffa:"sofa",couchs:"couches",miror:"mirror",mirrorss:"mirrors",chiar:"chair",furnitures:"furniture",lightening:"lighting",headfone:"headphone",headfones:"headphones",sneekers:"sneakers",pendantlight:"pendant light",coffeetable:"coffee table",lampshade:"lamp shade"};
+export function queryVariants(q:string){
+ const base=stripPrice(q).trim();const normalized=searchNorm(base);
+ const corrected=normalized.split(" ").map(w=>searchTypos[w]||w).join(" ");
+ const core=corrected.replace(/^(?:(?:please|find|show|me|a|an|some|i|want|need|looking|for|cherche|trouve|moi|un|une|busco)\s+)+/,"").trim()||corrected;
+ const variants=[base,core];
+ for(const group of productAliases){
+  const found=group.map(searchNorm).sort((a,b)=>b.length-a.length).find(word=>new RegExp("\\b"+word+"(?:s|es)?\\b").test(core));
+  if(!found)continue;
+  const pattern=new RegExp("\\b"+found+"(?:s|es)?\\b");
+  for(const name of group){const alias=searchNorm(name);if(alias!==found)variants.push(core.replace(pattern,alias))}
+  break;
+ }
+ // Only grammatical changes; never append "parts" or "replacement" unless requested.
+ const last=core.split(" ").at(-1)||"";
+ if(/^[a-z]{4,}s$/.test(last)&&!/(?:ss|us|is)$/.test(last))variants.push(core.replace(/s$/,""));
+ return [...new Set(variants.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean))].slice(0,6);
 }
 async function shopifyExpanded(q:string,country:string,cursor?:string){
  const variants=cursor?[q]:queryVariants(q);

@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {searchCatalogue} from "@/lib/catalog/search-catalogue";
+import {searchCatalogue,queryVariants} from "@/lib/catalog/search-catalogue";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
@@ -61,7 +61,7 @@ export async function GET(req:NextRequest){
  const themed=theme.id!=="all"||color.id!=="all";
  const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
  const balanced=mosaic&&!themed&&!term&&!selected&&categoryParam!=="news";
- const parallel=mosaic&&categoryParam!=="news"&&!tagIdsPresent(req);
+ const parallel=(mosaic||!!term)&&categoryParam!=="news"&&!tagIdsPresent(req);
  const extendedSchedule=mosaic?[...categorySchedule,...categorySchedule.flatMap(([c,q])=>{const words=q.split(" ");const last=words.at(-1)||"";const singular=last.endsWith("ies")?last.slice(0,-3)+"y":last.endsWith("s")&&!last.endsWith("ss")?last.slice(0,-1):last;return singular!==last?[[c,[...words.slice(0,-1),singular].join(" ")] as const]:[]})]:categorySchedule;
  // Rotate the niche queries by category rather than fetching an entire category first.
  const nicheCategories=[...new Set(NICHE_SEARCHES.map(([c])=>c))];
@@ -69,10 +69,10 @@ export async function GET(req:NextRequest){
  const nicheSchedule=Array.from({length:Math.max(...nicheGroups.map(g=>g.length))},(_,i)=>nicheGroups.flatMap(g=>g[i]?[g[i]]:[])).flat();
  const enrichedSchedule=mosaic?[...nicheSchedule,...extendedSchedule]:extendedSchedule;
  const discoverySchedule=mosaic&&audience==="men"?menCatalogueSchedule(enrichedSchedule):enrichedSchedule;
- const search=req.nextUrl.searchParams.get("search")==="1"&&!!term;
+ const search=!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
- const searchVariants=tagTerms.length?tagTerms:[term];
+ const searchVariants=tagTerms.length?tagTerms:queryVariants(term);
  // Expand product nouns, never remove material, colour, model or price constraints.
  const synonyms:[RegExp,string[]][]=[
  [/\bsofas?\b/i,["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"]],
@@ -128,7 +128,7 @@ export async function GET(req:NextRequest){
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
-  const n=Math.min(themed||selected?6:4,schedule.length);
+  const n=Math.min(req.nextUrl.searchParams.get("find")==="1"?3:search?6:themed||selected?6:4,schedule.length);
   const lanes=balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[]};
@@ -136,7 +136,7 @@ export async function GET(req:NextRequest){
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
-   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===8?decoded.states:null;
+   const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===9?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
    states=parsed;
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
@@ -147,7 +147,7 @@ export async function GET(req:NextRequest){
   batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:8,states})).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:9,states})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
@@ -158,8 +158,8 @@ export async function GET(req:NextRequest){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
    let title=String(p.title||"").trim();const id=String(p.id||"");
-   const category=mosaic?(selected?categoryParam:mosaicProductCategory(title,result.value.category)):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;
-   if(mosaic&&(!category||(selected&&!mosaicCategoryMatches(title,categoryParam))||(result.value.category!=="all"&&!mosaicCategoryMatches(title,result.value.category))))continue;
+   const category=(mosaic||search)?(selected?categoryParam:mosaicProductCategory(title,result.value.category)||"all"):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;
+   if((mosaic||search)&&(!category||(selected&&!mosaicCategoryMatches(title,categoryParam))||(mosaic&&result.value.category!=="all"&&!mosaicCategoryMatches(title,result.value.category))))continue;
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(mosaic&&(!audienceSuitable(title,category,audience)||!mosaicLifestyleSuitable(title,category)))continue;
    // Include products whose requested colour is in an available variant, even
