@@ -185,7 +185,7 @@ export async function GET(req:NextRequest){
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?1:20),variants:matchedVariant?[matchedVariant]:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl,category,description:String(p.description||"").slice(0,5000),
-    ...(mosaic?clusterMetadata({id,title,category}):{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
+    ...(mosaic?{...clusterMetadata({id,title,category}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
