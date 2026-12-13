@@ -7,6 +7,8 @@ const ACCESS_PATH="/ynot-access";
 const DIRECTORY_PATH="/ynot-access/users";
 const ACCESS_COOKIE="__Host-ynot-private";
 const ACCESS_SECONDS=60*60*24;
+const ASSET_COOKIE="__Host-ynot-assets";
+const ASSET_SECONDS=10*60;
 const enc=new TextEncoder();
 const base=()=>String(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,"");
 const anon=()=>String(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"");
@@ -22,6 +24,40 @@ async function accessUser(token:string,secret:string):Promise<string|null>{
  const now=Math.floor(Date.now()/1000),expiry=Number(until);
  return expiry>now&&expiry<=now+ACCESS_SECONDS&&same(mac,await signature(until+"."+uid+"."+nonce,secret))?uid:null;
 }
+
+function isBuildAsset(req:NextRequest){
+ return (req.method==="GET"||req.method==="HEAD")&&req.nextUrl.pathname.startsWith("/_next/static/");
+}
+// Only a previously approved membership can mint a short-lived static asset
+// ticket. It cannot grant access to pages, APIs, RSC or image optimization.
+// Verify signed cookies locally for build assets rather than making dozens of
+// simultaneous Supabase RPCs while Safari downloads styles and scripts.
+async function approvedBuildAsset(req:NextRequest){
+ if(!isBuildAsset(req))return false;
+ const secret=process.env.YNOT_SITE_PASSWORD;
+ if(!secret||!base()||!anon()||!req.cookies.get("ynot-admin-session")?.value)return false;
+ const session=req.cookies.get(ACCESS_COOKIE)?.value||"";
+ const ticket=req.cookies.get(ASSET_COOKIE)?.value||"";
+ if(!session||!ticket)return false;
+ const expires=Number(ticket.split(".")[0]);
+ const now=Math.floor(Date.now()/1000);
+ if(!Number.isFinite(expires)||expires<=now||expires>now+ASSET_SECONDS)return false;
+ const [uid,assetUid]=await Promise.all([accessUser(session,secret),accessUser(ticket,secret+":approved-static-v1")]);
+ return !!uid&&uid===assetUid;
+}
+async function withApprovedAssetTicket(req:NextRequest,out:NextResponse){
+ // This helper is called only after privateGate succeeds. Never mint a ticket
+ // for a failed or redirected login, pending membership, or anonymous API call.
+ if(req.method!=="GET"&&req.method!=="HEAD"||req.nextUrl.pathname.startsWith("/api/")||req.nextUrl.pathname.startsWith("/_next/")&&!isBuildAsset(req))return out;
+ const secret=process.env.YNOT_SITE_PASSWORD;
+ if(!secret||!req.cookies.get("ynot-admin-session")?.value)return out;
+ const uid=await accessUser(req.cookies.get(ACCESS_COOKIE)?.value||"",secret);
+ if(!uid)return out;
+ const payload=String(Math.floor(Date.now()/1000)+ASSET_SECONDS)+"."+uid+"."+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+ out.cookies.set(ASSET_COOKIE,payload+"."+await signature(payload,secret+":approved-static-v1"),{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:ASSET_SECONDS});
+ return out;
+}
+
 function safeNext(value:string|null){if(!value||value.length>1500||!value.startsWith("/")||value.startsWith("//")||value.includes("\\")||/[\u0000-\u0020]/.test(value))return "/";try{const u=new URL(value,"https://ynotworld.app");if(u.origin!=="https://ynotworld.app"||u.pathname===ACCESS_PATH)return "/";return u.pathname+u.search}catch{return "/"}}
 function escapeHtml(s:string){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function privateHeaders(){return {"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}}
@@ -49,7 +85,7 @@ async function membership(token:string,uid:string,preference?:boolean):Promise<M
  if(!response.ok)return null;const m=await response.json();return m?.uid===uid&&["approved","pending","declined","revoked"].includes(m.status)?m:null}catch{return null}
 }
 function redirectPrivate(req:NextRequest,path:string,status=303){const out=NextResponse.redirect(new URL(path,req.url),status);for(const [k,v] of Object.entries(privateHeaders()))out.headers.set(k,v);return out}
-function clearEntrance(out:NextResponse){for(const name of [ACCESS_COOKIE,"ynot-admin-session"])out.cookies.set(name,"",{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:0});return out}
+function clearEntrance(out:NextResponse){for(const name of [ACCESS_COOKIE,ASSET_COOKIE,"ynot-admin-session"])out.cookies.set(name,"",{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:0});return out}
 function signInRedirect(req:NextRequest,dest:string){const url=new URL(ACCESS_PATH,req.url);url.searchParams.set("next",safeNext(dest));return redirectPrivate(req,url.pathname+url.search,307)}
 function waitingPage(m:Membership){
  const pending=m.status==="pending";
@@ -183,13 +219,13 @@ async function captureCreatorReferral(req:NextRequest){
 }
 
 export async function middleware(req: NextRequest) {
+  if(await approvedBuildAsset(req))return NextResponse.next();
   const blocked=await privateGate(req);if(blocked)return blocked;
   if(req.nextUrl.pathname==="/"){
     const tracked=await captureCreatorReferral(req);
-    if(tracked)return tracked;
-    return NextResponse.next();
+    return withApprovedAssetTicket(req,tracked||NextResponse.next());
   }
-  if (!req.nextUrl.pathname.startsWith(ADMIN_PATH)) return NextResponse.next();
+  if (!req.nextUrl.pathname.startsWith(ADMIN_PATH)) return withApprovedAssetTicket(req,NextResponse.next());
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -213,7 +249,7 @@ export async function middleware(req: NextRequest) {
   );
   if (!access.ok) return deny(req);
   const rows = await access.json();
-  return Array.isArray(rows) && rows.length ? NextResponse.next() : deny(req);
+  return Array.isArray(rows) && rows.length ? withApprovedAssetTicket(req,NextResponse.next()) : deny(req);
 }
 
 export const config = { matcher: ["/:path*"] };
