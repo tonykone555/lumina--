@@ -1,13 +1,8 @@
 import type {MetadataRoute} from "next";
-
 export default function robots():MetadataRoute.Robots{
-  return {
-    rules:{
-      userAgent:"*",
-      allow:"/",
-      disallow:["/api/","/commerce","/checkout-status"]
-    },
-    sitemap:"https://ynotworld.app/sitemap.xml",
-    host:"https://ynotworld.app"
-  };
+ return {rules:[
+ {userAgent:"*",disallow:"/"},
+ {userAgent:"OAI-SearchBot",allow:["/shopping/","/ai-shopping","/sitemap.xml","/robots.txt","/_next/static/"],disallow:"/"},
+ {userAgent:"GPTBot",disallow:"/"}
+ ],sitemap:"https://ynotworld.app/sitemap.xml"};
 }
