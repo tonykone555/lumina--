@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {usePathname,useRouter} from "next/navigation";
 export default function LiveWelcome(){
  const path=usePathname(),router=useRouter();
- const [visible,setVisible]=useState(false),[status,setStatus]=useState("idle");
+ const [visible,setVisible]=useState(false),[status,setStatus]=useState("idle"),[showGreeting,setShowGreeting]=useState(true);
  const cleanup=useRef<()=>void>(()=>{}),busy=useRef(false);
  useEffect(()=>{if((path==="/"||path==="/worlds")&&!sessionStorage.getItem("ynot-welcome-dismissed"))setVisible(true)},[path]);
  useEffect(()=>()=>cleanup.current(),[]);
@@ -57,7 +57,8 @@ export default function LiveWelcome(){
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();sessionStorage.setItem("ynot-welcome-dismissed","1");setVisible(false)}
  if(!visible)return null;
  return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,display:"flex",alignItems:"center",gap:8}}>
- <button onClick={()=>{if(busy.current){cleanup.current();setStatus("idle")}else void start()}} aria-label={busy.current?"End YNOT conversation":"Talk to YNOT"} title={busy.current?"End conversation":"Talk to YNOT"} style={{width:60,height:60,borderRadius:"50%",border:"1px solid #ffffff80",background:"radial-gradient(circle at 30% 22%,#f0fff9 0%,#a9d8ce 24%,#688e9b 50%,#34384e 78%,#171a25 100%)",boxShadow:busy.current?"0 0 24px #8ce8ce, inset 0 0 12px #fff5":"0 5px 22px #0005,inset 0 0 12px #fff5",color:"white",display:"grid",placeItems:"center",cursor:"pointer",fontSize:12,fontWeight:600}}>
+ {showGreeting&&status==="idle"&&<div style={{position:"absolute",right:0,bottom:72,width:"min(280px,calc(100vw - 40px))",padding:"13px 15px",borderRadius:"22px 22px 5px 22px",background:"#202427ee",color:"#fff",boxShadow:"0 6px 24px #0003",fontSize:13,lineHeight:1.45,backdropFilter:"blur(16px)"}}><button aria-label="Hide welcome text" onClick={()=>setShowGreeting(false)} style={{float:"right",border:0,background:"transparent",color:"#ddd",fontSize:18}}>×</button><strong>Welcome to YNOT</strong><p style={{margin:"6px 0 0"}}>Let me take you through our world. From furniture and interiors to fashion, beauty, technology and much more, there's plenty to discover. So, what would you like to explore today?</p></div>}
+ <button onClick={()=>{setShowGreeting(false);if(busy.current){cleanup.current();setStatus("idle")}else void start()}} aria-label={busy.current?"End YNOT conversation":"Talk to YNOT"} title={busy.current?"End conversation":"Talk to YNOT"} style={{width:60,height:60,borderRadius:"50%",border:"1px solid #ffffff80",background:"radial-gradient(circle at 30% 22%,#f0fff9 0%,#a9d8ce 24%,#688e9b 50%,#34384e 78%,#171a25 100%)",boxShadow:busy.current?"0 0 24px #8ce8ce, inset 0 0 12px #fff5":"0 5px 22px #0005,inset 0 0 12px #fff5",color:"white",display:"grid",placeItems:"center",cursor:"pointer",fontSize:12,fontWeight:600}}>
  {status==="Connecting…"?"…":status==="Listening"?"Ⅱ":"YNOT"}
  </button>
  <button onClick={dismiss} aria-label="Dismiss YNOT Live" style={{position:"absolute",right:-3,top:-4,width:20,height:20,borderRadius:"50%",border:"1px solid #ffffff60",background:"#333",color:"#fff",fontSize:13,lineHeight:1}}>×</button>
