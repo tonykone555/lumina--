@@ -12,7 +12,7 @@ export default function LiveWelcome(){
   let done=false;
   const greet=()=>{
    if(done||busy.current||sessionStorage.getItem("ynot-welcome-dismissed"))return;
-   const u=new SpeechSynthesisUtterance("Welcome to YNOT. I'm your personal shopping assistant. Looking for something special today? Just let me know.");
+   const u=new SpeechSynthesisUtterance("Hello, and welcome to YNOT. I'm your personal shopping assistant. Let me take you through our world. From furniture and interiors to fashion, beauty, technology and much more, there's plenty to discover. So, what would you like to explore today?");
    u.lang="en-GB";u.rate=.95;
    const voices=window.speechSynthesis.getVoices();
    const voice=voices.find(v=>v.lang==="en-GB"&&/Daniel|Arthur|George|Ryan|Male/i.test(v.name));
