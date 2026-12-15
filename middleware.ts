@@ -183,6 +183,9 @@ async function captureCreatorReferral(req:NextRequest){
 }
 
 export async function middleware(req: NextRequest) {
+  // Public editorial discovery only; commerce feeds contain internal supplier economics.
+  const publicDiscovery = new Set(["/ai-shopping", "/robots.txt"]);
+  if ((req.method === "GET" || req.method === "HEAD") && publicDiscovery.has(req.nextUrl.pathname)) return NextResponse.next();
   const blocked=await privateGate(req);if(blocked)return blocked;
   if(req.nextUrl.pathname==="/"){
     const tracked=await captureCreatorReferral(req);
