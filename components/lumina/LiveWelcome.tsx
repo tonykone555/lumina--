@@ -1,29 +1,47 @@
 "use client";
-import {useEffect,useState} from "react";
-import {usePathname} from "next/navigation";
+import {useEffect,useRef,useState} from "react";
+import {usePathname,useRouter} from "next/navigation";
 export default function LiveWelcome(){
- const path=usePathname();
- const [visible,setVisible]=useState(false);
- const [spoken,setSpoken]=useState(false);
- const eligible=path==="/"||path==="/worlds";
- function speak(){
-  if(!("speechSynthesis" in window))return;
-  const french=navigator.language.startsWith("fr");
-  const u=new SpeechSynthesisUtterance(french?"Bienvenue chez YNOT. Je suis votre assistante shopping. Vous cherchez quelque chose de spécial ?":"Hey, welcome to YNOT. I'm your personal shopping assistant. Looking for something special today?");
-  u.lang=french?"fr-FR":"en-GB";u.rate=.95;
-  u.onstart=()=>setSpoken(true);
-  window.speechSynthesis.speak(u);
+ const path=usePathname(),router=useRouter();
+ const [visible,setVisible]=useState(false),[status,setStatus]=useState("idle");
+ const cleanup=useRef<()=>void>(()=>{}),busy=useRef(false);
+ useEffect(()=>{if((path==="/"||path==="/worlds")&&!sessionStorage.getItem("ynot-welcome-dismissed"))setVisible(true)},[path]);
+ useEffect(()=>()=>cleanup.current(),[]);
+ async function start(){
+ if(busy.current)return;busy.current=true;setStatus("Connecting…");
+ let stream:MediaStream|undefined,ctx:AudioContext|undefined,ws:WebSocket|undefined,processor:ScriptProcessorNode|undefined;
+ let next=0,ready=false,stopped=false;
+ const sources=new Set<AudioBufferSourceNode>();
+ const stop=()=>{stopped=true;ready=false;processor?.disconnect();stream?.getTracks().forEach(t=>t.stop());sources.forEach(s=>{try{s.stop()}catch{}});ws?.close();void ctx?.close();busy.current=false};
+ cleanup.current=stop;
+ try{
+ ctx=new AudioContext();await ctx.resume();
+ stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+ if(stopped){stream.getTracks().forEach(t=>t.stop());return}
+ const res=await fetch("/api/live/token",{method:"POST"});if(!res.ok)throw Error("Session unavailable");
+ const {token,model}=await res.json();if(!token)throw Error("Missing session token");
+ if(stopped)return;
+ ws=new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(token));
+ const send=(v:unknown)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(v))};
+ ws.onopen=()=>send({setup:{model:"models/"+model.replace(/^models\//,""),generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Aoede"}}}},systemInstruction:{parts:[{text:"You are YNOT, a friendly multilingual AI shopping assistant. Welcome the visitor briefly and ask what they want to find. Use search_store to open real YNOT search results. Never invent product availability or prices. Do not claim to see the screen."}]},tools:[{functionDeclarations:[{name:"search_store",description:"Open YNOT search for a requested product",parameters:{type:"OBJECT",properties:{query:{type:"STRING"}},required:["query"]}}]}]}});
+ ws.onmessage=async e=>{try{
+ const m=JSON.parse(typeof e.data==="string"?e.data:await e.data.text());
+ if(m.setupComplete){ready=true;setStatus("Listening");send({clientContent:{turns:[{role:"user",parts:[{text:"Welcome me to YNOT in "+navigator.language+" and ask what I am shopping for."}]}],turnComplete:true}})}
+ if(m.serverContent?.interrupted){sources.forEach(s=>{try{s.stop()}catch{}});next=0}
+ for(const p of m.serverContent?.modelTurn?.parts||[]){if(!p.inlineData?.data||!ctx)continue;const bytes=Uint8Array.from(atob(p.inlineData.data),c=>c.charCodeAt(0));const pcm=new Int16Array(bytes.buffer);const rate=Number(p.inlineData.mimeType?.match(/rate=(\d+)/)?.[1]||24000);const b=ctx.createBuffer(1,pcm.length,rate);const ch=b.getChannelData(0);for(let i=0;i<pcm.length;i++)ch[i]=pcm[i]/32768;const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);sources.add(s);s.onended=()=>sources.delete(s);next=Math.max(next,ctx.currentTime);s.start(next);next+=b.duration}
+ for(const f of m.toolCall?.functionCalls||[]){const q=typeof f.args?.query==="string"?f.args.query.trim().slice(0,200):"";if(f.name==="search_store"&&q){router.push("/?q="+encodeURIComponent(q));send({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:{opened:true,query:q}}]}})}}
+ }catch{setStatus("Audio error")}};
+ ws.onerror=()=>{stop();setStatus("Connection failed — retry")};ws.onclose=()=>{if(!stopped){stop();setStatus("Session ended — retry")}};
+ const input=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(4096,1,1);const mute=ctx.createGain();mute.gain.value=0;input.connect(processor);processor.connect(mute);mute.connect(ctx.destination);
+ processor.onaudioprocess=e=>{if(!ready||!ctx)return;const a=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000,n=Math.floor(a.length/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,a[Math.floor(i*ratio)]))*32767;const bytes=new Uint8Array(pcm.buffer);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);send({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:btoa(raw)}}})};
+ }catch{stop();setStatus("Unable to start — retry")}
  }
- useEffect(()=>{
-  if(!eligible||sessionStorage.getItem("ynot-welcome-dismissed"))return;
-  setVisible(true);
- },[eligible]);
- function dismiss(){sessionStorage.setItem("ynot-welcome-dismissed","1");window.speechSynthesis?.cancel();setVisible(false)}
- if(!eligible||!visible)return null;
- return <aside aria-label="YNOT voice welcome" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,width:"min(310px,calc(100vw - 32px))",background:"#181a1b",color:"#fff",borderRadius:24,padding:16,boxShadow:"0 8px 36px #0004",fontFamily:"system-ui"}}>
- <div style={{display:"flex",alignItems:"center",gap:12}}><span aria-hidden style={{width:42,height:42,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#e0fff3,#78aaa6 45%,#353b56 85%)"}}/><strong>Welcome to YNOT</strong><button onClick={dismiss} aria-label="Dismiss welcome" style={{marginLeft:"auto",background:"transparent",border:0,color:"white",fontSize:22}}>×</button></div>
- <p style={{fontSize:14,margin:"12px 0"}}>Looking for something special today?</p>
- <button onClick={speak} style={{border:0,borderRadius:24,padding:"10px 16px",background:"#fff",color:"#111"}}>{spoken?"Replay welcome":"Hear YNOT"}</button>
+ function dismiss(){cleanup.current();sessionStorage.setItem("ynot-welcome-dismissed","1");setVisible(false)}
+ if(!visible)return null;
+ return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,width:"min(310px,calc(100vw - 32px))",background:"#181a1b",color:"#fff",borderRadius:24,padding:16,boxShadow:"0 8px 36px #0004",fontFamily:"system-ui"}}>
+ <div style={{display:"flex",alignItems:"center",gap:12}}><span aria-hidden style={{width:42,height:42,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#e0fff3,#78aaa6 45%,#353b56 85%)"}}/><strong>YNOT Live</strong><button onClick={dismiss} aria-label="Close and stop microphone" style={{marginLeft:"auto",background:"transparent",border:0,color:"white",fontSize:22}}>×</button></div>
+ <p role="status" style={{fontSize:14,margin:"12px 0"}}>{status==="idle"?"Looking for something special today?":status}</p>
+ <button onClick={()=>{if(busy.current){cleanup.current();setStatus("idle")}else void start()}} style={{border:0,borderRadius:24,padding:"10px 16px",background:"#fff",color:"#111"}}>{status==="Listening"||status==="Connecting…"?"End conversation":"Let's talk"}</button>
  <button onClick={dismiss} style={{border:0,background:"transparent",color:"#ddd",padding:10}}>Browse quietly</button>
  </aside>
 }
