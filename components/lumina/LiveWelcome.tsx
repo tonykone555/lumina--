@@ -7,8 +7,26 @@ export default function LiveWelcome(){
  const cleanup=useRef<()=>void>(()=>{}),busy=useRef(false);
  useEffect(()=>{if((path==="/"||path==="/worlds")&&!sessionStorage.getItem("ynot-welcome-dismissed"))setVisible(true)},[path]);
  useEffect(()=>()=>cleanup.current(),[]);
+ useEffect(()=>{
+  if(!visible||sessionStorage.getItem("ynot-welcome-spoken")||!("speechSynthesis" in window))return;
+  let done=false;
+  const greet=()=>{
+   if(done||busy.current||sessionStorage.getItem("ynot-welcome-dismissed"))return;
+   const u=new SpeechSynthesisUtterance("Welcome to YNOT. I'm your personal shopping assistant. Looking for something special today? Just let me know.");
+   u.lang="en-GB";u.rate=.95;
+   const voices=window.speechSynthesis.getVoices();
+   const voice=voices.find(v=>v.lang==="en-GB"&&/Daniel|Arthur|George|Ryan|Male/i.test(v.name));
+   if(voice)u.voice=voice;
+   u.onstart=()=>{done=true;sessionStorage.setItem("ynot-welcome-spoken","1");window.removeEventListener("pointerdown",retry);};
+   window.speechSynthesis.speak(u);
+  };
+  const retry=()=>{if(!done&&!busy.current){window.speechSynthesis.cancel();greet()}};
+  window.addEventListener("pointerdown",retry,{once:true});
+  greet();
+  return ()=>{window.removeEventListener("pointerdown",retry);window.speechSynthesis.cancel()};
+ },[visible]);
  async function start(){
- if(busy.current)return;busy.current=true;setStatus("Connecting…");
+ if(busy.current)return;window.speechSynthesis?.cancel();busy.current=true;setStatus("Connecting…");
  let stream:MediaStream|undefined,ctx:AudioContext|undefined,ws:WebSocket|undefined,processor:ScriptProcessorNode|undefined;
  let next=0,ready=false,stopped=false;
  const sources=new Set<AudioBufferSourceNode>();
@@ -36,7 +54,7 @@ export default function LiveWelcome(){
  processor.onaudioprocess=e=>{if(!ready||!ctx)return;const a=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000,n=Math.floor(a.length/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,a[Math.floor(i*ratio)]))*32767;const bytes=new Uint8Array(pcm.buffer);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);send({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:btoa(raw)}}})};
  }catch{stop();setStatus("Unable to start — retry")}
  }
- function dismiss(){cleanup.current();sessionStorage.setItem("ynot-welcome-dismissed","1");setVisible(false)}
+ function dismiss(){window.speechSynthesis?.cancel();cleanup.current();sessionStorage.setItem("ynot-welcome-dismissed","1");setVisible(false)}
  if(!visible)return null;
  return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,width:"min(310px,calc(100vw - 32px))",background:"#181a1b",color:"#fff",borderRadius:24,padding:16,boxShadow:"0 8px 36px #0004",fontFamily:"system-ui"}}>
  <div style={{display:"flex",alignItems:"center",gap:12}}><span aria-hidden style={{width:42,height:42,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#e0fff3,#78aaa6 45%,#353b56 85%)"}}/><strong>YNOT Live</strong><button onClick={dismiss} aria-label="Close and stop microphone" style={{marginLeft:"auto",background:"transparent",border:0,color:"white",fontSize:22}}>×</button></div>
