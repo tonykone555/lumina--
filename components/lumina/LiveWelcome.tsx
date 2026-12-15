@@ -56,10 +56,11 @@ export default function LiveWelcome(){
  }
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();sessionStorage.setItem("ynot-welcome-dismissed","1");setVisible(false)}
  if(!visible)return null;
- return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,width:"min(310px,calc(100vw - 32px))",background:"#181a1b",color:"#fff",borderRadius:24,padding:16,boxShadow:"0 8px 36px #0004",fontFamily:"system-ui"}}>
- <div style={{display:"flex",alignItems:"center",gap:12}}><span aria-hidden style={{width:42,height:42,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#e0fff3,#78aaa6 45%,#353b56 85%)"}}/><strong>YNOT Live</strong><button onClick={dismiss} aria-label="Close and stop microphone" style={{marginLeft:"auto",background:"transparent",border:0,color:"white",fontSize:22}}>×</button></div>
- <p role="status" style={{fontSize:14,margin:"12px 0"}}>{status==="idle"?"Looking for something special today?":status}</p>
- <button onClick={()=>{if(busy.current){cleanup.current();setStatus("idle")}else void start()}} style={{border:0,borderRadius:24,padding:"10px 16px",background:"#fff",color:"#111"}}>{status==="Listening"||status==="Connecting…"?"End conversation":"Let's talk"}</button>
- <button onClick={dismiss} style={{border:0,background:"transparent",color:"#ddd",padding:10}}>Browse quietly</button>
+ return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:"calc(96px + env(safe-area-inset-bottom))",right:16,zIndex:1000,display:"flex",alignItems:"center",gap:8}}>
+ <button onClick={()=>{if(busy.current){cleanup.current();setStatus("idle")}else void start()}} aria-label={busy.current?"End YNOT conversation":"Talk to YNOT"} title={busy.current?"End conversation":"Talk to YNOT"} style={{width:60,height:60,borderRadius:"50%",border:"1px solid #ffffff80",background:"radial-gradient(circle at 30% 22%,#f0fff9 0%,#a9d8ce 24%,#688e9b 50%,#34384e 78%,#171a25 100%)",boxShadow:busy.current?"0 0 24px #8ce8ce, inset 0 0 12px #fff5":"0 5px 22px #0005,inset 0 0 12px #fff5",color:"white",display:"grid",placeItems:"center",cursor:"pointer",fontSize:12,fontWeight:600}}>
+ {status==="Connecting…"?"…":status==="Listening"?"Ⅱ":"YNOT"}
+ </button>
+ <button onClick={dismiss} aria-label="Dismiss YNOT Live" style={{position:"absolute",right:-3,top:-4,width:20,height:20,borderRadius:"50%",border:"1px solid #ffffff60",background:"#333",color:"#fff",fontSize:13,lineHeight:1}}>×</button>
+ <span role="status" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{status}</span>
  </aside>
 }
