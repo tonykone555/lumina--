@@ -48,13 +48,42 @@ function words(q:string){const stop=new Set(["find","show","the","and","for","wi
 function key(p:P){return clean(p.title).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+"|"+clean(p.brand).toLowerCase()}
 function relevance(p:P,q:string){const ws=words(q),text=`${p.title} ${p.brand} ${p.description||""} ${(p.tags||[]).join(" ")}`.toLowerCase();let n=0;for(const w of ws)if(text.includes(w))n+=10;const title=clean(p.title).toLowerCase();if(ws.length&&ws.every(w=>title.includes(w)))n+=30;return n}
 function mix(shopify:P[],channel3:P[],q:string,limit=180){const seen=new Set<string>(),all=[...shopify,...channel3].filter(p=>{const k=key(p);if(!k||seen.has(k))return false;seen.add(k);return true});return all.sort((a,b)=>relevance(b,q)-relevance(a,q)).slice(0,limit)}
-async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal,priceTier?:"low"|"medium"|"high"){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country},...(priceTier?{price_tier:[priceTier]}:{})},context:{address_country:country,currency:CURRENCY[country]||"EUR",intent:q},pagination:{limit:50,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
+// Global Catalog Agent Identity credentials, not a merchant's Admin API token.
+let globalCatalogToken:{value:string;expiresAt:number}|null=null;
+let globalCatalogTokenRequest:Promise<string>|null=null;
+async function catalogueBearer():Promise<string|null>{
+ const clientId=process.env.SHOPIFY_CATALOG_CLIENT_ID;
+ const clientSecret=process.env.SHOPIFY_CATALOG_CLIENT_SECRET;
+ if(!clientId&&!clientSecret)return null;
+ if(!clientId||!clientSecret)throw Error("SHOPIFY_CATALOG_AUTH_INCOMPLETE");
+ if(globalCatalogToken&&globalCatalogToken.expiresAt>Date.now()+60000)return globalCatalogToken.value;
+ if(!globalCatalogTokenRequest){
+  globalCatalogTokenRequest=(async()=>{
+   const response=await fetch("https://api.shopify.com/auth/access_token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,client_secret:clientSecret,grant_type:"client_credentials"}),cache:"no-store",signal:AbortSignal.timeout(8000)});
+   if(!response.ok){console.warn("YNOT Global Catalog authentication failed",{status:response.status});throw Error("SHOPIFY_CATALOG_AUTH_FAILED")}
+   const data=await response.json();const value=typeof data.access_token==="string"?data.access_token:"";
+   if(!value)throw Error("SHOPIFY_CATALOG_AUTH_FAILED");
+   let expiresAt=Date.now()+45*60000;
+   try{const claims=JSON.parse(Buffer.from(value.split(".")[1],"base64url").toString("utf8"));if(Number.isFinite(claims.exp))expiresAt=claims.exp*1000}catch{}
+   if(expiresAt<=Date.now()+1000)throw Error("SHOPIFY_CATALOG_TOKEN_EXPIRED");
+   globalCatalogToken={value,expiresAt};return value;
+  })().finally(()=>{globalCatalogTokenRequest=null});
+ }
+ return globalCatalogTokenRequest;
+}
+async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal,priceTier?:"low"|"medium"|"high"){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:process.env.SHOPIFY_CATALOG_PROFILE_URL||"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country},...(priceTier?{price_tier:[priceTier]}:{})},context:{address_country:country,currency:CURRENCY[country]||"EUR",intent:q},pagination:{limit:50,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
  for(let attempt=0;attempt<2;attempt++){
   if(signal?.aborted)throw new Error("CATALOG_REQUEST_ABORTED");
   try{
-   r=await fetch("https://catalog.shopify.com/api/ucp/mcp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
+   const token=await catalogueBearer();
+   r=await fetch("https://catalog.shopify.com/api/ucp/mcp",{method:"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(payload),cache:"no-store",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
+   if(r.status===401&&token&&globalCatalogToken?.value===token)globalCatalogToken=null;
    raw=await r.json().catch(()=>null);c=raw?.result?.structuredContent;
-   if(r.ok&&Array.isArray(c?.products))break;
+   if(r.ok&&Array.isArray(c?.products)){
+    const restrictions=Array.isArray(c.messages)?c.messages.map((m:any)=>m?.code).filter((code:unknown)=>code==="pagination_limit_clamped"||code==="pagination_depth_capped"):[];
+    if(restrictions.length)console.info("YNOT Global Catalog provider limits",{authenticated:!!token,requested:payload.params.arguments.catalog.pagination.limit,received:c.products.length,hasNext:!!c.pagination?.has_next_page,codes:restrictions});
+    break;
+   }
   }catch{}
   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,180));
  }
