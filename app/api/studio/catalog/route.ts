@@ -119,8 +119,8 @@ export async function GET(req:NextRequest){
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
   // Reuse the server catalogue directly; no unauthenticated self-request through the private entrance.
-  const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(parallel?14000:30000)}));
-  if(!response.ok)throw Error("CATALOG_UNAVAILABLE");const data:Upstream=await response.json();if(data.error)throw Error(data.error);
+  let response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(parallel?27000:30000)}));
+  let data:Upstream=await response.json();if((!response.ok||data.error)&&!providerCursor){url.searchParams.set("source","channel3");response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(12000)}));data=await response.json();if(!Array.isArray(data.products)||!data.products.length)throw Error("CATALOG_UNAVAILABLE");}if(!response.ok||data.error)throw Error(data.error||"CATALOG_UNAVAILABLE");
   return {category,query,products:Array.isArray(data.products)?data.products:[],nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
  let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;lane?:number}}[]=[];
