@@ -126,7 +126,7 @@ export async function GET(req:NextRequest){
   if(provider){
    url.searchParams.set("source",provider);
    if(provider==="channel3")url.searchParams.delete("cursor");
-   const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(26000)}));
+   const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.any([req.signal,AbortSignal.timeout(26000)])}));
    const data:Upstream=await response.json();
    if(!response.ok||data.error||!Array.isArray(data.products))throw Error("CATALOG_PROVIDER_UNAVAILABLE");
    return {category,query,products:data.products,retryPrimary:false,nextCursor:provider==="shopify"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
@@ -150,20 +150,28 @@ export async function GET(req:NextRequest){
   const lanes=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const cursorVersion=deepSearch?10:9;
   const width=balanced?(audience==="men"?4:2):3;
-  type LaneState={index:number;offset:number;cursors:(string|null)[]};
-  const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>"")});
+  type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[]};
+  const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
    const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===cursorVersion?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
-   states=parsed;
+   states=parsed.map((s:LaneState)=>({...s,...(deepSearch?{failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(3,s.failures[j])):0)}:{})}));
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const active=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined),lane:i}}));
-  batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
+  const partialFailures=deepSearch&&batches.some(b=>b.status==="fulfilled");
+  batches.forEach((batch,j)=>{const {i,pos}=active[j],s=states[i];
+   if(batch.status!=="fulfilled"){
+    // Rotate past a temporary provider failure; only abandon a failing
+    // stream after three attempts while other searches are still working.
+    if(partialFailures){const failures=s.failures??=s.cursors.map(()=>0);failures[pos]=(Number.isInteger(failures[pos])?failures[pos]:0)+1;if(failures[pos]>=3)s.cursors[pos]=null;s.offset=(pos+1)%s.cursors.length;advance(i)}
+    return;
+   }
+   const v=batch.value;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
   nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states})).toString("base64url"):"";
