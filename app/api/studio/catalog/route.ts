@@ -75,7 +75,8 @@ export async function GET(req:NextRequest){
  const searchVariants=tagTerms.length?tagTerms:queryVariants(term);
  // Expand product nouns, never remove material, colour, model or price constraints.
  const synonyms:[RegExp,string[]][]=[
- [/\bsofas?\b/i,["couch","loveseat","two seater sofa","three seater sofa","sofa bed","modular sofa","sectional sofa"]],
+ [/\bbubble\s+(?:sofas?|couch(?:es)?)\b/i,["bubble sofa","bubble couch","bubble modular sofa","rounded bubble sofa"]],
+ [/\b(?:sofas?|couch(?:es)?|settees?)\b/i,["sofa","couch","settee","modular sofa","sectional sofa"]],
  [/\bmirrors?\b/i,["wall mirror","floor mirror","standing mirror"]],
  [/\b(?:lamps?|lights?)\b/i,["lamp","light","lighting"]],
  [/\b(?:armchairs?|chairs?)\b/i,["chair","armchair","accent chair"]],
