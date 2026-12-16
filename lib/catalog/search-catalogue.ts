@@ -48,7 +48,7 @@ function words(q:string){const stop=new Set(["find","show","the","and","for","wi
 function key(p:P){return clean(p.title).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+"|"+clean(p.brand).toLowerCase()}
 function relevance(p:P,q:string){const ws=words(q),text=`${p.title} ${p.brand} ${p.description||""} ${(p.tags||[]).join(" ")}`.toLowerCase();let n=0;for(const w of ws)if(text.includes(w))n+=10;const title=clean(p.title).toLowerCase();if(ws.length&&ws.every(w=>title.includes(w)))n+=30;return n}
 function mix(shopify:P[],channel3:P[],q:string,limit=180){const seen=new Set<string>(),all=[...shopify,...channel3].filter(p=>{const k=key(p);if(!k||seen.has(k))return false;seen.add(k);return true});return all.sort((a,b)=>relevance(b,q)-relevance(a,q)).slice(0,limit)}
-async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country}},context:{address_country:country,intent:q},pagination:{limit:80,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
+async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country}},context:{address_country:country,intent:q},pagination:{limit:50,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
  for(let attempt=0;attempt<2;attempt++){
   if(signal?.aborted)throw new Error("CATALOG_REQUEST_ABORTED");
   try{
@@ -88,12 +88,12 @@ const productAliases:string[][]=[
 ];
 const searchNorm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const searchTypos:Record<string,string>={soffa:"sofa",couchs:"couches",miror:"mirror",mirrorss:"mirrors",chiar:"chair",furnitures:"furniture",lightening:"lighting",headfone:"headphone",headfones:"headphones",sneekers:"sneakers",pendantlight:"pendant light",coffeetable:"coffee table",lampshade:"lamp shade"};
-export function queryVariants(q:string){
+export function queryVariants(q:string,limit=6){
  const base=stripPrice(q).trim();const normalized=searchNorm(base);
  const corrected=normalized.split(" ").map(w=>searchTypos[w]||w).join(" ");
  const core=corrected.replace(/^(?:(?:please|find|show|me|a|an|some|i|want|need|looking|for|cherche|trouve|moi|un|une|busco)\s+)+/,"").trim()||corrected;
  const variants=[base,core];
- if(/\bmacbook\b/i.test(core)){const specific=/\b(?:air|pro|m[1-9]|\d{4})\b/i.test(core);variants.push(core.replace(/\bmacbook\b/i,"apple macbook"));if(!specific){for(const model of ["macbook air","macbook pro","refurbished macbook"])variants.push(core.replace(/\bmacbook\b/i,model));}}
+ if(/\bmacbook\b/i.test(core)){const specific=/\b(?:air|pro|m[1-9]|\d{4})\b/i.test(core);if(!/\bapple\b/i.test(core))variants.push(core.replace(/\bmacbook\b/i,"apple macbook"));if(!specific){for(const model of ["macbook air","macbook pro","refurbished macbook"])variants.push(core.replace(/\bmacbook\b/i,model));}}
  for(const group of productAliases){
   const found=group.map(searchNorm).sort((a,b)=>b.length-a.length).find(word=>new RegExp("\\b"+word+"(?:s|es)?\\b").test(core));
   if(!found)continue;
@@ -102,9 +102,26 @@ export function queryVariants(q:string){
   break;
  }
  // Only grammatical changes; never append "parts" or "replacement" unless requested.
+ if(limit>6){
+  const families:[RegExp,string[]][]=[
+   [/\b(?:laptops?|notebooks?|portable computers?)\b/i,["laptop","notebook computer","portable computer","ordinateur portable"]],
+   [/\b(?:sofas?|couch(?:es)?|settees?)\b/i,["sofa","couch","settee","canapé"]],
+   [/\b(?:headphones?|headsets?)\b/i,["headphones","headset","casque audio"]],
+   [/\b(?:desks?|writing tables?)\b/i,["desk","writing desk","bureau"]],
+   [/\b(?:smartphones?|mobile phones?)\b/i,["smartphone","mobile phone","téléphone portable"]],
+   [/\b(?:pendant lights?|hanging lamps?)\b/i,["pendant light","hanging lamp","suspension luminaire"]],
+   [/\b(?:sneakers?|trainers?)\b/i,["sneakers","trainers","chaussures de sport"]],
+   [/\b(?:watches?|wristwatches?)\b/i,["watch","wristwatch","montre"]],
+   [/\b(?:televisions?|tv)\b/i,["television","TV","téléviseur"]]
+  ];
+  for(const [pattern,alternatives] of families){if(pattern.test(core)){for(const alt of alternatives)variants.push(core.replace(pattern,alt));break}}
+  if(/\bmacbook\b/i.test(core)&&!/\b(?:air|pro|m[1-9]|\d{4})\b/i.test(core)){
+   for(const model of ["macbook air","macbook pro","macbook refurbished","macbook reconditionné","macbook m1","macbook m2","macbook m3","macbook m4"])variants.push(core.replace(/\bmacbook\b/i,model));
+  }
+ }
  const last=core.split(" ").at(-1)||"";
  if(/^[a-z]{4,}s$/.test(last)&&!/(?:ss|us|is)$/.test(last))variants.push(core.replace(/s$/,""));
- return [...new Set(variants.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean))].slice(0,6);
+ return [...new Set(variants.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean))].slice(0,Math.max(1,Math.min(16,limit)));
 }
 async function shopifyExpanded(q:string,country:string,cursor?:string){
  const variants=cursor?[q]:queryVariants(q);
@@ -123,3 +140,5 @@ export async function searchCatalogue(req:NextRequest){const s=req.nextUrl.searc
  if(source==="shopify"){try{const x=s.get("studio_exact")==="1"?await shopify(q,country,cursor,req.signal):await shopifyExpanded(q,country,cursor);return NextResponse.json({source:"shopify-global-catalog",sources:["shopify-global-catalog"],market:"lumina",luminaSource:"shopify",query:q,products:safe(x.products,i),pagination:x.pagination})}catch{return NextResponse.json({source:"shopify-global-catalog",sources:[],products:[],pagination:{has_next_page:false},error:"Shopify products are temporarily unavailable in YNOT."})}}
  if(source==="channel3"){try{const c=safe(await channel3(q,country),i);return NextResponse.json({source:"channel3",sources:c.length?["channel3"]:[],market:"lumina",luminaSource:"channel3",query:q,products:c,pagination:{has_next_page:false,channel3_count:c.length}})}catch{return NextResponse.json({source:"channel3",sources:[],products:[],pagination:{has_next_page:false},error:"Channel3 products are temporarily unavailable in YNOT."})}}
  const [sr,cr]=await Promise.allSettled([shopifyExpanded(q,country,cursor),channel3(q,country)]);const sp=safe(sr.status==="fulfilled"?sr.value.products:[],i),cp=safe(cr.status==="fulfilled"?cr.value:[],i),products=mix(sp,cp,q);return NextResponse.json({source:"ynot-multi-source",sources:[...(sp.length?["shopify-global-catalog"]:[]),...(cp.length?["channel3"]:[])],market:"lumina",luminaSource:"all",query:q,products,pagination:{...(sr.status==="fulfilled"?sr.value.pagination:{}),channel3_count:cp.length},error:products.length?undefined:"No live products found for this search yet."},{headers:{"Cache-Control":"s-maxage=20, stale-while-revalidate=90"}})}
+
+export {intent as catalogueIntent};
