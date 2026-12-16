@@ -16,9 +16,10 @@ export default function SeamlessPageEdges(){
   root.setAttribute("data-ynot-viewport-bleed","true");
   if(pathname==="/live"){
    const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
-   const saved=metas.map(node=>({node,media:node.getAttribute("media")}));
-   metas.forEach(m=>m.setAttribute("media","not all"));
-   return()=>{saved.forEach(({node,media})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media)});root.removeAttribute("data-ynot-viewport-bleed")};
+   const saved=metas.map(node=>({node,media:node.getAttribute("media"),content:node.getAttribute("content")}));
+   const tint=document.createElement("meta");tint.name="theme-color";tint.content="#303033";
+   metas.forEach(m=>m.setAttribute("media","not all"));document.head.prepend(tint);
+   return()=>{tint.remove();saved.forEach(({node,media,content})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media);if(content===null)node.removeAttribute("content");else node.setAttribute("content",content)});root.removeAttribute("data-ynot-viewport-bleed")};
   }
   if(browsing){
    // Let Safari sample the scrolling page instead of forcing a solid black
