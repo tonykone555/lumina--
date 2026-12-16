@@ -93,6 +93,7 @@ export function queryVariants(q:string){
  const corrected=normalized.split(" ").map(w=>searchTypos[w]||w).join(" ");
  const core=corrected.replace(/^(?:(?:please|find|show|me|a|an|some|i|want|need|looking|for|cherche|trouve|moi|un|une|busco)\s+)+/,"").trim()||corrected;
  const variants=[base,core];
+ if(/\bmacbook\b/i.test(core)){const specific=/\b(?:air|pro|m[1-9]|\d{4})\b/i.test(core);variants.push(core.replace(/\bmacbook\b/i,"apple macbook"));if(!specific){for(const model of ["macbook air","macbook pro","refurbished macbook"])variants.push(core.replace(/\bmacbook\b/i,model));}}
  for(const group of productAliases){
   const found=group.map(searchNorm).sort((a,b)=>b.length-a.length).find(word=>new RegExp("\\b"+word+"(?:s|es)?\\b").test(core));
   if(!found)continue;
