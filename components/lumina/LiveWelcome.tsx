@@ -10,7 +10,7 @@ export default function LiveWelcome(){
  useEffect(()=>{setVisible(true)},[path]);
  useEffect(()=>()=>cleanup.current(),[]);
  useEffect(()=>{
-  if(!visible||!("speechSynthesis" in window))return;
+  if(!visible||window.location.pathname==="/live"||!("speechSynthesis" in window))return;
   let done=false;
   const greet=()=>{
    if(done||busy.current)return;
@@ -62,6 +62,7 @@ export default function LiveWelcome(){
  processor.onaudioprocess=e=>{if(!ready||!ctx||sources.size>0)return;const a=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000,n=Math.floor(a.length/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,a[Math.floor(i*ratio)]))*32767;const bytes=new Uint8Array(pcm.buffer);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);send({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:btoa(raw)}}})};
  }catch{stop();setStatus("Unable to start — retry")}
  }
+ useEffect(()=>{if(path!=="/live")return;const onLandingTalk=()=>{setVisible(true);if(busy.current){cleanup.current();setStatus("idle")}else void start()};window.addEventListener("ynot:live-landing-talk",onLandingTalk);return()=>window.removeEventListener("ynot:live-landing-talk",onLandingTalk)},[path]);
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();setSpeaking(false);setVisible(false)}
  if(!visible)return null;
  return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:position?"auto":"calc(96px + env(safe-area-inset-bottom))",right:position?"auto":16,left:position?.x,top:position?.y,zIndex:2147483000,display:"flex",alignItems:"center",gap:8}}>
