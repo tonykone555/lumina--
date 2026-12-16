@@ -73,7 +73,7 @@ export async function GET(req:NextRequest){
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
  const deepSearch=mosaic&&search&&!tagTerms.length;
- const searchVariants=tagTerms.length?tagTerms:queryVariants(term,deepSearch?12:6);
+ const searchVariants=tagTerms.length?tagTerms:queryVariants(term,deepSearch?16:6);
  const originalBudget=deepSearch?catalogueIntent(term,"FR"):null;
  const explicitLifestyle=deepSearch&&!mosaicLifestyleSuitable(term,"all");
  // Expand product nouns, never remove material, colour, model or price constraints.
@@ -118,18 +118,21 @@ export async function GET(req:NextRequest){
  // object searches so an entire first screen cannot be filled by generic clothes.
  const schedule=mosaic&&audience==="men"&&themed&&!term?[...audienceQueries.filter(([c])=>c!=="all").slice(0,24),...audienceQueries.filter(([c])=>c==="all"),...audienceQueries.filter(([c])=>c!=="all").slice(24)]:audienceQueries;
  if(!Number.isSafeInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
- type Upstream={products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
- async function load(category:string,query:string,providerCursor:string,provider?:"shopify"|"channel3"){
+ type PriceTier="low"|"medium"|"high";
+ type SearchPair=readonly [string,string,PriceTier?];
+ type Upstream={rawCount?:number;products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
+ async function load(category:string,query:string,providerCursor:string,provider?:"shopify"|"channel3",priceTier?:PriceTier){
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
   // Explicit Mosaic searches keep each provider's continuation independent.
   if(provider){
    url.searchParams.set("source",provider);
+   if(provider==="shopify"&&priceTier)url.searchParams.set("priceTier",priceTier);
    if(provider==="channel3")url.searchParams.delete("cursor");
    const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.any([req.signal,AbortSignal.timeout(26000)])}));
    const data:Upstream=await response.json();
    if(!response.ok||data.error||!Array.isArray(data.products))throw Error("CATALOG_PROVIDER_UNAVAILABLE");
-   return {category,query,products:data.products,retryPrimary:false,nextCursor:provider==="shopify"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
+   return {category,query,products:data.products,rawCount:data.rawCount??data.products.length,provider,priceTier,retryPrimary:false,nextCursor:provider==="shopify"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
   }
   // Reuse the server catalogue directly; no unauthenticated self-request through the private entrance.
   const backupUrl=new URL(url);backupUrl.searchParams.set("source","channel3");backupUrl.searchParams.delete("cursor");
@@ -139,16 +142,20 @@ export async function GET(req:NextRequest){
   const extra=await Promise.race([backup,new Promise<null>(resolve=>setTimeout(()=>resolve(null),1500))]);const merged=[...(Array.isArray(data.products)?data.products:[]),...(!extra?.error&&Array.isArray(extra?.products)?extra.products:[])];
   return {category,query,products:merged,retryPrimary,nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
- let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;retryPrimary?:boolean;lane?:number}}[]=[];
- let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[];
+ let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;retryPrimary?:boolean;lane?:number;rawCount?:number;provider?:string;priceTier?:PriceTier}}[]=[];
+ let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[],failedStreams=0;
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
   const n=Math.min(req.nextUrl.searchParams.get("find")==="1"?3:search?6:themed||selected?6:4,schedule.length);
-  const deepQueries=deepSearch?schedule.slice(0,16):[];
-  const shopLanes=Math.min(4,deepQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
-  const lanes=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
-  const cursorVersion=deepSearch?10:9;
+  const deepQueries:SearchPair[]=deepSearch?[...schedule]:[];
+  // Shopify's supported price tiers help shoppers discover different
+  // offers without dropping their product, destination or budget constraints.
+  const tierQueries:SearchPair[]=deepQueries.length?(["low","medium","high"] as const).map(t=>[deepQueries[0][0],deepQueries[0][1],t]):[];
+  const shopQueries:SearchPair[]=[...deepQueries.slice(0,4),...tierQueries,...deepQueries.slice(4)];
+  const shopLanes=Math.min(3,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
+  const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
+  const cursorVersion=deepSearch?11:9;
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[]};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
@@ -162,7 +169,8 @@ export async function GET(req:NextRequest){
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const active=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
-  const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined),lane:i}}));
+  const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
+  failedStreams=batches.filter(b=>b.status==="rejected").length;
   const partialFailures=deepSearch&&batches.some(b=>b.status==="fulfilled");
   batches.forEach((batch,j)=>{const {i,pos}=active[j],s=states[i];
    if(batch.status!=="fulfilled"){
@@ -218,6 +226,6 @@ export async function GET(req:NextRequest){
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
  const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
- return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),source:"YNOT live multi-store catalogue"},
-  {headers:{"Cache-Control":parallel?"public, max-age=120, s-maxage=300, stale-while-revalidate=600":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
+ return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),...(deepSearch?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:"YNOT live multi-store catalogue"},
+  {headers:{"Cache-Control":deepSearch?"private, no-store":parallel?"public, max-age=120, s-maxage=300, stale-while-revalidate=600":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }
