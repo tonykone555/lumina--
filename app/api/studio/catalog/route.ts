@@ -123,11 +123,11 @@ export async function GET(req:NextRequest){
   const backupUrl=new URL(url);backupUrl.searchParams.set("source","channel3");backupUrl.searchParams.delete("cursor");
   const backup=!providerCursor?searchCatalogue(new NextRequest(backupUrl,{signal:AbortSignal.timeout(12000)})).then(async r=>r.ok?await r.json() as Upstream:null).catch(()=>null):Promise.resolve(null);
   let response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(parallel?27000:30000)}));
-  let data:Upstream=await response.json();if((!response.ok||data.error)&&!providerCursor){const fallback=await backup;if(!fallback||fallback.error||!Array.isArray(fallback.products)||!fallback.products.length)throw Error("CATALOG_UNAVAILABLE");data=fallback;response=new Response(null,{status:200});}if(!response.ok||data.error)throw Error(data.error||"CATALOG_UNAVAILABLE");
-  const extra=await backup;const merged=[...(Array.isArray(data.products)?data.products:[]),...(!extra?.error&&Array.isArray(extra?.products)?extra.products:[])];
-  return {category,query,products:merged,nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
+  let data:Upstream=await response.json();let retryPrimary=false;if((!response.ok||data.error)&&!providerCursor){const fallback=await backup;if(!fallback||fallback.error||!Array.isArray(fallback.products)||!fallback.products.length)throw Error("CATALOG_UNAVAILABLE");data=fallback;retryPrimary=true;response=new Response(null,{status:200});}if(!response.ok||data.error)throw Error(data.error||"CATALOG_UNAVAILABLE");
+  const extra=await Promise.race([backup,new Promise<null>(resolve=>setTimeout(()=>resolve(null),1500))]);const merged=[...(Array.isArray(data.products)?data.products:[]),...(!extra?.error&&Array.isArray(extra?.products)?extra.products:[])];
+  return {category,query,products:merged,retryPrimary,nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
- let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;lane?:number}}[]=[];
+ let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;retryPrimary?:boolean;lane?:number}}[]=[];
  let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[];
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
@@ -148,7 +148,7 @@ export async function GET(req:NextRequest){
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const active=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||""),lane:i}}));
-  batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
+  batches.forEach((batch,j)=>{if(batch.status!=="fulfilled")return;const {i,pos}=active[j],v=batch.value,s=states[i];s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
   nextCursor=hasMore?Buffer.from(JSON.stringify({v:9,states})).toString("base64url"):"";
