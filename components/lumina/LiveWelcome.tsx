@@ -54,7 +54,7 @@ export default function LiveWelcome(){
  const responses=calls.map((f:{id:string;name:string;args?:{query?:string}})=>{const q=typeof f.args?.query==="string"?f.args.query.trim().slice(0,100):"";return {id:f.id,name:f.name,response:f.name==="search_store"&&q?{accepted:true,query:q}:{error:"Invalid search request"}}});
  send({toolResponse:{functionResponses:responses}});
  const q=responses.find((f:{name:string;response:{query?:string}})=>f.name==="search_store"&&f.response.query)?.response.query;
- if(q){try{if(window.location.pathname==="/worlds/mosaic")window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}));else router.push("/worlds/mosaic?q="+encodeURIComponent(q))}catch{setStatus("Search navigation failed")}}
+ if(q){try{if(window.location.pathname==="/worlds/mosaic")window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}));else {sessionStorage.setItem("ynot-live-pending-search",q);router.push("/worlds/mosaic?q="+encodeURIComponent(q))}}catch{setStatus("Search navigation failed")}}
  }
  }catch{setStatus("Audio error")}};
  ws.onerror=()=>{stop();setStatus("Connection failed — retry")};ws.onclose=e=>{if(!stopped){console.warn("YNOT Live closed",e.code,e.reason);stop();setStatus("Session ended — retry")}};
