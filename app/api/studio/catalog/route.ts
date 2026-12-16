@@ -174,9 +174,9 @@ export async function GET(req:NextRequest){
   // offers without dropping their product, destination or budget constraints.
   const tierQueries:SearchPair[]=deepQueries.length?(["low","medium","high"] as const).map(t=>[deepQueries[0][0],deepQueries[0][1],t]):[];
   const shopQueries:SearchPair[]=[...deepQueries.slice(0,4),...tierQueries,...deepQueries.slice(4)];
-  const shopLanes=Math.min(1,shopQueries.length),secondaryLanes=Math.min(1,deepQueries.length);
+  const shopLanes=Math.min(2,shopQueries.length),secondaryLanes=Math.min(1,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
-  const cursorVersion=12;
+  const cursorVersion=13;
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[]};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
@@ -185,13 +185,14 @@ export async function GET(req:NextRequest){
    if(cursor.length>16000)throw Error("invalid cursor");
    const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===cursorVersion?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
-   states=parsed.map((s:LaneState)=>({...s,...(deepSearch?{failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(3,s.failures[j])):0)}:{})}));
+   states=parsed.map((s:LaneState)=>({...s,...(deepSearch?{failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(10,s.failures[j])):0)}:{})}));
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const available=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
-  // One Shopify page per response; alternate independent discovery lanes.
-  const active=deepSearch?available:available.length?[available[pageNumber%available.length]]:[];
+  // Moderate parallelism: at most two Shopify streams plus an independent backup.
+  // Rotate across default discovery lanes instead of waiting for one whole category.
+  const active=deepSearch?available:Array.from({length:Math.min(2,available.length)},(_,j)=>available[(pageNumber*2+j)%available.length]);
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
   failedStreams=batches.filter(b=>b.status==="rejected").length;
   
