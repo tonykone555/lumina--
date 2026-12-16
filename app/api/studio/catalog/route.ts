@@ -174,25 +174,33 @@ export async function GET(req:NextRequest){
   // offers without dropping their product, destination or budget constraints.
   const tierQueries:SearchPair[]=deepQueries.length?(["low","medium","high"] as const).map(t=>[deepQueries[0][0],deepQueries[0][1],t]):[];
   const shopQueries:SearchPair[]=[...deepQueries.slice(0,4),...tierQueries,...deepQueries.slice(4)];
-  const shopLanes=Math.min(2,shopQueries.length),secondaryLanes=Math.min(1,deepQueries.length);
+  const shopLanes=Math.min(4,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
-  const cursorVersion=13;
+  const cursorVersion=14;
+  let shopConcurrency=4,cleanRounds=0,shopifyResumeAt=0;
   const width=balanced?(audience==="men"?4:2):3;
-  type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[]};
+  type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[];readyAt?:number};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
   let states:LaneState[]=lanes.map((_,i)=>fresh(i));
   if(cursor){try{
    if(cursor.length>16000)throw Error("invalid cursor");
    const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===cursorVersion?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
-   states=parsed.map((s:LaneState)=>({...s,...(deepSearch?{failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(10,s.failures[j])):0)}:{})}));
+   shopConcurrency=Number.isInteger(decoded.shopConcurrency)?Math.max(1,Math.min(4,decoded.shopConcurrency)):4;
+   cleanRounds=Number.isInteger(decoded.cleanRounds)?Math.max(0,Math.min(4,decoded.cleanRounds)):0;
+   shopifyResumeAt=Number.isFinite(decoded.shopifyResumeAt)?Math.max(0,decoded.shopifyResumeAt):0;
+   states=parsed.map((s:LaneState)=>({...s,readyAt:Number.isFinite(s.readyAt)?Math.max(0,s.readyAt||0):0,failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(10,s.failures[j])):0)}));
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const available=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
-  // Moderate parallelism: at most two Shopify streams plus an independent backup.
-  // Rotate across default discovery lanes instead of waiting for one whole category.
-  const active=deepSearch?available:Array.from({length:Math.min(2,available.length)},(_,j)=>available[(pageNumber*2+j)%available.length]);
+  // Independent bounded batches: four Shopify streams and two secondary streams.
+  // On 429, leave every Shopify cursor intact and continue other providers.
+  const now=Date.now(),isShop=(i:number)=>!deepSearch||i<shopLanes;
+  const eligible=available.filter(({i})=>(states[i].readyAt||0)<=now&&(!isShop(i)||shopifyResumeAt<=now));
+  const rotated=eligible.length?Array.from({length:eligible.length},(_,j)=>eligible[(pageNumber+j)%eligible.length]):[];
+  const active=[...rotated.filter(({i})=>isShop(i)).slice(0,shopConcurrency),...rotated.filter(({i})=>!isShop(i)).slice(0,2)];
+  let throttled=false,shopSucceeded=false;
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
   failedStreams=batches.filter(b=>b.status==="rejected").length;
   
@@ -200,18 +208,22 @@ export async function GET(req:NextRequest){
    if(batch.status!=="fulfilled"){
     if(batch.reason instanceof CatalogueRateLimitError){
      // A throttled stream remains on exactly the same page. Never mark it exhausted.
-     retryAfterMs=Math.max(retryAfterMs,batch.reason.retryAfterMs);
+     throttled=true;shopifyResumeAt=Math.max(shopifyResumeAt,Date.now()+batch.reason.retryAfterMs);
     }else{
      // Temporary failures retain their cursor; pause rather than dropping the lane.
      const failures=s.failures??=s.cursors.map(()=>0);failures[pos]=Math.min(10,(Number.isInteger(failures[pos])?failures[pos]:0)+1);
-     retryAfterMs=Math.max(retryAfterMs,Math.min(60000,2000*Math.pow(2,failures[pos]-1)));
+     s.readyAt=Date.now()+Math.min(60000,2000*Math.pow(2,failures[pos]-1));
     }
     return;
    }
-   const v=batch.value;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
-  if(active.length&&!results.length&&!retryAfterMs)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
-  hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states})).toString("base64url"):"";
+   const v=batch.value;if(isShop(i))shopSucceeded=true;s.readyAt=0;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
+  if(throttled){shopConcurrency=Math.max(1,Math.floor(shopConcurrency/2));cleanRounds=0}
+  else if(shopSucceeded&&++cleanRounds>=4){shopConcurrency=Math.min(4,shopConcurrency+1);cleanRounds=0}
+  const remaining=states.flatMap((s,i)=>s.index<lanes[i].queries.length?[Math.max(s.readyAt||0,isShop(i)?shopifyResumeAt:0)]:[]);
+  hasMore=remaining.length>0;
+  // Only delay the browser when no independent search is ready.
+  retryAfterMs=hasMore?Math.max(0,Math.min(...remaining)-Date.now()):0;
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states,shopConcurrency,cleanRounds,shopifyResumeAt})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];
