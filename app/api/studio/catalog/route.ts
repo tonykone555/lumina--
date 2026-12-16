@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {searchCatalogue,queryVariants,catalogueIntent} from "@/lib/catalog/search-catalogue";
+import {searchCatalogue,queryVariants,catalogueIntent,CatalogueRateLimitError} from "@/lib/catalog/search-catalogue";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
@@ -76,6 +76,26 @@ export async function GET(req:NextRequest){
  const searchVariants=tagTerms.length?tagTerms:queryVariants(term,deepSearch?16:6);
  const originalBudget=deepSearch?catalogueIntent(term,"FR"):null;
  const explicitLifestyle=deepSearch&&!mosaicLifestyleSuitable(term,"all");
+ // Explore genuine product subtypes for broad requests, without changing
+ // specified colours, materials, model identifiers or budgets.
+ if(deepSearch){
+  const families:[RegExp,string[]][]=[
+   [/^(?:sofas?|couches?|settees?)$/i,["modular sofa","curved sofa","sectional sofa","boucle sofa","linen sofa","leather sofa","corner sofa","loveseat","sofa bed","reclining sofa","chesterfield sofa","low profile sofa","3 seater sofa","2 seater sofa","4 seater sofa","chaise sofa","mid century sofa"]],
+   [/^(?:chairs?|armchairs?)$/i,["lounge chair","accent chair","dining chair","swivel chair","upholstered chair","rocking chair","wooden chair","boucle chair","leather armchair","reclining armchair"]],
+   [/^(?:lights?|lamps?|lighting)$/i,["pendant light","floor lamp","table lamp","wall light","ceiling light","chandelier","desk lamp","rechargeable lamp","sculptural lamp","glass lamp"]],
+   [/^(?:mirrors?)$/i,["full length mirror","wall mirror","round mirror","arched mirror","organic mirror","floor mirror","vanity mirror","frameless mirror"]],
+   [/^(?:tables?)$/i,["dining table","coffee table","side table","console table","round table","extendable table","nesting table","wooden table","glass table"]],
+   [/^(?:laptops?|notebooks?)$/i,["business laptop","gaming laptop","ultrabook","refurbished laptop","2 in 1 laptop","workstation laptop","student laptop","thin lightweight laptop"]],
+   [/^(?:headphones?|headsets?)$/i,["wireless headphones","wired headphones","over ear headphones","noise cancelling headphones","studio headphones","open back headphones","gaming headset"]],
+   [/^(?:dresses?)$/i,["midi dress","maxi dress","mini dress","evening dress","wrap dress","shirt dress","linen dress","knit dress"]],
+   [/^(?:handbags?|purses?)$/i,["tote handbag","crossbody bag","shoulder bag","satchel handbag","clutch bag","leather handbag","bucket bag"]],
+   [/^(?:rings?)$/i,["silver ring","gold ring","signet ring","stacking ring","gemstone ring","band ring","statement ring"]],
+   [/^(?:beds?)$/i,["platform bed","storage bed","upholstered bed","wooden bed","metal bed","daybed","canopy bed"]],
+   [/^(?:cameras?)$/i,["compact digital camera","mirrorless camera","DSLR camera","instant camera","action camera","film camera"]]
+  ];
+  const base=searchVariants[0]||term;const cleaned=base.toLowerCase().trim();
+  for(const [pattern,variants] of families){if(pattern.test(cleaned)){searchVariants.push(...variants);break}}
+ }
  // Expand product nouns, never remove material, colour, model or price constraints.
  const synonyms:[RegExp,string[]][]=[
  [/\bbubble\s+(?:sofas?|couch(?:es)?)\b/i,["bubble sofa","bubble couch","bubble modular sofa","rounded bubble sofa"]],
@@ -120,7 +140,7 @@ export async function GET(req:NextRequest){
  if(!Number.isSafeInteger(pageNumber)||pageNumber<0)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
  type PriceTier="low"|"medium"|"high";
  type SearchPair=readonly [string,string,PriceTier?];
- type Upstream={rawCount?:number;products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
+ type Upstream={retryAfterMs?:number;rawCount?:number;products?:CatalogProduct[];pagination?:{has_next_page?:boolean;cursor?:string};error?:string};
  async function load(category:string,query:string,providerCursor:string,provider?:"shopify"|"channel3",priceTier?:PriceTier){
   const url=new URL("/api/catalog",req.nextUrl.origin);
   url.searchParams.set("q",query);url.searchParams.set("country","FR");url.searchParams.set("source","shopify");url.searchParams.set("studio_exact","1");if(providerCursor)url.searchParams.set("cursor",providerCursor);
@@ -131,6 +151,7 @@ export async function GET(req:NextRequest){
    if(provider==="channel3")url.searchParams.delete("cursor");
    const response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.any([req.signal,AbortSignal.timeout(26000)])}));
    const data:Upstream=await response.json();
+   if(response.status===429)throw new CatalogueRateLimitError(Number(data.retryAfterMs)||60000);
    if(!response.ok||data.error||!Array.isArray(data.products))throw Error("CATALOG_PROVIDER_UNAVAILABLE");
    return {category,query,products:data.products,rawCount:data.rawCount??data.products.length,provider,priceTier,retryPrimary:false,nextCursor:provider==="shopify"&&data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
   }
@@ -138,12 +159,12 @@ export async function GET(req:NextRequest){
   const backupUrl=new URL(url);backupUrl.searchParams.set("source","channel3");backupUrl.searchParams.delete("cursor");
   const backup=!providerCursor?searchCatalogue(new NextRequest(backupUrl,{signal:AbortSignal.timeout(12000)})).then(async r=>r.ok?await r.json() as Upstream:null).catch(()=>null):Promise.resolve(null);
   let response=await searchCatalogue(new NextRequest(url,{signal:AbortSignal.timeout(parallel?27000:30000)}));
-  let data:Upstream=await response.json();let retryPrimary=false;if((!response.ok||data.error)&&!providerCursor){const fallback=await backup;if(!fallback||fallback.error||!Array.isArray(fallback.products)||!fallback.products.length)throw Error("CATALOG_UNAVAILABLE");data=fallback;retryPrimary=true;response=new Response(null,{status:200});}if(!response.ok||data.error)throw Error(data.error||"CATALOG_UNAVAILABLE");
+  let data:Upstream=await response.json();if(response.status===429)throw new CatalogueRateLimitError(Number(data.retryAfterMs)||60000);let retryPrimary=false;if((!response.ok||data.error)&&!providerCursor){const fallback=await backup;if(!fallback||fallback.error||!Array.isArray(fallback.products)||!fallback.products.length)throw Error("CATALOG_UNAVAILABLE");data=fallback;retryPrimary=true;response=new Response(null,{status:200});}if(!response.ok||data.error)throw Error(data.error||"CATALOG_UNAVAILABLE");
   const extra=await Promise.race([backup,new Promise<null>(resolve=>setTimeout(()=>resolve(null),1500))]);const merged=[...(Array.isArray(data.products)?data.products:[]),...(!extra?.error&&Array.isArray(extra?.products)?extra.products:[])];
   return {category,query,products:merged,retryPrimary,nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
  let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;retryPrimary?:boolean;lane?:number;rawCount?:number;provider?:string;priceTier?:PriceTier}}[]=[];
- let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[],failedStreams=0;
+ let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[],failedStreams=0,retryAfterMs=0;
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
@@ -153,9 +174,9 @@ export async function GET(req:NextRequest){
   // offers without dropping their product, destination or budget constraints.
   const tierQueries:SearchPair[]=deepQueries.length?(["low","medium","high"] as const).map(t=>[deepQueries[0][0],deepQueries[0][1],t]):[];
   const shopQueries:SearchPair[]=[...deepQueries.slice(0,4),...tierQueries,...deepQueries.slice(4)];
-  const shopLanes=Math.min(3,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
+  const shopLanes=Math.min(1,shopQueries.length),secondaryLanes=Math.min(1,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
-  const cursorVersion=deepSearch?11:9;
+  const cursorVersion=12;
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[]};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
@@ -168,19 +189,26 @@ export async function GET(req:NextRequest){
   }catch{return NextResponse.json({error:"Invalid Mosaic continuation",products:[]},{status:400})}}
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
-  const active=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
+  const available=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
+  // One Shopify page per response; alternate independent discovery lanes.
+  const active=deepSearch?available:available.length?[available[pageNumber%available.length]]:[];
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
   failedStreams=batches.filter(b=>b.status==="rejected").length;
-  const partialFailures=deepSearch&&batches.some(b=>b.status==="fulfilled");
+  
   batches.forEach((batch,j)=>{const {i,pos}=active[j],s=states[i];
    if(batch.status!=="fulfilled"){
-    // Rotate past a temporary provider failure; only abandon a failing
-    // stream after three attempts while other searches are still working.
-    if(partialFailures){const failures=s.failures??=s.cursors.map(()=>0);failures[pos]=(Number.isInteger(failures[pos])?failures[pos]:0)+1;if(failures[pos]>=3)s.cursors[pos]=null;s.offset=(pos+1)%s.cursors.length;advance(i)}
+    if(batch.reason instanceof CatalogueRateLimitError){
+     // A throttled stream remains on exactly the same page. Never mark it exhausted.
+     retryAfterMs=Math.max(retryAfterMs,batch.reason.retryAfterMs);
+    }else{
+     // Temporary failures retain their cursor; pause rather than dropping the lane.
+     const failures=s.failures??=s.cursors.map(()=>0);failures[pos]=Math.min(10,(Number.isInteger(failures[pos])?failures[pos]:0)+1);
+     retryAfterMs=Math.max(retryAfterMs,Math.min(60000,2000*Math.pow(2,failures[pos]-1)));
+    }
     return;
    }
    const v=batch.value;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
-  if(active.length&&!results.length)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
+  if(active.length&&!results.length&&!retryAfterMs)return NextResponse.json({error:"Live catalogue temporarily unavailable",products:[]},{status:503});
   hasMore=states.some((s,i)=>s.index<lanes[i].queries.length);
   nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states})).toString("base64url"):"";
  }else{
@@ -226,6 +254,6 @@ export async function GET(req:NextRequest){
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
  const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
- return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),...(deepSearch?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:"YNOT live multi-store catalogue"},
-  {headers:{"Cache-Control":deepSearch?"private, no-store":parallel?"public, max-age=120, s-maxage=300, stale-while-revalidate=600":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
+ return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...(deepSearch?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:"YNOT live multi-store catalogue"},
+  {headers:{"Cache-Control":retryAfterMs||deepSearch?"private, no-store":parallel?"public, max-age=120, s-maxage=300, stale-while-revalidate=600":`public, max-age=${categoryParam==="news"?30:120}, s-maxage=1800, stale-while-revalidate=3600`}});
 }
