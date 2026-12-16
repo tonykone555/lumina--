@@ -14,6 +14,12 @@ export default function SeamlessPageEdges(){
   const root=document.documentElement;
   const browsing=(pathname==="/"&&!!document.querySelector("main.worlds"))||pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
   root.setAttribute("data-ynot-viewport-bleed","true");
+  if(pathname==="/live"){
+   const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+   const saved=metas.map(node=>({node,media:node.getAttribute("media")}));
+   metas.forEach(m=>m.setAttribute("media","not all"));
+   return()=>{saved.forEach(({node,media})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media)});root.removeAttribute("data-ynot-viewport-bleed")};
+  }
   if(browsing){
    // Let Safari sample the scrolling page instead of forcing a solid black
    // status-bar tint when its native toolbar changes between expanded/collapsed.
