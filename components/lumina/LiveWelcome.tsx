@@ -49,11 +49,17 @@ export default function LiveWelcome(){
  if(m.setupComplete){ready=true;setStatus("Listening");send({clientContent:{turns:[{role:"user",parts:[{text:"Welcome me to YNOT in British English and ask what I am shopping for."}]}],turnComplete:true}})}
  if(m.serverContent?.interrupted){sources.forEach(s=>{try{s.stop()}catch{}});next=0}
  for(const p of m.serverContent?.modelTurn?.parts||[]){if(!p.inlineData?.data||!ctx)continue;const bytes=Uint8Array.from(atob(p.inlineData.data),c=>c.charCodeAt(0));const pcm=new Int16Array(bytes.buffer);const rate=Number(p.inlineData.mimeType?.match(/rate=(\d+)/)?.[1]||24000);const b=ctx.createBuffer(1,pcm.length,rate);const ch=b.getChannelData(0);for(let i=0;i<pcm.length;i++)ch[i]=pcm[i]/32768;const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);sources.add(s);s.onended=()=>sources.delete(s);next=Math.max(next,ctx.currentTime);s.start(next);next+=b.duration}
- for(const f of m.toolCall?.functionCalls||[]){const q=typeof f.args?.query==="string"?f.args.query.trim().slice(0,200):"";if(f.name==="search_store"&&q){if(window.location.pathname==="/worlds/mosaic"){window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}))}else{router.push("/worlds/mosaic?q="+encodeURIComponent(q))}send({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:{opened:true,query:q,interface:"YNOT Mosaic",resultsVerified:false,nextStep:"Continue the conversation aloud and ask a relevant follow-up question."}}]}})}}
+ const calls=m.toolCall?.functionCalls||[];
+ if(calls.length){
+ const responses=calls.map((f:{id:string;name:string;args?:{query?:string}})=>{const q=typeof f.args?.query==="string"?f.args.query.trim().slice(0,100):"";return {id:f.id,name:f.name,response:f.name==="search_store"&&q?{accepted:true,query:q}:{error:"Invalid search request"}}});
+ send({toolResponse:{functionResponses:responses}});
+ const q=responses.find((f:{name:string;response:{query?:string}})=>f.name==="search_store"&&f.response.query)?.response.query;
+ if(q){try{if(window.location.pathname==="/worlds/mosaic")window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}));else router.push("/worlds/mosaic?q="+encodeURIComponent(q))}catch{setStatus("Search navigation failed")}}
+ }
  }catch{setStatus("Audio error")}};
- ws.onerror=()=>{stop();setStatus("Connection failed — retry")};ws.onclose=()=>{if(!stopped){stop();setStatus("Session ended — retry")}};
+ ws.onerror=()=>{stop();setStatus("Connection failed — retry")};ws.onclose=e=>{if(!stopped){console.warn("YNOT Live closed",e.code,e.reason);stop();setStatus("Session ended — retry")}};
  const input=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(4096,1,1);const mute=ctx.createGain();mute.gain.value=0;input.connect(processor);processor.connect(mute);mute.connect(ctx.destination);
- processor.onaudioprocess=e=>{if(!ready||!ctx)return;const a=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000,n=Math.floor(a.length/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,a[Math.floor(i*ratio)]))*32767;const bytes=new Uint8Array(pcm.buffer);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);send({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:btoa(raw)}}})};
+ processor.onaudioprocess=e=>{if(!ready||!ctx||sources.size>0)return;const a=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000,n=Math.floor(a.length/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,a[Math.floor(i*ratio)]))*32767;const bytes=new Uint8Array(pcm.buffer);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);send({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:btoa(raw)}}})};
  }catch{stop();setStatus("Unable to start — retry")}
  }
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();setSpeaking(false);setVisible(false)}
