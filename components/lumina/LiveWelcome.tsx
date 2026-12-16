@@ -63,6 +63,7 @@ export default function LiveWelcome(){
  }catch{stop();setStatus("Unable to start — retry")}
  }
  useEffect(()=>{if(path!=="/live")return;const onLandingTalk=()=>{setVisible(true);if(busy.current){cleanup.current();setStatus("idle")}else void start()};window.addEventListener("ynot:live-landing-talk",onLandingTalk);return()=>window.removeEventListener("ynot:live-landing-talk",onLandingTalk)},[path]);
+ useEffect(()=>{if(path==="/live")window.dispatchEvent(new CustomEvent("ynot:live-status",{detail:visible?status:"idle"}))},[path,status,visible]);
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();setSpeaking(false);setVisible(false)}
  if(!visible)return null;
  return <aside aria-label="YNOT Live" style={{position:"fixed",bottom:position?"auto":"calc(96px + env(safe-area-inset-bottom))",right:position?"auto":16,left:position?.x,top:position?.y,zIndex:2147483000,display:"flex",alignItems:"center",gap:8}}>
