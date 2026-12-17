@@ -218,3 +218,9 @@ html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1
 .yv-wall:has(.yv-selection) .yv-overlay-pause{bottom:calc(clamp(112px,17dvh,154px) + 22px + env(safe-area-inset-bottom,0px))}
 .yv-selection{position:absolute;z-index:4;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);height:clamp(112px,17dvh,154px);width:min(640px,calc(100% - 20px));margin:0;background:#17191cce;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 20px #0004}
 @media(max-height:500px){.yv-selection{height:92px}.yv-wall:has(.yv-selection) .yv-overlay-pause{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+
+
+/* Keep the colour palette accessible on the right, separate from the mode switch and voice orb. */
+.ym-world[data-vision-wall="1"] .ym-theme-trigger{z-index:9;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.ym-world[data-vision-wall="1"]:has(.yv-selection) .ym-theme-trigger{bottom:calc(clamp(112px,17dvh,154px) + 24px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px){.ym-world[data-vision-wall="1"]:has(.yv-selection) .ym-theme-trigger{bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
