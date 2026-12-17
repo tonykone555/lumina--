@@ -75,7 +75,7 @@ export async function getEbayAccessToken(){
   return result.access_token;
  }
  if(direct)return direct;
- const independent=await readIndependentEbayToken();
+ const independent=process.env.POSTGRES_URL ? await readIndependentEbayToken() : null;
  if(independent?.refresh_token){
   const expires=new Date(independent.expires_at||"").getTime();
   if(Number.isFinite(expires)&&expires-Date.now()>120_000&&independent.access_token)return independent.access_token;
