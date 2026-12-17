@@ -147,3 +147,18 @@ body .ym-world[data-capture="1"]{height:100dvh!important;max-height:100dvh!impor
 .yv-focus-info strong{font-size:17px;font-weight:500}.yv-focus-info button{border:1px solid #ffffff35;border-radius:999px;padding:8px 14px;background:#ffffff0a;color:#fff;font-size:12px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.yv-focus-image{animation:none}}
 @media(max-height:500px){.yv-wall{--yv-cell:clamp(18px,calc((100dvh - 190px)/10),34px)}.yv-focus{gap:4px}.yv-focus-info h2{font-size:14px}}
+
+
+/* Fast Vision wave: preserve the scale of the original Mosaic instead of tiny thumbnails. */
+body .ym-world[data-vision-wall="1"]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1"]) body{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+.ym-world[data-vision-wall="1"] .ym-header{position:fixed;top:calc(12px + env(safe-area-inset-top,0px))}
+.ym-world[data-vision-wall="1"] .ym-filter{position:fixed;top:calc(70px + env(safe-area-inset-top,0px))}
+.yv-wall{gap:7px;inset:calc(120px + env(safe-area-inset-top,0px)) 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.yv-wave{flex:1;min-height:0;width:100%;display:grid;grid-template-rows:repeat(var(--yv-lanes,3),minmax(0,1fr));gap:3px;overflow:hidden}
+.yv-wave .yv-lane{height:100%;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:auto}
+.yv-wave .yv-lane::-webkit-scrollbar{display:none}
+.yv-wave .yv-track{height:100%;display:flex;align-items:center;gap:3px;width:max-content}
+.yv-wave .yv-tile{width:var(--yv-cell);height:var(--yv-cell);flex:0 0 var(--yv-cell);border-radius:5px}
+.yv-wave .yv-tile img{object-fit:cover}
+.yv-wave>.yv-empty{grid-row:1/-1;align-self:center;justify-self:center}
