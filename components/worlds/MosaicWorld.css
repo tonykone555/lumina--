@@ -318,3 +318,7 @@ body .ym-world[data-vision-wall="1"]{position:fixed!important;inset:0!important;
 .ym-world[data-vision-wall="1"][data-vision-editing="1"] .yv-overlay-pause,
 .ym-world[data-vision-wall="1"][data-vision-editing="1"]>.ym-theme-trigger{visibility:hidden}
 html:has(.ym-world[data-vision-wall="1"][data-vision-editing="1"]) .ynot-live-canvas-orb{visibility:hidden}
+
+
+/* Mosaic: align the movable Live bubble immediately left of the zoom pill. */
+html:has(.ym-world:not([data-vision-wall="1"]):not([data-product-view="1"])) .ynot-live-canvas-orb[data-auto-position="1"]{left:max(calc(38px + env(safe-area-inset-left,0px)),calc(50% - 122px))!important;--ynot-canvas-orb-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
