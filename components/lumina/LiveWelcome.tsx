@@ -75,7 +75,7 @@ export default function LiveWelcome(){
     const q=typeof f.args?.query==="string"?f.args.query.trim().slice(0,100):"";
     if(!q)return reply({error:"Please specify a product search."});
     const old=readContext();
-    if(old&&old.query.toLowerCase()===q.toLowerCase()){if(old.products.length||old.error||!old.hasMore)return reply(responseContext(old));const existing=await waitForResults(q);return reply(existing?responseContext(existing):{query:q,loading:true,products:[]});}
+    if(old&&old.view==="product"&&old.query.toLowerCase()===q.toLowerCase()){if(old.products.length||old.error||!old.hasMore)return reply(responseContext(old));const existing=await waitForResults(q);return reply(existing?responseContext(existing):{query:q,loading:true,products:[]});}
     mosaicContext.current=null;
     const pending=waitForResults(q);
     if(window.location.pathname==="/worlds/mosaic")window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}));
@@ -84,12 +84,12 @@ export default function LiveWelcome(){
     return reply(result?responseContext(result):{query:q,loading:true,products:[],note:"Search requested; no matching product data returned yet. Do not invent results."});
    }
    if(f.name==="get_product_context"){const d=readContext();return reply({page:window.location.pathname,selectedProduct:d?.products.find(p=>p.id===d.selectedId)||selectedProduct(),...responseContext(d)})}
-   if(f.name==="step_product"){const direction=(f.args as {direction?:string})?.direction;if(direction!=="next"&&direction!=="previous")return reply({error:"Choose next or previous."});let changed=false;window.dispatchEvent(new CustomEvent("ynot:live-step-product",{detail:{direction,reply:(ok:boolean)=>{changed=ok}}}));if(changed){await new Promise(resolve=>setTimeout(resolve,100));return reply({changed,...responseContext(readContext())})}return reply({changed:false,note:"No further loaded product in that direction. More may still be loading."})}
+   if(f.name==="step_product"){const direction=(f.args as {direction?:string})?.direction;if(direction!=="next"&&direction!=="previous")return reply({error:"Choose next or previous."});let changed=false,current:SalesProduct|null=null;window.dispatchEvent(new CustomEvent("ynot:live-step-product",{detail:{direction,reply:(ok:boolean,p:unknown)=>{changed=ok;current=salesProduct(p)}}}));if(changed){return reply({changed,currentProduct:current,note:"The selected product is now requested for display. Describe this product only."})}return reply({changed:false,note:"No further loaded product in that direction. More may still be loading."})}
    if(f.name==="open_product"){
     const d=readContext(),id=typeof f.args?.id==="string"?f.args.id:"";
     if(!d?.products.some(p=>p.id===id))return reply({error:"That product is not in the current result context."});
     let opened=false;window.dispatchEvent(new CustomEvent("ynot:live-open-product",{detail:{id,reply:(ok:boolean)=>{opened=ok}}}));
-    return reply({navigationRequested:opened,product:d.products.find(p=>p.id===id),note:opened?"Product details requested; checkout not performed.":"Product could not be opened."});
+    return reply({navigationRequested:opened,product:d.products.find(p=>p.id===id),note:opened?"Product selected for display; checkout not performed.":"Product could not be opened."});
    }
    if(f.name==="show_demo_booking"){
     if(window.location.pathname==="/live"){document.getElementById("demo")?.scrollIntoView({behavior:"smooth"})}else router.push("/live#demo");
