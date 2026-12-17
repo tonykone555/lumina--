@@ -12,6 +12,11 @@ export default function SeamlessPageEdges(){
  const pathname=usePathname();
  useEffect(()=>{
   const root=document.documentElement;
+  // Vision is its own fixed canvas. Do not opt it into mobile document scrolling.
+  if(pathname==="/worlds/vision"){
+   root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed");root.setAttribute("data-ynot-vision-lock","true");
+   return()=>root.removeAttribute("data-ynot-vision-lock");
+  }
   const browsing=(pathname==="/"&&!!document.querySelector("main.worlds"))||pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
   root.setAttribute("data-ynot-viewport-bleed","true");
   if(pathname==="/live"){

@@ -46,6 +46,28 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  useEffect(()=>{try{const saved=JSON.parse(sessionStorage.getItem(STORAGE)||"null");if(saved?.paging?.version===15&&Array.isArray(saved.products)&&saved.camera&&Number.isFinite(saved.camera.x)&&Number.isFinite(saved.camera.y)&&Number.isFinite(saved.camera.z)){const cached=unique(saved.products).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query&&!mosaicLifestyleSuitable(saved.query,"all"))));const restored=saved.paging?.version===15?cached:appendMosaicClusters([],cached,true).placed;pending.current=unique(Array.isArray(saved.pending)?saved.pending:[]).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query&&!mosaicLifestyleSuitable(saved.query,"all"))));data.current=restored;setProducts(restored);cam.current={...saved.camera,z:Math.max(.45,Math.min(1.7,saved.camera.z))};setCamera(cam.current);setCategory(saved.category||"all");setColor(mosaicColor(saved.color).id);setTheme(mosaicTheme(saved.theme).id);setAudience(mosaicAudience(saved.audience));setQuery(saved.query||"");setDraft(saved.query||"");if(saved.paging?.version===15&&Number.isInteger(saved.paging.page)){paging.current=saved.paging;setMore(saved.paging.more!==false)}restoredFilters.current=filterKey(saved.category||"all",saved.query||"",mosaicColor(saved.color).id,mosaicTheme(saved.theme).id,mosaicAudience(saved.audience));setWanted(Math.max(320,restored.length+104,mosaicDemand(cam.current,dimensions.current)));sessionStorage.removeItem(STORAGE)}}catch{}setReady(true);return()=>{stop();job.current?.abort()}},[stop]);
  useEffect(()=>{
   const el=surface.current;if(!el)return;
+  // Vision is a fixed viewport, not the tall virtual Mosaic scroll document.
+  if(initialVision){
+   const root=el.closest<HTMLElement>(".ym-world");if(!root)return;
+   const visual=window.visualViewport;
+   let stageHeight=Math.round(visual?.height||window.innerHeight),stageWidth=window.innerWidth,frame=0;
+   const sync=()=>{
+    const active=document.activeElement;
+    const editing=!!active?.closest(".ym-filter")&&active.matches("input,select,textarea");
+    const width=window.innerWidth,visibleHeight=Math.round(visual?.height||window.innerHeight),top=Math.max(0,Math.round(visual?.offsetTop||0));
+    if(!editing||width!==stageWidth){stageHeight=visibleHeight;stageWidth=width}
+    root.style.setProperty("--yv-stage-height",stageHeight+"px");
+    root.style.setProperty("--yv-ui-top",top+"px");
+    root.style.setProperty("--yv-ui-bottom",Math.max(0,stageHeight-visibleHeight-top)+"px");
+    root.dataset.visionEditing=editing?"1":"0";
+    const next={w:width,h:stageHeight};dimensions.current=next;setViewport(prev=>prev.w===next.w&&prev.h===next.h?prev:next);
+   };
+   const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};
+   setScrollOffset(0);window.scrollTo({top:0,left:0,behavior:"instant"});sync();
+   visual?.addEventListener("resize",queue);visual?.addEventListener("scroll",queue);window.addEventListener("resize",queue);
+   root.addEventListener("focusin",queue);root.addEventListener("focusout",queue);
+   return()=>{cancelAnimationFrame(frame);visual?.removeEventListener("resize",queue);visual?.removeEventListener("scroll",queue);window.removeEventListener("resize",queue);root.removeEventListener("focusin",queue);root.removeEventListener("focusout",queue);delete root.dataset.visionEditing;["--yv-stage-height","--yv-ui-top","--yv-ui-bottom"].forEach(p=>root.style.removeProperty(p))};
+  }
   let previous=window.scrollY,initializing=true,raf=0,settle=0;
   const measure=()=>{const next={w:el.clientWidth,h:Math.max(1,Math.round(window.visualViewport?.height||window.innerHeight))};dimensions.current=next;setViewport(next)};
   const center=()=>{if(initialCapture){setScrollOffset(0);return}window.scrollTo({top:SCROLL_MID,left:0,behavior:"instant"});previous=window.scrollY;setScrollOffset(previous)};
@@ -54,7 +76,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   const ro=new ResizeObserver(measure);ro.observe(el);measure();window.addEventListener("resize",measure);window.visualViewport?.addEventListener("resize",measure);window.addEventListener("scroll",scroll,{passive:true});el.addEventListener("wheel",wheel,{passive:false});
   raf=requestAnimationFrame(()=>{center();initializing=false});
   return()=>{cancelAnimationFrame(raf);window.clearTimeout(settle);ro.disconnect();window.removeEventListener("resize",measure);window.visualViewport?.removeEventListener("resize",measure);window.removeEventListener("scroll",scroll);el.removeEventListener("wheel",wheel)};
- },[stop,updateCamera]);
+ },[stop,updateCamera,initialVision,initialCapture]);
  // The live presentation uses the existing progressive catalogue, one product at a time.
  const focused=products[Math.min(productIndex,Math.max(0,products.length-1))];
  function toggleVision(enabled:boolean){
@@ -180,7 +202,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   {focused?<><div className="ym-product-image" key={focused.id}><img src={imageUrl(focused.image,1200)} alt={focused.title} draggable={false}/></div><div className="ym-product-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={()=>{suppress.current=false;open(focused)}}>View product details</button></div></>:<div className="ym-product-empty" role="status">{error?"Catalogue temporarily unavailable":more?"Finding products…":"No matching products"}</div>}
   <div className="ym-product-nav"><button type="button" aria-label="Previous product" disabled={productIndex<=0} onClick={()=>selectIndex(productIndex-1)}><ChevronLeft size={24}/></button><span>{focused?`${productIndex+1} / ${products.length}${more?"+":""}`:busy?"Searching…":"0 products"}</span><button type="button" aria-label="Next product" disabled={productIndex>=products.length-1} onClick={()=>selectIndex(productIndex+1)}><ChevronRight size={24}/></button></div>
  </section>}
- {!captureMode&&!film&&(!vision||initialVision)&&<MosaicThemes color={color} theme={theme} audience={audience} onApply={(c,t,a)=>resetFilter(category,query,c,t,a)} onFilm={(c,t,a,f)=>{if(c!==color||t!==theme||a!==audience)resetFilter(category,query,c,t,a);chooseFilm(f)}}/>}
+ {!captureMode&&!film&&(!vision||initialVision)&&<MosaicThemes instantColour={initialVision} color={color} theme={theme} audience={audience} onApply={(c,t,a)=>resetFilter(category,query,c,t,a)} onFilm={(c,t,a,f)=>{if(c!==color||t!==theme||a!==audience)resetFilter(category,query,c,t,a);chooseFilm(f)}}/>}
  {film&&<MosaicFilm key={film.format+":"+film.take} format={film.format} take={film.take} tiles={filmTiles} viewport={viewport} title={[theme!=="all"?mosaicTheme(theme).label:"",color!=="all"?mosaicColor(color).label:"",audience!=="all"?audienceLabel(audience):"",query].filter(Boolean).join(" · ")||"A world of objects"} palette={[...new Set([...(color!=="all"?[mosaicColor(color).hex]:[]),...mosaicTheme(theme).palette])].slice(0,4)} loading={busy||!ready||products.length<wanted&&more&&!error} hasMore={more} error={error} onPose={filmPose} onExit={exitFilm} onMore={()=>{setError("");setWanted(v=>Math.max(v,data.current.length)+100)}} onRetry={()=>chooseFilm(film.format,(film.take+1)%10000)} onStudio={id=>{const p=data.current.find(x=>x.id===id);if(p){exitFilm();suppress.current=false;open(p)}}}/>}
  </main>
 }
