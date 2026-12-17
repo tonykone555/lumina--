@@ -24,8 +24,8 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
    if(paused||reduce||document.hidden||heldPointers.current.size>0||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
    let nearEnd=false;
    for(let r=0;r<laneCount;r++){const el=rows.current[r],cycle=lanes[r].length*pitch;if(!el||!cycle)continue;
-    // 115–175 px/s with a traveling phase offset. Never restart at a blank wall.
-    const speed=.145+.03*Math.sin(now/750-r*.95);remainder[r]+=elapsed*speed;const step=Math.floor(remainder[r]);if(!step)continue;remainder[r]-=step;
+    // Scale speed with tile size so the larger full-screen wave stays quick.
+    const speed=(.145+.03*Math.sin(now/750-r*.95))*Math.max(1,cell/175);remainder[r]+=elapsed*speed;const step=Math.floor(remainder[r]);if(!step)continue;remainder[r]-=step;
     const pos=el.scrollLeft+step;if(pos+el.clientWidth*2>=cycle)nearEnd=true;
     el.scrollLeft=pos>=cycle?pos%cycle:pos;
    }
