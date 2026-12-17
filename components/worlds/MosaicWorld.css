@@ -263,3 +263,8 @@ html:has(.ym-world .ym-theme-panel) .ynot-live-canvas-orb{visibility:hidden}
 .ym-world:not([data-vision-wall="1"])>.ym-filter input::placeholder{color:#ffffffe8;text-shadow:0 1px 5px #000,0 1px 12px #000}
 .ym-world:not([data-vision-wall="1"])>.ym-filter select{cursor:pointer}
 .ym-world:not([data-vision-wall="1"])>.ym-filter input:focus{outline:none;text-decoration:underline;text-underline-offset:4px}
+
+
+/* Floating text only: keep discovery information visible without covering Mosaic. */
+.ym-world>.ym-status,.ym-world>.ym-hint{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff;text-shadow:0 1px 5px #000,0 1px 12px #000}
+.ym-world>.ym-status button{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit;text-shadow:inherit}
