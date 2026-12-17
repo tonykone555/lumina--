@@ -4,7 +4,7 @@ import {Pause,Play,ChevronLeft,ChevronRight,X} from "lucide-react";
 type Product={id:string;title:string;brand:string;price:number;image:string};
 function thumb(src:string,w:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(w));return u.href}catch{return src}}
 export default function VisionWall({products,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore,onVisible}:{products:Product[];selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void;onVisible?:(indices:number[])=>void}){
- const wall=useRef<HTMLDivElement>(null),rows=useRef<Array<HTMLDivElement|null>>([]),pausedUntil=useRef(0),lastRequested=useRef(-1),previousCycles=useRef<number[]>([]);
+ const wall=useRef<HTMLDivElement>(null),rows=useRef<Array<HTMLDivElement|null>>([]),pausedUntil=useRef(0),heldPointers=useRef(new Set<number>()),lastRequested=useRef(-1),previousCycles=useRef<number[]>([]);
  const [paused,setPaused]=useState(false),[reduce,setReduce]=useState(false),[size,setSize]=useState({w:390,h:570});
  const count=products.length,focused=selected===null?null:products[selected],focusOpen=!!focused;
  // Preserve large square thumbnails instead of squeezing ten rows into a phone.
@@ -21,7 +21,7 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  useEffect(()=>{if(!count)return;let raf=0,last=0,reported=0;const remainder=Array(laneCount).fill(0);
   const tick=(now:number)=>{raf=requestAnimationFrame(tick);const elapsed=last?Math.min(now-last,50):0;last=now;
    if(now-reported>600){reported=now;publishVisible()}
-   if(paused||reduce||document.hidden||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
+   if(paused||reduce||document.hidden||heldPointers.current.size>0||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
    let nearEnd=false;
    for(let r=0;r<laneCount;r++){const el=rows.current[r],cycle=lanes[r].length*pitch;if(!el||!cycle)continue;
     // 115–175 px/s with a traveling phase offset. Never restart at a blank wall.
@@ -33,10 +33,12 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
   };raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
  },[paused,reduce,count,hasMore,error,laneCount,lanes,pitch]);
  useEffect(()=>{if(!focusOpen||selected===null)return;for(const p of products.slice(selected+1,selected+4)){const im=new Image();im.src=thumb(p.image,1200)}},[selected,focusOpen,products]);
- const hold=()=>{pausedUntil.current=performance.now()+2200};
+ const release=(e:PointerEvent)=>{heldPointers.current.delete(e.pointerId);if(!heldPointers.current.size)pausedUntil.current=0};
+ useEffect(()=>{const clear=()=>{heldPointers.current.clear();pausedUntil.current=0};window.addEventListener("pointerup",release,true);window.addEventListener("pointercancel",release,true);window.addEventListener("blur",clear);return()=>{window.removeEventListener("pointerup",release,true);window.removeEventListener("pointercancel",release,true);window.removeEventListener("blur",clear);clear()}},[]);
+ const hold=()=>{pausedUntil.current=performance.now()+350};
  const advance=()=>{hold();rows.current.forEach(el=>{if(el)el.scrollBy({left:el.clientWidth*.85,behavior:reduce?"instant":"smooth"})});if(hasMore&&!error&&lastRequested.current!==count){lastRequested.current=count;callbacks.current.onMore()}};
  return <section className="yv-wall" aria-label="YNOT Vision moving product wall">
- <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={hold} onPointerUp={hold} onTouchStart={hold} onWheel={hold}>
+ <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={e=>{heldPointers.current.add(e.pointerId);pausedUntil.current=0}} onPointerUp={e=>release(e.nativeEvent)} onPointerCancel={e=>release(e.nativeEvent)} onLostPointerCapture={e=>release(e.nativeEvent)} onWheel={hold}>
  {count?lanes.map((lane,r)=><div className="yv-lane" key={r} ref={el=>{rows.current[r]=el}} aria-label={"Product row "+(r+1)}><div className="yv-track">
  {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} onClick={()=>{pausedUntil.current=0;onSelect(index)}}><img src={thumb(p.image,Math.max(360,cell*2))} alt={p.title} loading={i<repeats?"eager":"lazy"} decoding="async" draggable={false}/></button>})}
  </div></div>):<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
