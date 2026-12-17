@@ -201,3 +201,17 @@ html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1
 .yv-selection-empty small{font-size:11px}
 @media(min-width:850px){.yv-selection-body{grid-template-columns:108px minmax(0,1fr) auto}.yv-selection-info h2{font-size:17px}}
 @media(max-height:500px){.yv-selection{flex-basis:92px}.yv-selection-heading{min-height:14px}.yv-selection-info h2{font-size:12px}.yv-selection-info strong{font-size:12px}}
+
+
+/* Full-bleed Vision: exactly three large horizontal lanes, controls float above. */
+.yv-wall{inset:0;gap:0;display:block;background:#121416}
+.yv-wave{position:absolute;inset:0;width:100%;height:100%;gap:3px}
+.yv-wave .yv-lane{height:100%;min-height:0}
+.yv-wave .yv-tile{border-radius:4px}
+.ym-world[data-vision-wall="1"] .ym-filter{background:#12141650;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ym-world[data-vision-wall="1"] .ym-brand{text-shadow:0 1px 5px #000,0 2px 12px #000c}
+.yv-overlay-count{position:absolute;z-index:3;top:calc(124px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em;text-shadow:0 1px 4px #000,0 1px 12px #000,0 0 3px #000}
+.yv-overlay-pause{position:absolute;z-index:3;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff50;border-radius:50%;background:#15171950;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer}
+.yv-wall:has(.yv-selection) .yv-overlay-pause{bottom:calc(clamp(112px,17dvh,154px) + 22px + env(safe-area-inset-bottom,0px))}
+.yv-selection{position:absolute;z-index:4;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);height:clamp(112px,17dvh,154px);width:min(640px,calc(100% - 20px));margin:0;background:#17191cce;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 20px #0004}
+@media(max-height:500px){.yv-selection{height:92px}.yv-wall:has(.yv-selection) .yv-overlay-pause{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
