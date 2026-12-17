@@ -46,9 +46,15 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  </div>
  <div className="yv-overlay-count" aria-live="polite">{count?count+" products"+(hasMore?"+":""):"Discovering…"}{loading&&count?" · Discovering more":""}</div>
  <button className="yv-overlay-pause" type="button" aria-label={paused?"Resume wave":"Pause wave"} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button>
- {focused&&<section className="yv-selection" aria-label="Selected product">
- <div className="yv-selection-heading"><span>IN SELECTION</span>{focused&&<button type="button" aria-label="Clear selected product" onClick={onClose}><X size={15}/></button>}</div>
- {focused?<div className="yv-selection-body" key={focused.id}><button className="yv-selection-image" type="button" aria-label={"Open "+focused.title} onClick={onDetails}><img src={thumb(focused.image,640)} alt={focused.title}/></button><button className="yv-selection-info" type="button" onClick={onDetails}><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong></button><div className="yv-selection-nav"><button type="button" aria-label="Previous product" disabled={selected===0} onClick={()=>onStep(-1)}><ChevronLeft size={18}/></button><button type="button" aria-label="Next product" disabled={selected===count-1} onClick={()=>onStep(1)}><ChevronRight size={18}/></button></div></div>:<div className="yv-selection-empty"><small>Tap a product or ask YNOT to select one.</small></div>}
+ {focused&&<section className="yv-selection yv-selection-premium" aria-label="Selected product">
+ <div className="yv-selection-body" key={focused.id}>
+ <button className="yv-selection-image" type="button" aria-label={"Open "+focused.title} onClick={onDetails}><img src={thumb(focused.image,640)} alt={focused.title} draggable={false}/></button>
+ <div className="yv-selection-copy">
+ <span className="yv-selection-kicker">In selection</span>
+ <button className="yv-selection-info" type="button" onClick={onDetails}><span className="yv-selection-title">{focused.title}</span><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong></button>
+ <div className="yv-selection-footer"><button className="yv-selection-view" type="button" onClick={onDetails}>View product <ChevronRight size={13}/></button><div className="yv-selection-nav"><button type="button" aria-label="Previous product" disabled={selected===0} onClick={()=>onStep(-1)}><ChevronLeft size={17}/></button><button type="button" aria-label="Next product" disabled={selected===count-1} onClick={()=>onStep(1)}><ChevronRight size={17}/></button></div></div>
+ </div>
+ </div><button className="yv-selection-dismiss" type="button" aria-label="Clear selected product" onClick={onClose}><X size={15}/></button>
  </section>}
  </section>
 }
