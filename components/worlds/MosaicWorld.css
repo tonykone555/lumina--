@@ -232,3 +232,23 @@ html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1
 .ym-world[data-vision-wall="1"] .yv-tile{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ym-world[data-vision-wall="1"] .yv-tile{pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .ym-world[data-vision-wall="1"] .yv-tile img{pointer-events:none;-webkit-user-drag:none}
+
+
+/* A centred Live orb floats above the bottom controls and moves above a selected card. */
+html:has(.ym-world:not([data-vision-wall="1"])) .ynot-live-canvas-orb{--ynot-canvas-orb-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html:has(.ym-world[data-vision-wall="1"]) .ynot-live-canvas-orb{--ynot-canvas-orb-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+html:has(.ym-world[data-vision-wall="1"] .yv-selection) .ynot-live-canvas-orb{--ynot-canvas-orb-bottom:calc(clamp(112px,17dvh,154px) + 22px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px){html:has(.ym-world[data-vision-wall="1"] .yv-selection) .ynot-live-canvas-orb{--ynot-canvas-orb-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+html:has(.ym-world .ym-theme-panel) .ynot-live-canvas-orb{visibility:hidden}
+
+
+/* Vision search must sit in its own interactive layer, not the gesture canvas. */
+.ym-world[data-vision-wall="1"]:not([data-film="1"]):not([data-capture="1"])>.ym-surface{pointer-events:none!important}
+.ym-world[data-vision-wall="1"]>.ym-filter{position:fixed!important;z-index:12!important;pointer-events:auto!important;touch-action:manipulation!important;isolation:isolate}
+.ym-world[data-vision-wall="1"]>.ym-filter input,
+.ym-world[data-vision-wall="1"]>.ym-filter select,
+.ym-world[data-vision-wall="1"]>.ym-filter button{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation!important;user-select:auto;-webkit-user-select:auto;min-height:44px}
+.ym-world[data-vision-wall="1"]>.ym-filter input{font-size:16px;cursor:text}
+.ym-world[data-vision-wall="1"]>.ym-filter select{cursor:pointer}
+.ym-world[data-vision-wall="1"]>.ym-filter input:focus{outline:none;text-decoration:underline;text-underline-offset:4px}
+.ym-world[data-vision-wall="1"]>.ym-capture-shade{z-index:30}
