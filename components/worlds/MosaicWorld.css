@@ -252,3 +252,14 @@ html:has(.ym-world .ym-theme-panel) .ynot-live-canvas-orb{visibility:hidden}
 .ym-world[data-vision-wall="1"]>.ym-filter select{cursor:pointer}
 .ym-world[data-vision-wall="1"]>.ym-filter input:focus{outline:none;text-decoration:underline;text-underline-offset:4px}
 .ym-world[data-vision-wall="1"]>.ym-capture-shade{z-index:30}
+
+
+/* Match Vision's invisible search chrome in the regular Mosaic, without changing its drag canvas. */
+.ym-world:not([data-vision-wall="1"])>.ym-filter{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:12;pointer-events:auto;touch-action:manipulation}
+.ym-world:not([data-vision-wall="1"])>.ym-filter select,
+.ym-world:not([data-vision-wall="1"])>.ym-filter input,
+.ym-world:not([data-vision-wall="1"])>.ym-filter button{background:transparent!important;border-color:transparent!important;box-shadow:none;pointer-events:auto;touch-action:manipulation;user-select:auto;-webkit-user-select:auto;min-height:44px;color:#fff;text-shadow:0 1px 5px #000,0 1px 12px #000}
+.ym-world:not([data-vision-wall="1"])>.ym-filter input{font-size:16px;cursor:text}
+.ym-world:not([data-vision-wall="1"])>.ym-filter input::placeholder{color:#ffffffe8;text-shadow:0 1px 5px #000,0 1px 12px #000}
+.ym-world:not([data-vision-wall="1"])>.ym-filter select{cursor:pointer}
+.ym-world:not([data-vision-wall="1"])>.ym-filter input:focus{outline:none;text-decoration:underline;text-underline-offset:4px}
