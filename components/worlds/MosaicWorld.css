@@ -224,3 +224,11 @@ html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1
 .ym-world[data-vision-wall="1"] .ym-theme-trigger{z-index:9;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .ym-world[data-vision-wall="1"]:has(.yv-selection) .ym-theme-trigger{bottom:calc(clamp(112px,17dvh,154px) + 24px + env(safe-area-inset-bottom,0px))}
 @media(max-height:500px){.ym-world[data-vision-wall="1"]:has(.yv-selection) .ym-theme-trigger{bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
+
+
+/* Vision owns horizontal dragging, so iOS must not cancel short product taps to start native scrolling. */
+.ym-world[data-vision-wall="1"] .yv-wave,
+.ym-world[data-vision-wall="1"] .yv-lane,
+.ym-world[data-vision-wall="1"] .yv-tile{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ym-world[data-vision-wall="1"] .yv-tile{pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.ym-world[data-vision-wall="1"] .yv-tile img{pointer-events:none;-webkit-user-drag:none}
