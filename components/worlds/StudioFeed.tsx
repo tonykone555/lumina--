@@ -13,7 +13,10 @@ import {discoveryTags,selectedTagTerms} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
-function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","15");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+type StudioPage={products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string;retryAfterMs?:number};
+const studioDelay=(ms:unknown)=>typeof ms==="number"&&Number.isFinite(ms)&&ms>0?ms:0;
+const studioWait=(ms:number,signal:AbortSignal)=>new Promise<void>(resolve=>{if(signal.aborted){resolve();return}const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);signal.removeEventListener("abort",done);resolve()}signal.addEventListener("abort",done,{once:true})});
 const photoIdentity=(url:string)=>{try{const u=new URL(url);return u.origin+u.pathname}catch{return ""}};
 function GridShowcaseVideo({media,product}:{media:Showcase;product:Product}){
  const ref=useRef<HTMLVideoElement>(null),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[playing,setPlaying]=useState(false),[failed,setFailed]=useState(false),[ratio,setRatio]=useState("9 / 16");
@@ -171,17 +174,20 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const [searchBusy,setSearchBusy]=useState(false);
  const [searchError,setSearchError]=useState("");
  const [searchMore,setSearchMore]=useState(false);
- const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController;tags?:string}|null>(null);
+ const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController;tags?:string;readyAt?:number}|null>(null);
  const searchInput=useRef<HTMLInputElement>(null);
  const loadSearch=useCallback(async()=>{
   const job=searchJob.current;if(!job||job.busy||!job.more)return;
   job.busy=true;setSearchBusy(true);setSearchError("");
+  if(job.readyAt&&job.readyAt>Date.now())await studioWait(job.readyAt-Date.now(),job.controller.signal);
+  if(job.controller.signal.aborted||searchJob.current!==job){job.busy=false;return}
   try{
    const params=new URLSearchParams({search:"1",term:job.query,category:job.scope,page:String(job.page),cursor:job.cursor});
    if(job.tags)params.set("tags",job.tags);
    const response=await fetch(studioCatalogueUrl(params),{signal:job.controller.signal});
    if(!response.ok)throw Error("Search unavailable");
-   const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
+   const data=await response.json() as StudioPage;
+   job.readyAt=Date.now()+studioDelay(data.retryAfterMs);
    if(searchJob.current!==job||job.controller.signal.aborted)return;
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
    setSearchResults(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});
@@ -233,6 +239,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const loadingRef=useRef(false);
  const nextRef=useRef(0);
  const cursorRef=useRef("");
+ const browseReadyAt=useRef(0);
  const moreRef=useRef(true);
  const [hasMore,setHasMore]=useState(true);
  const [toast,setToast]=useState("");
@@ -347,26 +354,36 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setLinkedProduct(items[found].id);setIndex(found)}},[items]);
 
  const loadMore=useCallback(async()=>{
-  if(loadingRef.current||!moreRef.current)return;
+  if(loadingRef.current||!moreRef.current||browseReadyAt.current>Date.now())return;
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
   const page=nextRef.current;
   try{
    const response=await fetch(studioCatalogueUrl(new URLSearchParams({page:String(page),cursor:cursorRef.current})),{signal:AbortSignal.timeout(35000)});
    if(!response.ok)throw new Error("CATALOG_UNAVAILABLE");
-   const data=await response.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
+   const data=await response.json() as StudioPage;
+   browseReadyAt.current=Date.now()+studioDelay(data.retryAfterMs);
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
    setCatalog(previous=>{const keys=new Set(previous.map(p=>p.id));const titles=new Set(previous.map(p=>(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"")));const fresh=incoming.filter(p=>{const key=(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"");if(keys.has(p.id)||titles.has(key))return false;keys.add(p.id);titles.add(key);return true});return [...previous,...fresh]});
    nextRef.current=data.nextPage??page+1;cursorRef.current=data.nextCursor||"";moreRef.current=Boolean(data.hasMore);setNextPage(n=>n+1);setHasMore(moreRef.current);
   }catch{setLoadError(true)}
   finally{loadingRef.current=false;setLoadingMore(false)}
  },[]);
- useEffect(()=>{const timer=window.setTimeout(()=>void loadMore(),1200);return()=>clearTimeout(timer)},[loadMore]);
- useEffect(()=>{if(searchQuery||motionOpen||flipped||!hasMore||loadingMore||loadError||category!=="all"&&category!=="featured")return;if((gridView?items.length-gridLimit:items.length-currentIndex)>36)return;const timer=window.setTimeout(()=>void loadMore(),items.length-currentIndex<12?150:1200);return()=>clearTimeout(timer)},[items.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,nextPage,motionOpen,searchQuery,gridView,gridLimit,flipped]);
+ useEffect(()=>{const timer=window.setTimeout(()=>void loadMore(),80);return()=>clearTimeout(timer)},[loadMore]);
+ useEffect(()=>{if(searchQuery||motionOpen||flipped||!hasMore||loadingMore||loadError||category!=="all"&&category!=="featured")return;if((gridView?items.length-gridLimit:items.length-currentIndex)>96&&catalog.length>=180)return;const timer=window.setTimeout(()=>void loadMore(),Math.max(browseReadyAt.current-Date.now(),items.length-currentIndex<24?100:800));return()=>clearTimeout(timer)},[items.length,catalog.length,currentIndex,category,hasMore,loadingMore,loadError,loadMore,nextPage,motionOpen,searchQuery,gridView,gridLimit,flipped]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2500);return()=>clearTimeout(t)},[toast]);
  const upcoming=items[currentIndex+1];const upcomingImage=upcoming?.image||"";
  const upcomingShowcase=upcoming?showcases[upcoming.id]:undefined;
  const upcomingVideo=upcomingShowcase&&upcomingShowcase.qualityStatus!=="rejected"&&(!upcomingShowcase.referenceImage||photoIdentity(upcomingShowcase.referenceImage)===photoIdentity(upcomingImage))?upcomingShowcase.videoUrl:"";
- useEffect(()=>{if(motionOpen||gridView||flipped||navOpen||!upcomingImage||sliderMode!=="Browse"||colour||style)return;let image:HTMLImageElement|undefined,video:HTMLVideoElement|undefined;const timer=window.setTimeout(()=>{image=new Image();image.decoding="async";image.fetchPriority="low";image.src=upcomingImage;if(upcomingVideo){video=document.createElement("video");video.preload="metadata";video.muted=true;video.src=upcomingVideo;video.load()}},900);return()=>{clearTimeout(timer);if(image)image.removeAttribute("src");if(video){video.removeAttribute("src");video.load()}}},[upcomingImage,upcomingVideo,sliderMode,colour,style,motionOpen,gridView,flipped,navOpen]);
+ const lookaheadImages=JSON.stringify(items.slice(Math.max(0,currentIndex-1),currentIndex+5).filter(p=>p.id!==current?.id).map(p=>p.image));
+ useEffect(()=>{
+  if(motionOpen||gridView||flipped||navOpen)return;
+  const urls=JSON.parse(lookaheadImages) as string[];
+  // Warm the next four cards and the previous card immediately, not after a swipe.
+  const images=urls.filter(u=>/^https:\/\//.test(u)).map((url,i)=>{const image=new Image();image.decoding="async";image.fetchPriority=i<2?"auto":"low";image.src=url;return image});
+  let video:HTMLVideoElement|undefined;
+  const timer=window.setTimeout(()=>{if(upcomingVideo){video=document.createElement("video");video.preload="metadata";video.muted=true;video.src=upcomingVideo;video.load()}},250);
+  return()=>{clearTimeout(timer);void images;if(video){video.removeAttribute("src");video.load()}};
+ },[lookaheadImages,upcomingVideo,motionOpen,gridView,flipped,navOpen]);
  const save=()=>{
   if(!current)return;
   let list:Array<Record<string,unknown>>=[];
@@ -394,18 +411,18 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   while(!controller.signal.aborted){
    const params=new URLSearchParams({category:cat,term,page:String(page),cursor});
    const res=await fetch(studioCatalogueUrl(params),{signal:controller.signal});if(!res.ok)throw Error("Catalogue unavailable");
-   const data=await res.json() as {products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string};
+   const data=await res.json() as StudioPage;
    if(controller.signal.aborted)return;
    const append=cat==="news"?setNewsProducts:setCatalog;append(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...(Array.isArray(data.products)?data.products:[]).filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true))]});
    if(!data.hasMore)break;
    const next=data.nextPage??page+1,nextCursor=data.nextCursor||"";if(next===page&&nextCursor===cursor)break;page=next;cursor=nextCursor;
-   await new Promise(resolve=>setTimeout(resolve,300));
+   await studioWait(Math.max(650,studioDelay(data.retryAfterMs)),controller.signal);
   }
  }catch{if(!controller.signal.aborted)setFilterError("Catalogue loading interrupted. Re-select the category to retry.")}
  finally{if(!controller.signal.aborted)setFilterLoading(false)}
  };
  useEffect(()=>()=>selectionRef.current?.abort(),[]);
- useEffect(()=>{const selected=new URLSearchParams(window.location.search).get("product");if(selected){setCategory("all");setSubtype("");setNavStep("categories")}else void expandSelection("home","sofas","")},[]);
+ useEffect(()=>{const selected=new URLSearchParams(window.location.search).get("product");if(selected){setCategory("all");setSubtype("");setNavStep("categories")}else void 0},[]);
  const onBubbleSelect=(key:string)=>{
   if(searchQuery)clearSearch();
   if(navStep==="categories"){
@@ -431,14 +448,14 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const categoryOrder=tabs.map(t=>t.key);
  const adjacent=(cat:Category,step:number)=>categoryOrder[(Math.max(0,categoryOrder.indexOf(cat))+step+categoryOrder.length)%categoryOrder.length];
  useEffect(()=>{
-  if(searchQuery||flipped||motionOpen||gridView)return;
+  if(searchQuery||flipped||motionOpen||gridView||loadingMore||filterLoading||browseReadyAt.current>Date.now())return;
   const controller=new AbortController();
   const timer=window.setTimeout(()=>{for(const cat of [adjacent(category,-1),adjacent(category,1)]){
    if(cat==="all"||cat==="featured"||cat==="news"||neighbourCache.current.has(cat))continue;
    void fetch(studioCatalogueUrl(new URLSearchParams({category:cat,light:"1"})),{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error("Preload failed");const d=await r.json();if(controller.signal.aborted)return;const incoming:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid);setCatalog(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});for(const p of incoming.slice(0,2)){const im=new Image();im.decoding="async";im.fetchPriority="low";im.src=p.image}neighbourCache.current.add(cat)}).catch(()=>{});
   }},2000);
   return()=>{clearTimeout(timer);controller.abort()};
- },[category,searchQuery,flipped,motionOpen,gridView]);
+ },[category,searchQuery,flipped,motionOpen,gridView,loadingMore]);
  const selectCategory=(next:Category,step:number)=>{
   if(searchQuery){clearSearch();}
   if(current)categoryPositions.current.set(category,current.id);
@@ -476,11 +493,11 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  },[category,subtype,style,colour]);
  const submitSearch=(e:React.FormEvent)=>{e.preventDefault();const query=searchDraft.trim();if(!query)return;selectionRef.current?.abort();setFilterLoading(false);searchJob.current?.controller.abort();searchJob.current={query,scope:searchScope,page:0,cursor:"",more:true,busy:false,controller:new AbortController()};setSearchQuery(query);setSearchResults([]);setSearchMore(true);setSearchOpen(false);setNavOpen(false);setFlipped(false);setStyle("");setColour(0);setDraftColour(0);setPriceLimit(12000);setSliderMode("Browse");chooseIndex(0);void loadSearch()};
  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("view")==="grid")setGridView(true);const ids=(params.get("tags")||"").split(",").slice(0,6);if(!selectedTagTerms(ids).length)return;const labels=discoveryTags.flatMap(g=>g.tags.filter(t=>ids.includes(t[0])).map(t=>t[1]));const query=labels.join(" + ");searchJob.current?.controller.abort();searchJob.current={query,scope:"all",page:0,cursor:"",more:true,busy:false,controller:new AbortController(),tags:ids.join(",")};setCategory("all");setSubtype("");setNavStep("categories");setSearchQuery(query);setSearchResults([]);setSearchMore(true);chooseIndex(0);void loadSearch()},[loadSearch]);
- useEffect(()=>{if(!searchQuery||!searchMore||searchBusy||searchError||motionOpen)return;const timer=window.setTimeout(()=>void loadSearch(),items.length-currentIndex<12?180:1800);return()=>clearTimeout(timer)},[searchQuery,searchMore,searchBusy,searchError,items.length,currentIndex,loadSearch,motionOpen]);
+ useEffect(()=>{if(!searchQuery||!searchMore||searchBusy||searchError||motionOpen)return;const timer=window.setTimeout(()=>void loadSearch(),items.length-currentIndex<36?100:800);return()=>clearTimeout(timer)},[searchQuery,searchMore,searchBusy,searchError,items.length,currentIndex,loadSearch,motionOpen]);
  const searchHeader=<button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setSearchOpen(false);setNavOpen(v=>!v);setFlipped(false)}}>{searchQuery||(subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO")}</button>;
  const searchControls=<div className="studio-side-search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><button type="button" className="studio-side-search-trigger" aria-label="Search products" aria-expanded={searchOpen} onClick={()=>{setNavOpen(false);setSearchScope(category==="featured"||category==="news"?"all":category);setSearchOpen(v=>!v)}}>{searchOpen?<X size={20}/>:<Search size={20}/>}</button>{searchQuery&&!searchOpen&&<button type="button" className="studio-side-clear" aria-label="Clear search" onClick={()=>{clearSearch();chooseIndex(0)}}><X size={13}/></button>}{searchOpen&&<form className="studio-search-form" onSubmit={submitSearch}><div><Search size={17}/><input ref={searchInput} value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="Discover anything..." aria-label="Search Shopify products"/><button type="submit">Find</button></div><div className="studio-search-scopes"><button type="button" aria-pressed={searchScope==="all"} onClick={()=>setSearchScope("all")}>All products</button>{category!=="all"&&category!=="featured"&&category!=="news"&&<button type="button" aria-pressed={searchScope===category} onClick={()=>setSearchScope(category)}>{tabs.find(t=>t.key===category)?.label}</button>}</div></form>}</div>;
  const productGrid=<div ref={gridScroll} className="studio-product-grid-scroll" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onScroll={e=>{const el=e.currentTarget;gridPositions.current.set(gridKey,el.scrollTop);if(el.scrollHeight-el.scrollTop-el.clientHeight<700){setGridLimit(n=>Math.min(items.length+48,n+48));if(searchQuery)void loadSearch();else if(category==="all"||category==="featured")void loadMore()}}}>
- <div className="studio-product-grid">{items.slice(0,gridLimit).map((p,i)=><MasonryTile key={p.id} label={p.title+" "+money(p.price)} onClick={()=>{if(gridScroll.current)gridPositions.current.set(gridKey,gridScroll.current.scrollTop);chooseIndex(i);setFlipped(false);setGridView(false)}}><div className="studio-grid-photo">{showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image)?<GridShowcaseVideo key={showcases[p.id].videoUrl} media={showcases[p.id]} product={p}/>:<img src={p.image} alt="" loading="lazy" decoding="async" draggable={false}/>}</div><span className="studio-grid-product-name">{p.title}</span><strong>{money(p.price)}</strong></MasonryTile>)}</div>
+ <div className="studio-product-grid">{items.slice(0,gridLimit).map((p,i)=><MasonryTile key={p.id} label={p.title+" "+money(p.price)} onClick={()=>{if(gridScroll.current)gridPositions.current.set(gridKey,gridScroll.current.scrollTop);chooseIndex(i);setFlipped(false);setGridView(false)}}><div className="studio-grid-photo">{showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image)?<GridShowcaseVideo key={showcases[p.id].videoUrl} media={showcases[p.id]} product={p}/>:<img src={p.image} alt="" loading={i<6?"eager":"lazy"} decoding="async" draggable={false}/>}</div><span className="studio-grid-product-name">{p.title}</span><strong>{money(p.price)}</strong></MasonryTile>)}</div>
  {items.length>gridLimit&&<button type="button" className="studio-grid-more" onClick={()=>setGridLimit(n=>n+48)}>Show more products</button>}
  {(searchBusy||filterLoading||loadingMore)&&<p className="studio-grid-status" role="status">Finding more products…</p>}
  {searchError&&<button type="button" className="studio-grid-more" onClick={()=>void loadSearch()}>Retry search</button>}
