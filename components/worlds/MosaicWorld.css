@@ -185,3 +185,19 @@ html:has(.ym-world[data-vision-wall="1"]),html:has(.ym-world[data-vision-wall="1
 @media(min-width:850px){.yv-selection{width:min(900px,calc(100% - 24px));align-self:center;flex-basis:clamp(190px,33dvh,320px)}.yv-selection-info{gap:8px}}
 @media(max-height:600px){.yv-selection{flex-basis:150px;gap:3px;padding:5px 9px}.yv-selection-heading{min-height:18px}.yv-selection-info h2{font-size:13px;-webkit-line-clamp:2}.yv-selection-info strong{font-size:13px}.yv-selection-info>button{padding:4px 8px;font-size:11px}.yv-selection-nav button{width:24px;height:24px}.yv-selection-info{gap:3px}}
 @media(prefers-reduced-motion:reduce){.yv-selection-body{animation:none}}
+
+
+/* Compact selection strip — keep the wave the main experience. */
+.yv-selection{flex-basis:clamp(112px,17dvh,154px);width:min(640px,calc(100% - 20px));align-self:center;border-radius:16px;padding:7px 10px 9px;gap:4px}
+.yv-selection-heading{min-height:17px;font-size:9px}
+.yv-selection-heading button{width:20px;height:20px}
+.yv-selection-body{grid-template-columns:clamp(64px,19vw,108px) minmax(0,1fr) auto;gap:10px}
+.yv-selection-image{border:0;padding:0;cursor:pointer;background:#292c2e;width:100%;height:100%;border-radius:9px}
+.yv-selection-info{padding:0;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer;gap:5px}
+.yv-selection-info h2{font-size:clamp(13px,3vw,17px);-webkit-line-clamp:2}
+.yv-selection-info strong{font-size:14px;color:#e5e6e7}
+.yv-selection-nav{gap:4px}
+.yv-selection-nav button{width:25px;height:28px}
+.yv-selection-empty small{font-size:11px}
+@media(min-width:850px){.yv-selection-body{grid-template-columns:108px minmax(0,1fr) auto}.yv-selection-info h2{font-size:17px}}
+@media(max-height:500px){.yv-selection{flex-basis:92px}.yv-selection-heading{min-height:14px}.yv-selection-info h2{font-size:12px}.yv-selection-info strong{font-size:12px}}
