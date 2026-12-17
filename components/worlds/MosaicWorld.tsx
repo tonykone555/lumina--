@@ -65,6 +65,19 @@ export default function MosaicWorld({seed,initialCapture=false}:{seed:Product[];
   }
   return {out,missing};
  },[bounds.left,bounds.right,bounds.top,bounds.bottom,products]);
+
+ // Publish only the bounded customer-facing products actually available in Mosaic.
+ // The voice agent consumes this context; it never duplicates provider searches.
+ useEffect(()=>{
+  if(!ready)return;
+  const publish=()=>{const items=visible.out.filter(t=>{const x=camera.x+t.x*camera.z,y=camera.y+t.y*camera.z,size=t.size*camera.z;return x+size>0&&y+size>0&&x<viewport.w&&y<viewport.h}).map(t=>t.p);
+   const detail={query,category,color,theme,audience,total:products.length,loading:busy||(!error&&more&&!products.length),hasMore:more,error:error?"Catalogue temporarily unavailable":undefined,products:unique([...items,...products.slice(0,12)]).slice(0,8).map(p=>({id:p.id,title:p.title,brand:p.brand,price:p.price,currency:"EUR",category:p.category,description:String((p as Product & {description?:string}).description||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,700)}))};
+   window.dispatchEvent(new CustomEvent("ynot:live-mosaic-context",{detail}));
+  };
+  window.addEventListener("ynot:live-read-mosaic",publish);
+  // Publish when search state changes; live-read requests get current viewport.
+  publish();return()=>window.removeEventListener("ynot:live-read-mosaic",publish);
+ },[ready,query,category,color,theme,audience,products,busy,more,error,visible.out,camera,viewport]);
  const demand=mosaicDemand(camera,viewport);
  useEffect(()=>{if(more)setWanted(v=>Math.max(v,demand+COUNT*4))},[demand,more]);
  useEffect(()=>{
@@ -126,6 +139,10 @@ export default function MosaicWorld({seed,initialCapture=false}:{seed:Product[];
   try{sessionStorage.setItem("ynot-find-product",JSON.stringify(selected))}catch{}
   try{localStorage.setItem("ynot-mosaic-selected-product-v1",JSON.stringify({product:selected,expires:Date.now()+5*60*1000}))}catch{}
   try{sessionStorage.setItem(STORAGE,JSON.stringify({camera:cam.current,products:data.current,pending:pending.current,category,query,color,theme,audience,paging:paging.current}))}catch{}router.push("/worlds/studio?return=mosaic&product="+encodeURIComponent(p.id))}
+ useEffect(()=>{
+  const onOpen=(event:Event)=>{const d=(event as CustomEvent<{id:string;reply:(ok:boolean)=>void}>).detail;const p=data.current.find(item=>item.id===d?.id);if(!p){d?.reply?.(false);return}try{suppress.current=false;open(p);d.reply?.(true)}catch{d.reply?.(false)}};
+  window.addEventListener("ynot:live-open-product",onOpen);return()=>window.removeEventListener("ynot:live-open-product",onOpen);
+ },[category,query,color,theme,audience,router]);
  return <main className="ym-world" data-capture={captureMode?"1":undefined} data-film={film?"1":undefined} style={{"--ym-scroll":scrollOffset+"px","--ym-view-height":viewport.h+"px"} as React.CSSProperties}><div className="ym-surface" ref={surface} tabIndex={0} aria-label="Mosaic canvas. Drag or use arrow keys to explore." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={e=>{if(e.pointerType==="mouse"&&!e.currentTarget.hasPointerCapture(e.pointerId))up(e)}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;const delta:Record<string,number[]>={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]};if(delta[e.key]){e.preventDefault();const [x,y]=delta[e.key];updateCamera({...cam.current,x:cam.current.x+x,y:cam.current.y+y})}}}>
  <div className="ym-plane" style={{transform:"translate("+camera.x+"px,"+(camera.y+scrollOffset)+"px) scale("+camera.z+")"}}>{more&&!film&&!captureMode&&visible.missing.map(t=><div key={t.key} className="ym-tile-loading" aria-hidden="true" style={{left:t.x,top:t.y,width:t.size,height:t.size}}/>)}{visible.out.map(t=><Tile key={t.p.id} {...t} highRes={captureMode||!!film} onOpen={()=>open(t.p)}/>)}</div></div>
  <header className="ym-header"><button className="ym-orb" type="button" aria-label="Back to YNOT worlds" onClick={()=>router.push("/worlds")}><ArrowLeft size={20}/></button><div className="ym-brand">YNOT <small>MOSAIC</small></div><button className="ym-glass" type="button" aria-label="Reset canvas position" onClick={()=>{stop();updateCamera(INITIAL)}}><LocateFixed size={20}/></button></header>
