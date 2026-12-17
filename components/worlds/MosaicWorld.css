@@ -322,3 +322,16 @@ html:has(.ym-world[data-vision-wall="1"][data-vision-editing="1"]) .ynot-live-ca
 
 /* Mosaic: align the movable Live bubble immediately left of the zoom pill. */
 html:has(.ym-world:not([data-vision-wall="1"]):not([data-product-view="1"])) .ynot-live-canvas-orb[data-auto-position="1"]{left:max(calc(38px + env(safe-area-inset-left,0px)),calc(50% - 122px))!important;--ynot-canvas-orb-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+
+
+/* Neutral mosaic extensions at both screen edges. Decorative only: never intercept taps. */
+.ym-world[data-vision-wall="1"]>.yv-wall::before,
+.ym-world[data-vision-wall="1"]>.yv-wall::after{
+ content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;
+ background-color:#292b2e;
+ background-image:repeating-linear-gradient(90deg,transparent 0 61px,#202225 61px 64px),repeating-linear-gradient(90deg,#494c50 0 64px,#3c3f43 64px 128px,#55585b 128px 192px,#34373b 192px 256px,#45484c 256px 320px);
+}
+.ym-world[data-vision-wall="1"]>.yv-wall::before{top:0;height:max(24px,calc(env(safe-area-inset-top,0px) + 6px));border-bottom:3px solid #202225}
+.ym-world[data-vision-wall="1"]>.yv-wall::after{bottom:0;height:max(24px,calc(env(safe-area-inset-bottom,0px) + 6px));border-top:3px solid #202225;background-position:32px 0}
+.ym-world[data-vision-wall="1"]>.yv-wall .yv-selection,
+.ym-world[data-vision-wall="1"]>.yv-wall .yv-overlay-pause{z-index:4}
