@@ -21,7 +21,7 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  useEffect(()=>{if(!count)return;let raf=0,last=0,reported=0;const remainder=Array(laneCount).fill(0);
   const tick=(now:number)=>{raf=requestAnimationFrame(tick);const elapsed=last?Math.min(now-last,50):0;last=now;
    if(now-reported>600){reported=now;publishVisible()}
-   if(paused||focusOpen||reduce||document.hidden||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
+   if(paused||reduce||document.hidden||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
    let nearEnd=false;
    for(let r=0;r<laneCount;r++){const el=rows.current[r],cycle=lanes[r].length*pitch;if(!el||!cycle)continue;
     // 115–175 px/s with a traveling phase offset. Never restart at a blank wall.
@@ -31,17 +31,20 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
    }
    if(hasMore&&!error&&(nearEnd||count<100)&&lastRequested.current!==count){lastRequested.current=count;callbacks.current.onMore()}
   };raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
- },[paused,focusOpen,reduce,count,hasMore,error,laneCount,lanes,pitch]);
+ },[paused,reduce,count,hasMore,error,laneCount,lanes,pitch]);
  useEffect(()=>{if(!focusOpen||selected===null)return;for(const p of products.slice(selected+1,selected+4)){const im=new Image();im.src=thumb(p.image,1200)}},[selected,focusOpen,products]);
  const hold=()=>{pausedUntil.current=performance.now()+2200};
  const advance=()=>{hold();rows.current.forEach(el=>{if(el)el.scrollBy({left:el.clientWidth*.85,behavior:reduce?"instant":"smooth"})});if(hasMore&&!error&&lastRequested.current!==count){lastRequested.current=count;callbacks.current.onMore()}};
  return <section className="yv-wall" aria-label="YNOT Vision moving product wall">
  <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={hold} onPointerUp={hold} onTouchStart={hold} onWheel={hold}>
  {count?lanes.map((lane,r)=><div className="yv-lane" key={r} ref={el=>{rows.current[r]=el}} aria-label={"Product row "+(r+1)}><div className="yv-track">
- {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} onClick={()=>onSelect(index)}><img src={thumb(p.image,Math.max(360,cell*2))} alt={p.title} loading={i<repeats?"eager":"lazy"} decoding="async" draggable={false}/></button>})}
+ {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} onClick={()=>{pausedUntil.current=0;onSelect(index)}}><img src={thumb(p.image,Math.max(360,cell*2))} alt={p.title} loading={i<repeats?"eager":"lazy"} decoding="async" draggable={false}/></button>})}
  </div></div>):<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
  </div>
  <div className="yv-toolbar"><button type="button" aria-label={paused?"Resume wave":"Pause wave"} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button><span>{count?count+" products"+(hasMore?"+":""):"Discovering…"}{loading&&count?" · Loading more":""}</span><button type="button" aria-label="Move to more products" onClick={advance}><ChevronRight size={20}/></button></div>
- {focused&&<div className="yv-focus" role="dialog" aria-modal="false" aria-label={focused.title}><button className="yv-close" type="button" aria-label="Return to moving wall" onClick={onClose}><X size={22}/></button><div className="yv-focus-image" key={focused.id}><img src={thumb(focused.image,1200)} alt={focused.title}/></div><div className="yv-focus-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={onDetails}>Product details</button></div><div className="yv-focus-nav"><button type="button" aria-label="Previous product" disabled={selected===0} onClick={()=>onStep(-1)}><ChevronLeft size={23}/></button><span>{(selected??0)+1} / {count}{hasMore?"+":""}</span><button type="button" aria-label="Next product" disabled={selected===count-1} onClick={()=>onStep(1)}><ChevronRight size={23}/></button></div></div>}
+ <section className="yv-selection" aria-label="Selected product">
+ <div className="yv-selection-heading"><span>IN SELECTION</span>{focused&&<button type="button" aria-label="Clear selected product" onClick={onClose}><X size={17}/></button>}</div>
+ {focused?<><div className="yv-selection-body" key={focused.id}><div className="yv-selection-image"><img src={thumb(focused.image,1000)} alt={focused.title}/></div><div className="yv-selection-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={onDetails}>Product details</button></div></div><div className="yv-selection-nav"><button type="button" aria-label="Previous product" disabled={selected===0} onClick={()=>onStep(-1)}><ChevronLeft size={20}/></button><span>{(selected??0)+1} / {count}{hasMore?"+":""}</span><button type="button" aria-label="Next product" disabled={selected===count-1} onClick={()=>onStep(1)}><ChevronRight size={20}/></button></div></>:<div className="yv-selection-empty"><span>Discover something you love.</span><small>Tap a moving product or ask YNOT to show you one.</small></div>}
+ </section>
  </section>
 }
