@@ -61,7 +61,8 @@ export async function GET(req:NextRequest){
  const themed=theme.id!=="all"||color.id!=="all";
  const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
  const balanced=mosaic&&!themed&&!term&&!selected&&categoryParam!=="news";
- const parallel=(mosaic||!!term)&&categoryParam!=="news"&&!tagIdsPresent(req);
+ const studioFast=req.nextUrl.searchParams.get("studioFast")==="1";
+ const parallel=(mosaic||studioFast||!!term)&&categoryParam!=="news"&&!tagIdsPresent(req);
  const extendedSchedule=mosaic?[...categorySchedule,...categorySchedule.flatMap(([c,q])=>{const words=q.split(" ");const last=words.at(-1)||"";const singular=last.endsWith("ies")?last.slice(0,-3)+"y":last.endsWith("s")&&!last.endsWith("ss")?last.slice(0,-1):last;return singular!==last?[[c,[...words.slice(0,-1),singular].join(" ")] as const]:[]})]:categorySchedule;
  // Rotate the niche queries by category rather than fetching an entire category first.
  const nicheCategories=[...new Set(NICHE_SEARCHES.map(([c])=>c))];
@@ -72,7 +73,7 @@ export async function GET(req:NextRequest){
  const search=!!term;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
- const deepSearch=mosaic&&search&&!tagTerms.length;
+ const deepSearch=(mosaic||studioFast)&&search&&!tagTerms.length;
  const searchVariants=tagTerms.length?tagTerms:queryVariants(term,deepSearch?16:6);
  const originalBudget=deepSearch?catalogueIntent(term,"FR"):null;
  const explicitLifestyle=deepSearch&&!mosaicLifestyleSuitable(term,"all");
@@ -174,9 +175,9 @@ export async function GET(req:NextRequest){
   // offers without dropping their product, destination or budget constraints.
   const tierQueries:SearchPair[]=deepQueries.length?(["low","medium","high"] as const).map(t=>[deepQueries[0][0],deepQueries[0][1],t]):[];
   const shopQueries:SearchPair[]=[...deepQueries.slice(0,4),...tierQueries,...deepQueries.slice(4)];
-  const shopLanes=Math.min(4,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
+  const shopLanes=Math.min(6,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
-  const cursorVersion=14;
+  const cursorVersion=15;
   let shopConcurrency=4,cleanRounds=0,shopifyResumeAt=0;
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[];readyAt?:number};
@@ -186,7 +187,7 @@ export async function GET(req:NextRequest){
    if(cursor.length>16000)throw Error("invalid cursor");
    const decoded=JSON.parse(Buffer.from(cursor,"base64url").toString("utf8"));const parsed=decoded?.v===cursorVersion?decoded.states:null;
    if(!Array.isArray(parsed)||parsed.length!==lanes.length||parsed.some((v:any,i:number)=>!Number.isInteger(v?.index)||v.index<0||v.index>lanes[i].queries.length||!Number.isInteger(v.offset)||v.offset<0||v.offset>=width||!Array.isArray(v.cursors)||v.cursors.length!==Math.min(width,lanes[i].queries.length-v.index)||v.cursors.some((x:unknown)=>x!==null&&(typeof x!=="string"||x.length>1500))))throw Error("invalid cursor");
-   shopConcurrency=Number.isInteger(decoded.shopConcurrency)?Math.max(1,Math.min(4,decoded.shopConcurrency)):4;
+   shopConcurrency=Number.isInteger(decoded.shopConcurrency)?Math.max(1,Math.min(6,decoded.shopConcurrency)):4;
    cleanRounds=Number.isInteger(decoded.cleanRounds)?Math.max(0,Math.min(4,decoded.cleanRounds)):0;
    shopifyResumeAt=Number.isFinite(decoded.shopifyResumeAt)?Math.max(0,decoded.shopifyResumeAt):0;
    states=parsed.map((s:LaneState)=>({...s,readyAt:Number.isFinite(s.readyAt)?Math.max(0,s.readyAt||0):0,failures:s.cursors.map((_,j)=>Array.isArray(s.failures)&&Number.isInteger(s.failures[j])?Math.max(0,Math.min(10,s.failures[j])):0)}));
@@ -194,7 +195,7 @@ export async function GET(req:NextRequest){
   const advance=(i:number)=>{let s=states[i];if(s.cursors.length&&s.cursors.every(x=>x===null)){s=fresh(i,s.index+s.cursors.length);states[i]=s}if(!s.cursors.length)return -1;
    for(let j=0;j<s.cursors.length;j++){const pos=(s.offset+j)%s.cursors.length;if(s.cursors[pos]!==null)return pos}return -1};
   const available=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
-  // Independent bounded batches: four Shopify streams and two secondary streams.
+  // Independent bounded batches: up to six Shopify streams and two secondary streams.
   // On 429, leave every Shopify cursor intact and continue other providers.
   const now=Date.now(),isShop=(i:number)=>!deepSearch||i<shopLanes;
   const eligible=available.filter(({i})=>(states[i].readyAt||0)<=now&&(!isShop(i)||shopifyResumeAt<=now));
@@ -218,7 +219,7 @@ export async function GET(req:NextRequest){
    }
    const v=batch.value;if(isShop(i))shopSucceeded=true;s.readyAt=0;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(throttled){shopConcurrency=Math.max(1,Math.floor(shopConcurrency/2));cleanRounds=0}
-  else if(shopSucceeded&&++cleanRounds>=4){shopConcurrency=Math.min(4,shopConcurrency+1);cleanRounds=0}
+  else if(shopSucceeded&&++cleanRounds>=3){shopConcurrency=Math.min(6,shopConcurrency+1);cleanRounds=0}
   const remaining=states.flatMap((s,i)=>s.index<lanes[i].queries.length?[Math.max(s.readyAt||0,isShop(i)?shopifyResumeAt:0)]:[]);
   hasMore=remaining.length>0;
   // Only delay the browser when no independent search is ready.
