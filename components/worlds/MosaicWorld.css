@@ -268,3 +268,28 @@ html:has(.ym-world .ym-theme-panel) .ynot-live-canvas-orb{visibility:hidden}
 /* Floating text only: keep discovery information visible without covering Mosaic. */
 .ym-world>.ym-status,.ym-world>.ym-hint{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff;text-shadow:0 1px 5px #000,0 1px 12px #000}
 .ym-world>.ym-status button{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit;text-shadow:inherit}
+
+
+/* Refined Vision product popover. Wave remains visible and interactive around the card. */
+html:has(.yv-selection-premium){--yv-popover-height:clamp(138px,18dvh,174px)}
+.yv-selection.yv-selection-premium{height:var(--yv-popover-height);width:min(520px,calc(100% - 24px));padding:9px;gap:0;border-radius:25px;border:1px solid #ffffff36;background:linear-gradient(145deg,#393c40e8,#15171af2);box-shadow:0 12px 35px #0006,inset 0 1px 0 #ffffff19;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);animation:yv-pop-in .2s ease-out}
+.yv-selection-premium .yv-selection-body{grid-template-columns:clamp(104px,31%,154px) minmax(0,1fr);height:100%;gap:13px;animation:ym-product-in .18s ease-out}
+.yv-selection-premium .yv-selection-image{height:100%;border-radius:17px;background:#ffffff0d;align-self:stretch}
+.yv-selection-premium .yv-selection-image img{object-fit:contain}
+.yv-selection-copy{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:3px 4px 3px 0;align-self:stretch}
+.yv-selection-kicker{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8bdc4;padding-right:25px}
+.yv-selection-premium .yv-selection-info{gap:4px;padding-right:20px;align-items:flex-start}
+.yv-selection-title{font-size:clamp(14px,3.8vw,19px);font-weight:550;line-height:1.16;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+.yv-selection-premium .yv-selection-info strong{font-size:17px;font-weight:650;line-height:1.15;color:white;font-variant-numeric:tabular-nums}
+.yv-selection-footer{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-top:auto}
+.yv-selection-view{display:flex;align-items:center;gap:2px;white-space:nowrap;border:0;background:#ffffff13;color:#fff;padding:6px 9px;border-radius:999px;font:inherit;font-size:11px;cursor:pointer}
+.yv-selection-premium .yv-selection-nav{gap:3px}
+.yv-selection-premium .yv-selection-nav button{width:26px;height:29px;background:#ffffff0e}
+.yv-selection-dismiss{position:absolute;right:9px;top:9px;width:25px;height:25px;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffff12;color:white;cursor:pointer}
+.yv-wall:has(.yv-selection-premium) .yv-overlay-pause{bottom:calc(var(--yv-popover-height) + 22px + env(safe-area-inset-bottom,0px))}
+.ym-world[data-vision-wall="1"]:has(.yv-selection-premium) .ym-theme-trigger{bottom:calc(var(--yv-popover-height) + 24px + env(safe-area-inset-bottom,0px))}
+html:has(.ym-world[data-vision-wall="1"] .yv-selection-premium) .ynot-live-canvas-orb{--ynot-canvas-orb-bottom:calc(var(--yv-popover-height) + 22px + env(safe-area-inset-bottom,0px))}
+@keyframes yv-pop-in{from{opacity:0;transform:translate(-50%,9px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:350px){.yv-selection-premium .yv-selection-body{grid-template-columns:88px minmax(0,1fr);gap:8px}.yv-selection-view{padding:5px 6px;font-size:10px}.yv-selection-premium .yv-selection-nav button{width:23px}.yv-selection-title{font-size:13px}}
+@media(max-height:500px){html:has(.yv-selection-premium){--yv-popover-height:104px}.yv-selection-copy{gap:2px}.yv-selection-title{font-size:12px;-webkit-line-clamp:1}.yv-selection-premium .yv-selection-info strong{font-size:14px}.yv-selection-kicker{font-size:9px}.yv-selection-view{padding:4px 7px}.yv-selection-premium .yv-selection-nav button{height:23px}}
+@media(prefers-reduced-motion:reduce){.yv-selection.yv-selection-premium,.yv-selection-premium .yv-selection-body{animation:none}}
