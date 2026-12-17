@@ -5,17 +5,17 @@ import type {PointerEvent} from "react";
 export function OpenYnot(){
  const track=useRef<HTMLAnchorElement>(null),drag=useRef<{id:number;x:number;y:number;max:number;moved:boolean}|null>(null),cancelClick=useRef(false),opening=useRef(false);
  const [distance,setDistance]=useState(0),[progress,setProgress]=useState(0),[moving,setMoving]=useState(false);
- const open=()=>{if(opening.current)return;opening.current=true;window.location.assign("/worlds")};
+ const open=()=>{if(opening.current)return;opening.current=true;window.location.assign("/worlds/vision")};
  const reset=()=>{drag.current=null;setDistance(0);setProgress(0);setMoving(false)};
  const move=(e:PointerEvent<HTMLAnchorElement>)=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;d.moved=d.moved||Math.abs(dx)>5||Math.abs(e.clientY-d.y)>5;const n=Math.max(0,Math.min(d.max,dx));setDistance(n);setProgress(n/d.max*100);if(dx>=d.max*.78){cancelClick.current=true;open()}};
- return <a ref={track} href="/worlds" className="open-slider bubble-track direct-slider" aria-label="Slide or tap to open YNOT World" style={{"--slide-x":distance+"px","--yl-progress":progress+"%"} as React.CSSProperties}
+ return <a ref={track} href="/worlds/vision" className="open-slider bubble-track direct-slider" aria-label="Slide or tap to open YNOT Vision" style={{"--slide-x":distance+"px","--yl-progress":progress+"%"} as React.CSSProperties}
  onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;cancelClick.current=false;const max=Math.max(1,e.currentTarget.clientWidth-64);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,max,moved:false};setMoving(true);try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}}
  onPointerMove={move}
  onPointerUp={e=>{const d=drag.current;if(!d)return;cancelClick.current=d.moved;if(e.clientX-d.x>=d.max*.7||!d.moved)open();reset()}}
  onPointerCancel={()=>{cancelClick.current=true;reset()}}
  onClick={e=>{if(cancelClick.current||opening.current){e.preventDefault();cancelClick.current=false}}}
  onDragStart={e=>e.preventDefault()}>
- <span className="open-slider-label" aria-hidden="true">Slide to open YNOT <span>→</span></span><span className="slider-orb" data-dragging={moving} aria-hidden="true"><span className="slider-glint"/></span>
+ <span className="open-slider-label" aria-hidden="true">Slide to open YNOT Vision <span>→</span></span><span className="slider-orb" data-dragging={moving} aria-hidden="true"><span className="slider-glint"/></span>
  </a>
 }
 
