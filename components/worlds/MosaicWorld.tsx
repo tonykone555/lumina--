@@ -46,6 +46,28 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  useEffect(()=>{try{const saved=JSON.parse(sessionStorage.getItem(STORAGE)||"null");if(saved?.paging?.version===15&&Array.isArray(saved.products)&&saved.camera&&Number.isFinite(saved.camera.x)&&Number.isFinite(saved.camera.y)&&Number.isFinite(saved.camera.z)){const cached=unique(saved.products).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query&&!mosaicLifestyleSuitable(saved.query,"all"))));const restored=saved.paging?.version===15?cached:appendMosaicClusters([],cached,true).placed;pending.current=unique(Array.isArray(saved.pending)?saved.pending:[]).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query&&!mosaicLifestyleSuitable(saved.query,"all"))));data.current=restored;setProducts(restored);cam.current={...saved.camera,z:Math.max(.45,Math.min(1.7,saved.camera.z))};setCamera(cam.current);setCategory(saved.category||"all");setColor(mosaicColor(saved.color).id);setTheme(mosaicTheme(saved.theme).id);setAudience(mosaicAudience(saved.audience));setQuery(saved.query||"");setDraft(saved.query||"");if(saved.paging?.version===15&&Number.isInteger(saved.paging.page)){paging.current=saved.paging;setMore(saved.paging.more!==false)}restoredFilters.current=filterKey(saved.category||"all",saved.query||"",mosaicColor(saved.color).id,mosaicTheme(saved.theme).id,mosaicAudience(saved.audience));setWanted(Math.max(320,restored.length+104,mosaicDemand(cam.current,dimensions.current)));sessionStorage.removeItem(STORAGE)}}catch{}setReady(true);return()=>{stop();job.current?.abort()}},[stop]);
  useEffect(()=>{
   const el=surface.current;if(!el)return;
+  // Vision is a fixed viewport, not the tall virtual Mosaic scroll document.
+  if(initialVision){
+   const root=el.closest<HTMLElement>(".ym-world");if(!root)return;
+   const visual=window.visualViewport;
+   let stageHeight=Math.round(visual?.height||window.innerHeight),stageWidth=window.innerWidth,frame=0;
+   const sync=()=>{
+    const active=document.activeElement;
+    const editing=!!active?.closest(".ym-filter")&&active.matches("input,select,textarea");
+    const width=window.innerWidth,visibleHeight=Math.round(visual?.height||window.innerHeight),top=Math.max(0,Math.round(visual?.offsetTop||0));
+    if(!editing||width!==stageWidth){stageHeight=visibleHeight;stageWidth=width}
+    root.style.setProperty("--yv-stage-height",stageHeight+"px");
+    root.style.setProperty("--yv-ui-top",top+"px");
+    root.style.setProperty("--yv-ui-bottom",Math.max(0,stageHeight-visibleHeight-top)+"px");
+    root.dataset.visionEditing=editing?"1":"0";
+    const next={w:width,h:stageHeight};dimensions.current=next;setViewport(prev=>prev.w===next.w&&prev.h===next.h?prev:next);
+   };
+   const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};
+   setScrollOffset(0);window.scrollTo({top:0,left:0,behavior:"instant"});sync();
+   visual?.addEventListener("resize",queue);visual?.addEventListener("scroll",queue);window.addEventListener("resize",queue);
+   root.addEventListener("focusin",queue);root.addEventListener("focusout",queue);
+   return()=>{cancelAnimationFrame(frame);visual?.removeEventListener("resize",queue);visual?.removeEventListener("scroll",queue);window.removeEventListener("resize",queue);root.removeEventListener("focusin",queue);root.removeEventListener("focusout",queue);delete root.dataset.visionEditing;["--yv-stage-height","--yv-ui-top","--yv-ui-bottom"].forEach(p=>root.style.removeProperty(p))};
+  }
   let previous=window.scrollY,initializing=true,raf=0,settle=0;
   const measure=()=>{const next={w:el.clientWidth,h:Math.max(1,Math.round(window.visualViewport?.height||window.innerHeight))};dimensions.current=next;setViewport(next)};
   const center=()=>{if(initialCapture){setScrollOffset(0);return}window.scrollTo({top:SCROLL_MID,left:0,behavior:"instant"});previous=window.scrollY;setScrollOffset(previous)};
@@ -54,7 +76,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   const ro=new ResizeObserver(measure);ro.observe(el);measure();window.addEventListener("resize",measure);window.visualViewport?.addEventListener("resize",measure);window.addEventListener("scroll",scroll,{passive:true});el.addEventListener("wheel",wheel,{passive:false});
   raf=requestAnimationFrame(()=>{center();initializing=false});
   return()=>{cancelAnimationFrame(raf);window.clearTimeout(settle);ro.disconnect();window.removeEventListener("resize",measure);window.visualViewport?.removeEventListener("resize",measure);window.removeEventListener("scroll",scroll);el.removeEventListener("wheel",wheel)};
- },[stop,updateCamera]);
+ },[stop,updateCamera,initialVision,initialCapture]);
  // The live presentation uses the existing progressive catalogue, one product at a time.
  const focused=products[Math.min(productIndex,Math.max(0,products.length-1))];
  function toggleVision(enabled:boolean){
