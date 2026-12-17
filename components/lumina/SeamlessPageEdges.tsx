@@ -15,7 +15,10 @@ export default function SeamlessPageEdges(){
   // Vision is its own fixed canvas. Do not opt it into mobile document scrolling.
   if(pathname==="/worlds/vision"){
    root.removeAttribute("data-ynot-document-scroll");root.removeAttribute("data-ynot-viewport-bleed");root.setAttribute("data-ynot-vision-lock","true");
-   return()=>root.removeAttribute("data-ynot-vision-lock");
+   // Safari owns its browser chrome; allow it to sample the real page.
+   const saved=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')).map(node=>({node,media:node.getAttribute("media")}));
+   saved.forEach(({node})=>node.setAttribute("media","not all"));
+   return()=>{saved.forEach(({node,media})=>{if(media===null)node.removeAttribute("media");else node.setAttribute("media",media)});root.removeAttribute("data-ynot-vision-lock")};
   }
   const browsing=(pathname==="/"&&!!document.querySelector("main.worlds"))||pathname==="/worlds"||(pathname.startsWith("/worlds/")&&!pathname.startsWith("/worlds/studio"));
   root.setAttribute("data-ynot-viewport-bleed","true");
