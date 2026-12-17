@@ -1,28 +1,47 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {Pause,Play,ChevronLeft,ChevronRight,X} from "lucide-react";
 type Product={id:string;title:string;brand:string;price:number;image:string};
 function thumb(src:string,w:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(w));return u.href}catch{return src}}
-export default function VisionWall({products,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore}:{products:Product[];selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void}){
- const scroller=useRef<HTMLDivElement>(null),pausedUntil=useRef(0),[paused,setPaused]=useState(false),[page,setPage]=useState(0),[reduce,setReduce]=useState(false);
- const count=products.length,groups=Math.ceil(count/100),focused=selected===null?null:products[selected],focusOpen=!!focused;
+export default function VisionWall({products,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore,onVisible}:{products:Product[];selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void;onVisible?:(indices:number[])=>void}){
+ const wall=useRef<HTMLDivElement>(null),rows=useRef<Array<HTMLDivElement|null>>([]),pausedUntil=useRef(0),lastRequested=useRef(-1),previousCycles=useRef<number[]>([]);
+ const [paused,setPaused]=useState(false),[reduce,setReduce]=useState(false),[size,setSize]=useState({w:390,h:570});
+ const count=products.length,focused=selected===null?null:products[selected],focusOpen=!!focused;
+ // Preserve large square thumbnails instead of squeezing ten rows into a phone.
+ const laneCount=Math.max(1,Math.min(5,Math.floor(size.h/(size.w<700?145:175))));
+ const cell=Math.max(24,Math.floor((size.h-(laneCount-1)*3)/laneCount)),pitch=cell+3;
+ const lanes=useMemo(()=>Array.from({length:laneCount},(_,r)=>products.map((_,i)=>i).filter(i=>i%laneCount===r)),[products,laneCount]);
+ const repeats=Math.ceil(size.w/pitch)+2;
+ const callbacks=useRef({onMore,onVisible});callbacks.current={onMore,onVisible};
+ useEffect(()=>{const el=wall.current;if(!el)return;const measure=()=>{const r=el.getBoundingClientRect();if(r.width&&r.height)setSize(v=>v.w===Math.round(r.width)&&v.h===Math.round(r.height)?v:{w:Math.round(r.width),h:Math.round(r.height)})};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect()},[]);
  useEffect(()=>{const media=matchMedia("(prefers-reduced-motion: reduce)");const change=()=>setReduce(media.matches);change();media.addEventListener("change",change);return()=>media.removeEventListener("change",change)},[]);
- useEffect(()=>{if(scroller.current)scroller.current.scrollLeft=0;setPage(0)},[query]);
- useEffect(()=>{if(paused||focusOpen||reduce||count===0)return;let raf=0,last=0,remainder=0;
-  const tick=(now:number)=>{raf=requestAnimationFrame(tick);const elapsed=last?Math.min(now-last,80):0;last=now;const el=scroller.current;if(!el||document.hidden||now<pausedUntil.current||el.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible")){remainder=0;return}
-   const max=el.scrollWidth-el.clientWidth;if(max<=1)return;remainder+=elapsed*.035;const step=Math.floor(remainder);if(!step)return;remainder-=step;
-   if(el.scrollLeft>=max-1){if(!hasMore)el.scrollLeft=0;else pausedUntil.current=now+1200}else el.scrollLeft=Math.min(max,el.scrollLeft+step)
+ useLayoutEffect(()=>{rows.current.forEach((el,r)=>{if(el)el.scrollLeft=Math.min(el.scrollWidth-el.clientWidth,r*pitch*.35)});lastRequested.current=-1;pausedUntil.current=0;previousCycles.current=[]},[query,laneCount]);
+ useLayoutEffect(()=>{rows.current.forEach((el,r)=>{if(!el)return;const old=previousCycles.current[r]||0;const next=lanes[r]?.length*pitch||0;if(old&&next&&old!==next&&el.scrollLeft>=old)el.scrollLeft=el.scrollLeft%old;previousCycles.current[r]=next})},[lanes,pitch]);
+ const publishVisible=()=>{const out:number[]=[];rows.current.forEach((el,r)=>{const lane=lanes[r];if(!el||!lane?.length)return;const start=Math.floor(el.scrollLeft/pitch),end=start+Math.ceil(el.clientWidth/pitch)+1;for(let i=start;i<end;i++){const id=lane[i%lane.length];if(!out.includes(id))out.push(id)}});callbacks.current.onVisible?.(out)};
+ useEffect(()=>{if(!count)return;let raf=0,last=0,reported=0;const remainder=Array(laneCount).fill(0);
+  const tick=(now:number)=>{raf=requestAnimationFrame(tick);const elapsed=last?Math.min(now-last,50):0;last=now;
+   if(now-reported>600){reported=now;publishVisible()}
+   if(paused||focusOpen||reduce||document.hidden||now<pausedUntil.current||wall.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"))return;
+   let nearEnd=false;
+   for(let r=0;r<laneCount;r++){const el=rows.current[r],cycle=lanes[r].length*pitch;if(!el||!cycle)continue;
+    // 115–175 px/s with a traveling phase offset. Never restart at a blank wall.
+    const speed=.145+.03*Math.sin(now/750-r*.95);remainder[r]+=elapsed*speed;const step=Math.floor(remainder[r]);if(!step)continue;remainder[r]-=step;
+    const pos=el.scrollLeft+step;if(pos+el.clientWidth*2>=cycle)nearEnd=true;
+    el.scrollLeft=pos>=cycle?pos%cycle:pos;
+   }
+   if(hasMore&&!error&&(nearEnd||count<100)&&lastRequested.current!==count){lastRequested.current=count;callbacks.current.onMore()}
   };raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
- },[paused,focusOpen,reduce,count,hasMore]);
- useEffect(()=>{if(selected===null)return;const tile=scroller.current?.querySelector<HTMLElement>('[data-vision-index="'+selected+'"]');if(tile&&scroller.current){const el=scroller.current;const delta=tile.getBoundingClientRect().left-el.getBoundingClientRect().left;el.scrollTo({left:el.scrollLeft+delta-el.clientWidth/2+tile.offsetWidth/2,behavior:reduce?"instant":"smooth"})}},[selected,reduce]);
- useEffect(()=>{if(!focusOpen||selected===null)return;for(const p of products.slice(selected+1,selected+4)){const im=new Image();im.src=thumb(p.image,1000)}},[selected,focusOpen,products]);
- const hold=()=>{pausedUntil.current=performance.now()+4500};
+ },[paused,focusOpen,reduce,count,hasMore,error,laneCount,lanes,pitch]);
+ useEffect(()=>{if(!focusOpen||selected===null)return;for(const p of products.slice(selected+1,selected+4)){const im=new Image();im.src=thumb(p.image,1200)}},[selected,focusOpen,products]);
+ const hold=()=>{pausedUntil.current=performance.now()+2200};
+ const advance=()=>{hold();rows.current.forEach(el=>{if(el)el.scrollBy({left:el.clientWidth*.85,behavior:reduce?"instant":"smooth"})});if(hasMore&&!error&&lastRequested.current!==count){lastRequested.current=count;callbacks.current.onMore()}};
  return <section className="yv-wall" aria-label="YNOT Vision moving product wall">
- <div className="yv-strip" ref={scroller} onPointerDown={hold} onPointerUp={hold} onTouchStart={hold} onWheel={hold} onScroll={()=>{const el=scroller.current;if(!el)return;setPage(Math.min(Math.max(0,groups-1),Math.floor(el.scrollLeft/Math.max(1,el.clientWidth))));if(hasMore&&el.scrollWidth-el.clientWidth-el.scrollLeft<el.clientWidth*.9)onMore()}}>
- {Array.from({length:groups},(_,g)=><div className="yv-grid" key={g} aria-label={"Products "+(g*100+1)+" to "+Math.min(count,(g+1)*100)}>{products.slice(g*100,g*100+100).map((p,i)=><button type="button" className="yv-tile" key={p.id} data-vision-index={g*100+i} aria-label={p.title} onClick={()=>onSelect(g*100+i)}><img src={thumb(p.image,240)} alt={p.title} loading={g===0?"eager":"lazy"} decoding="async" draggable={false}/></button>)}</div>)}
- {!count&&<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
+ <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={hold} onPointerUp={hold} onTouchStart={hold} onWheel={hold}>
+ {count?lanes.map((lane,r)=><div className="yv-lane" key={r} ref={el=>{rows.current[r]=el}} aria-label={"Product row "+(r+1)}><div className="yv-track">
+ {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} onClick={()=>onSelect(index)}><img src={thumb(p.image,Math.max(360,cell*2))} alt={p.title} loading={i<repeats?"eager":"lazy"} decoding="async" draggable={false}/></button>})}
+ </div></div>):<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
  </div>
- <div className="yv-toolbar"><button type="button" aria-label={paused?"Resume slideshow":"Pause slideshow"} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button><span>{count?count+" products"+(hasMore?"+":"")+" · Wall "+(page+1):"Discovering…"}{loading&&count?" · Loading more":""}</span><button type="button" aria-label="Move to next product wall" onClick={()=>{hold();const el=scroller.current;if(el)el.scrollBy({left:el.clientWidth,behavior:reduce?"instant":"smooth"})}}><ChevronRight size={20}/></button></div>
+ <div className="yv-toolbar"><button type="button" aria-label={paused?"Resume wave":"Pause wave"} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button><span>{count?count+" products"+(hasMore?"+":""):"Discovering…"}{loading&&count?" · Loading more":""}</span><button type="button" aria-label="Move to more products" onClick={advance}><ChevronRight size={20}/></button></div>
  {focused&&<div className="yv-focus" role="dialog" aria-modal="false" aria-label={focused.title}><button className="yv-close" type="button" aria-label="Return to moving wall" onClick={onClose}><X size={22}/></button><div className="yv-focus-image" key={focused.id}><img src={thumb(focused.image,1200)} alt={focused.title}/></div><div className="yv-focus-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={onDetails}>Product details</button></div><div className="yv-focus-nav"><button type="button" aria-label="Previous product" disabled={selected===0} onClick={()=>onStep(-1)}><ChevronLeft size={23}/></button><span>{(selected??0)+1} / {count}{hasMore?"+":""}</span><button type="button" aria-label="Next product" disabled={selected===count-1} onClick={()=>onStep(1)}><ChevronRight size={23}/></button></div></div>}
  </section>
 }
