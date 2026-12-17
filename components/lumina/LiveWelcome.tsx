@@ -79,7 +79,7 @@ export default function LiveWelcome(){
     mosaicContext.current=null;
     const pending=waitForResults(q);
     if(window.location.pathname==="/worlds/mosaic")window.dispatchEvent(new CustomEvent("ynot:mosaic-search",{detail:{query:q}}));
-    else{try{sessionStorage.setItem("ynot-live-pending-search",q)}catch{}router.push("/worlds/mosaic?q="+encodeURIComponent(q))}
+    else{try{sessionStorage.setItem("ynot-live-pending-search",q)}catch{}router.push("/worlds/mosaic?vision=1&q="+encodeURIComponent(q))}
     const result=await pending;
     return reply(result?responseContext(result):{query:q,loading:true,products:[],note:"Search requested; no matching product data returned yet. Do not invent results."});
    }
