@@ -59,7 +59,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const focused=products[Math.min(productIndex,Math.max(0,products.length-1))];
  function toggleVision(enabled:boolean){
   setVision(enabled);stop();
-  const u=new URL(location.href);u.searchParams.delete("vision");if(enabled)u.searchParams.set("view","product");else u.searchParams.delete("view");window.history.replaceState(window.history.state,"",u.href);
+  const u=new URL(location.href);u.searchParams.delete("vision");if(enabled&&!initialVision)u.searchParams.set("view","product");else u.searchParams.delete("view");window.history.replaceState(window.history.state,"",u.href);
   if(enabled){setHint(false);selectIndex(0);setWallFocus(false)}
  }
  useEffect(()=>{
@@ -70,10 +70,10 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  useEffect(()=>{
   if(!vision||captureMode||film)return;
   const onStep=(event:Event)=>{const d=(event as CustomEvent<{direction?:string;id?:string;reply?:(ok:boolean,product?:Product)=>void}>).detail;
-   const n=d.id?data.current.findIndex(p=>p.id===d.id):productIndexRef.current+(d.direction==="previous"?-1:1);
+   const n=d.id?data.current.findIndex(p=>p.id===d.id):initialVision&&!wallFocus&&d.direction!=="previous"?productIndexRef.current:productIndexRef.current+(d.direction==="previous"?-1:1);
    if(n<0||n>=data.current.length){d.reply?.(false);return}selectIndex(n);if(initialVision)setWallFocus(true);d.reply?.(true,data.current[n])};
   window.addEventListener("ynot:live-step-product",onStep);return()=>window.removeEventListener("ynot:live-step-product",onStep);
- },[vision,captureMode,film,initialVision]);
+ },[vision,captureMode,film,initialVision,wallFocus]);
  useEffect(()=>{if(!initialVision)return;const close=()=>setWallFocus(false);window.addEventListener("ynot:live-resume-wall",close);return()=>window.removeEventListener("ynot:live-resume-wall",close)},[initialVision]);
  const filmTiles=useMemo(()=>{if(!film)return [];const out:FilmTile[]=[];const count=Math.min(products.length,520),r=Math.ceil((Math.sqrt(Math.ceil(count/COUNT))-1)/2);for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const start=indexOf(x,y)*COUNT;if(start>=count)continue;slots(x,y).forEach((s,i)=>{const p=products[start+i];if(!p||start+i>=count)return;const gap=3+((i+Math.abs(x*3+y*5))%3),size=s.size*CELL-gap;out.push({id:p.id,title:p.title,src:imageUrl(p.image,size>100?900:520),x:x*CHUNK+s.x*CELL+gap/2,y:y*CHUNK+s.y*CELL+gap/2,size})})}return out},[film,products]);
  const exitFilm=useCallback(()=>{stop();setFilm(null);const url=new URL(location.href);url.searchParams.delete("film");url.searchParams.delete("take");window.history.replaceState(window.history.state,"",url.href)},[stop]);
