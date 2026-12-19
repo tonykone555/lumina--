@@ -6,9 +6,9 @@ import {visualCollections,colourCollections,getCollection,paletteIds,collectionC
 import {PaletteBuilder} from "./CollectionColourControls";
 import WorldsCategoryHeader from "@/components/worlds/WorldsCategoryHeader";
 import YnotWorldOrb from "@/components/electric/YnotWorldOrb";
-type Product={id:string;title:string;image:string;price:number;sourceUrl:string;brand?:string;category?:string;description?:string;images?:string[]};
+type Product={id:string;title:string;image:string;price:number;sourceUrl:string;brand?:string;category?:string;description?:string;images?:string[];source?:string};
 type Task={term:string;page:number;cursor:string};
-type Job={id:string;controller:AbortController;queue:Task[];seenTasks:Set<string>;busy:boolean};
+type Job={id:string;controller:AbortController;queue:Task[];seenTasks:Set<string>;busy:boolean;readyAt?:number};
 const taskKey=(task:Task)=>JSON.stringify([task.term,task.page,task.cursor]);
 const price=(n:number)=>new Intl.NumberFormat("en",{style:"currency",currency:"EUR"}).format(n);
 // Search the live catalogue for the requested product in each selected colour,
@@ -41,11 +41,12 @@ export default function VisualCollections({slug}:{slug?:string}){
   if(j.busy||j.controller.signal.aborted||!j.queue.length)return;
   const selected=getCollection(j.id);if(!selected)return;
   j.busy=true;setLoading(true);setFailed(false);
-  const batch=j.queue.splice(0,4);
+  const delay=Math.max(0,(j.readyAt||0)-Date.now());if(delay)await new Promise<void>(resolve=>setTimeout(resolve,delay));if(j.controller.signal.aborted||job.current!==j)return;
+   const batch=j.queue.splice(0,2);
   const results=await Promise.allSettled(batch.map(async task=>{
-   const params=new URLSearchParams({search:"1",category:"all",term:task.term,page:String(task.page),light:"1"});if(task.cursor)params.set("cursor",task.cursor);
+   const params=new URLSearchParams({search:"1",category:"all",term:task.term,page:String(task.page),light:"1",catalogVersion:"16"});if(task.cursor)params.set("cursor",task.cursor);
    const r=await fetch("/api/studio/catalog?"+params,{signal:j.controller.signal});if(!r.ok)throw Error("Catalogue unavailable");
-   const d=await r.json();const products:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid).filter((p:Product)=>selected.match.test(p.title));
+   const d=await r.json();if(Number(d.retryAfterMs)>0)j.readyAt=Math.max(j.readyAt||0,Date.now()+Number(d.retryAfterMs));const products:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid).filter((p:Product)=>selected.match.test(p.title));
    const next:Task={term:task.term,page:Number(d.nextPage??task.page+1),cursor:typeof d.nextCursor==="string"?d.nextCursor:""};
    return {products,next:d.hasMore&&Number.isInteger(next.page)&&taskKey(task)!==taskKey(next)?next:null};
   }));
@@ -91,7 +92,7 @@ export default function VisualCollections({slug}:{slug?:string}){
   {byColour&&<PaletteBuilder key={slug||"colours"} initialIds={paletteIds(slug)} onExplore={next=>{try{if(sessionStorage.getItem("ynot-collection-menu-entry")===slug)sessionStorage.setItem("ynot-collection-menu-entry",next)}catch{}if(next!==slug)router.push("/worlds/collections/"+next+(productQuery?"?q="+encodeURIComponent(productQuery):""))}}/>}
   {!collection&&!slug&&<section className="collection-mosaic">{visualCollections.map(c=><button key={c.id} onClick={()=>router.push("/worlds/collections/"+c.id)} style={{backgroundColor:c.tone}}><img src={collectionCovers[c.id]} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><span className="collection-shade"/><span className="collection-label"><small>{c.subtitle}</small><strong>{c.title}</strong></span><ArrowUpRight className="collection-arrow" size={18}/></button>)}</section>}
   {slug&&slug!=="colours"&&!collection&&<p className="collection-status">Collection not found. <button onClick={back}>Browse collections</button></p>}
-  {collection&&<>{products.length>0&&<p className="collection-count">{products.length} matching products loaded</p>}{loading&&!products.length&&<p role="status" className="collection-status">Discovering matching products…</p>}{!loading&&failed&&<p className="collection-status">Some catalogue results are temporarily unavailable. <button onClick={()=>{if(job.current)void load(job.current)}}>Retry</button></p>}{!loading&&!products.length&&!failed&&!more&&<p className="collection-status">No matching products found right now.</p>}<section className="collection-products">{products.slice(0,limit).map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.title} loading="lazy"/><strong>{p.title}</strong><small>{price(p.price)}</small></button>)}</section>{(more||products.length>limit||loading)&&<div ref={sentinel} className="collection-infinite-sentinel" role="status" aria-live="polite">{loading&&products.length>0&&<><span className="collection-spinner" aria-hidden="true"/>Loading more products…</>}</div>}{!loading&&!failed&&!more&&products.length>0&&products.length<=limit&&<p className="collection-end">You've explored all available matches.</p>}</>}
+  {collection&&<>{products.length>0&&<p className="collection-count">{products.length} matching products loaded</p>}{loading&&!products.length&&<p role="status" className="collection-status">Discovering matching products…</p>}{!loading&&failed&&<p className="collection-status">Some catalogue results are temporarily unavailable. <button onClick={()=>{if(job.current)void load(job.current)}}>Retry</button></p>}{!loading&&!products.length&&!failed&&!more&&<p className="collection-status">No matching products found right now.</p>}<section className="collection-products">{products.slice(0,limit).map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.title} loading="lazy"/><strong>{p.title}</strong><small>{p.source==="ynot-saved-catalogue"?"~ ":""}{price(p.price)}</small></button>)}</section>{(more||products.length>limit||loading)&&<div ref={sentinel} className="collection-infinite-sentinel" role="status" aria-live="polite">{loading&&products.length>0&&<><span className="collection-spinner" aria-hidden="true"/>Loading more products…</>}</div>}{!loading&&!failed&&!more&&products.length>0&&products.length<=limit&&<p className="collection-end">You've explored all available matches.</p>}</>}
 
   <YnotWorldOrb canBack onBack={back} onSearch={q=>router.push("/worlds/studio?view=grid&q="+encodeURIComponent(q))}/>
   <style jsx global>{`
