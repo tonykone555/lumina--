@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {searchCatalogue,queryVariants,catalogueIntent,CatalogueRateLimitError} from "@/lib/catalog/search-catalogue";
-import {searchSavedDiscovery} from "@/lib/catalog/saved-discovery";
+import {searchSavedDiscovery,searchViewDiscovery} from "@/lib/catalog/saved-discovery";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
@@ -181,7 +181,7 @@ export async function GET(req:NextRequest){
   const cursorVersion=15;
   const identified=!!(process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET),maxShopConcurrency=identified?4:1;
   let shopConcurrency=identified?3:1,cleanRounds=0,shopifyResumeAt=0;
-  let savedOffset=0,savedDone=false,savedFailures=0;
+  let savedOffset=0,savedDone=false,savedFailures=0,viewOffset=0,viewDone=!mosaic,viewFailures=0;
   const width=balanced?(audience==="men"?4:2):3;
   type LaneState={index:number;offset:number;cursors:(string|null)[];failures?:number[];readyAt?:number};
   const fresh=(i:number,index=0):LaneState=>({index,offset:0,cursors:lanes[i].queries.slice(index,index+width).map(()=>""),...(deepSearch?{failures:lanes[i].queries.slice(index,index+width).map(()=>0)}:{})});
@@ -193,6 +193,9 @@ export async function GET(req:NextRequest){
    shopConcurrency=Number.isInteger(decoded.shopConcurrency)?Math.max(1,Math.min(maxShopConcurrency,decoded.shopConcurrency)):identified?3:1;
    savedOffset=Number.isSafeInteger(decoded.savedOffset)&&decoded.savedOffset>=0?Math.min(decoded.savedOffset,100000):0;
    savedDone=decoded.savedDone===true;
+   viewOffset=Number.isSafeInteger(decoded.viewOffset)&&decoded.viewOffset>=0?Math.min(decoded.viewOffset,100000):0;
+   viewDone=!mosaic||decoded.viewDone===true;
+   viewFailures=Number.isInteger(decoded.viewFailures)?Math.max(0,Math.min(3,decoded.viewFailures)):0;
    savedFailures=Number.isInteger(decoded.savedFailures)?Math.max(0,Math.min(3,decoded.savedFailures)):0;
    cleanRounds=Number.isInteger(decoded.cleanRounds)?Math.max(0,Math.min(4,decoded.cleanRounds)):0;
    shopifyResumeAt=Number.isFinite(decoded.shopifyResumeAt)?Math.max(0,decoded.shopifyResumeAt):0;
@@ -208,30 +211,39 @@ export async function GET(req:NextRequest){
   // expanding live provider queries, so existing catalogue products never
   // depend on a Shopify request or external authentication.
   let savedPage:Awaited<ReturnType<typeof searchSavedDiscovery>>|null=null;
-  if(!savedDone){
-   const terms=term?[...new Set([term,...queryVariants(term,6)])]:[],catalogueCategory=selected?categoryParam:"all",pageSize=mosaic?100:60,parallelPages=mosaic?3:1;
-   // Indexed catalogue offsets are independent, so safely read three pages at
-   // once. Commit in offset order and never skip an unsuccessful page.
-   const offsets=Array.from({length:parallelPages},(_,i)=>savedOffset+i*pageSize);
-   const pages=await Promise.allSettled(offsets.map(offset=>searchSavedDiscovery(terms,catalogueCategory,offset,pageSize)));
-   const collected:Awaited<ReturnType<typeof searchSavedDiscovery>>["products"]=[];
-   let failed=false;
-   for(const page of pages){
-    if(page.status==="rejected"){failed=true;savedFailures++;console.warn("YNOT indexed catalogue read failed",{attempt:savedFailures,reason:page.reason instanceof Error?page.reason.message:"unknown"});if(savedFailures>=3)savedDone=true;break}
-    collected.push(...page.value.products);
-    savedFailures=0;
-    if(page.value.nextOffset===null){savedDone=true;break}
-    savedOffset=page.value.nextOffset;
+  if(!savedDone||!viewDone){
+   const terms=term?[...new Set([term,...queryVariants(term,6)])]:[],catalogueCategory=selected?categoryParam:"all",pageSize=mosaic?300:60;
+   type IndexedPage=Awaited<ReturnType<typeof searchSavedDiscovery>>;
+   // Four simultaneous indexed pages, without vendor API requests. Each
+   // source's independent offset is advanced only for completed pages.
+   async function fetchIndex(read:typeof searchSavedDiscovery,offset:number,done:boolean,failures:number,count:number){
+    const products:IndexedPage["products"]=[];
+    if(done)return {products,offset,done,failures,readAny:false};
+    const pages=await Promise.allSettled(Array.from({length:count},(_,i)=>read(terms,catalogueCategory,offset+i*pageSize,pageSize)));
+    let readAny=false;
+    for(const page of pages){
+     if(page.status==="rejected"){failures++;console.warn("YNOT indexed catalogue read failed",{attempt:failures,reason:page.reason instanceof Error?page.reason.message:"unknown"});if(failures>=3)done=true;break}
+     readAny=true;products.push(...page.value.products);failures=0;
+     if(page.value.nextOffset===null){done=true;break}
+     offset=page.value.nextOffset;
+    }
+    return {products,offset,done,failures,readAny};
    }
-   if(collected.length||!failed)savedPage={products:collected,nextOffset:savedDone?null:savedOffset};
+   const [primary,view]=await Promise.all([
+    fetchIndex(searchSavedDiscovery,savedOffset,savedDone,savedFailures,mosaic?(viewDone?4:2):1),
+    fetchIndex(searchViewDiscovery,viewOffset,viewDone,viewFailures,savedDone?4:2)
+   ]);
+   savedOffset=primary.offset;savedDone=primary.done;savedFailures=primary.failures;
+   viewOffset=view.offset;viewDone=view.done;viewFailures=view.failures;
+   if(primary.readAny||view.readAny)savedPage={products:[...primary.products,...view.products],nextOffset:savedDone&&viewDone?null:savedOffset};
   }
-  cataloguePending=!savedDone;
+  cataloguePending=!savedDone||!viewDone;
   // Independent bounded batches: up to six Shopify streams and two secondary streams.
   // On 429, leave every Shopify cursor intact and continue other providers.
   const now=Date.now(),isShop=(i:number)=>!deepSearch||i<shopLanes;
   const eligible=available.filter(({i})=>(states[i].readyAt||0)<=now&&(!isShop(i)||shopifyResumeAt<=now));
   const rotated=eligible.length?Array.from({length:eligible.length},(_,j)=>eligible[(pageNumber+j)%eligible.length]):[];
-  const active=(savedPage!==null||!savedDone)?[]:[...rotated.filter(({i})=>isShop(i)).slice(0,shopConcurrency),...rotated.filter(({i})=>!isShop(i)).slice(0,2)];
+  const active=(savedPage!==null||!savedDone||!viewDone)?[]:[...rotated.filter(({i})=>isShop(i)).slice(0,shopConcurrency),...rotated.filter(({i})=>!isShop(i)).slice(0,2)];
   let throttled=false,shopSucceeded=false;
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
   failedStreams=batches.filter(b=>b.status==="rejected").length;
@@ -255,9 +267,10 @@ export async function GET(req:NextRequest){
   const remaining=states.flatMap((s,i)=>s.index<lanes[i].queries.length?[Math.max(s.readyAt||0,isShop(i)?shopifyResumeAt:0)]:[]);
 
   if(!savedDone)remaining.push(Date.now()+(savedFailures?Math.min(5000,1000*savedFailures):0));
+  if(!viewDone)remaining.push(Date.now()+(viewFailures?Math.min(5000,1000*viewFailures):0));
   hasMore=remaining.length>0;
   retryAfterMs=hasMore?Math.max(0,Math.min(...remaining)-Date.now()):0;
-  nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states,shopConcurrency,cleanRounds,shopifyResumeAt,savedOffset,savedDone,savedFailures})).toString("base64url"):"";
+  nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states,shopConcurrency,cleanRounds,shopifyResumeAt,savedOffset,savedDone,savedFailures,viewOffset,viewDone,viewFailures})).toString("base64url"):"";
  }else{
   if(pageNumber>=schedule.length)return NextResponse.json({products:[],hasMore:false,page:pageNumber});
   const [category,query]=schedule[pageNumber];

@@ -83,7 +83,7 @@ function rateDelay(value:string|null):number{
  if(value!==null&&value.trim()!==""){const seconds=Number(value);if(Number.isFinite(seconds)&&seconds>=0)return Math.max(1000,Math.ceil(seconds*1000));const date=Date.parse(value);if(Number.isFinite(date))return Math.max(1000,date-Date.now())}
  return 60000;
 }
-async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal,priceTier?:"low"|"medium"|"high"){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:process.env.SHOPIFY_CATALOG_PROFILE_URL||"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country},...(priceTier?{price_tier:[priceTier]}:{})},context:{address_country:country,currency:CURRENCY[country]||"EUR",intent:q},pagination:{limit:process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET?50:10,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
+async function shopify(q:string,country:string,cursor?:string,signal?:AbortSignal,priceTier?:"low"|"medium"|"high"){const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:process.env.SHOPIFY_CATALOG_PROFILE_URL||"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stripPrice(q),filters:{available:true,ships_to:{country},...(priceTier?{price_tier:[priceTier]}:{})},context:{address_country:country,currency:CURRENCY[country]||"EUR",intent:q},pagination:{limit:50,...(cursor?{cursor}:{})}}}}};let r:Response|null=null,raw:any=null,c:any=null;
  for(let attempt=0;attempt<2;attempt++){
   if(signal?.aborted)throw new Error("CATALOG_REQUEST_ABORTED");
   if(shopifyBlockedUntil>Date.now())throw new CatalogueRateLimitError(shopifyBlockedUntil-Date.now());
@@ -111,7 +111,7 @@ const cachedFirstShopifyPage=unstable_cache(
  async (q:string,country:string,tier:CatalogTier|undefined,profile:string,identified:boolean)=>{
   return shopify(q,country,undefined,undefined,tier);
  },
- ["ynot-shopify-first-page-v1"],
+ ["ynot-shopify-first-page-v2"],
  {revalidate:120}
 );
 function exactShopify(q:string,country:string,cursor?:string,signal?:AbortSignal,tier?:CatalogTier){
