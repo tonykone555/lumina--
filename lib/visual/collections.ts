@@ -46,7 +46,7 @@ function expandedColourMatch(id:string,base:RegExp):RegExp{
 }
 function colourDiscoveryTerms(id:string,word:string,secondary:string):string[]{
  const aliases=[...new Set([secondary,...(shades[id]||[])])];
- const terms=colourTypes.map((type,i)=>(i%4===2?aliases[i%aliases.length]:word)+" "+type);
+ const terms=[word,aliases[0],(french[id]||[word])[0],word+" upholstered chair",word+" velvet sofa",word+" painted lamp",word+" ceramic vase",word+" leather bag","chair with "+word+" upholstery","lamp with "+word+" finish","rug in "+word,word+" coloured glass",word+" fabric furniture",...colourTypes.map((type,i)=>(i%4===2?aliases[i%aliases.length]:word)+" "+type)];
  for(const [i,shade] of aliases.entries())for(let j=0;j<4;j++)terms.push(shade+" "+colourTypes[(i*5+j*7)%colourTypes.length]);
  for(const [i,type] of frenchTypes.entries())terms.push(type+" "+(french[id]||[word])[i%(french[id]||[word]).length]);
  return [...new Set(terms)];
@@ -111,10 +111,11 @@ export function collectionResearchTerms(slug:string,query:string,variants:readon
 // mention ("pairs with red", "available in yellow") with the product itself.
 export type CollectionEvidence={id:string;method:"title"|"variant"|"description"|"merchant-image-name"|"colour-tag";colourId?:string};
 const uncertainObject=/\b(?:juice|flavou?r|fragrance|perfume|supplement|scent|essential oil|recipe|seed|fruit|extract|wine|tea|shampoo|serum|soap|candle scent)\b/i;
-const unrelated=/\b(?:available in|comes in|choose|options?|various|assorted|other colou?rs?|pairs? (?:well )?with|match(?:es|ing)? with|complement(?:s|ing)?|contrast(?:s|ing)? with|inspired by|shown with|background|not available|not colou?red|without|avoid|instead of|sold separately|can be|may be|disponible en|choix|assorti[eé]?|s'accorde|se marie|autres couleurs)\b/i;
+const unrelated=/\b(?:available in|comes in|choose|options?|various|assorted|other colou?rs?|pairs? (?:well |beautifully |perfectly )?with|works? (?:well )?with|goes? (?:well )?with|styled with|compatible with|match(?:es|ing)? with|complement(?:s|ing)?|contrast(?:s|ing)? with|inspired by|shown with|background|not available|not colou?red|without|avoid|instead of|sold separately|can be|may be|disponible en|choix|assorti[eé]?|s'accorde|se marie|autres couleurs)\b/i;
 function colourOf(slug:string,value:string):string|null{
  const selected=paletteIds(slug);
- const matches=colourCollections.filter(c=>c.match.test(value));
+ const normalized=value.replace(/\bgolden yellow\b/gi,"yellow").replace(/\brose gold\b/gi,"gold").replace(/\bcoral pink\b/gi,"pink");
+ const matches=colourCollections.filter(c=>c.match.test(normalized));
  // A single colour or several consistently selected colours are acceptable.
  if(!matches.length||matches.some(c=>!selected.includes(c.id)))return null;
  return matches[0].id;
@@ -147,10 +148,20 @@ export function collectionDescriptionColour(slug:string,title:string,description
   }
   const finish=clause.match(/\b(?:finished|upholstered|painted|coated|dyed|crafted|wrapped|covered|dressed|rendered)\s+in\s+(?:a\s+|an\s+)?([^,;]{1,100})|\b(?:finish|upholstery|fabric|fini|finition|revêtement)\s*[:=]\s*([^,;]{1,100})|\b(?:finition|revêtement|peint[e]?|recouvert[e]?|habill[eé]e?)\s+en\s+([^,;]{1,100})/i);
   if(finish){evidence.push(finish.slice(1).find(Boolean)||"");continue}
+  // Common supplier wording: "features a rich red finish", "the colour
+  // is blue", "in a soft yellow shade", "ce fauteuil est rouge".
+  const property=clause.match(/\b(?:colou?r(?:way)?|shade|hue|couleur|coloris|teinte|farbe|colore|kleur)\s+(?:is|est|in|of|de|en)\s+([^,;]{1,70})/i);
+  if(property){evidence.push(property[1]);continue}
+  const attribute=clause.match(/\b(?:features?|has|with|in|offering|boasts?|sporting|adorned with|avec|dot[eé]e? de|en)\s+(?:a |an |the |un |une |du |de la )?((?:[\p{L}-]+\s+){1,5}(?:finish|upholstery|hue|tone|shade|colou?r|fabric|velvet|linen|leather|ceramic|metal|plastic|glass|lacquer|finition|teinte|couleur|velours|cuir|tissu|coton|c[eé]ramique))\b/iu);
+  if(attribute){evidence.push(attribute[1]);continue}
+  // Direct product description in Romance-language adjective order, or
+  // "the chair is red". Avoid arbitrary colour mentions elsewhere.
+  const predicate=clause.match(/\b(?:chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|chaise|robe|vase)\s+(?:(?:is|est|en|de couleur|coloris)\s+)((?:[\p{L}-]+\s*){1,4})(?=[,;.]|$)/iu);
+  if(predicate&&colourOf(slug,predicate[1])){evidence.push(predicate[1]);continue}
   // A direct adjective before the product or its material in descriptive text.
-  if(/\b(?:this|the|our|these|ce|cette|notre|un|une)\b/i.test(clause)&&/\b(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique)\b/i.test(clause)){
+  if(/\b(?:this|the|our|these|a|an|ce|cette|notre|un|une)\b/i.test(clause)&&/\b(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique)\b/i.test(clause)){
    // Only the adjacent colour + item/material; not the rest of the sentence.
-   const phrase=clause.match(/\b(?:this|the|our|these|ce|cette|notre|un|une)\s+((?:[\p{L}-]+\s+){1,4}(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique))\b/iu);
+   const phrase=clause.match(/\b(?:this|the|our|these|a|an|ce|cette|notre|un|une)\s+((?:[\p{L}-]+\s+){1,4}(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique))\b/iu);
    if(phrase)evidence.push(phrase[1]);
   }
  }
@@ -160,6 +171,29 @@ export function collectionDescriptionColour(slug:string,title:string,description
 }
 export function collectionTagColour(slug:string,title:string,tags:unknown):string|null{
  if(!paletteIds(slug).length||!noConflictingTitle(slug,title)||!Array.isArray(tags))return null;
- const designated=tags.filter((t):t is string=>typeof t==="string"&&/^(?:colou?r(?:way)?|couleur|coloris|farbe|colore|kleur)\s*[:=]/i.test(t)).map(t=>t.replace(/^[^:=]*[:=]\s*/,""));
+ const bare=new Set([...palettes.flatMap(p=>[p.words,p.secondary,...(shades[p.id]||[]),...(french[p.id]||[]),...(translations[p.id]||[])]),"gray","maroon","crimson","scarlet","rust","ochre","lemon","mustard","rainbow","multicolour","multicolor","two tone","colour block"].map(x=>x.toLowerCase().replace(/[-_]+/g," ")));
+ const designated:string[]=[];
+ for(const raw of tags){
+  if(typeof raw!=="string")continue;
+  const tag=raw.trim().toLowerCase();
+  const explicit=tag.match(/^(?:colou?r(?:way)?|couleur|coloris|farbe|colore|kleur)\s*[:=_-]\s*(.+)$/i);
+  if(explicit){if(!/\b(?:or|ou|and\/or)\b/i.test(explicit[1]))designated.push(explicit[1].replace(/[-_]+/g," "));continue}
+  const normalized=tag.replace(/[-_]+/g," ").replace(/\s+/g," ");
+  if(bare.has(normalized))designated.push(normalized);
+ }
  return designated.length?colourOf(slug,designated.join(" ")):null;
+}
+
+// The same cached YNOT index serves every product search. Search original
+// titles, genuine descriptions, intent tags and available variant names.
+const queryWords=(q:string)=>q.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/(?:under|below|less than|up to|max|over|above|more than|at least|min)\s*(?:€|eur|£|gbp|\$|usd)?\s*\d+(?:[.,]\d+)?/gi," ").match(/[\p{L}\p{N}]+/gu)?.filter(w=>w.length>1&&!["please","find","show","me","the","for","with","and","some","want","need","looking","products","product"].includes(w))||[];
+const singularQueryWord=(w:string)=>w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
+export function collectionProductQueryMatches(query:string,alternatives:readonly string[],product:{title?:string;brand?:string;description?:string;tags?:unknown;variants?:unknown[]}):boolean{
+ if(!query.trim())return true;
+ const tags=Array.isArray(product.tags)?product.tags.filter((t):t is string=>typeof t==="string"):[];
+ const variants=Array.isArray(product.variants)?product.variants.flatMap((v:any)=>v&&v.available!==false?[String(v.label||v.title||"")]:[]):[];
+ const text=[product.title,product.brand,product.description,...tags,...variants].filter(Boolean).join(" ");
+ const tokens=new Set(queryWords(text).map(singularQueryWord));
+ const groups=[query,...alternatives].map(q=>queryWords(q).map(singularQueryWord)).filter(x=>x.length);
+ return !groups.length||groups.some(group=>group.every(word=>tokens.has(word)));
 }

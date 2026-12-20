@@ -21,6 +21,32 @@ function structuredText(value:any,depth=0):string{
  return"";
 }
 function clean(s:any){return structuredText(s).replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'").replace(/\s+/g," ").trim()}
+function catalogueDescription(value:any){
+ const raw=structuredText(value).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi," ").replace(/<\/(?:p|li|div|tr|dd|ul|ol)>|<br\s*\/?>/gi,"\n").slice(0,30000);
+ return raw.split(/\n+/).map(clean).filter(Boolean).join("\n");
+}
+function catalogueColourTags(product:any):string[]{
+ const tags=Array.isArray(product?.tags)?product.tags.filter((t:any)=>typeof t==="string").map(clean):[];
+ for(const value of [product?.color,product?.colour,product?.colorway,product?.colourway]){
+  if(typeof value==="string"&&value.trim())tags.push("colour: "+clean(value));
+ }
+ return [...new Set<string>(tags)].slice(0,80);
+}
+function catalogueVariantLabel(v:any){
+ const label=clean(v?.title||v?.name||v?.label||"");
+ const attributes:string[]=[];
+ for(const key of ["color","colour","colorway","colourway"])if(typeof v?.[key]==="string"&&v[key].trim())attributes.push(clean(v[key]));
+ for(const group of [v?.selected_options,v?.selectedOptions,v?.options,v?.option_values,v?.optionValues]){
+  if(Array.isArray(group))for(const opt of group){
+   if(typeof opt==="string"){if(opt.trim())attributes.push(clean(opt));continue}
+   const name=clean(opt?.name||opt?.option_name||opt?.option?.name||opt?.type||"");
+   const value=clean(opt?.value?.name||opt?.value||opt?.option_value||opt?.name||"");
+   if(value&&(/colou?r|couleur|coloris|farbe|colore|kleur|size|taille|finish|material/i.test(name)||!name))attributes.push(value);
+  }else if(group&&typeof group==="object")for(const [key,value] of Object.entries(group)){if(/colou?r|couleur|coloris|farbe|colore|kleur|size|taille|finish|material/i.test(key)&&typeof value==="string")attributes.push(clean(value))}
+ }
+ const values=[...new Set(attributes.filter(a=>a&&!label.toLowerCase().includes(a.toLowerCase())))];
+ return [label,...values].filter(Boolean).join(" / ")||"Option";
+}
 function mediaValues(value:any,depth=0):any[]{
  if(value==null||depth>5)return[];
  if(Array.isArray(value))return value.flatMap(v=>mediaValues(v,depth+1));
@@ -103,7 +129,7 @@ async function shopify(q:string,country:string,cursor?:string,signal?:AbortSigna
   }catch(error){if(error instanceof CatalogueRateLimitError)throw error}
   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,600));
  }
- if(!r?.ok||!Array.isArray(c?.products)){console.warn("YNOT catalogue provider failure",{status:r?.status??0,code:raw?.error?.code??null});throw new Error("SHOPIFY_UNAVAILABLE")};const products:P[]=c.products.map((x:any)=>{const pr=x?.price_range?.min||x?.variants?.[0]?.price,rawMedia=mediaValues([x?.media,x?.images,x?.image_urls,x?.image,x?.featured_image,x?.featuredImage]),images=imageMedia(rawMedia),videos=videoMedia(rawMedia),variants=(x?.variants||[]).map((v:any)=>{const vm=mediaValues([v?.media,v?.images,v?.image_urls,v?.image,v?.featured_image,v?.featuredImage]),vi=imageMedia(vm),vv=videoMedia(vm);return{id:String(v.id||""),label:clean(v.title||v.name||"Option"),price:v?.price?Number(v.price.amount)/100:null,currency:v?.price?.currency||pr?.currency,url:v.url||x.url||v.checkout_url||v?.seller?.url,available:v.available!==false&&v?.availability?.available!==false,image:vi[0]||images[0]||"",images:vi,videos:vv}});const allImages=uniq([images,variants.map((v:any)=>v.images||[]),variants.map((v:any)=>v.image||"")]);const rating=Number(x?.rating??x?.average_rating??x?.review_rating??x?.aggregateRating?.ratingValue)||null,reviewCount=Number(x?.review_count??x?.reviews_count??x?.rating_count??x?.aggregateRating?.reviewCount??x?.aggregateRating?.ratingCount)||0;return{id:String(x.id||""),title:clean(x.title),brand:clean(x?.seller?.name||x?.variants?.[0]?.seller?.name||"Shopify merchant"),price:pr?Number(pr.amount)/100:null,currency:pr?.currency||"USD",image:allImages[0]||images[0]||"",images:allImages,videos:uniq([videos,variants.map((v:any)=>v.videos)]).slice(0,8),url:x.url||x?.variants?.find((v:any)=>v.url||v.checkout_url)?.url||x?.variants?.find((v:any)=>v.checkout_url)?.checkout_url||x?.variants?.[0]?.seller?.url||"#",description:clean(x.description)||clean(x.descriptionHtml),variants,tags:[],source:"shopify-global-catalog",rating,reviewCount,shipFromCountry:clean(x?.ship_from_country||x?.shipping_origin_country||x?.origin_country||x?.seller?.country||x?.merchant?.country),shipFromPostalCode:clean(x?.ship_from_postal_code||x?.shipping_origin_postal_code||x?.seller?.postal_code||x?.seller?.postalCode||x?.merchant?.postal_code||x?.merchant?.postalCode||x?.seller?.address?.postal_code||x?.seller?.address?.postalCode||x?.merchant?.address?.postal_code||x?.merchant?.address?.postalCode),shipFromCity:clean(x?.ship_from_city||x?.shipping_origin_city||x?.seller?.city||x?.merchant?.city||x?.seller?.address?.city||x?.merchant?.address?.city),shipFromState:clean(x?.ship_from_state||x?.shipping_origin_state||x?.seller?.state||x?.seller?.province||x?.merchant?.state||x?.merchant?.province||x?.seller?.address?.state||x?.seller?.address?.province||x?.merchant?.address?.state||x?.merchant?.address?.province),shippingCost:Number(x?.shipping_cost?.amount??x?.shipping?.cost?.amount??x?.shipping_price?.amount??NaN),deliveryDaysMin:Number(x?.delivery_estimate?.min_days??x?.shipping?.min_delivery_days??x?.delivery?.min_days??NaN),deliveryDaysMax:Number(x?.delivery_estimate?.max_days??x?.shipping?.max_delivery_days??x?.delivery?.max_days??NaN)}});const next=typeof c.pagination?.cursor==="string"?c.pagination.cursor:"";return{products,pagination:{...c.pagination,has_next_page:c.pagination?.has_next_page===true&&!!next&&next!==cursor,cursor:c.pagination?.has_next_page===true&&next!==cursor?next:""}}}
+ if(!r?.ok||!Array.isArray(c?.products)){console.warn("YNOT catalogue provider failure",{status:r?.status??0,code:raw?.error?.code??null});throw new Error("SHOPIFY_UNAVAILABLE")};const products:P[]=c.products.map((x:any)=>{const pr=x?.price_range?.min||x?.variants?.[0]?.price,rawMedia=mediaValues([x?.media,x?.images,x?.image_urls,x?.image,x?.featured_image,x?.featuredImage]),images=imageMedia(rawMedia),videos=videoMedia(rawMedia),variants=(x?.variants||[]).map((v:any)=>{const vm=mediaValues([v?.media,v?.images,v?.image_urls,v?.image_url,v?.image,v?.featured_image,v?.featuredImage]),vi=imageMedia(vm),vv=videoMedia(vm);return{id:String(v.id||""),label:catalogueVariantLabel(v),price:v?.price?Number(v.price.amount)/100:null,currency:v?.price?.currency||pr?.currency,url:v.url||x.url||v.checkout_url||v?.seller?.url,available:v.available!==false&&v?.availability?.available!==false,image:vi[0]||images[0]||"",images:vi,videos:vv}});const allImages=uniq([images,variants.map((v:any)=>v.images||[]),variants.map((v:any)=>v.image||"")]);const rating=Number(x?.rating??x?.average_rating??x?.review_rating??x?.aggregateRating?.ratingValue)||null,reviewCount=Number(x?.review_count??x?.reviews_count??x?.rating_count??x?.aggregateRating?.reviewCount??x?.aggregateRating?.ratingCount)||0;return{id:String(x.id||""),title:clean(x.title),brand:clean(x?.seller?.name||x?.variants?.[0]?.seller?.name||"Shopify merchant"),price:pr?Number(pr.amount)/100:null,currency:pr?.currency||"USD",image:allImages[0]||images[0]||"",images:allImages,videos:uniq([videos,variants.map((v:any)=>v.videos)]).slice(0,8),url:x.url||x?.variants?.find((v:any)=>v.url||v.checkout_url)?.url||x?.variants?.find((v:any)=>v.checkout_url)?.checkout_url||x?.variants?.[0]?.seller?.url||"#",description:catalogueDescription(x.description)||catalogueDescription(x.descriptionHtml),variants,tags:catalogueColourTags(x),source:"shopify-global-catalog",rating,reviewCount,shipFromCountry:clean(x?.ship_from_country||x?.shipping_origin_country||x?.origin_country||x?.seller?.country||x?.merchant?.country),shipFromPostalCode:clean(x?.ship_from_postal_code||x?.shipping_origin_postal_code||x?.seller?.postal_code||x?.seller?.postalCode||x?.merchant?.postal_code||x?.merchant?.postalCode||x?.seller?.address?.postal_code||x?.seller?.address?.postalCode||x?.merchant?.address?.postal_code||x?.merchant?.address?.postalCode),shipFromCity:clean(x?.ship_from_city||x?.shipping_origin_city||x?.seller?.city||x?.merchant?.city||x?.seller?.address?.city||x?.merchant?.address?.city),shipFromState:clean(x?.ship_from_state||x?.shipping_origin_state||x?.seller?.state||x?.seller?.province||x?.merchant?.state||x?.merchant?.province||x?.seller?.address?.state||x?.seller?.address?.province||x?.merchant?.address?.state||x?.merchant?.address?.province),shippingCost:Number(x?.shipping_cost?.amount??x?.shipping?.cost?.amount??x?.shipping_price?.amount??NaN),deliveryDaysMin:Number(x?.delivery_estimate?.min_days??x?.shipping?.min_delivery_days??x?.delivery?.min_days??NaN),deliveryDaysMax:Number(x?.delivery_estimate?.max_days??x?.shipping?.max_delivery_days??x?.delivery?.max_days??NaN)}});const next=typeof c.pagination?.cursor==="string"?c.pagination.cursor:"";return{products,pagination:{...c.pagination,has_next_page:c.pagination?.has_next_page===true&&!!next&&next!==cursor,cursor:c.pagination?.has_next_page===true&&next!==cursor?next:""}}}
 // Cache only successful public catalogue first pages. Never cache provider errors
 // or stale continuation pages. Price and shopper constraints are applied afterwards.
 type CatalogTier="low"|"medium"|"high";
@@ -111,8 +137,8 @@ const cachedFirstShopifyPage=unstable_cache(
  async (q:string,country:string,tier:CatalogTier|undefined,profile:string,identified:boolean)=>{
   return shopify(q,country,undefined,undefined,tier);
  },
- ["ynot-shopify-first-page-v2"],
- {revalidate:120}
+ ["ynot-shopify-first-page-v3"],
+ {revalidate:600}
 );
 function exactShopify(q:string,country:string,cursor?:string,signal?:AbortSignal,tier?:CatalogTier){
  if(signal?.aborted)throw Error("CATALOG_REQUEST_ABORTED");

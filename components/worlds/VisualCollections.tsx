@@ -6,10 +6,18 @@ import {visualCollections,colourCollections,getCollection,paletteIds,collectionC
 import {PaletteBuilder} from "./CollectionColourControls";
 import WorldsCategoryHeader from "@/components/worlds/WorldsCategoryHeader";
 import YnotWorldOrb from "@/components/electric/YnotWorldOrb";
-type Product={id:string;title:string;image:string;price:number;sourceUrl:string;brand?:string;category?:string;description?:string;images?:string[];source?:string;collectionEvidence?:{id:string;method:"title"|"variant"|"description"|"merchant-image-name"|"colour-tag";colourId?:string}};
-// One server cursor covers the entire collection; both YNOT indexes and
-// every live search stream are advanced independently by the shared backend.
-type Job={id:string;query:string;controller:AbortController;page:number;cursor:string;busy:boolean;more:boolean;readyAt:number;resetCursor:boolean};
+type Product={id:string;title:string;image:string;price:number;sourceUrl:string;brand?:string;category?:string;description?:string;images?:string[];source?:string;tags?:string[];collectionEvidence?:{id:string;method:"title"|"variant"|"description"|"merchant-image-name"|"colour-tag";colourId?:string}};
+// Fast indexed reads and live catalogue research run independently. Each
+// uses its own continuation and cooldown; neither can hold up the other.
+type Phase="index"|"live";
+type Job={id:string;query:string;phase:Phase;controller:AbortController;page:number;cursor:string;busy:boolean;more:boolean;failed:boolean;cooling:boolean;readyAt:number;resetCursor:boolean;group:Map<string,Product>};
+const recentResults=new Map<string,{at:number;products:Product[]}>();
+const cacheKey=(id:string,q:string)=>JSON.stringify([id,q]);
+function remember(j:Job){
+ const key=cacheKey(j.id,j.query);recentResults.delete(key);
+ recentResults.set(key,{at:Date.now(),products:[...j.group.values()].slice(0,400)});
+ while(recentResults.size>6)recentResults.delete(recentResults.keys().next().value!);
+}
 const AUTO_DISCOVERY_TARGET=3000,RENDER_STEP=72;
 const price=(n:number)=>new Intl.NumberFormat("en",{style:"currency",currency:"EUR"}).format(n);
 function valid(p:any):p is Product{return !!p&&typeof p.id==="string"&&typeof p.title==="string"&&typeof p.image==="string"&&p.image.startsWith("https://")&&typeof p.sourceUrl==="string"&&p.sourceUrl.startsWith("https://")&&Number.isFinite(p.price)&&p.price>0}
@@ -25,52 +33,65 @@ export default function VisualCollections({slug}:{slug?:string}){
   const q=value.trim().replace(/\s+/g," ").slice(0,75);setSearchDraft(q);setProductQuery(q);
   const url=new URL(window.location.href);if(q)url.searchParams.set("q",q);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
  }
- const job=useRef<Job|null>(null),sentinel=useRef<HTMLDivElement>(null);
+ const jobs=useRef<Job[]>([]),sentinel=useRef<HTMLDivElement>(null);
+ function syncStatus(){const list=jobs.current;setLoading(list.some(j=>j.busy));setMore(list.some(j=>j.more));setFailed(list.some(j=>j.failed));setCoolingDown(list.some(j=>j.cooling));setCataloguePending(list.some(j=>j.phase==="index"&&j.more));setPageTick(n=>n+1)}
  async function load(j:Job){
-  if(j.busy||j.controller.signal.aborted||!j.more||job.current!==j)return;
+  if(j.busy||j.failed||j.controller.signal.aborted||!j.more||!jobs.current.includes(j))return;
   const selected=getCollection(j.id);if(!selected)return;
-  j.busy=true;setLoading(true);setFailed(false);
-  const current=()=>job.current===j&&!j.controller.signal.aborted;
+  j.busy=true;j.failed=false;syncStatus();
+  const current=()=>jobs.current.includes(j)&&!j.controller.signal.aborted;
   const wait=(ms:number)=>new Promise<void>(resolve=>{const done=()=>{clearTimeout(timer);j.controller.signal.removeEventListener("abort",done);resolve()};const timer=window.setTimeout(done,ms);j.controller.signal.addEventListener("abort",done,{once:true})});
   try{
-   const delay=Math.max(0,j.readyAt-Date.now());if(delay){setCoolingDown(delay>2000);await wait(delay);if(!current())return;setCoolingDown(false)}
+   const delay=Math.max(0,j.readyAt-Date.now());if(delay){j.cooling=delay>2000;syncStatus();await wait(delay);if(!current())return;j.cooling=false;syncStatus()}
    for(let attempt=0;attempt<3&&current();attempt++){
     try{
-     const params=new URLSearchParams({collection:j.id,category:"all",page:String(j.page),light:"1",catalogVersion:"20"});
+     const params=new URLSearchParams({collection:j.id,category:"all",page:String(j.page),light:"1",collectionPhase:j.phase,catalogVersion:"21"});
      if(j.query){params.set("search","1");params.set("term",j.query)}
      if(j.cursor)params.set("cursor",j.cursor);
      const controller=new AbortController(),abort=()=>controller.abort();j.controller.signal.addEventListener("abort",abort,{once:true});const timeout=window.setTimeout(abort,35000);
      let r:Response,d:any;
      try{r=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:"no-store"});d=await r.json()}finally{clearTimeout(timeout);j.controller.signal.removeEventListener("abort",abort)}
      if(!current())return;
-     const retry=Number(d.retryAfterMs);j.readyAt=Date.now()+Math.max(String(d.source||"").startsWith("YNOT indexed")?75:500,Number.isFinite(retry)&&retry>0?retry:0);
-     if(r.status===429){j.readyAt=Math.max(j.readyAt,Date.now()+(Number.isFinite(retry)&&retry>0?retry:60000));setPageTick(n=>n+1);return}
+     const retry=Number(d.retryAfterMs);j.readyAt=Date.now()+Math.max(j.phase==="index"?25:150,Number.isFinite(retry)&&retry>0?retry:0);
+     if(r.status===429){j.readyAt=Math.max(j.readyAt,Date.now()+(Number.isFinite(retry)&&retry>0?retry:60000));return}
      if(r.status===400&&j.cursor&&!j.resetCursor&&/continuation/i.test(String(d.error||""))){j.page=0;j.cursor="";j.resetCursor=true;continue}
      if(!r.ok||d.error)throw Error("Catalogue unavailable");
      const nextPage=Number(d.nextPage),nextCursor=String(d.nextCursor||"");
      const hasMore=!!d.hasMore&&Number.isInteger(nextPage)&&(nextPage!==j.page||nextCursor!==j.cursor);
      const incoming:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid).filter((p:Product)=>selected.match.test(p.title)||(p.collectionEvidence?.id===selected.id&&["description","merchant-image-name","colour-tag"].includes(p.collectionEvidence.method)));
-     setProducts(previous=>{const ids=new Set(previous.map(p=>p.id));return [...previous,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});
+     let changed=false;
+     for(const p of incoming){const existing=j.group.get(p.id);
+      if(!existing){j.group.set(p.id,p);changed=true}
+      else if(j.phase==="live"&&((p.description?.length||0)>(existing.description?.length||0)||p.images?.length&&p.images.length>(existing.images?.length||0))){j.group.set(p.id,{...existing,...p});changed=true}
+     }
+     if(changed){setProducts([...j.group.values()]);remember(j)}
      j.page=hasMore?nextPage:j.page;j.cursor=nextCursor;j.more=hasMore;
-     setMore(hasMore);setCataloguePending(d.cataloguePending===true&&hasMore);setPageTick(n=>n+1);return;
+     return;
     }catch{if(!current())return;if(attempt<2)await wait(450*(attempt+1))}
    }
-   if(current())setFailed(true);
-  }finally{if(current()){j.busy=false;setLoading(false);setCoolingDown(false)}}
+   if(current())j.failed=true;
+  }finally{if(current()){j.busy=false;j.cooling=false;syncStatus()}}
  }
  useEffect(()=>{
   setProducts([]);setLimit(RENDER_STEP);setWanted(AUTO_DISCOVERY_TARGET);setFailed(false);setMore(false);setLoading(false);setCoolingDown(false);setCataloguePending(true);
   if(!collection||searchReadySlug!==(slug||""))return;
-  const controller=new AbortController(),j:Job={id:collection.id,query:productQuery,controller,page:0,cursor:"",busy:false,more:true,readyAt:0,resetCursor:false};
-  job.current=j;setMore(true);void load(j);return()=>{controller.abort();if(job.current===j)job.current=null};
+  const controller=new AbortController(),cache=recentResults.get(cacheKey(collection.id,productQuery));
+  const saved=cache&&Date.now()-cache.at<5*60*1000?cache.products:[];
+  const group=new Map(saved.map(p=>[p.id,p]));
+  if(saved.length)setProducts(saved);
+  const list:Job[]=(["index","live"] as const).map(phase=>({id:collection.id,query:productQuery,phase,controller,page:0,cursor:"",busy:false,more:true,failed:false,cooling:false,readyAt:0,resetCursor:false,group}));
+  jobs.current=list;syncStatus();for(const j of list)void load(j);
+  return()=>{controller.abort();if(jobs.current===list)jobs.current=[]};
  },[slug,productQuery,searchReadySlug]);
- // Keep researching even while the user is still on the first screen. The
- // display is incrementally rendered for mobile performance; discovery is not.
+ // Keep both streams moving without waiting for the other to finish.
  useEffect(()=>{
-  const j=job.current;
-  if(!j||j.id!==collection?.id||j.query!==productQuery||loading||failed||!more||(!cataloguePending&&products.length>=wanted))return;
-  void load(j);
- },[slug,productQuery,loading,failed,more,cataloguePending,products.length,wanted,pageTick]);
+  for(const j of jobs.current){
+   if(j.id!==collection?.id||j.query!==productQuery||j.busy||j.failed||!j.more||(j.phase==="live"&&j.group.size>=wanted))continue;
+   void load(j);
+  }
+ },[slug,productQuery,wanted,pageTick]);
+
+ function retryFailed(){for(const j of jobs.current){if(j.failed){j.failed=false;j.readyAt=0;void load(j)}}}
 
  const back=()=>{try{if(collection&&sessionStorage.getItem("ynot-collection-menu-entry")===collection.id){sessionStorage.removeItem("ynot-collection-menu-entry");router.push("/worlds");return}}catch{}router.push(collection?(byColour?"/worlds/collections/colours":"/worlds/collections"):byColour?"/worlds/collections":"/worlds")};
  useEffect(()=>{
@@ -101,7 +122,7 @@ export default function VisualCollections({slug}:{slug?:string}){
   {byColour&&<PaletteBuilder key={slug||"colours"} initialIds={paletteIds(slug)} onExplore={next=>{try{if(sessionStorage.getItem("ynot-collection-menu-entry")===slug)sessionStorage.setItem("ynot-collection-menu-entry",next)}catch{}if(next!==slug)router.push("/worlds/collections/"+next+(productQuery?"?q="+encodeURIComponent(productQuery):""))}}/>}
   {!collection&&!slug&&<section className="collection-mosaic">{visualCollections.map(c=><button key={c.id} onClick={()=>router.push("/worlds/collections/"+c.id)} style={{backgroundColor:c.tone}}><img src={collectionCovers[c.id]} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><span className="collection-shade"/><span className="collection-label"><small>{c.subtitle}</small><strong>{c.title}</strong></span><ArrowUpRight className="collection-arrow" size={18}/></button>)}</section>}
   {slug&&slug!=="colours"&&!collection&&<p className="collection-status">Collection not found. <button onClick={back}>Browse collections</button></p>}
-  {collection&&<>{products.length>0&&<p className="collection-count">{products.length} matching products{!failed&&more&&(loading||cataloguePending||products.length<wanted)?coolingDown?" · resuming after cooldown":" · discovering more…":""}</p>}{loading&&!products.length&&<p role="status" className="collection-status">{coolingDown?"Resuming catalogue discovery after cooldown…":"Discovering matching products…"}</p>}{!loading&&failed&&<p className="collection-status">Some catalogue results are temporarily unavailable. <button onClick={()=>{if(job.current)void load(job.current)}}>Retry</button></p>}{!loading&&!products.length&&!failed&&!more&&<p className="collection-status">No matching products found right now.</p>}<section className="collection-products">{products.slice(0,limit).map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.title} loading="lazy"/><strong>{p.title}</strong><small>{(p.source==="ynot-saved-catalogue"||p.source==="ynot-view-index")?"~ ":""}{price(p.price)}</small>{p.collectionEvidence?.method==="merchant-image-name"&&<small>Colour from image name</small>}{p.collectionEvidence?.method==="description"&&<small>Colour from description</small>}{p.collectionEvidence?.method==="colour-tag"&&<small>Colour from catalogue tag</small>}</button>)}</section>{(more||products.length>limit||loading)&&<div ref={sentinel} className="collection-infinite-sentinel" role="status" aria-live="polite">{loading&&products.length>0&&<><span className="collection-spinner" aria-hidden="true"/>Loading more products…</>}</div>}{!loading&&!failed&&!more&&products.length>0&&products.length<=limit&&<p className="collection-end">You've explored all available matches.</p>}</>}
+  {collection&&<>{products.length>0&&<p className="collection-count">{products.length} matching products{more&&(loading||cataloguePending||(!failed&&products.length<wanted))?coolingDown?" · resuming after cooldown":" · discovering more…":""}</p>}{loading&&!products.length&&<p role="status" className="collection-status">{coolingDown?"Resuming catalogue discovery after cooldown…":"Discovering matching products…"}</p>}{failed&&<p className="collection-status">Some catalogue results are temporarily unavailable. <button onClick={()=>{retryFailed()}}>Retry</button></p>}{!loading&&!products.length&&!failed&&!more&&<p className="collection-status">No matching products found right now.</p>}<section className="collection-products">{products.slice(0,limit).map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.title} loading="lazy" decoding="async"/><strong>{p.title}</strong><small>{(p.source==="ynot-saved-catalogue"||p.source==="ynot-view-index")?"~ ":""}{price(p.price)}</small>{p.collectionEvidence?.method==="merchant-image-name"&&<small>Colour from image name</small>}{p.collectionEvidence?.method==="description"&&<small>Colour from description</small>}{p.collectionEvidence?.method==="colour-tag"&&<small>Colour from catalogue tag</small>}</button>)}</section>{(more||products.length>limit||loading)&&<div ref={sentinel} className="collection-infinite-sentinel" role="status" aria-live="polite">{loading&&products.length>0&&<><span className="collection-spinner" aria-hidden="true"/>Loading more products…</>}</div>}{!loading&&!failed&&!more&&products.length>0&&products.length<=limit&&<p className="collection-end">You've explored all available matches.</p>}</>}
 
   <YnotWorldOrb canBack onBack={back} onSearch={q=>collection?updateProductSearch(q):router.push("/worlds/studio?view=grid&q="+encodeURIComponent(q))}/>
   <style jsx global>{`

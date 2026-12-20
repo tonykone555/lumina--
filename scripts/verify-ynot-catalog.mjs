@@ -22,7 +22,7 @@ if(ids.size<100)throw new Error("YNOT catalogue smoke: indexed records unexpecte
 console.log("YNOT catalogue smoke: authorized bulk reads succeeded; unauthenticated access denied; "+ids.size+" distinct real indexed records; "+pages.map(p=>p.source+"@"+p.offset+"="+p.rows.length).join(", "));
 
 // Verify the same real catalogue is searchable by collection definitions.
-const {getCollection,collectionDescriptionColour,collectionImageColour,collectionTagColour,collectionResearchTerms}=await import("../lib/visual/collections.ts");
+const {getCollection,collectionDescriptionColour,collectionImageColour,collectionTagColour,collectionResearchTerms,collectionProductQueryMatches}=await import("../lib/visual/collections.ts");
 const candidates=new Map();for(const page of pages)for(const row of page.rows){const id=row.source_product_id||row.ynot_id||row.id,title=String(row.original_title||row.cleaned_title||row.title||"");if(id&&title&&!candidates.has(id))candidates.set(id,title)}
 const collectionIds=["colour-black","colour-white","palette-black~white","warm-minimal","liquid-metal"];
 const matches=Object.fromEntries(collectionIds.map(id=>[id,[...candidates.values()].filter(title=>getCollection(id).match.test(title)).length]));
@@ -44,3 +44,6 @@ const warmMatches=Object.fromEntries(warmIds.map(id=>{
 const warm="palette-red~orange~yellow";
 if(collectionResearchTerms(warm,"").length<200||!collectionDescriptionColour(warm,"Classic lounge chair","Colour: yellow")||collectionDescriptionColour(warm,"Classic lounge chair","Available in yellow or blue")||collectionDescriptionColour(warm,"Black lounge chair","Colour: yellow")||!collectionImageColour(warm,"Voyageur carry-on","https://example.test/Voyageur_carry-on_yellow.jpg")||collectionImageColour(warm,"Voyageur carry-on","https://example.test/yellow-background.jpg"))throw Error("YNOT palette colour evidence failed");
 console.log("YNOT warm palette smoke: distinct indexed candidates before product exclusions",JSON.stringify(warmMatches));
+
+if(!collectionDescriptionColour("colour-blue","Classic armchair","A chair with a rich navy blue velvet finish.")||!collectionDescriptionColour("colour-green","Classic armchair","The colour is sage green.")||!collectionTagColour("colour-yellow","Classic bag",["yellow","travel"])||!collectionTagColour("colour-orange","Classic vase",["color_orange"])||collectionTagColour("colour-orange","Classic vase",["blue","orange"])||!collectionProductQueryMatches("pendant light",[],{title:"Model A",description:"A handmade pendant light"})||!collectionProductQueryMatches("handbag",[],{title:"Model A",tags:["handbag"]})||!collectionProductQueryMatches("yellow",[],{title:"Model A",variants:[{label:"Yellow",available:true}]}))throw Error("YNOT combined product colour evidence failed");
+console.log("YNOT collection evidence smoke: description, colour tags and available variant names passed");
