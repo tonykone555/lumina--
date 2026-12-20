@@ -5,7 +5,7 @@ const PAGE_SIZE=60;
 const CACHED_SOURCE="ynot-saved-catalogue";
 type SavedRow={ynot_id:string;source_product_id?:string;original_title?:string;cleaned_title?:string;title:string;brand?:string;source_brand?:string;category?:string;country?:string;image_url:string;image_urls?:unknown;ynot_price:number|string;currency:string;best_source_url:string;last_seen_at?:string;intent_tags?:string[];enriched_description?:string};
 const CURRENCIES:Record<string,string>={FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",NL:"EUR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD"};
-const size=(n:number)=>Math.max(1,Math.min(300,Number.isFinite(n)?Math.floor(n):PAGE_SIZE));
+const size=(n:number)=>Math.max(1,Math.min(750,Number.isFinite(n)?Math.floor(n):PAGE_SIZE));
 const https=(v:unknown):v is string=>typeof v==="string"&&v.startsWith("https://");
 const words=(s:string)=>s.toLowerCase().replace(/(?:under|below|less than|up to|max|over|above|more than|at least|min)\s*(?:€|eur|£|gbp|\$|usd)?\s*\d+(?:[.,]\d+)?/gi," ").match(/[\p{L}\p{N}]+/gu)?.filter(w=>w.length>1&&!["please","find","show","me","the","for","with","and","some","want","need","looking","products","product"].includes(w)).slice(0,12)||[];
 const singular=(w:string)=>w.endsWith("ies")?w.slice(0,-3)+"y":w.length>4&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
@@ -37,7 +37,7 @@ const cachedRows=unstable_cache(async(terms:string[],category:string,offset:numb
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)throw Error("SAVED_CATALOGUE_NOT_CONFIGURED");
  const params=savedDiscoveryParams(terms,category,offset,country,limit);if(!params)return mapSavedDiscovery([],offset,country,limit,canonical);
- const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/ynot_catalog_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(limit>100?6500:3500)});
+ const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/ynot_catalog_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(limit>300?10000:limit>100?6500:3500)});
  if(!r.ok)throw Error("SAVED_CATALOGUE_UNAVAILABLE");
  const rows=await r.json();if(!Array.isArray(rows))throw Error("SAVED_CATALOGUE_RESPONSE");
  return mapSavedDiscovery(rows,offset,country,limit,canonical);
@@ -73,7 +73,7 @@ const viewRows=unstable_cache(async(terms:string[],category:string,offset:number
  const groups=[...new Set(terms.map(s=>words(s).map(singular).join(" ")).filter(Boolean))].slice(0,6);
  if(groups.length){const clauses=groups.map(group=>{const parts=group.split(" ").map(w=>"or(title.ilike.*"+w+"*,brand.ilike.*"+w+"*)");return parts.length===1?parts[0]:"and("+parts.join(",")+")"});params.set("or","("+clauses.join(",")+")")}
  else if(terms.some(t=>t.trim()))return {products:[],nextOffset:null};
- const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/view_ynot_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(6500)});
+ const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/view_ynot_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(limit>300?10000:6500)});
  if(!r.ok)throw Error("YNOT_VIEW_UNAVAILABLE_"+r.status);
  const rows:ViewRow[]=await r.json();if(!Array.isArray(rows))throw Error("YNOT_VIEW_INVALID");
  const products:ReturnType<typeof mapSavedDiscovery>["products"]=rows.slice(0,size(limit)).flatMap(row=>{

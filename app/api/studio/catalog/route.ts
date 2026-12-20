@@ -212,9 +212,9 @@ export async function GET(req:NextRequest){
   // depend on a Shopify request or external authentication.
   let savedPage:Awaited<ReturnType<typeof searchSavedDiscovery>>|null=null;
   if(!savedDone||!viewDone){
-   const terms=term?[...new Set([term,...queryVariants(term,6)])]:[],catalogueCategory=selected?categoryParam:"all",pageSize=mosaic?300:60;
+   const terms=term?[...new Set([term,...queryVariants(term,6)])]:[],catalogueCategory=selected?categoryParam:"all",pageSize=mosaic?750:60;
    type IndexedPage=Awaited<ReturnType<typeof searchSavedDiscovery>>;
-   // Four simultaneous indexed pages, without vendor API requests. Each
+   // Four simultaneous indexed pages (up to 3,000 raw rows), without vendor API requests. Each
    // source's independent offset is advanced only for completed pages.
    async function fetchIndex(read:typeof searchSavedDiscovery,offset:number,done:boolean,failures:number,count:number){
     const products:IndexedPage["products"]=[];
