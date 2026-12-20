@@ -76,3 +76,17 @@ export function getCollection(slug?:string):CollectionDefinition|undefined{
  const terms:string[]=[];for(let i=0;i<Math.max(...selected.map(c=>c.terms.length));i++)for(const c of selected){if(c.terms[i])terms.push(c.terms[i])}
  return {id:slug!,title:selected.map(c=>c.title).join(" + "),subtitle:"Your palette · Match any selected colour",description:"Discover products that match at least one of your selected colours.",tone:selected[0].tone,terms:[...new Set(terms)],match:new RegExp(selected.map(c=>"(?:"+c.match.source+")").join("|"),"i")};
 }
+
+/** Build live queries for the selected collection, without dropping its colours or aesthetic.
+ * Indexed discovery uses the product query directly and applies the same collection match.
+ */
+export function collectionResearchTerms(slug:string,query:string,variants:readonly string[]=[]):string[]{
+ const collection=getCollection(slug);if(!collection)return [];
+ const product=query.trim().replace(/\s+/g," ");if(!product)return [...collection.terms];
+ const colours=paletteIds(slug).map(id=>colourCollections.find(c=>c.id===id)).filter((c):c is CollectionDefinition=>Boolean(c));
+ const groups=colours.length?colours.map(c=>c.id==="colour-multicolour"?["multicolour","multicolor","rainbow","colour block"]:c.subtitle.split("·").map(s=>s.trim()).filter(Boolean)):[collection.subtitle.split("·").map(s=>s.trim()).filter(Boolean)];
+ const productTerms=[...new Set([product,...variants.map(v=>v.trim()).filter(Boolean)])].slice(0,8);
+ const terms:string[]=[];
+ for(const q of productTerms)for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(const group of groups){const modifier=group[i];if(modifier)terms.push(modifier.toLowerCase()+" "+q)}
+ return [...new Set(terms)].slice(0,96);
+}

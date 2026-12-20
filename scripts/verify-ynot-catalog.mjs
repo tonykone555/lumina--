@@ -20,3 +20,11 @@ const ids=new Set();
 for(const p of pages)for(const r of p.rows){const id=r.source_product_id||r.ynot_id||r.id;if(id)ids.add(id)}
 if(ids.size<100)throw new Error("YNOT catalogue smoke: indexed records unexpectedly missing ("+ids.size+")");
 console.log("YNOT catalogue smoke: authorized bulk reads succeeded; unauthenticated access denied; "+ids.size+" distinct real indexed records; "+pages.map(p=>p.source+"@"+p.offset+"="+p.rows.length).join(", "));
+
+// Verify the same real catalogue is searchable by collection definitions.
+const {getCollection}=await import("../lib/visual/collections.ts");
+const candidates=new Map();for(const page of pages)for(const row of page.rows){const id=row.source_product_id||row.ynot_id||row.id,title=String(row.original_title||row.cleaned_title||row.title||"");if(id&&title&&!candidates.has(id))candidates.set(id,title)}
+const collectionIds=["colour-black","colour-white","palette-black~white","warm-minimal","liquid-metal"];
+const matches=Object.fromEntries(collectionIds.map(id=>[id,[...candidates.values()].filter(title=>getCollection(id).match.test(title)).length]));
+if(matches["palette-black~white"]<Math.max(matches["colour-black"],matches["colour-white"]))throw new Error("YNOT collection smoke: palette did not include both colours");
+console.log("YNOT collection smoke: real indexed title-match candidates before UX exclusions",JSON.stringify(matches));
