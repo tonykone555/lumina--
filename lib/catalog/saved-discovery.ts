@@ -33,15 +33,34 @@ export function mapSavedDiscovery(rows:SavedRow[],offset:number,country="FR",lim
  });
  return {products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
 }
+
+// The production environment previously supplied a publishable key as its
+// server key. Use a scoped, authenticated Edge reader for these two indexes,
+// keeping RLS and the site's private membership gate intact.
+async function catalogueRows(source:"primary"|"view",params:URLSearchParams,limit:number){
+ const url=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,"");
+ const bridge=process.env.YNOT_CATALOG_READ_TOKEN;
+ if(!url)throw Error("YNOT_CATALOGUE_NOT_CONFIGURED");
+ const timeout=limit>300?16000:limit>100?10000:7000;
+ let response:Response;
+ if(bridge){
+  const publicKey=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
+  response=await fetch(url+"/functions/v1/ynot-catalog-read-v1",{method:"POST",headers:{"Content-Type":"application/json","x-ynot-catalog-token":bridge,...(publicKey?{apikey:publicKey}:{})},body:JSON.stringify({source,query:params.toString()}),cache:"no-store",signal:AbortSignal.timeout(timeout)});
+ }else{
+  const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!key||key.startsWith("sb_publishable_"))throw Error("YNOT_CATALOGUE_SERVER_CREDENTIAL_REQUIRED");
+  response=await fetch(url+"/rest/v1/"+(source==="primary"?"ynot_catalog_products":"view_ynot_products")+"?"+params.toString(),{headers:{apikey:key,...(key.startsWith("sb_")?{}:{Authorization:"Bearer "+key})},cache:"no-store",signal:AbortSignal.timeout(timeout)});
+ }
+ if(!response.ok)throw Error("YNOT_CATALOGUE_READ_"+source+"_"+response.status);
+ const rows=await response.json();if(!Array.isArray(rows))throw Error("YNOT_CATALOGUE_INVALID_RESPONSE");
+ return rows;
+}
+
 const cachedRows=unstable_cache(async(terms:string[],category:string,offset:number,country:string,limit:number,canonical:boolean)=>{
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
- if(!url||!key)throw Error("SAVED_CATALOGUE_NOT_CONFIGURED");
  const params=savedDiscoveryParams(terms,category,offset,country,limit);if(!params)return mapSavedDiscovery([],offset,country,limit,canonical);
- const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/ynot_catalog_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(limit>300?10000:limit>100?6500:3500)});
- if(!r.ok)throw Error("SAVED_CATALOGUE_UNAVAILABLE");
- const rows=await r.json();if(!Array.isArray(rows))throw Error("SAVED_CATALOGUE_RESPONSE");
+ const rows:SavedRow[]=await catalogueRows("primary",params,limit);
  return mapSavedDiscovery(rows,offset,country,limit,canonical);
-},["ynot-saved-discovery-v2"],{revalidate:180});
+},["ynot-saved-discovery-v3"],{revalidate:180});
 export function searchSavedDiscovery(terms:string[],category:string,offset:number,limit=PAGE_SIZE){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",size(limit),false);}
 
 export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number}){
@@ -66,16 +85,12 @@ type ViewRow={id:string;source_product_id?:string;title:string;brand?:string;pri
 const sectionCategory:Record<string,string>={"Home":"home","Tech":"tech","Phone Accessories":"tech","Fitness":"fitness","Watches":"jewelry","Accessories":"fashion","Jewelry":"jewelry","Beauty":"beauty","Bags":"fashion"};
 const viewSections:Record<string,string[]>={home:["Home"],tech:["Tech","Phone Accessories"],fitness:["Fitness"],fashion:["Accessories","Bags","Watches","Jewelry"],jewelry:["Jewelry","Watches","Accessories"],beauty:["Beauty"],travel:["Bags","Accessories"],kitchen:["Home"],outdoor:["Home"],sports:["Fitness"]};
 const viewRows=unstable_cache(async(terms:string[],category:string,offset:number,limit:number)=>{
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
- if(!url||!key)throw Error("YNOT_VIEW_NOT_CONFIGURED");
  const params=new URLSearchParams({select:"id,source_product_id,title,brand,price,currency,image_url,product_url,primary_section,raw,last_seen_at",active:"eq.true",source:"eq.shopify-global-catalog",currency:"eq.EUR","raw->>country":"eq.FR",price:"gt.0",order:"offer_score.desc.nullslast,id.asc",offset:String(offset),limit:String(size(limit)+1)});
  if(viewSections[category])params.set("primary_section","in.("+viewSections[category].map(s=>'"'+s+'"').join(",")+")");
  const groups=[...new Set(terms.map(s=>words(s).map(singular).join(" ")).filter(Boolean))].slice(0,6);
  if(groups.length){const clauses=groups.map(group=>{const parts=group.split(" ").map(w=>"or(title.ilike.*"+w+"*,brand.ilike.*"+w+"*)");return parts.length===1?parts[0]:"and("+parts.join(",")+")"});params.set("or","("+clauses.join(",")+")")}
  else if(terms.some(t=>t.trim()))return {products:[],nextOffset:null};
- const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/view_ynot_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(limit>300?10000:6500)});
- if(!r.ok)throw Error("YNOT_VIEW_UNAVAILABLE_"+r.status);
- const rows:ViewRow[]=await r.json();if(!Array.isArray(rows))throw Error("YNOT_VIEW_INVALID");
+ const rows:ViewRow[]=await catalogueRows("view",params,limit);
  const products:ReturnType<typeof mapSavedDiscovery>["products"]=rows.slice(0,size(limit)).flatMap(row=>{
   const id=row.source_product_id||row.id,title=String(row.title||"").trim(),cost=Number(row.price),cat=sectionCategory[row.primary_section||""]||"general";
   if(!id||!title||!https(row.image_url)||!https(row.product_url)||!Number.isFinite(cost)||cost<=0||row.currency!=="EUR"||row.raw?.country!=="FR")return [];
@@ -84,5 +99,5 @@ const viewRows=unstable_cache(async(terms:string[],category:string,offset:number
   return [{id,ynotId:row.id,sourceProductId:row.source_product_id,title,brand:row.brand||"Independent store",price,currency:"EUR",country:"FR",category:cat,image:row.image_url,images:[row.image_url],url:row.product_url,source:"ynot-view-index",tags:Array.isArray(row.raw?.tags)?row.raw.tags:[],lastSeenAt:row.last_seen_at,description:"Indexed discovery. Check the merchant for current price and availability."}];
  });
  return{products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
-},["ynot-view-discovery-v1"],{revalidate:180});
+},["ynot-view-discovery-v2"],{revalidate:180});
 export function searchViewDiscovery(terms:string[],category:string,offset:number,limit=300){return viewRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),size(limit))}

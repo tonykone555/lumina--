@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/reconstruct.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/reconstruct.mjs",
+    "prebuild": "node scripts/reconstruct.mjs && node scripts/verify-ynot-catalog.mjs",
     "build": "next build",
     "start": "next start"
   },

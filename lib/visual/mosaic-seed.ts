@@ -19,5 +19,7 @@ export async function mosaicInitialCatalogue(curated:Seed[]):Promise<Seed[]>{
  }):[]);
  // Preserve the curated entrance, but include every eligible indexed item.
  // The client deduplicates further pages using the same stable upstream id.
- const seen=new Set<string>();return [...curated,...rows].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true));
+ const seen=new Set<string>();const products=[...curated,...rows].filter(p=>!seen.has(p.id)&&(seen.add(p.id),true));
+ console.info("YNOT Mosaic initial catalogue",{indexed:rows.length,total:products.length,failedReads:indexed.filter(r=>r.status==="rejected").length});
+ return products;
 }

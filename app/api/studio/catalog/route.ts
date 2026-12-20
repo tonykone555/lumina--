@@ -235,6 +235,7 @@ export async function GET(req:NextRequest){
    ]);
    savedOffset=primary.offset;savedDone=primary.done;savedFailures=primary.failures;
    viewOffset=view.offset;viewDone=view.done;viewFailures=view.failures;
+   if(primary.readAny||view.readAny)console.info("YNOT catalogue indexed batch",{primary:primary.products.length,view:view.products.length,primaryDone:savedDone,viewDone,failedReads:savedFailures+viewFailures});
    if(primary.readAny||view.readAny)savedPage={products:[...primary.products,...view.products],nextOffset:savedDone&&viewDone?null:savedOffset};
   }
   cataloguePending=!savedDone||!viewDone;
