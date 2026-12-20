@@ -41,7 +41,7 @@ const cachedRows=unstable_cache(async(terms:string[],category:string,offset:numb
  const rows=await r.json();if(!Array.isArray(rows))throw Error("SAVED_CATALOGUE_RESPONSE");
  return mapSavedDiscovery(rows,offset,country,limit,canonical);
 },["ynot-saved-discovery-v2"],{revalidate:180});
-export function searchSavedDiscovery(terms:string[],category:string,offset:number){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",PAGE_SIZE,false);}
+export function searchSavedDiscovery(terms:string[],category:string,offset:number,limit=PAGE_SIZE){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",size(limit),false);}
 
 export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number}){
  const query=input.query.trim().slice(0,300),country=(input.country||"FR").toUpperCase(),category=input.category||"all",limit=size(input.limit??PAGE_SIZE);

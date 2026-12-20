@@ -1,8 +1,13 @@
 "use client";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {Pause,Play,ChevronLeft,ChevronRight,X} from "lucide-react";
-type Product={id:string;title:string;brand:string;price:number;image:string};
+type Product={id:string;title:string;brand:string;price:number;image:string;images?:string[]};
 function thumb(src:string,w:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(w));return u.href}catch{return src}}
+function VisionImage({p,width,loading="lazy"}:{p:Product;width:number;loading?:"eager"|"lazy"}){
+ const candidates=[...new Set([thumb(p.image,width),p.image,...(p.images||[]).filter(im=>typeof im==="string"&&im.startsWith("https://")).flatMap(im=>[thumb(im,width),im])])];
+ const [index,setIndex]=useState(0);useEffect(()=>setIndex(0),[p.id,p.image]);
+ return index<candidates.length?<img key={candidates[index]} src={candidates[index]} alt={p.title} loading={loading} decoding="async" draggable={false} onError={()=>setIndex(n=>n+1)}/>:<span style={{display:"grid",placeItems:"center",padding:8,textAlign:"center",fontSize:12}}>{p.title}</span>;
+}
 export default function VisionWall({products,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore,onVisible}:{products:Product[];selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void;onVisible?:(indices:number[])=>void}){
  const wall=useRef<HTMLDivElement>(null),rows=useRef<Array<HTMLDivElement|null>>([]),pausedUntil=useRef(0),heldPointers=useRef(new Set<number>()),tapStarts=useRef(new Map<number,{id:string;x:number;y:number;lane:HTMLDivElement|null;scroll:number;dragged:boolean}>()),lastTap=useRef<{id:string;time:number}|null>(null),dragUntil=useRef(0),lastPointer=useRef(0),lastRequested=useRef(-1),previousCycles=useRef<number[]>([]);
  const [paused,setPaused]=useState(false),[reduce,setReduce]=useState(false),[size,setSize]=useState({w:390,h:570});
@@ -41,14 +46,14 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  return <section className="yv-wall" aria-label="YNOT Vision moving product wall">
  <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;lastPointer.current=performance.now();dragUntil.current=0;heldPointers.current.add(e.pointerId);pausedUntil.current=0;const tile=(e.target as HTMLElement).closest<HTMLElement>("[data-yv-product]");const lane=tile?.closest<HTMLDivElement>(".yv-lane")||null;if(tile?.dataset.yvProduct){tapStarts.current.set(e.pointerId,{id:tile.dataset.yvProduct,x:e.clientX,y:e.clientY,lane,scroll:lane?.scrollLeft||0,dragged:false});try{tile.setPointerCapture(e.pointerId)}catch{}}}} onPointerMove={e=>{const start=tapStarts.current.get(e.pointerId);if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>24)start.dragged=true;if(start.dragged&&start.lane)start.lane.scrollLeft=start.scroll-dx}} onPointerUp={e=>release(e.nativeEvent)} onPointerCancel={e=>release(e.nativeEvent)} onLostPointerCapture={e=>{if(heldPointers.current.has(e.pointerId))release(e.nativeEvent)}} onWheel={hold}>
  {count?lanes.map((lane,r)=><div className="yv-lane" key={r} ref={el=>{rows.current[r]=el}} aria-label={"Product row "+(r+1)}><div className="yv-track">
- {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} data-yv-product={p.id} onClick={e=>{if(e.detail!==0&&performance.now()<dragUntil.current)return;const last=lastTap.current;if(e.detail===0||!last||last.id!==p.id||performance.now()-last.time>600){if(e.detail===0||!heldPointers.current.size)selectId(p.id)}}}><img src={thumb(p.image,Math.max(360,cell*2))} alt={p.title} loading={i<repeats?"eager":"lazy"} decoding="async" draggable={false}/></button>})}
+ {Array.from({length:lane.length?lane.length+repeats:0},(_,i)=>{const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} data-yv-product={p.id} onClick={e=>{if(e.detail!==0&&performance.now()<dragUntil.current)return;const last=lastTap.current;if(e.detail===0||!last||last.id!==p.id||performance.now()-last.time>600){if(e.detail===0||!heldPointers.current.size)selectId(p.id)}}}><VisionImage p={p} width={Math.max(360,cell*2)} loading={i<repeats?"eager":"lazy"}/></button>})}
  </div></div>):<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
  </div>
  <div className="yv-overlay-count" aria-live="polite">{count?count+" products"+(hasMore?"+":""):"Discovering…"}{loading&&count?" · Discovering more":""}</div>
  <button className="yv-overlay-pause" type="button" aria-label={paused?"Resume wave":"Pause wave"} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button>
  {focused&&<section className="yv-selection yv-selection-premium" aria-label="Selected product">
  <div className="yv-selection-body" key={focused.id}>
- <button className="yv-selection-image" type="button" aria-label={"Open "+focused.title} onClick={onDetails}><img src={thumb(focused.image,640)} alt={focused.title} draggable={false}/></button>
+ <button className="yv-selection-image" type="button" aria-label={"Open "+focused.title} onClick={onDetails}><VisionImage p={focused} width={640} loading="eager"/></button>
  <div className="yv-selection-copy">
  <span className="yv-selection-kicker">In selection</span>
  <button className="yv-selection-info" type="button" onClick={onDetails}><span className="yv-selection-title">{focused.title}</span><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong></button>
