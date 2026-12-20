@@ -166,7 +166,7 @@ export async function GET(req:NextRequest){
   return {category,query,products:merged,retryPrimary,nextCursor:data.pagination?.has_next_page&&data.pagination.cursor&&data.pagination.cursor!==providerCursor?data.pagination.cursor:""};
  }
  let results:{status:"fulfilled";value:{category:string;query:string;products:CatalogProduct[];nextCursor:string;retryPrimary?:boolean;lane?:number;rawCount?:number;provider?:string;priceTier?:PriceTier}}[]=[];
- let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[],failedStreams=0,retryAfterMs=0;
+ let nextCursor="",nextPage=pageNumber+1,hasMore=false,weights:number[]=[],failedStreams=0,retryAfterMs=0,cataloguePending=false;
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
@@ -209,8 +209,23 @@ export async function GET(req:NextRequest){
   // depend on a Shopify request or external authentication.
   let savedPage:Awaited<ReturnType<typeof searchSavedDiscovery>>|null=null;
   if(!savedDone){
-   try{savedPage=await searchSavedDiscovery(term?[...new Set([term,...queryVariants(term,6)])]:[],selected?categoryParam:"all",savedOffset,mosaic?100:60);savedFailures=0;savedDone=savedPage.nextOffset===null;if(savedPage.nextOffset!==null)savedOffset=savedPage.nextOffset;}catch(error){savedFailures++;console.warn("YNOT indexed catalogue read failed",{attempt:savedFailures,reason:error instanceof Error?error.message:"unknown"});if(savedFailures>=3)savedDone=true}
+   const terms=term?[...new Set([term,...queryVariants(term,6)])]:[],catalogueCategory=selected?categoryParam:"all",pageSize=mosaic?100:60,parallelPages=mosaic?3:1;
+   // Indexed catalogue offsets are independent, so safely read three pages at
+   // once. Commit in offset order and never skip an unsuccessful page.
+   const offsets=Array.from({length:parallelPages},(_,i)=>savedOffset+i*pageSize);
+   const pages=await Promise.allSettled(offsets.map(offset=>searchSavedDiscovery(terms,catalogueCategory,offset,pageSize)));
+   const collected:Awaited<ReturnType<typeof searchSavedDiscovery>>["products"]=[];
+   let failed=false;
+   for(const page of pages){
+    if(page.status==="rejected"){failed=true;savedFailures++;console.warn("YNOT indexed catalogue read failed",{attempt:savedFailures,reason:page.reason instanceof Error?page.reason.message:"unknown"});if(savedFailures>=3)savedDone=true;break}
+    collected.push(...page.value.products);
+    savedFailures=0;
+    if(page.value.nextOffset===null){savedDone=true;break}
+    savedOffset=page.value.nextOffset;
+   }
+   if(collected.length||!failed)savedPage={products:collected,nextOffset:savedDone?null:savedOffset};
   }
+  cataloguePending=!savedDone;
   // Independent bounded batches: up to six Shopify streams and two secondary streams.
   // On 429, leave every Shopify cursor intact and continue other providers.
   const now=Date.now(),isShop=(i:number)=>!deepSearch||i<shopLanes;
@@ -286,6 +301,6 @@ export async function GET(req:NextRequest){
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
  const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
- return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...((deepSearch||mosaic)?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:results.some(r=>r.value.provider==="saved")?"YNOT indexed catalogue":"Shopify Global Catalog live discovery"},
+ return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,cataloguePending,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...((deepSearch||mosaic)?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:cataloguePending||results.some(r=>r.value.provider==="saved")?"YNOT indexed catalogue":"Shopify Global Catalog live discovery"},
   {headers:{"Cache-Control":"private, no-store"}});
 }
