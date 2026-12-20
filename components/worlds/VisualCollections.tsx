@@ -44,7 +44,7 @@ export default function VisualCollections({slug}:{slug?:string}){
   const delay=Math.max(0,(j.readyAt||0)-Date.now());if(delay)await new Promise<void>(resolve=>setTimeout(resolve,delay));if(j.controller.signal.aborted||job.current!==j)return;
    const batch=j.queue.splice(0,2);
   const results=await Promise.allSettled(batch.map(async task=>{
-   const params=new URLSearchParams({search:"1",category:"all",term:task.term,page:String(task.page),light:"1",catalogVersion:"17"});if(task.cursor)params.set("cursor",task.cursor);
+   const params=new URLSearchParams({search:"1",category:"all",term:task.term,page:String(task.page),light:"1",catalogVersion:"18"});if(task.cursor)params.set("cursor",task.cursor);
    const r=await fetch("/api/studio/catalog?"+params,{signal:j.controller.signal});if(!r.ok)throw Error("Catalogue unavailable");
    const d=await r.json();if(Number(d.retryAfterMs)>0)j.readyAt=Math.max(j.readyAt||0,Date.now()+Number(d.retryAfterMs));const products:Product[]=(Array.isArray(d.products)?d.products:[]).filter(valid).filter((p:Product)=>selected.match.test(p.title));
    const next:Task={term:task.term,page:Number(d.nextPage??task.page+1),cursor:typeof d.nextCursor==="string"?d.nextCursor:""};

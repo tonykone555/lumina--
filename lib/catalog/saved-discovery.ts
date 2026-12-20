@@ -2,14 +2,17 @@ import "server-only";
 import {unstable_cache} from "next/cache";
 const PAGE_SIZE=60;
 const CACHED_SOURCE="ynot-saved-catalogue";
-type SavedRow={ynot_id:string;source_product_id?:string;original_title?:string;title:string;brand?:string;image_url:string;image_urls?:unknown;ynot_price:number|string;currency:string;best_source_url:string;last_seen_at?:string};
+type SavedRow={ynot_id:string;source_product_id?:string;original_title?:string;cleaned_title?:string;title:string;brand?:string;source_brand?:string;category?:string;country?:string;image_url:string;image_urls?:unknown;ynot_price:number|string;currency:string;best_source_url:string;last_seen_at?:string;intent_tags?:string[];enriched_description?:string};
+const CURRENCIES:Record<string,string>={FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",NL:"EUR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD"};
+const size=(n:number)=>Math.max(1,Math.min(100,Number.isFinite(n)?Math.floor(n):PAGE_SIZE));
 const https=(v:unknown):v is string=>typeof v==="string"&&v.startsWith("https://");
 const words=(s:string)=>s.toLowerCase().replace(/(?:under|below|less than|up to|max|over|above|more than|at least|min)\s*(?:€|eur|£|gbp|\$|usd)?\s*\d+(?:[.,]\d+)?/gi," ").match(/[\p{L}\p{N}]+/gu)?.filter(w=>w.length>1&&!["please","find","show","me","the","for","with","and","some","want","need","looking","products","product"].includes(w)).slice(0,12)||[];
 const singular=(w:string)=>w.endsWith("ies")?w.slice(0,-3)+"y":w.length>4&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
 const categories:Record<string,string[]>={home:["home","office"],fashion:["fashion"],beauty:["beauty"],tech:["tech"],fitness:["fitness"],kitchen:["kitchen"],outdoor:["outdoors"],pets:["pets"],travel:["travel"],sports:["fitness","outdoors"],jewelry:["fashion","gifts","general"],kids:["general","gifts"],auto:["general"],electric:["general","tech","outdoors"]};
-export function savedDiscoveryParams(terms:string[],category:string,offset:number){
- const params=new URLSearchParams({select:"ynot_id,source_product_id,original_title,title,brand,image_url,image_urls,ynot_price,currency,best_source_url,last_seen_at",active:"eq.true",country:"eq.FR",currency:"eq.EUR",ynot_price:"gt.0",order:"routing_score.desc.nullslast,ynot_id.asc",offset:String(offset),limit:String(PAGE_SIZE+1)});
+export function savedDiscoveryParams(terms:string[],category:string,offset:number,country="FR",limit=PAGE_SIZE){
+ const params=new URLSearchParams({select:"ynot_id,source_product_id,original_title,cleaned_title,title,brand,source_brand,category,country,image_url,image_urls,ynot_price,currency,best_source_url,last_seen_at,intent_tags,enriched_description",active:"eq.true",country:"eq."+country,currency:"eq."+(CURRENCIES[country]||"EUR"),ynot_price:"gt.0",order:"routing_score.desc.nullslast,ynot_id.asc",offset:String(offset),limit:String(size(limit)+1)});
  if(categories[category])params.set("category","in.("+categories[category].join(",")+")");
+ else if(/^(?:office|outdoors|garden|sports|music|gaming|photography|cleaning|appliances|tools|automotive|baby|crafts|gifts|health|general)$/.test(category))params.set("category","eq."+category);
  const groups=[...new Set(terms.map(s=>words(s).map(singular).join(" ")).filter(Boolean))].slice(0,6);
  if(groups.length){
   // Each full query is an alternative; every word must match a product field.
@@ -18,24 +21,38 @@ export function savedDiscoveryParams(terms:string[],category:string,offset:numbe
  }else if(terms.some(t=>t.trim()))return null;
  return params;
 }
-export function mapSavedDiscovery(rows:SavedRow[],offset:number){
- const products=rows.slice(0,PAGE_SIZE).flatMap(row=>{
+export function mapSavedDiscovery(rows:SavedRow[],offset:number,country="FR",limit=PAGE_SIZE,canonical=false){
+ const products=rows.slice(0,size(limit)).flatMap(row=>{
   // Reuse the upstream ID when available so later pages do not repeat it.
   // The merchant link is the final authority for availability.
-  const id=row.source_product_id||row.ynot_id,title=String(row.original_title||row.title||"").trim(),price=Number(row.ynot_price);
+  const id=canonical?row.ynot_id:row.source_product_id||row.ynot_id,title=String(row.original_title||row.cleaned_title||row.title||"").trim(),price=Number(row.ynot_price);
   const images=[...new Set([row.image_url,...(Array.isArray(row.image_urls)?row.image_urls:[])].filter(https))];
-  if(!id||!title||!Number.isFinite(price)||price<=0||row.currency!=="EUR"||!images.length||!https(row.best_source_url))return [];
-  return [{id,title,brand:row.brand||"Independent store",price,currency:"EUR",image:images[0],images,url:row.best_source_url,source:CACHED_SOURCE,description:"Saved catalogue discovery. Visit the merchant to confirm the current price, availability and delivery before buying."}];
+  if(!id||!title||!Number.isFinite(price)||price<=0||row.currency!==(CURRENCIES[country]||"EUR")||!images.length||!https(row.best_source_url))return [];
+  return [{id,ynotId:row.ynot_id,sourceProductId:row.source_product_id,title,brand:row.source_brand||row.brand||"Independent store",price,currency:row.currency,country:row.country||country,category:row.category||"general",image:images[0],images,url:row.best_source_url,source:canonical?"ynot-canonical-catalog":CACHED_SOURCE,tags:Array.isArray(row.intent_tags)?row.intent_tags:[],lastSeenAt:row.last_seen_at,description:row.enriched_description||"Saved catalogue discovery. Check the merchant for current price and availability."}];
  });
- return {products,nextOffset:rows.length>PAGE_SIZE?offset+PAGE_SIZE:null};
+ return {products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
 }
-const cachedRows=unstable_cache(async(terms:string[],category:string,offset:number)=>{
+const cachedRows=unstable_cache(async(terms:string[],category:string,offset:number,country:string,limit:number,canonical:boolean)=>{
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)throw Error("SAVED_CATALOGUE_NOT_CONFIGURED");
- const params=savedDiscoveryParams(terms,category,offset);if(!params)return mapSavedDiscovery([],offset);
+ const params=savedDiscoveryParams(terms,category,offset,country,limit);if(!params)return mapSavedDiscovery([],offset,country,limit,canonical);
  const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/ynot_catalog_products?"+params.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(3500)});
  if(!r.ok)throw Error("SAVED_CATALOGUE_UNAVAILABLE");
  const rows=await r.json();if(!Array.isArray(rows))throw Error("SAVED_CATALOGUE_RESPONSE");
- return mapSavedDiscovery(rows,offset);
-},["ynot-saved-discovery-v1"],{revalidate:180});
-export function searchSavedDiscovery(terms:string[],category:string,offset:number){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))));}
+ return mapSavedDiscovery(rows,offset,country,limit,canonical);
+},["ynot-saved-discovery-v2"],{revalidate:180});
+export function searchSavedDiscovery(terms:string[],category:string,offset:number){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",PAGE_SIZE,false);}
+
+export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number}){
+ const query=input.query.trim().slice(0,300),country=(input.country||"FR").toUpperCase(),category=input.category||"all",limit=size(input.limit??PAGE_SIZE);
+ if(!CURRENCIES[country])throw Error("UNSUPPORTED_CATALOGUE_COUNTRY");
+ let offset=0;
+ if(input.cursor){try{
+  const c=JSON.parse(Buffer.from(input.cursor,"base64url").toString("utf8"));
+  if(c.v!==1||c.query!==query||c.country!==country||c.category!==category||!Number.isSafeInteger(c.offset)||c.offset<0||c.offset>100000)throw Error("invalid");
+  offset=c.offset;
+ }catch{throw Error("INVALID_YNOT_CONTINUATION")}}
+ const page=await cachedRows(input.terms?.length?input.terms:query?[query]:[],category,offset,country,limit,true);
+ const next=page.nextOffset===null?"":Buffer.from(JSON.stringify({v:1,query,country,category,offset:page.nextOffset})).toString("base64url");
+ return{query,country,category,source:"ynot-canonical-catalog",products:page.products,pagination:{has_next_page:!!next,cursor:next},availability:"catalogued; verify current merchant availability"};
+}

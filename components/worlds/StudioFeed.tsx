@@ -22,7 +22,7 @@ function collectionBackHref(params:URLSearchParams):string{
 
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
-function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","17");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","18");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
 type StudioPage={products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string;retryAfterMs?:number};
 const studioDelay=(ms:unknown)=>typeof ms==="number"&&Number.isFinite(ms)&&ms>0?ms:0;
 const studioWait=(ms:number,signal:AbortSignal)=>new Promise<void>(resolve=>{if(signal.aborted){resolve();return}const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);signal.removeEventListener("abort",done);resolve()}signal.addEventListener("abort",done,{once:true})});

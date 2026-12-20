@@ -8,6 +8,8 @@ import { getThreadsProfile, hideThreadReply, listRecentThreads, listThreadMentio
 import { ensureEbayInventoryLocationForOrigin, getEbayCategoryPreview, getEbayReadiness, publishEbayProduct, getYnotEbayListing, reviseYnotEbayListing, endYnotEbayListing, getYnotEbayTraffic, getYnotEbayPromotionCampaigns } from "@/lib/ebay/client";
 import { evaluateEbayEligibility } from "@/lib/ebay/eligibility";
 import { detectShopifyOrigin } from "@/lib/catalog/shopify-origin";
+import {NextRequest} from "next/server";
+import {searchCatalogue} from "@/lib/catalog/search-catalogue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -125,47 +127,30 @@ function normalizeGrowthProducts(products: unknown, defaultCountry = "FR") {
   });
 }
 
-async function catalog(query: string, country: string, source: string, limit: number) {
+async function catalog(query: string, country: string, source: string, limit: number, cursor?:string, category?:string) {
   const base = appUrl();
   if (!base) throw new Error("YNOT_APP_URL_NOT_CONFIGURED");
 
-  if (source === "shopify") {
-    const recUrl = new URL("/api/commerce/recommendations", base);
-    recUrl.searchParams.set("q", query);
-    recUrl.searchParams.set("country", country);
-    recUrl.searchParams.set("limit", String(Math.min(30, limit)));
-    const recResponse = await fetch(recUrl, { cache: "no-store" });
-    if (!recResponse.ok) throw new Error(`YNOT_RECOMMENDATIONS_${recResponse.status}`);
-    const recData: any = await recResponse.json();
-    const products = Array.isArray(recData?.products) ? recData.products : [];
-    return {
-      query: recData?.query || query,
-      source: "ynot-canonical-catalog",
-      error: recData?.error,
-      products: products.slice(0, Math.min(30, limit)).map((p: any) => ({
-        id: p.ynotId,
-        title: p.title,
-        brand: p.sourceBrand || p.brand || "YNOT",
-        description: p.originalTitle || p.title,
-        category: p.category || "other",
-        price: p.ynotPrice,
-        currency: p.sourceCurrency,
-        image: p.image,
-        images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
-        variants: [],
-        url: `${base}/p/${encodeURIComponent(p.ynotId)}?country=${encodeURIComponent(p.country)}&category=${encodeURIComponent(p.category)}&src=mcp`,
-        tags: p.intentTags || [],
-        source: "ynot-canonical-catalog",
-        supplier_offer_count: p.supplierOfferCount,
-        price_position: p.pricePosition,
-      })),
-    };
+  if (source === "shopify" || source === "ynot") {
+    // Call the same YNOT catalogue handler used by the site, in-process
+    // rather than making a self-request through the private site entrance.
+    const url=new URL("/api/catalog",base);
+    url.searchParams.set("q",query);url.searchParams.set("country",country);
+    url.searchParams.set("source","ynot");url.searchParams.set("limit",String(limit));
+    if(category)url.searchParams.set("category",category);
+    if(cursor)url.searchParams.set("cursor",cursor);
+    const response=await searchCatalogue(new NextRequest(url));
+    const page=await response.json();if(!response.ok)throw Error(page.error||"YNOT_CATALOGUE_UNAVAILABLE");
+    const products=(page.products||[]).map((p:any)=>({...p,merchant_url:p.url,url:ynotProductUrl(p.id,country,p.category,"mcp")||p.url,ynot_url:ynotProductUrl(p.id,country,p.category,"mcp")}));
+    return{query:page.query,source:page.source,error:undefined,products,next_cursor:page.pagination.cursor||null,has_next_page:page.pagination.has_next_page,pagination:page.pagination,availability:page.availability};
   }
 
   const url = new URL("/api/catalog", base);
   url.searchParams.set("q", query);
   url.searchParams.set("country", country);
   url.searchParams.set("source", source);
+  if(cursor)url.searchParams.set("cursor",cursor);
+  url.searchParams.set("limit",String(limit));
   // Shopify Global Catalog can occasionally return a transient service error. Retry the
   // same canonical YNOT catalogue path before reporting an empty search so search_catalogue
   // and get_products_to_promote have identical live-source behaviour.
@@ -198,7 +183,10 @@ async function catalog(query: string, country: string, source: string, limit: nu
     query: data?.query || query,
     source: data?.source,
     error: data?.error,
-    products: rawProducts.slice(0, Math.min(20, limit)).map((p: Product) => safeProduct(p)),
+    products: rawProducts.map((p: Product) => safeProduct(p)),
+    next_cursor: data?.pagination?.cursor||null,
+    has_next_page: data?.pagination?.has_next_page===true,
+    pagination: data?.pagination||{},
   };
 }
 
@@ -986,35 +974,37 @@ SELECT ?price ?date ?property ?street ?town ?district ?county WHERE {
 
       server.tool(
         "search_catalogue",
-        "Search YNOT's live commerce catalogue. For outreach and customer-facing recommendations, use the returned YNOT product URL from the default Shopify/YNOT canonical path. Never send raw merchant/Shopify URLs when a YNOT URL is available.",
+        "Search YNOT's own indexed product catalogue. Request up to 100 products per page and pass next_cursor on subsequent requests until has_next_page is false. Use YNOT product URLs for recommendations. Verify current merchant availability.",
         {
-          query: z.string().min(2).max(200),
+          query: z.string().max(200).default(""),
+          category: z.string().max(40).optional(),
           country: z.string().length(2).default("FR"),
-          source: z.enum(["shopify", "amazon", "all"]).default("shopify"),
-          limit: z.number().int().min(1).max(20).default(10),
+          source: z.enum(["ynot","shopify", "amazon", "all"]).default("ynot"),
+          limit: z.number().int().min(1).max(100).default(60),
+          cursor: z.string().min(1).max(4000).optional(),
         },
-        async ({ query, country, source, limit }) => { const result=await catalog(query,country.toUpperCase(),source,limit);return text({...result,products:(result.products||[]).map((p:any)=>({...p,...marketplaceIdentity(p)}))}); }
+        async ({ query, country, source, limit,cursor,category }) => { const result=await catalog(query,country.toUpperCase(),source,limit,cursor,category);return text({...result,products:(result.products||[]).map((p:any)=>({...p,...marketplaceIdentity(p)}))}); }
       );
 
       server.tool(
         "discover_shopify_products",
-        "Explore a broad selection of real YNOT Shopify catalogue products using several distinct searches. Deduplicates products, preserves YNOT product URLs, and reports how many results each search provided. Research tool only; no publishing.",
+        "Explore YNOT indexed catalogue using multiple searches. Deduplicates products, preserves YNOT product URLs and reports each search's continuation. Research only; no publishing.",
         {
           queries:z.array(z.string().min(2).max(160)).min(1).max(8),
           country:z.string().length(2).default("FR"),
-          per_query:z.number().int().min(5).max(30).default(25),
+          per_query:z.number().int().min(5).max(100).default(60),
           limit:z.number().int().min(5).max(120).default(80)
         },
         async({queries,country,per_query,limit})=>{
           const searches=await Promise.allSettled([...new Set(queries.map(q=>q.trim()).filter(Boolean))].slice(0,8).map(async query=>{
             const data=await catalog(query,country.toUpperCase(),"shopify",per_query);
-            return{query,products:data.products||[],error:data.error||null};
+            return{query,products:data.products||[],error:data.error||null,next_cursor:data.next_cursor||null,has_next_page:data.has_next_page===true};
           }));
           const used=new Set<string>();const results:any[]=[];const searchSummary:any[]=[];
           for(let i=0;i<searches.length;i++){
             const item=searches[i];
             if(item.status!=="fulfilled"){searchSummary.push({query:queries[i],count:0,error:"SOURCE_UNAVAILABLE"});continue}
-            searchSummary.push({query:item.value.query,count:item.value.products.length,error:item.value.error});
+            searchSummary.push({query:item.value.query,count:item.value.products.length,error:item.value.error,next_cursor:item.value.next_cursor,has_next_page:item.value.has_next_page});
             for(const product of item.value.products){
               const key=String(product.id||product.url||"").toLowerCase();
               if(!key||used.has(key))continue;

@@ -3,6 +3,7 @@ import {unstable_cache} from "next/cache";
 import {checkoutMode} from "@/lib/commerce/checkout";
 import {dynamicLuminaPrice} from "@/lib/commerce/engine";
 import {searchChannel3} from "@/lib/catalog/channel3";
+import {searchYnotCatalogue} from "@/lib/catalog/saved-discovery";
 
 type P={id:string;title:string;brand:string;price:number|null;currency?:string;image:string;images?:string[];videos?:string[];url?:string;tags?:string[];source?:string;description?:string;variants?:unknown[];[k:string]:unknown};
 type Intent={min?:number;max?:number;currency:string;explicitCurrency:boolean};
@@ -204,7 +205,30 @@ async function shopifyExpanded(q:string,country:string,cursor?:string,signal?:Ab
 }
 
 async function channel3(q:string,country:string,signal?:AbortSignal){const queries=[stripPrice(q),words(q).slice(0,5).join(" ")].filter((v,i,a)=>v&&a.indexOf(v)===i);const settled=await Promise.allSettled(queries.map(query=>searchChannel3(query,{limit:100,country,signal})));if(settled.length&&settled.every(r=>r.status==="rejected"))throw Error("CHANNEL3_UNAVAILABLE");const seen=new Set<string>();return settled.flatMap(r=>r.status==="fulfilled"?r.value:[]).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).map(x=>({...x,source:"channel3",verified:true,verifiedMerchant:true,tags:[...(x.tags||[]),"Verified"]})) as P[]}
-export async function searchCatalogue(req:NextRequest){const s=req.nextUrl.searchParams,base=(s.get("q")||"black dress for a wedding under 150").slice(0,300),direction=(s.get("direction")||"").slice(0,120),q=direction?`${base}, ${direction}`:base,country=(s.get("country")||"FR").toUpperCase().slice(0,2),source=s.get("source")||"all",cursor=s.get("cursor")||undefined,i=intent(q,country),rawTier=s.get("priceTier"),tier=rawTier==="low"||rawTier==="medium"||rawTier==="high"?rawTier:undefined;
+export async function searchCatalogue(req:NextRequest){const s=req.nextUrl.searchParams,base=(s.get("q")??(!s.get("source")||s.get("source")==="ynot"?"":"black dress for a wedding under 150")).slice(0,300),direction=(s.get("direction")||"").slice(0,120),q=direction?`${base}, ${direction}`:base,country=(s.get("country")||"FR").toUpperCase().slice(0,2),source=s.get("source")||"ynot",cursor=s.get("cursor")||undefined,i=intent(q,country),rawTier=s.get("priceTier"),tier=rawTier==="low"||rawTier==="medium"||rawTier==="high"?rawTier:undefined;
+ if(source==="ynot"){
+  // Public YNOT catalogue surface. Serve our indexed records without requiring
+  // a remote Shopify call. Optional discovery expansion follows the catalogue.
+  const expand=(s.get("expand")==="1"||!s.has("source"))&&!!q.trim(),category=s.get("category")||"all",limit=Math.max(1,Math.min(100,Number(s.get("limit"))||60));
+  try{
+   if(!cursor?.startsWith("ynlive.")){
+    const page=await searchYnotCatalogue({query:q,country,category,limit,cursor,terms:q?[q,...queryVariants(q,6)]:[]});
+    const products=page.products.filter(p=>(i.min==null||p.price>=i.min)&&(i.max==null||p.price<=i.max)&&(!i.explicitCurrency||p.currency===i.currency));
+    if(page.pagination.has_next_page||products.length||!expand){
+     const continuation=page.pagination.cursor|| (expand?"ynlive.":"");
+     return NextResponse.json({...page,products,rawCount:page.products.length,pagination:{has_next_page:!!continuation,cursor:continuation}},{headers:{"Cache-Control":"no-store"}});
+    }
+   }else if(!expand)throw Error("INVALID_YNOT_CONTINUATION");
+   const live=await shopifyExpanded(q,country,cursor?.startsWith("ynlive.")?cursor.slice(7)||undefined:undefined,req.signal);
+   const next=live.pagination.cursor?"ynlive."+live.pagination.cursor:"";
+   return NextResponse.json({query:q,country,category,source:"shopify-global-catalog",products:safe(live.products,i),rawCount:live.products.length,pagination:{has_next_page:!!next,cursor:next}},{headers:{"Cache-Control":"no-store"}});
+  }catch(error){
+   if(error instanceof CatalogueRateLimitError)return NextResponse.json({source:"ynot-canonical-catalog",products:[],error:"Discovery temporarily rate limited",retryAfterMs:error.retryAfterMs},{status:429,headers:{"Retry-After":String(Math.ceil(error.retryAfterMs/1000)),"Cache-Control":"no-store"}});
+   const invalid=error instanceof Error&&/INVALID_.*CONTINUATION|UNSUPPORTED_CATALOGUE_COUNTRY/.test(error.message);
+   return NextResponse.json({source:"ynot-canonical-catalog",products:[],error:invalid?"Invalid catalogue continuation or country":"YNOT catalogue temporarily unavailable"},{status:invalid?400:503,headers:{"Cache-Control":"no-store"}});
+  }
+ }
+
  if(source==="shopify"){try{const x=s.get("studio_exact")==="1"?await exactShopify(q,country,cursor,req.signal,tier):await shopifyExpanded(q,country,cursor,req.signal);return NextResponse.json({source:"shopify-global-catalog",sources:["shopify-global-catalog"],market:"lumina",luminaSource:"shopify",query:q,products:safe(x.products,i),pagination:x.pagination,rawCount:x.products.length})}catch(error){if(error instanceof Error&&error.message==="INVALID_CATALOG_CONTINUATION")return NextResponse.json({products:[],error:"Invalid catalogue continuation"},{status:400});if(error instanceof CatalogueRateLimitError)return NextResponse.json({source:"shopify-global-catalog",products:[],error:"Shopify is temporarily rate limited",retryAfterMs:error.retryAfterMs},{status:429,headers:{"Retry-After":String(Math.ceil(error.retryAfterMs/1000)),"Cache-Control":"no-store"}});return NextResponse.json({source:"shopify-global-catalog",sources:[],products:[],error:"Shopify products are temporarily unavailable in YNOT."},{status:503,headers:{"Cache-Control":"no-store"}})}}
  if(source==="channel3"){try{const c=safe(await channel3(q,country,req.signal),i);return NextResponse.json({source:"channel3",sources:c.length?["channel3"]:[],market:"lumina",luminaSource:"channel3",query:q,products:c,pagination:{has_next_page:false,channel3_count:c.length},rawCount:c.length})}catch{return NextResponse.json({source:"channel3",sources:[],products:[],pagination:{has_next_page:false},error:"Channel3 products are temporarily unavailable in YNOT."})}}
  const [sr,cr]=await Promise.allSettled([shopifyExpanded(q,country,cursor,req.signal),process.env.CHANNEL3_API_KEY?channel3(q,country,req.signal):Promise.resolve([])]);

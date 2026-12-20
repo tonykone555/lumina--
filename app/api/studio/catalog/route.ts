@@ -204,15 +204,19 @@ export async function GET(req:NextRequest){
   // not schedule secondary lanes when their provider is not configured.
   if(deepSearch&&!process.env.CHANNEL3_API_KEY)for(let i=shopLanes;i<lanes.length;i++)states[i]=fresh(i,lanes[i].queries.length);
   const available=states.map((_,i)=>({i,pos:advance(i)})).filter(s=>s.pos>=0);
-  // Live Global Catalog is the primary discovery stream. Saved products
-  // are only a one-page fallback on provider failure/cooldown.
+  // YNOT's indexed catalogue is the primary source. Fetch more of it before
+  // expanding live provider queries, so existing catalogue products never
+  // depend on a Shopify request or external authentication.
   let savedPage:Awaited<ReturnType<typeof searchSavedDiscovery>>|null=null;
+  if(!savedDone){
+   try{savedPage=await searchSavedDiscovery(term?[...new Set([term,...queryVariants(term,6)])]:[],selected?categoryParam:"all",savedOffset);savedFailures=0;savedDone=savedPage.nextOffset===null;if(savedPage.nextOffset!==null)savedOffset=savedPage.nextOffset;}catch{savedFailures++;if(savedFailures>=3)savedDone=true}
+  }
   // Independent bounded batches: up to six Shopify streams and two secondary streams.
   // On 429, leave every Shopify cursor intact and continue other providers.
   const now=Date.now(),isShop=(i:number)=>!deepSearch||i<shopLanes;
   const eligible=available.filter(({i})=>(states[i].readyAt||0)<=now&&(!isShop(i)||shopifyResumeAt<=now));
   const rotated=eligible.length?Array.from({length:eligible.length},(_,j)=>eligible[(pageNumber+j)%eligible.length]):[];
-  const active=[...rotated.filter(({i})=>isShop(i)).slice(0,shopConcurrency),...rotated.filter(({i})=>!isShop(i)).slice(0,2)];
+  const active=savedPage?.products.length?[]:[...rotated.filter(({i})=>isShop(i)).slice(0,shopConcurrency),...rotated.filter(({i})=>!isShop(i)).slice(0,2)];
   let throttled=false,shopSucceeded=false;
   const batches=await Promise.allSettled(active.map(async ({i,pos})=>{const [category,query,priceTier]=lanes[i].queries[states[i].index+pos];return {...await load(category,query,states[i].cursors[pos]||"",deepSearch?(i<shopLanes?"shopify":"channel3"):undefined,priceTier),lane:i}}));
   failedStreams=batches.filter(b=>b.status==="rejected").length;
@@ -232,12 +236,10 @@ export async function GET(req:NextRequest){
    const v=batch.value;if(isShop(i))shopSucceeded=true;s.readyAt=0;if(s.failures)s.failures[pos]=0;s.cursors[pos]=v.retryPrimary?"":v.nextCursor||null;s.offset=(pos+1)%s.cursors.length;advance(i);results.push({status:"fulfilled",value:v})});
   if(throttled){shopConcurrency=Math.max(1,Math.floor(shopConcurrency/2));cleanRounds=0}
   else if(shopSucceeded&&++cleanRounds>=3){shopConcurrency=Math.min(maxShopConcurrency,shopConcurrency+1);cleanRounds=0}
-  if(!savedDone&&(failedStreams>0||(!active.length&&available.length>0&&pageNumber===0))&&!results.some(r=>r.value.products.length)){
-   try{savedPage=await searchSavedDiscovery(term?[...new Set([term,...queryVariants(term,6)])]:[],selected?categoryParam:"all",savedOffset);savedFailures=0;savedDone=savedPage.nextOffset===null;if(savedPage.nextOffset!==null)savedOffset=savedPage.nextOffset;}catch{savedFailures++;if(savedFailures>=3)savedDone=true}
-  }
   if(savedPage?.products.length){const lane=weights.length;weights.push(2);results.push({status:"fulfilled",value:{category:selected?categoryParam:"all",query:term||"YNOT saved catalogue",products:savedPage.products,nextCursor:"",provider:"saved",lane,rawCount:savedPage.products.length}})}
   const remaining=states.flatMap((s,i)=>s.index<lanes[i].queries.length?[Math.max(s.readyAt||0,isShop(i)?shopifyResumeAt:0)]:[]);
 
+  if(!savedDone)remaining.push(Date.now()+(savedFailures?Math.min(5000,1000*savedFailures):0));
   hasMore=remaining.length>0;
   retryAfterMs=hasMore?Math.max(0,Math.min(...remaining)-Date.now()):0;
   nextCursor=hasMore?Buffer.from(JSON.stringify({v:cursorVersion,states,shopConcurrency,cleanRounds,shopifyResumeAt,savedOffset,savedDone,savedFailures})).toString("base64url"):"";
@@ -284,6 +286,6 @@ export async function GET(req:NextRequest){
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);
  const products=parallel?weaveMosaic(weights.map((_,i)=>rows.filter(p=>p.lane===i)),weights):rows;
- return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...(deepSearch?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:results.some(r=>r.value.provider==="saved")?"YNOT saved discovery fallback":"Shopify Global Catalog live discovery"},
+ return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...(deepSearch?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:results.some(r=>r.value.provider==="saved")?"YNOT indexed catalogue":"Shopify Global Catalog live discovery"},
   {headers:{"Cache-Control":"private, no-store"}});
 }
