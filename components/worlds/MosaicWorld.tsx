@@ -14,7 +14,7 @@ import {mosaicColor,mosaicTheme,mosaicMatchesColor,mosaicMatchesTheme,mosaicCate
 type Product={id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;mosaicNiche?:string;mosaicTone?:string;mosaicMatchedColor?:string};
 type Camera={x:number;y:number;z:number};
 type Point={x:number;y:number};
-const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v2";
+const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v3";
 const INITIAL={x:-24,y:-36,z:1.1};
 const SCROLL_MID=12000;
 const FILTER_CACHE_LIMIT=8,FILTER_CACHE_TTL=5*60*1000;
@@ -140,9 +140,9 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
     for(let attempt=0;attempt<3&&current();attempt++){
      try{
       const {page,cursor}=paging.current;
-      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",mosaicVersion:"16",audience});
+      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",mosaicVersion:"17",audience});
       if(cursor)params.set("cursor",cursor);if(query){params.set("term",query);params.set("search","1")}
-      const r=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:query?"no-store":"default"});
+      const r=await fetch("/api/studio/catalog?"+params,{signal:controller.signal,cache:"no-store"});
       const d=await r.json();if(!current())return;
       const upstreamDelay=Number(d.retryAfterMs);
       nextRequestAt.current=Date.now()+Math.max(800,Number.isFinite(upstreamDelay)&&upstreamDelay>0?upstreamDelay:0);

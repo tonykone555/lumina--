@@ -22,7 +22,7 @@ function collectionBackHref(params:URLSearchParams):string{
 
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
-function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","16");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","17");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
 type StudioPage={products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string;retryAfterMs?:number};
 const studioDelay=(ms:unknown)=>typeof ms==="number"&&Number.isFinite(ms)&&ms>0?ms:0;
 const studioWait=(ms:number,signal:AbortSignal)=>new Promise<void>(resolve=>{if(signal.aborted){resolve();return}const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);signal.removeEventListener("abort",done);resolve()}signal.addEventListener("abort",done,{once:true})});
@@ -184,7 +184,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const [searchBusy,setSearchBusy]=useState(false);
  const [searchError,setSearchError]=useState("");
  const [searchMore,setSearchMore]=useState(false);
- const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController;tags?:string;readyAt?:number}|null>(null);
+ const searchJob=useRef<{query:string;scope:Category;page:number;cursor:string;more:boolean;busy:boolean;controller:AbortController;tags?:string;readyAt?:number;failures?:number;restarted?:boolean}|null>(null);
  const searchInput=useRef<HTMLInputElement>(null);
  const loadSearch=useCallback(async()=>{
   const job=searchJob.current;if(!job||job.busy||!job.more)return;
@@ -195,8 +195,9 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
    const params=new URLSearchParams({search:"1",term:job.query,category:job.scope,page:String(job.page),cursor:job.cursor});
    if(job.tags)params.set("tags",job.tags);
    const response=await fetch(studioCatalogueUrl(params),{signal:job.controller.signal});
-   if(!response.ok)throw Error("Search unavailable");
-   const data=await response.json() as StudioPage;
+   if(response.status===400&&job.cursor&&!job.restarted){job.page=0;job.cursor="";job.restarted=true;job.readyAt=Date.now()+1000;return}
+   if(!response.ok){job.failures=(job.failures||0)+1;job.readyAt=Date.now()+Math.max(2000,Number(response.headers.get("Retry-After"))*1000||Math.min(60000,2000*2**Math.min(job.failures,5)));if(response.status===429||job.failures<3)return;throw Error("Search unavailable")}
+   const data=await response.json() as StudioPage;job.failures=0;
    job.readyAt=Date.now()+studioDelay(data.retryAfterMs);
    if(searchJob.current!==job||job.controller.signal.aborted)return;
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
@@ -365,14 +366,16 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{const target=restorePosition.current;if(!target||target.category!==category)return;const found=items.findIndex(p=>p.id===target.id);if(found>=0){chooseIndex(found);restorePosition.current=null}},[category,items]);
  useEffect(()=>{if(!pendingAlternative.current)return;const found=items.findIndex(p=>p.id===pendingAlternative.current);if(found>=0){pendingAlternative.current=null;setLinkedProduct(items[found].id);setIndex(found)}},[items]);
 
+ const browseFailures=useRef(0),browseRestarted=useRef(false);
  const loadMore=useCallback(async()=>{
   if(loadingRef.current||!moreRef.current||browseReadyAt.current>Date.now())return;
   loadingRef.current=true;setLoadingMore(true);setLoadError(false);
   const page=nextRef.current;
   try{
    const response=await fetch(studioCatalogueUrl(new URLSearchParams({page:String(page),cursor:cursorRef.current})),{signal:AbortSignal.timeout(35000)});
-   if(!response.ok)throw new Error("CATALOG_UNAVAILABLE");
-   const data=await response.json() as StudioPage;
+   if(response.status===400&&cursorRef.current&&!browseRestarted.current){browseRestarted.current=true;nextRef.current=0;cursorRef.current="";browseReadyAt.current=Date.now()+1000;setNextPage(n=>n+1);return}
+   if(!response.ok){browseFailures.current++;browseReadyAt.current=Date.now()+Math.max(2000,Number(response.headers.get("Retry-After"))*1000||Math.min(60000,2000*2**Math.min(browseFailures.current,5)));if(response.status===429||browseFailures.current<3){setNextPage(n=>n+1);return}throw new Error("CATALOG_UNAVAILABLE")}
+   const data=await response.json() as StudioPage;browseFailures.current=0;
    browseReadyAt.current=Date.now()+studioDelay(data.retryAfterMs);
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
    setCatalog(previous=>{const keys=new Set(previous.map(p=>p.id));const titles=new Set(previous.map(p=>(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"")));const fresh=incoming.filter(p=>{const key=(p.title+"|"+p.brand).toLowerCase().replace(/[^a-z0-9]/g,"");if(keys.has(p.id)||titles.has(key))return false;keys.add(p.id);titles.add(key);return true});return [...previous,...fresh]});
