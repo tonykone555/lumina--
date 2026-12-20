@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {searchCatalogue,queryVariants,catalogueIntent,CatalogueRateLimitError} from "@/lib/catalog/search-catalogue";
 import {searchSavedDiscovery,searchViewDiscovery} from "@/lib/catalog/saved-discovery";
-import {getCollection,collectionResearchTerms} from "@/lib/visual/collections";
+import {getCollection,collectionResearchTerms,colourCollections,paletteIds,collectionDescriptionColour,collectionImageColour,collectionTagColour,type CollectionEvidence} from "@/lib/visual/collections";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
@@ -21,7 +21,7 @@ export const dynamic="force-dynamic";
 const SEARCHES=[[["home","designer pendant light"],["fashion","women midi dress"],["beauty","face serum skincare"],["tech","wireless headphones"]],[["fitness","yoga mats"],["jewelry","silver necklace"],["kitchen","espresso coffee machine"],["outdoor","outdoor lounge chair"]],[["pets","dog beds"],["travel","cabin luggage suitcase"],["kids","baby toys"],["auto","car accessories"]],[["electric","electric dirt bike"],["sports","football training equipment"],["electric","electric scooter"],["sports","tennis racket"]],[["fitness","adjustable dumbbells"],["jewelry","gold earrings"],["kitchen","ceramic dinnerware"],["outdoor","patio furniture"]],[["pets","cat scratchers"],["travel","travel backpack"],["kids","baby stroller"],["auto","car phone mount"]],[["home","modern sofa"],["fashion","women sneakers"],["beauty","hair styling tools"],["tech","bluetooth speakers"]],[["fitness","running shoes"],["jewelry","bracelets jewelry"],["kitchen","air fryer"],["outdoor","garden lighting"]],[["pets","dog leash"],["travel","weekender bag"],["kids","kids clothing"],["auto","car organizer"]],[["home","travertine coffee table"],["fashion","handbags"],["beauty","moisturizer face cream"],["tech","digital camera"]],[["fitness","resistance bands"],["jewelry","rings jewelry"],["kitchen","cast iron cookware"],["outdoor","camping equipment"]],[["pets","cat toys"],["travel","travel accessories"],["kids","educational toys"],["auto","car detailing kit"]],
  [["electric","electric dirt bike"],["sports","football training equipment"],["electric","electric scooter"],["sports","tennis racket"]],
  [["electric","electric bicycle"],["sports","basketball accessories"],["electric","electric surfboard"],["sports","soccer ball"]]] as const;
-type CatalogProduct={id?:string;title?:string;brand?:string;price?:number;currency?:string;image?:string;images?:unknown[];variants?:unknown[];url?:string;description?:string;source?:string};
+type CatalogProduct={id?:string;title?:string;brand?:string;price?:number;currency?:string;image?:string;images?:unknown[];variants?:unknown[];url?:string;description?:string;tags?:string[];source?:string};
 const rejection=/gift card|digital download|pattern only|manual pdf|replacement part|screen protector for|charger cable only|pillow case only|sofa cover|chair cover|slipcover|wall sticker|free shipping/i;
 const checks:Record<string,RegExp>={
  home:/pendant|lamp|light|chandelier|armchair|chair|sofa|couch|table|console|ottoman|furniture|shelf|bed|rug|vase|mirror|decor|stool/i,
@@ -184,7 +184,7 @@ export async function GET(req:NextRequest){
   const shopLanes=Math.min(6,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const cursorVersion=15;
-  const collectionScope=collection?JSON.stringify([collection.id,term]):"";
+  const collectionScope=collection?JSON.stringify([collection.id,term,"palette-v2"]):"";
   const identified=!!(process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET),maxShopConcurrency=identified?4:1;
   let shopConcurrency=identified?3:1,cleanRounds=0,shopifyResumeAt=0;
   let savedOffset=0,savedDone=false,savedFailures=0,viewOffset=0,viewDone=!bulkDiscovery,viewFailures=0;
@@ -288,19 +288,32 @@ export async function GET(req:NextRequest){
   if(result.status!=="fulfilled")continue;
   for(const p of result.value.products){
    let title=String(p.title||"").trim();const id=String(p.id||"");
-   const category=(bulkDiscovery||search)?(selected?categoryParam:mosaicProductCategory(title,result.value.provider==="saved"?(p as any).category||result.value.category:result.value.category)||"all"):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;
+   const category=(bulkDiscovery||search)?(selected?categoryParam:mosaicProductCategory(title,result.value.provider==="saved"?(p as any).category||result.value.category:result.value.category)||"all"):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;let collectionEvidence:CollectionEvidence|undefined;
    if((bulkDiscovery||search)&&(!category||(selected&&!mosaicCategoryMatches(title,categoryParam))||(mosaic&&result.value.category!=="all"&&!mosaicCategoryMatches(title,result.value.category))))continue;
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title)||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(mosaic&&(!audienceSuitable(title,category,audience)||(!explicitLifestyle&&!mosaicLifestyleSuitable(title,category))))continue;
-   // Include products whose requested colour is in an available variant, even
-   // when the parent title has no colour. Use only its own image and EUR price.
-   // Collection membership is checked on the actual title or a matching
-   // available variant, never on a generic unrelated image or colour.
-   if(collection&&!collection.match.test(title)){
-    const variant=(Array.isArray(p.variants)?p.variants:[]).find((v:any)=>v&&v.available!==false&&collection.match.test(String(v.label||v.title||""))&&Array.isArray(v.images)&&v.images.some((im:unknown)=>typeof im==="string"&&im.startsWith("https://"))&&Number(v.price)>0&&String(v.currency||p.currency||"EUR").toUpperCase()==="EUR") as any;
-    if(!variant)continue;
-    const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
-    const label=String(variant.label||variant.title||"").trim();title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;preferredImages=variant.images;sourceUrl=typeof variant.url==="string"&&variant.url.startsWith("https://")?variant.url:p.url;matchedVariant=variant;
+   // Match an actual title or a pictured, available variant first. Otherwise
+   // use explicit merchant colour descriptions, structured tags or the primary
+   // photo's filename; do not borrow a different colour option's image.
+   if(collection){
+    const options=Array.isArray(p.variants)?p.variants:[];
+    const colourOptions=paletteIds(collection.id).length>0&&options.some((v:any)=>v&&colourCollections.some(c=>c.match.test(String(v.label||v.title||""))));
+    if(collection.match.test(title)&&!colourOptions)collectionEvidence={id:collection.id,method:"title"};
+    else{
+     const variant=options.find((v:any)=>v&&v.available!==false&&collection.match.test(String(v.label||v.title||""))&&Array.isArray(v.images)&&v.images.some((im:unknown)=>typeof im==="string"&&im.startsWith("https://"))&&Number(v.price)>0&&String(v.currency||p.currency||"EUR").toUpperCase()==="EUR") as any;
+     if(variant){
+      const variantCover=studioCoverImage(variant.images);if(!variantCover)continue;
+      const label=String(variant.label||variant.title||"").trim();if(!title.toLowerCase().includes(label.toLowerCase()))title=title+" — "+label;price=Number(variant.price);currency=String(variant.currency||p.currency||"EUR");preferredImage=variantCover;preferredImages=variant.images;sourceUrl=typeof variant.url==="string"&&variant.url.startsWith("https://")?variant.url:p.url;matchedVariant=variant;
+      collectionEvidence={id:collection.id,method:"variant"};
+     }else{
+      if(colourOptions)continue;
+      const desc=collectionDescriptionColour(collection.id,title,String(p.description||""));
+      const tag=collectionTagColour(collection.id,title,p.tags);
+      const photo=collectionImageColour(collection.id,title,String(preferredImage||""));
+      if(!desc&&!tag&&!photo)continue;
+      collectionEvidence={id:collection.id,method:photo?"merchant-image-name":desc?"description":"colour-tag",colourId:(photo||desc||tag)!};
+     }
+    }
    }
    if(themed&&color.id!=="all"){
     const variant=(Array.isArray(p.variants)?p.variants:[]).find((v:any)=>v&&v.available!==false&&mosaicMatchesColor(String(v.label||v.title||""),color.id)&&Array.isArray(v.images)&&v.images.some((im:unknown)=>typeof im==="string"&&im.startsWith("https://"))&&Number(v.price)>0&&String(v.currency||p.currency||"EUR").toUpperCase()==="EUR") as any;
@@ -319,12 +332,12 @@ export async function GET(req:NextRequest){
    if(themed&&(!mosaicMatchesColor(title,color.id)||!mosaicMatchesTheme(title+" "+String(p.description||"").slice(0,2000),theme.id)))continue;
    if(!Number.isFinite(price)||price<=0||currency.toUpperCase()!=="EUR")continue;
    if(originalBudget&&((originalBudget.min!=null&&price<originalBudget.min)||(originalBudget.max!=null&&price>originalBudget.max)||(originalBudget.explicitCurrency&&currency.toUpperCase()!==originalBudget.currency)))continue;
-   const cover=studioCoverImage([preferredImage,...preferredImages]);if(!cover)continue;
+   const cover=collectionEvidence?.method==="merchant-image-name"?studioCoverImage([preferredImage]):studioCoverImage([preferredImage,...preferredImages]);if(!cover)continue;
    const key=search||themed||parallel?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
     image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?(bulkDiscovery?4:1):20),variants:matchedVariant?[matchedVariant]:light?[]:Array.isArray(p.variants)?p.variants.slice(0,40):[],sourceUrl,category,currency,source:p.source||"shopify-global-catalog",description:String(p.description||"").slice(0,5000),
-    ...(mosaic?{...clusterMetadata({id,title,category}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
+    ...(collectionEvidence?{collectionEvidence}:{}),...(mosaic?{...clusterMetadata({id,title,category}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
  const rows=[...distinct.values()];if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);

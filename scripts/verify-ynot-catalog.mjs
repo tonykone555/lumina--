@@ -22,9 +22,25 @@ if(ids.size<100)throw new Error("YNOT catalogue smoke: indexed records unexpecte
 console.log("YNOT catalogue smoke: authorized bulk reads succeeded; unauthenticated access denied; "+ids.size+" distinct real indexed records; "+pages.map(p=>p.source+"@"+p.offset+"="+p.rows.length).join(", "));
 
 // Verify the same real catalogue is searchable by collection definitions.
-const {getCollection}=await import("../lib/visual/collections.ts");
+const {getCollection,collectionDescriptionColour,collectionImageColour,collectionTagColour,collectionResearchTerms}=await import("../lib/visual/collections.ts");
 const candidates=new Map();for(const page of pages)for(const row of page.rows){const id=row.source_product_id||row.ynot_id||row.id,title=String(row.original_title||row.cleaned_title||row.title||"");if(id&&title&&!candidates.has(id))candidates.set(id,title)}
 const collectionIds=["colour-black","colour-white","palette-black~white","warm-minimal","liquid-metal"];
 const matches=Object.fromEntries(collectionIds.map(id=>[id,[...candidates.values()].filter(title=>getCollection(id).match.test(title)).length]));
 if(matches["palette-black~white"]<Math.max(matches["colour-black"],matches["colour-white"]))throw new Error("YNOT collection smoke: palette did not include both colours");
 console.log("YNOT collection smoke: real indexed title-match candidates before UX exclusions",JSON.stringify(matches));
+
+const warmIds=["colour-red","colour-orange","colour-yellow","palette-red~orange~yellow"];
+const warmRows=new Map();for(const page of pages)for(const row of page.rows){const id=row.source_product_id||row.ynot_id||row.id,title=String(row.original_title||row.cleaned_title||row.title||"");if(id&&title&&!warmRows.has(id))warmRows.set(id,{title,image:String(row.image_url||""),description:String(row.enriched_description||""),tags:row.intent_tags||row.raw?.tags||[]})}
+const warmMatches=Object.fromEntries(warmIds.map(id=>{
+ const matched={title:0,description:0,image:0,tag:0};
+ for(const row of warmRows.values()){
+  if(getCollection(id).match.test(row.title))matched.title++;
+  else if(collectionDescriptionColour(id,row.title,row.description))matched.description++;
+  else if(collectionImageColour(id,row.title,row.image))matched.image++;
+  else if(collectionTagColour(id,row.title,row.tags))matched.tag++;
+ }
+ return [id,{...matched,total:Object.values(matched).reduce((a,b)=>a+b,0),researchTerms:collectionResearchTerms(id,"").length}];
+}));
+const warm="palette-red~orange~yellow";
+if(collectionResearchTerms(warm,"").length<200||!collectionDescriptionColour(warm,"Classic lounge chair","Colour: yellow")||collectionDescriptionColour(warm,"Classic lounge chair","Available in yellow or blue")||collectionDescriptionColour(warm,"Black lounge chair","Colour: yellow")||!collectionImageColour(warm,"Voyageur carry-on","https://example.test/Voyageur_carry-on_yellow.jpg")||collectionImageColour(warm,"Voyageur carry-on","https://example.test/yellow-background.jpg"))throw Error("YNOT palette colour evidence failed");
+console.log("YNOT warm palette smoke: distinct indexed candidates before product exclusions",JSON.stringify(warmMatches));

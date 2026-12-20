@@ -35,7 +35,22 @@ export const collectionCovers:Record<string,string>={
 };
 
 export type CollectionDefinition={id:string;title:string;subtitle:string;description:string;terms:readonly string[];match:RegExp;tone:string};
-const colourTypes=["accent chair","table lamp","handbag","sneakers","headphones","coffee table","sofa","jacket","watch","kitchen appliance","rug","desk"];
+const colourTypes=["accent chair","table lamp","pendant light","lounge chair","sofa","rug","coffee table","handbag","sneakers","jacket","ceramic vase","cushion","floor lamp","dining chair","side table","throw blanket","bedding","mirror","wall light","sunglasses","watch","headphones","backpack","suitcase","desk","ottoman","bar stool","dining table","outdoor chair","planter","storage basket","curtains","dinnerware","kettle","toaster","coffee maker","glassware","cutlery","serving tray","wall clock","phone case","speaker","keyboard","mouse","desk organizer","desk lamp","tote bag","wallet","crossbody bag","boots","dress","shirt","knit sweater","scarf","coat","hat","sandal","water bottle","yoga mat","bike helmet","hair accessory","bath towel","bedside table","bench","bookcase","console table"];
+const shades:Record<string,string[]>={white:["ivory","off white","ecru","pearl white"],beige:["cream","sand","taupe","oatmeal"],black:["matte black","noir","obsidian"],grey:["charcoal","graphite","slate","grey"],brown:["cognac","caramel","chestnut","tan"],red:["burgundy","crimson","scarlet","cherry red","wine red","ruby red","brick red"],orange:["terracotta","burnt orange","coral","apricot orange","peach orange","rust orange","tangerine"],yellow:["mustard yellow","butter yellow","lemon yellow","sunflower yellow","ochre","golden yellow","amber yellow"],green:["olive green","sage green","emerald green","forest green","mint green"],blue:["navy blue","cobalt blue","indigo","sky blue","azure"],purple:["lilac","lavender","violet","mauve"],pink:["blush pink","fuchsia","dusty rose","rose pink"],silver:["chrome","polished steel","metallic silver"],gold:["brass","champagne gold","antique gold"]};
+const french:Record<string,string[]>={white:["blanc","ivoire"],beige:["beige","sable"],black:["noir"],grey:["gris","anthracite"],brown:["marron","brun"],red:["rouge","bordeaux","rouge brique","rouge cerise"],orange:["orange","terre cuite","corail","abricot"],yellow:["jaune","jaune moutarde","jaune citron","ocre","jaune soleil"],green:["vert","vert sauge"],blue:["bleu","bleu marine"],purple:["violet","lilas","mauve"],pink:["rose poudré","rose pâle","fuchsia"],silver:["argenté","chromé"],gold:["doré","laiton"]};
+const translations:Record<string,string[]>={red:["rot","rojo","rosso","rood"],orange:["naranja","arancione","oranje","mandarin orange"],yellow:["gelb","amarillo","giallo","geel","saffron yellow"],green:["verde","grün"],blue:["azul","blau"],pink:["rosa"],white:["blanco","weiß"],black:["negro","schwarz"]};
+const frenchTypes=["fauteuil","lampe de table","suspension","canapé","tapis","table basse","sac à main","chaise","vase","coussin","lampadaire","valise","manteau","basket"];
+function expandedColourMatch(id:string,base:RegExp):RegExp{
+ const words=[...(shades[id]||[]),...(french[id]||[]),...(translations[id]||[])].filter(w=>/^[\p{L} -]+$/u.test(w));
+ return new RegExp("(?:"+base.source+")|(?<![\\p{L}\\p{N}])(?:"+words.map(w=>w.replace(/ /g,"[ -]")).join("|")+")(?![\\p{L}\\p{N}])","iu");
+}
+function colourDiscoveryTerms(id:string,word:string,secondary:string):string[]{
+ const aliases=[...new Set([secondary,...(shades[id]||[])])];
+ const terms=colourTypes.map((type,i)=>(i%4===2?aliases[i%aliases.length]:word)+" "+type);
+ for(const [i,shade] of aliases.entries())for(let j=0;j<4;j++)terms.push(shade+" "+colourTypes[(i*5+j*7)%colourTypes.length]);
+ for(const [i,type] of frenchTypes.entries())terms.push(type+" "+(french[id]||[word])[i%(french[id]||[word]).length]);
+ return [...new Set(terms)];
+}
 const palettes=[
  {id:"white",title:"White & Ivory",tone:"#eeebe5",words:"white",match:/\b(white|ivory|off[ -]white|ecru|pearl white)\b/i,secondary:"ivory"},
  {id:"beige",title:"Beige & Sand",tone:"#c8b095",words:"beige",match:/\b(beige|sand|taupe|oatmeal|cream)\b/i,secondary:"cream"},
@@ -52,8 +67,8 @@ const palettes=[
  {id:"silver",title:"Silver & Chrome",tone:"#b8c0c6",words:"silver",match:/\b(silver|chrome|chromed|polished steel)\b/i,secondary:"chrome"},
  {id:"gold",title:"Gold & Brass",tone:"#bd9850",words:"gold",match:/\b(gold|golden|brass|champagne gold)\b/i,secondary:"brass"}
 ] as const;
-export const colourCollections:CollectionDefinition[]=palettes.map(c=>({id:"colour-"+c.id,title:c.title,subtitle:c.words+" · "+c.secondary,description:"Discover "+c.title.toLowerCase()+" products across different worlds.",tone:c.tone,match:c.match,terms:[...colourTypes.map((type,i)=>(i%3===2?c.secondary:c.words)+" "+type),...["pendant light","lounge chair","accessories"].map(type=>c.secondary+" "+type)]}));
-colourCollections.push({id:"colour-multicolour",title:"Multicolour",subtitle:"Rainbow · Colour block · Mixed shades",description:"Explore expressive pieces that combine multiple colours.",tone:"#9b6caf",terms:["multicolour accent chair","multicolor table lamp","rainbow rug","colour block handbag","multicolor sneakers","multicolour pendant light","color block jacket","multicolor sofa","multicolour cushion","rainbow glass vase","multicolor watch","two tone furniture","multicolour decor","colorblock accessories"],match:/multi[ -]?colou?r|rainbow|colou?r[ -]?block|two[ -]?tone|tri[ -]?colou?r|multi[ -]?tone/i});
+export const colourCollections:CollectionDefinition[]=palettes.map(c=>({id:"colour-"+c.id,title:c.title,subtitle:c.words+" · "+c.secondary,description:"Discover "+c.title.toLowerCase()+" products across different worlds.",tone:c.tone,match:expandedColourMatch(c.id,c.match),terms:colourDiscoveryTerms(c.id,c.words,c.secondary)}));
+colourCollections.push({id:"colour-multicolour",title:"Multicolour",subtitle:"Rainbow · Colour block · Mixed shades",description:"Explore expressive pieces that combine multiple colours.",tone:"#9b6caf",terms:[...colourTypes.map((t,i)=>["multicolour","multicolor","rainbow","colour block","two tone"][i%5]+" "+t),...frenchTypes.map(t=>t+" multicolore")],match:/multi[ -]?colou?r|rainbow|colou?r[ -]?block|two[ -]?tone|tri[ -]?colou?r|multi[ -]?tone/i});
 export const collectionColourBackground=(id:string,tone:string)=>id==="colour-multicolour"?"linear-gradient(135deg,#d94e64 0%,#e6a650 22%,#e6d65d 36%,#65a771 53%,#507dc8 72%,#9464b1 90%)":tone;
 export const allCollections:readonly CollectionDefinition[]=[...visualCollections,...colourCollections];
 
@@ -74,7 +89,7 @@ export function getCollection(slug?:string):CollectionDefinition|undefined{
  const ids=paletteIds(slug);if(ids.length<2)return undefined;
  const selected=ids.map(id=>colourCollections.find(c=>c.id===id)!);
  const terms:string[]=[];for(let i=0;i<Math.max(...selected.map(c=>c.terms.length));i++)for(const c of selected){if(c.terms[i])terms.push(c.terms[i])}
- return {id:slug!,title:selected.map(c=>c.title).join(" + "),subtitle:"Your palette · Match any selected colour",description:"Discover products that match at least one of your selected colours.",tone:selected[0].tone,terms:[...new Set(terms)],match:new RegExp(selected.map(c=>"(?:"+c.match.source+")").join("|"),"i")};
+ return {id:slug!,title:selected.map(c=>c.title).join(" + "),subtitle:"Your palette · Match any selected colour",description:"Discover products that match at least one of your selected colours.",tone:selected[0].tone,terms:[...new Set(terms)],match:new RegExp(selected.map(c=>"(?:"+c.match.source+")").join("|"),"iu")};
 }
 
 /** Build live queries for the selected collection, without dropping its colours or aesthetic.
@@ -84,9 +99,67 @@ export function collectionResearchTerms(slug:string,query:string,variants:readon
  const collection=getCollection(slug);if(!collection)return [];
  const product=query.trim().replace(/\s+/g," ");if(!product)return [...collection.terms];
  const colours=paletteIds(slug).map(id=>colourCollections.find(c=>c.id===id)).filter((c):c is CollectionDefinition=>Boolean(c));
- const groups=colours.length?colours.map(c=>c.id==="colour-multicolour"?["multicolour","multicolor","rainbow","colour block"]:c.subtitle.split("·").map(s=>s.trim()).filter(Boolean)):[collection.subtitle.split("·").map(s=>s.trim()).filter(Boolean)];
+ const groups=colours.length?colours.map(c=>c.id==="colour-multicolour"?["multicolour","multicolor","rainbow","colour block"]:[...new Set([...c.subtitle.split("·").map(s=>s.trim()).filter(Boolean),...(shades[c.id.slice(7)]||[]).slice(0,4),...(french[c.id.slice(7)]||[]).slice(0,2)])]):[collection.subtitle.split("·").map(s=>s.trim()).filter(Boolean)];
  const productTerms=[...new Set([product,...variants.map(v=>v.trim()).filter(Boolean)])].slice(0,8);
  const terms:string[]=[];
  for(const q of productTerms)for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(const group of groups){const modifier=group[i];if(modifier)terms.push(modifier.toLowerCase()+" "+q)}
- return [...new Set(terms)].slice(0,96);
+ return [...new Set(terms)].slice(0,240);
+}
+
+
+// Colour evidence is consumed server-side. Do not equate an incidental
+// mention ("pairs with red", "available in yellow") with the product itself.
+export type CollectionEvidence={id:string;method:"title"|"variant"|"description"|"merchant-image-name"|"colour-tag";colourId?:string};
+const uncertainObject=/\b(?:juice|flavou?r|fragrance|perfume|supplement|scent|essential oil|recipe|seed|fruit|extract|wine|tea|shampoo|serum|soap|candle scent)\b/i;
+const unrelated=/\b(?:available in|comes in|choose|options?|various|assorted|other colou?rs?|pairs? (?:well )?with|match(?:es|ing)? with|complement(?:s|ing)?|contrast(?:s|ing)? with|inspired by|shown with|background|not available|not colou?red|without|avoid|instead of|sold separately|can be|may be|disponible en|choix|assorti[eé]?|s'accorde|se marie|autres couleurs)\b/i;
+function colourOf(slug:string,value:string):string|null{
+ const selected=paletteIds(slug);
+ const matches=colourCollections.filter(c=>c.match.test(value));
+ // A single colour or several consistently selected colours are acceptable.
+ if(!matches.length||matches.some(c=>!selected.includes(c.id)))return null;
+ return matches[0].id;
+}
+function noConflictingTitle(slug:string,title:string){
+ return !uncertainObject.test(title)&&!colourCollections.some(c=>!paletteIds(slug).includes(c.id)&&c.match.test(title));
+}
+export function collectionImageColour(slug:string,title:string,image:string):string|null{
+ if(!paletteIds(slug).length||!noConflictingTitle(slug,title))return null;
+ try{
+  const path=new URL(image).pathname;
+  const filename=decodeURIComponent(path.split("/").pop()||"").replace(/\.[a-z0-9]+$/i,"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ");
+  if(!filename||/\b(?:swatch|background|size chart|banner|logo|palette|color chart|colour chart|option chart|packaging)\b/i.test(filename))return null;
+  return colourOf(slug,filename);
+ }catch{return null}
+}
+export function collectionDescriptionColour(slug:string,title:string,description:string):string|null{
+ if(!paletteIds(slug).length||!noConflictingTitle(slug,title)||!description)return null;
+ const plain=description.slice(0,12000).replace(/<\/(?:p|li|div|tr|dd|ul|ol)>|<br\s*\/?>/gi,"\n").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&");
+ const clauses=plain.split(/[\n.;!?|]+/).map(x=>x.trim()).filter(Boolean);
+ const evidence:string[]=[];
+ for(const clause of clauses){
+  if(unrelated.test(clause)||/\b(?:not|no|non|pas de|sans)\b/i.test(clause))continue;
+  // Explicit colour specification or finish/material directly describing this item.
+  const labelled=clause.match(/(?:^|[\s,])(?:colou?r(?:way)?|couleur|coloris|farbe|colore|kleur)\s*[:=]\s*([^;|]{1,120})/i);
+  if(labelled){
+   const value=labelled[1].split(/[,]\s*(?:size|material|weight|dimensions|taille|mati[eè]re)\s*[:=]/i)[0];
+   if(!/\b(?:or|ou|and\/or)\b/i.test(value))evidence.push(value);
+   continue;
+  }
+  const finish=clause.match(/\b(?:finished|upholstered|painted|coated|dyed|crafted|wrapped|covered|dressed|rendered)\s+in\s+(?:a\s+|an\s+)?([^,;]{1,100})|\b(?:finish|upholstery|fabric|fini|finition|revêtement)\s*[:=]\s*([^,;]{1,100})|\b(?:finition|revêtement|peint[e]?|recouvert[e]?|habill[eé]e?)\s+en\s+([^,;]{1,100})/i);
+  if(finish){evidence.push(finish.slice(1).find(Boolean)||"");continue}
+  // A direct adjective before the product or its material in descriptive text.
+  if(/\b(?:this|the|our|these|ce|cette|notre|un|une)\b/i.test(clause)&&/\b(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique)\b/i.test(clause)){
+   // Only the adjacent colour + item/material; not the rest of the sentence.
+   const phrase=clause.match(/\b(?:this|the|our|these|ce|cette|notre|un|une)\s+((?:[\p{L}-]+\s+){1,4}(?:velvet|linen|leather|ceramic|cotton|fabric|metal|plastic|glass|wood|chair|sofa|lamp|bag|rug|dress|jacket|table|vase|cushion|suitcase|fauteuil|canap[eé]|lampe|sac|tapis|velours|cuir|coton|c[eé]ramique))\b/iu);
+   if(phrase)evidence.push(phrase[1]);
+  }
+ }
+ if(!evidence.length)return null;
+ // Reject conflicting specifications rather than selecting a convenient shade.
+ return colourOf(slug,evidence.join(" "));
+}
+export function collectionTagColour(slug:string,title:string,tags:unknown):string|null{
+ if(!paletteIds(slug).length||!noConflictingTitle(slug,title)||!Array.isArray(tags))return null;
+ const designated=tags.filter((t):t is string=>typeof t==="string"&&/^(?:colou?r(?:way)?|couleur|coloris|farbe|colore|kleur)\s*[:=]/i.test(t)).map(t=>t.replace(/^[^:=]*[:=]\s*/,""));
+ return designated.length?colourOf(slug,designated.join(" ")):null;
 }
