@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {GUEST_COOKIE} from "@/lib/ynot/guest-access";
 export const runtime="nodejs";
 
 type Variant={id?:string;label?:string;url?:string;available?:boolean;price?:number|null;currency?:string;image?:string;images?:string[];videos?:string[]};
@@ -74,6 +75,8 @@ async function callCatalog(name:string,catalog:Record<string,unknown>){const pay
 
 export async function POST(req:NextRequest){
  try{
+  const guest=req.cookies.get(GUEST_COOKIE)?.value==="1";
+  if(guest&&Number(req.headers.get("content-length")||0)>200000)return NextResponse.json({error:"Product lookup too large"},{status:413});
   const product=await req.json() as Product;
   if(!product.title&&!product.id)return NextResponse.json({error:'PRODUCT_IDENTITY_REQUIRED'},{status:400});
   let detail:any=null;
@@ -91,7 +94,7 @@ export async function POST(req:NextRequest){
   const selectedProducts:any[]=[];
   const visualOption=(match?.options||[]).find((o:any)=>/color|colour|style|finish|pattern|material/i.test(String(o?.name||'')))||(match?.options||[])[0];
   const optionValues=(visualOption?.values||[]).filter((v:any)=>v?.exists!==false).slice(0,12);
-  if(match?.id&&visualOption?.name&&optionValues.length>1){
+  if(!guest&&match?.id&&visualOption?.name&&optionValues.length>1){
    const settled=await Promise.allSettled(optionValues.map(async(v:any)=>{
     const content=await callCatalog('get_product',{id:String(match.id),selected:[{name:String(visualOption.name),label:String(v?.label||v?.value||'')}]});
     return content?.product||null;
@@ -117,7 +120,7 @@ export async function POST(req:NextRequest){
   const candidates=[chosen?.url,...variants.filter((v:any)=>v.available!==false).map((v:any)=>v.url),match?.url,match?.online_store_url,match?.product_url].map(normalize).filter(Boolean);
   const exact=candidates.find(exactEnough)||candidates.find(u=>{try{return new URL(u).pathname.replace(/\/+$/,'').length>1}catch{return false}});
   if(!exact)return NextResponse.json({error:'EXACT_PRODUCT_URL_UNAVAILABLE'},{status:404});
-  const merchantPage=await merchantPageProductData(exact,String(match?.title||product.title||''));
+  const merchantPage=guest?{images:[] as string[],description:'',brand:'',mpn:''}:await merchantPageProductData(exact,String(match?.title||product.title||''));
   const selectedImages=selectedProducts.flatMap((p:any)=>imageMedia([...(p?.media||[]),...(p?.images||[]),...(p?.image_urls||[]),p?.image,p?.featured_image,p?.featuredImage,...(p?.variants||[]).flatMap((v:any)=>[...(v?.media||[]),...(v?.images||[]),...(v?.image_urls||[]),v?.image,v?.featured_image,v?.featuredImage])].filter(Boolean)));
   // Keep the seller's own merchant-page gallery first, then merge every
   // image exposed by the exact matched product and its variants. Do not merge
@@ -149,3 +152,4 @@ export async function POST(req:NextRequest){
   return NextResponse.json({url:exact,exact:true,source:'shopify-catalog',productId:String(match?.id||product.id||''),variantId:String(chosen?.id||product.variantId||''),product:{...product,id:String(match?.id||product.id||''),title,url:exact,image:gallery[0]||product.image,images:gallery,videos:allVideos,tags,options,variants,description,descriptionHydrated:true,brand:merchantPage.brand||product.brand,mpn:merchantPage.mpn||(product as any).mpn,supplierPrice:product.supplierPrice??product.price,retailPrice:product.retailPrice,pricingMode:product.pricingMode||'ynot-retail',rating,reviewCount}});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'PRODUCT_LINK_FAILED'},{status:400})}
 }
+

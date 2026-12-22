@@ -15,13 +15,14 @@ export default function AuthGate({openRequest=0,topLayer=false}:{openRequest?:nu
  useEffect(()=>{const dialog=dialogRef.current;if(topLayer&&open&&dialog&&!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute("open","")}}},[topLayer,open]);
  function publish(a:Account|null){if(!a)return;window.dispatchEvent(new CustomEvent("ynot:account-ready",{detail:a}));window.dispatchEvent(new CustomEvent("ynot:profile-changed",{detail:{name:a.name||"",avatar:a.avatar||"",hasPin:true}}))}
  function applyTheme(next:Theme){setTheme(next);document.documentElement.dataset.ynotTheme=next;try{localStorage.setItem("ynot-theme",next)}catch{}window.dispatchEvent(new CustomEvent("ynot:theme-changed",{detail:{theme:next}}))}
- async function sync(){
+ async function sync(openEntrance=false){
   setChecking(true);setProfileUnavailable(false);
   try{
    // The entrance already established a secure same-origin session. The
    // account endpoint can also recover it from the verified server cookie.
    const r=await authedFetch("/api/account"),d=await r.json().catch(()=>({}));
    const s=readSession();setSession(s);
+   if(openEntrance&&((r.status===401&&d.error==="SIGN_IN_REQUIRED")||(r.status===403&&d.error==="APPROVAL_REQUIRED"))){window.location.assign("/ynot-access?next="+encodeURIComponent(window.location.pathname+window.location.search));return null}
    if(r.ok&&d.account?.id){
     setAccount(d.account);setName(d.account.name||"");setAvatar(d.account.avatar||"");publish(d.account);
     try{const ar=await authedFetch("/api/admin/me"),ad=await ar.json().catch(()=>({}));setIsAdmin(Boolean(ar.ok&&ad.admin))}catch{setIsAdmin(false)}
@@ -30,8 +31,8 @@ export default function AuthGate({openRequest=0,topLayer=false}:{openRequest?:nu
    setAccount(null);setIsAdmin(false);setProfileUnavailable(r.status!==401||Boolean(s));return null;
   }catch{setAccount(null);setIsAdmin(false);setProfileUnavailable(true);return null}finally{setChecking(false)}
  }
- useEffect(()=>{const current=document.documentElement.dataset.ynotTheme;let saved="";try{saved=localStorage.getItem("ynot-theme")||""}catch{}const initial:Theme=current==="light"||saved==="light"?"light":"dark";setTheme(initial);document.documentElement.dataset.ynotTheme=initial;(async()=>{const returned=await exchangeHash().catch(()=>null);const a=await sync();if(returned&&a){setProfileEdit(true);setOpen(true)}})();const show=(event:Event)=>{const requested=(event as CustomEvent<{mode?:AuthMode}>).detail?.mode;setMode(requested==="signup"?"signup":"signin");setStep(requested==="signup"?"form":"choose");setProfileEdit(false);setError("");setPassword("");setOpen(true);void sync()},changed=()=>void sync();window.addEventListener("ynot:open-auth",show as EventListener);window.addEventListener("ynot:auth-changed",changed);return()=>{window.removeEventListener("ynot:open-auth",show as EventListener);window.removeEventListener("ynot:auth-changed",changed)}},[]);
- useEffect(()=>{if(!openRequest)return;setMode("signin");setStep("choose");setProfileEdit(false);setError("");setPassword("");setOpen(true);void sync()},[openRequest]);
+ useEffect(()=>{const current=document.documentElement.dataset.ynotTheme;let saved="";try{saved=localStorage.getItem("ynot-theme")||""}catch{}const initial:Theme=current==="light"||saved==="light"?"light":"dark";setTheme(initial);document.documentElement.dataset.ynotTheme=initial;(async()=>{const returned=await exchangeHash().catch(()=>null);const a=await sync();if(returned&&a){setProfileEdit(true);setOpen(true)}})();const show=(event:Event)=>{const requested=(event as CustomEvent<{mode?:AuthMode}>).detail?.mode;setMode(requested==="signup"?"signup":"signin");setStep(requested==="signup"?"form":"choose");setProfileEdit(false);setError("");setPassword("");setOpen(true);void sync(true)},changed=()=>void sync();window.addEventListener("ynot:open-auth",show as EventListener);window.addEventListener("ynot:auth-changed",changed);return()=>{window.removeEventListener("ynot:open-auth",show as EventListener);window.removeEventListener("ynot:auth-changed",changed)}},[]);
+ useEffect(()=>{if(!openRequest)return;setMode("signin");setStep("choose");setProfileEdit(false);setError("");setPassword("");setOpen(true);void sync(true)},[openRequest]);
  async function submit(){setBusy(true);setError("");try{if(mode==="signup")await createPasswordAccount({email:email.trim(),password,name:name.trim(),avatar});else await passwordSignIn(email.trim(),password);await sync();setPassword("");setOpen(false)}catch(e){setError(e instanceof Error?e.message:(mode==="signup"?"Unable to create account":"Unable to sign in"))}finally{setBusy(false)}}
  async function saveProfile(){if(!account)return;setBusy(true);setError("");try{const r=await authedFetch("/api/account",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim(),...(avatar!==account.avatar?{avatar}:{})})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(String(d?.error||"Unable to save profile").replaceAll("_"," "));setAccount(d.account);setName(d.account?.name||"");setAvatar(d.account?.avatar||"");publish(d.account);setProfileEdit(false)}catch(e){setError(e instanceof Error?e.message:"Unable to save profile")}finally{setBusy(false)}}
  async function openGrowthAdmin(){setBusy(true);setError("");try{const r=await authedFetch("/api/admin/me",{method:"POST"});if(!r.ok)throw new Error("Admin session could not be opened");setOpen(false);window.location.assign("/admin/growth")}catch(e){setError(e instanceof Error?e.message:"Unable to open Growth Admin")}finally{setBusy(false)}}
@@ -54,3 +55,4 @@ export default function AuthGate({openRequest=0,topLayer=false}:{openRequest?:nu
  }
  `}</style></dialog>
 }
+

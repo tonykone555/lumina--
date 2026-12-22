@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {guestLanding,guestRequestAllowed,isGuestPage} from "../lib/ynot/guest-access.ts";
+const origin="https://ynotworld.app";
+const check=(method,path,query="",requestOrigin=origin)=>guestRequestAllowed(method,path,new URLSearchParams(query),requestOrigin,origin);
+assert.equal(guestLanding("/"),"/worlds");
+assert.equal(guestLanding("/worlds/home-interiors/living/sofas?q=red"),"/worlds/home-interiors/living/sofas?q=red");
+for(const invalid of ["//evil.test","https://evil.test","/admin/growth","/ynot-access/users","/api/account","/worlds/../admin/growth","/checkout","/worlds/room-live"])assert.equal(guestLanding(invalid),"/worlds");
+for(const p of ["/worlds","/worlds/studio","/worlds/vision","/worlds/mosaic","/worlds/collections/palette-red~orange","/worlds/tech/personal/laptops","/worlds/home-interiors/living/sofas","/api/studio/catalog","/api/catalog","/api/studio/showcases","/api/worlds/album-covers/feed","/api/commerce/product/gid%3A%2F%2Fshopify%2Fp%2F123","/ynot-world-drag-stability.js"])assert(check("GET",p),p);
+for(const p of ["/api/account","/api/admin/me","/admin/growth","/ynot-access/users","/ynot-access/waiting","/api/commerce/operations","/api/commerce/feed","/api/checkout/cart-session","/api/auth/admin-session","/api/live/token","/room","/worlds/room-live","/api/studio/showcases/production","/api/worlds/invite","/public/ricardo-verified-12-multi-photo.csv","/_next/data/abc/profile.json"])assert(!check("GET",p),p);
+for(const p of ["/api/account","/api/admin/me","/api/studio/showcases","/api/checkout/cart-session","/api/live/token","/api/worlds/album-covers","/api/worlds/invite"])assert(!check("POST",p),p);
+assert(!check("GET","/api/studio/showcases","jobs=1"));
+assert(check("POST","/api/find"));assert(check("POST","/api/commerce/product-link"));assert(!check("POST","/api/find","","https://elsewhere.test"));
+assert(!check("POST","/api/find","",null));assert(!check("PATCH","/worlds"));assert(!isGuestPage("/worlds/studio/admin"));
+console.log("YNOT guest access smoke: public browsing, catalogue lookups, safe redirects, private account/admin/API and purchase protection passed.");

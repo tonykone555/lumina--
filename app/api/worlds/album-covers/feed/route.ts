@@ -39,7 +39,7 @@ async function catalogueCovers(req:NextRequest,w:string,c:string,s:string){
   .map((p:any)=>String(p.image)).filter((url:string)=>{if(seen.has(url))return false;seen.add(url);return true}).slice(0,4);
  }catch{return []}
 }
-export async function GET(req:NextRequest){const w=req.nextUrl.searchParams.get("world")||"",c=req.nextUrl.searchParams.get("category")||"",s=req.nextUrl.searchParams.get("subcategory")||"";if(!w)return NextResponse.json({images:[]});const prefix=s?`${ROOT}/${w}/${c}/${s}`:c?`${ROOT}/${w}/${c}/_category`:`${ROOT}/${w}/_world`;let images=await catalogueCovers(req,w,c,s);if(!images.length)images=await urls(prefix,true);if(!images.length)images=await urls(prefix,false);/* Read-only Pexels fallback: no downloads or Supabase writes. */
+export async function GET(req:NextRequest){const w=req.nextUrl.searchParams.get("world")||"",c=req.nextUrl.searchParams.get("category")||"",s=req.nextUrl.searchParams.get("subcategory")||"";if(!w)return NextResponse.json({images:[]});const world=YNOT_VISUAL_WORLDS.find(x=>x.id===w),category=world?.categories.find(x=>x.id===c),sub=category?.subcategories.find(x=>x.id===s);if(!world||c&&!category||s&&!sub)return NextResponse.json({images:[]},{status:400});const prefix=s?`${ROOT}/${w}/${c}/${s}`:c?`${ROOT}/${w}/${c}/_category`:`${ROOT}/${w}/_world`;let images=await catalogueCovers(req,w,c,s);if(!images.length)images=await urls(prefix,true);if(!images.length)images=await urls(prefix,false);/* Read-only Pexels fallback: no downloads or Supabase writes. */
 if(!images.length&&PEXELS){try{
 const clean=(v:string)=>v.replace(/[-_]+/g," ").trim();
 const q=[clean(s||c||w),clean(s?c:w),"product photography"].join(" ");
@@ -48,3 +48,4 @@ if(response.ok){const data=await response.json();images=(Array.isArray(data.phot
 }catch{}}
 if(!images.length&&process.env.VERCEL_ENV==="preview"){try{const url=new URL("https://ynotworld.app/api/worlds/album-covers/feed");url.searchParams.set("world",w);if(c)url.searchParams.set("category",c);if(s)url.searchParams.set("subcategory",s);const response=await fetch(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(response.ok){const data=await response.json();images=Array.isArray(data.images)?data.images.filter((u:unknown)=>typeof u==="string"&&u.startsWith("https://")).slice(0,5):[]}}catch{}}
 return NextResponse.json({images},{headers:{"Cache-Control":images.length?"public, s-maxage=3600, stale-while-revalidate=86400":"no-store"}})}
+

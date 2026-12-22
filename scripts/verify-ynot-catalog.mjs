@@ -1,3 +1,4 @@
+import "./verify-guest-access.mjs";
 import "./verify-worlds-discovery.mjs";
 // Production build smoke test: verify the real private YNOT read service
 // without asking any user to sign in or exposing catalogue data in logs.
