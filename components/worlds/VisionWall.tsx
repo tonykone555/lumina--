@@ -1,11 +1,11 @@
 "use client";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {visionWindow} from "@/lib/visual/catalogue-discovery";
-import {groupCatalogueProducts} from "@/lib/visual/product-classification";
-import CatalogueImage,{catalogueThumbnail as thumb} from "./CatalogueImage";
+import {mosaicSectionGroups} from "@/lib/visual/mosaic-section-layout";
+import CatalogueImage,{catalogueThumbnail as thumb,cataloguePhotoSignature} from "./CatalogueImage";
 import {Pause,Play,ChevronLeft,ChevronRight,X} from "lucide-react";
 type Product={id:string;title:string;brand:string;price:number;image:string;images?:string[]};
-export default function VisionWall({products,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore,onVisible}:{products:Product[];selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void;onVisible?:(indices:number[])=>void}){
+export default function VisionWall({products,photoFailures,onPhotoFailure,selected,query,loading,hasMore,error,onSelect,onClose,onStep,onDetails,onMore,onVisible}:{products:Product[];photoFailures:Map<string,string>;onPhotoFailure:(id:string,signature:string)=>void;selected:number|null;query:string;loading:boolean;hasMore:boolean;error:boolean;onSelect:(i:number)=>void;onClose:()=>void;onStep:(d:number)=>void;onDetails:()=>void;onMore:()=>void;onVisible?:(indices:number[])=>void}){
  const wall=useRef<HTMLDivElement>(null),rows=useRef<Array<HTMLDivElement|null>>([]),pausedUntil=useRef(0),heldPointers=useRef(new Set<number>()),tapStarts=useRef(new Map<number,{id:string;x:number;y:number;lane:HTMLDivElement|null;scroll:number;dragged:boolean}>()),lastTap=useRef<{id:string;time:number}|null>(null),dragUntil=useRef(0),lastPointer=useRef(0),lastRequested=useRef(-1),previousCycles=useRef<number[]>([]),previousLanes=useRef<number[][]>([]),previousPitch=useRef(0);
  const [paused,setPaused]=useState(false),[reduce,setReduce]=useState(false),[size,setSize]=useState({w:390,h:570});
  const count=products.length,focused=selected===null?null:products[selected],focusOpen=!!focused;
@@ -15,9 +15,9 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  const lanes=useMemo(()=>{
   const next=Array.from({length:laneCount},()=>[] as number[]);
   // Preserve product kind runs as the wave advances, even across provider pages.
-  for(const g of groupCatalogueProducts(products))g.entries.forEach(({index},j)=>next[j%laneCount].push(index));
+  for(const g of mosaicSectionGroups(products))g.entries.filter(({product})=>photoFailures.get(product.id)!==cataloguePhotoSignature(product)).forEach(({index},j)=>next[j%laneCount].push(index));
   return next;
- },[products,laneCount]);
+ },[products,laneCount,photoFailures]);
  const repeats=Math.ceil(size.w/pitch)+2;
  // Keep the full logical wall scrollable, but only mount near-screen tiles.
  // The number of image elements now depends on viewport size, not catalogue size.
@@ -56,7 +56,7 @@ export default function VisionWall({products,selected,query,loading,hasMore,erro
  return <section className="yv-wall" aria-label="YNOT Vision moving product wall">
  <div className="yv-wave" ref={wall} style={{"--yv-lanes":laneCount,"--yv-cell":cell+"px"} as CSSProperties} onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;lastPointer.current=performance.now();dragUntil.current=0;heldPointers.current.add(e.pointerId);pausedUntil.current=0;const tile=(e.target as HTMLElement).closest<HTMLElement>("[data-yv-product]");const lane=tile?.closest<HTMLDivElement>(".yv-lane")||null;if(tile?.dataset.yvProduct){tapStarts.current.set(e.pointerId,{id:tile.dataset.yvProduct,x:e.clientX,y:e.clientY,lane,scroll:lane?.scrollLeft||0,dragged:false});try{lane?.setPointerCapture(e.pointerId)}catch{}}}} onPointerMove={e=>{const start=tapStarts.current.get(e.pointerId);if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>24)start.dragged=true;if(start.dragged&&start.lane)start.lane.scrollLeft=start.scroll-dx}} onPointerUp={e=>release(e.nativeEvent)} onPointerCancel={e=>release(e.nativeEvent)} onLostPointerCapture={e=>{if(heldPointers.current.has(e.pointerId))release(e.nativeEvent)}} onWheel={hold}>
  {count?lanes.map((lane,r)=><div className="yv-lane" key={r} ref={el=>{rows.current[r]=el}} onScroll={e=>recordScroll(r,e.currentTarget)} aria-label={"Product row "+(r+1)}><div className="yv-track" style={{position:"relative",width:lane.length?(lane.length+repeats)*pitch-3:0}}>
- {Array.from({length:Math.max(0,windows[r].end-windows[r].start)},(_,slot)=>{const i=windows[r].start+slot;const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" style={{position:"absolute",left:i*pitch,top:0}} key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} data-yv-product={p.id} onClick={e=>{if(e.detail!==0&&performance.now()<dragUntil.current)return;const last=lastTap.current;if(e.detail===0||!last||last.id!==p.id||performance.now()-last.time>600){if(e.detail===0||!heldPointers.current.size)selectId(p.id)}}}><CatalogueImage p={p} width={Math.min(720,Math.max(300,Math.round(cell*1.6)))} loading="eager"/></button>})}
+ {Array.from({length:Math.max(0,windows[r].end-windows[r].start)},(_,slot)=>{const i=windows[r].start+slot;const index=lane[i%lane.length],p=products[index],duplicate=i>=lane.length;return <button type="button" className="yv-tile" style={{position:"absolute",left:i*pitch,top:0}} key={p.id+":"+i} aria-label={p.title} tabIndex={duplicate?-1:undefined} aria-hidden={duplicate||undefined} aria-pressed={selected===index} data-yv-product={p.id} onClick={e=>{if(e.detail!==0&&performance.now()<dragUntil.current)return;const last=lastTap.current;if(e.detail===0||!last||last.id!==p.id||performance.now()-last.time>600){if(e.detail===0||!heldPointers.current.size)selectId(p.id)}}}><CatalogueImage p={p} width={Math.min(720,Math.max(300,Math.round(cell*1.6)))} loading="eager" onUnavailable={()=>onPhotoFailure(p.id,cataloguePhotoSignature(p))}/></button>})}
  </div></div>):<div className="yv-empty">{error?"Catalogue temporarily unavailable":loading||hasMore?"Finding products…":"No matching products"}</div>}
  </div>
  <div className="yv-overlay-count" aria-live="polite">{count?count+" products"+(hasMore?"+":""):"Discovering…"}{loading&&count?" · Discovering more":""}</div>

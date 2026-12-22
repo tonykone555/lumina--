@@ -2,6 +2,7 @@
 import {memo,useEffect,useMemo,useState} from "react";
 import {isTechnicalStudioImage} from "@/lib/visual/studio-cover";
 type Product={id:string;title:string;image:string;images?:string[];mosaicMatchedColor?:string};
+export function cataloguePhotoSignature(p:Product){return [p.image,...(p.images||[])].join("|")}
 export function catalogueThumbnail(src:string,width:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(width));return u.href}catch{return src}}
 function candidates(p:Product,width:number){
  const photos=[...new Set([p.image,...(p.images||[])].filter(im=>typeof im==="string"&&im.startsWith("https://")&&!isTechnicalStudioImage(im)))];
@@ -24,19 +25,21 @@ function repairPhotos(p:Product):Promise<string[]>{
  recoveredPhotos.set(p.id,work);if(recoveredPhotos.size>1000){const oldest=recoveredPhotos.keys().next().value;if(oldest)recoveredPhotos.delete(oldest)}
  return work;
 }
-function Photo({p,sources,width,loading}:{p:Product;sources:string[];width:number;loading:"eager"|"lazy"}){
+function Photo({p,sources,width,loading,onUnavailable}:{p:Product;sources:string[];width:number;loading:"eager"|"lazy";onUnavailable?:()=>void}){
  const key=p.id+":"+width;
  const [ordered]=useState(()=>{const previous=recentSuccess.get(key);return previous&&sources.includes(previous)?[previous,...sources.filter(s=>s!==previous)]:sources});
  const [attempt,setAttempt]=useState(0),[loaded,setLoaded]=useState(false),[recovered,setRecovered]=useState<string[]>([]),[checked,setChecked]=useState(false);
  const allSources=useMemo(()=>[...new Set([...ordered,...recovered.flatMap(im=>[catalogueThumbnail(im,width),im])])],[ordered,recovered,width]);
  const src=allSources[attempt];
  useEffect(()=>{if(src||checked)return;let active=true;void repairPhotos(p).then(images=>{if(active){setRecovered(images);setChecked(true)}});return()=>{active=false}},[src,checked,p.id,p.mosaicMatchedColor]);
+ useEffect(()=>{if(!src&&checked)onUnavailable?.()},[src,checked,onUnavailable]);
  const retry=()=>{setLoaded(false);setAttempt(n=>n===attempt?n+1:n)};
  useEffect(()=>{if(!src||loaded||loading==="lazy")return;const timer=window.setTimeout(retry,9000);return()=>window.clearTimeout(timer)},[src,loaded,loading]);
+ if(!src&&onUnavailable)return <span aria-hidden="true" className="yn-catalogue-image-pending"/>;
  if(!src)return <span className="yn-catalogue-image-missing" style={{display:"grid",placeItems:"center",height:"100%",padding:8,textAlign:"center",fontSize:12}}>{p.title}</span>;
  return <img key={src} src={src} alt={p.title} draggable={false} loading={loading} decoding="async" style={{opacity:loaded?1:0}} onLoad={e=>{if(!e.currentTarget.naturalWidth){retry();return}setLoaded(true);recentSuccess.delete(key);recentSuccess.set(key,src);if(recentSuccess.size>2500){const oldest=recentSuccess.keys().next().value;if(oldest)recentSuccess.delete(oldest)}}} onError={retry}/>;
 }
-export default memo(function CatalogueImage({p,width,loading="eager"}:{p:Product;width:number;loading?:"eager"|"lazy"}){
+export default memo(function CatalogueImage({p,width,loading="eager",onUnavailable}:{p:Product;width:number;loading?:"eager"|"lazy";onUnavailable?:()=>void}){
  const sources=useMemo(()=>candidates(p,width),[p.image,p.images,width]);
- return <Photo key={p.id+":"+width+":"+sources.join("|")} p={p} sources={sources} width={width} loading={loading}/>;
+ return <Photo key={p.id+":"+width+":"+sources.join("|")} p={p} sources={sources} width={width} loading={loading} onUnavailable={onUnavailable}/>;
 });

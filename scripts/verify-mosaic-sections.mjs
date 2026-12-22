@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionAnchor} from "../lib/visual/mosaic-section-layout.ts";
+import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionAnchor,mosaicSectionProfile} from "../lib/visual/mosaic-section-layout.ts";
 import {appendMosaicClusters} from "../lib/visual/mosaic-clusters.ts";
 import {classifyProduct} from "../lib/visual/product-classification.ts";
-const examples=["Lounge chair","Coffee table","Pendant light","Linen dress","Blue sofa","Running shoes","Smartphone","Dog bed","Pendant necklace","Wall mirror","Stool","Table lamp","Shampoo","Laptop"];
+const examples=["Lounge chair","Dining chair","Office chair","Coffee table","Side table","Pendant light","Floor lamp","LED strip light","Light bulb","Linen dress","Blue sofa","Running shoes","Smartphone","Dog bed","Pendant necklace","Wall mirror","Stool","Table lamp","Shampoo","Laptop"];
 const make=(i)=>({id:String(i),title:examples[i%examples.length],category:"all",image:"https://cdn.shopify.com/p"+i+".jpg"});
+assert.equal(mosaicSectionProfile({title:"Warm White LED Strip Light"}).key,"home:led-strips");
+assert.equal(mosaicSectionProfile({title:"Alabaster Floor Lamp"}).key,"home:floor-lamps");
+assert.equal(mosaicSectionProfile({title:"Modern Dining Chair"}).key,"home:dining-chairs");
+assert.equal(mosaicSectionProfile({title:"Modern Pendant Light for Dining Table"}).key,"home:pendant-lights");
 const items=Array.from({length:12001},(_,i)=>make(i));
 const first=appendMosaicClusters([],items.slice(0,2000),true,true).placed;
 const appended=appendMosaicClusters(first,items,true).placed;
@@ -12,7 +16,7 @@ const a=mosaicSectionLayout(first,390),b=mosaicSectionLayout(appended,390);
 assert.equal(b.tiles.length,12001);assert.equal(b.byId.size,12001);
 for(const zone of b.zones){
  const contents=b.tiles.filter(t=>t.section===zone.key);assert.equal(contents.length,zone.count);
- assert(contents.every(t=>{const p=classifyProduct(t.p);return zone.key===p.category+":"+p.kind&&t.y>=zone.top&&t.y+t.size<=zone.bottom}));
+ assert(contents.every(t=>{const p=mosaicSectionProfile(t.p);return zone.key===p.key&&t.y>=zone.top&&t.y+t.size<=zone.bottom}));
 }
 for(let i=1;i<b.zones.length;i++)assert(b.zones[i].top>b.zones[i-1].bottom);
 assert.equal(b.zones.length,new Set(b.zones.map(z=>z.key)).size);

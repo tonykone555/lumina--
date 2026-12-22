@@ -1,6 +1,6 @@
 // Spatial catalogue zones: every object kind gets its own contiguous band,
 // even when later provider pages contain a mixture of departments and kinds.
-import {classifyProduct,groupCatalogueProducts,catalogueSections,type EvidenceProduct} from "./product-classification.ts";
+import {classifyProduct,categoryLabels,catalogueSections,type EvidenceProduct} from "./product-classification.ts";
 import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,MOSAIC_COUNT as COUNT,type Camera,type Viewport} from "./mosaic-viewport.ts";
 type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
@@ -12,12 +12,58 @@ function slots(cx:number,cy:number){
  for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(x===rx&&y===ry){out.push({x,y,size:2});continue}if(x>=rx&&x<=rx+1&&y>=ry&&y<=ry+1)continue;out.push({x,y,size:1})}
  return out;
 }
+// Finer visual object types within the shared canonical catalogue category.
+// These affect the spatial presentation, not what the catalogue can discover.
+const subtypes:Record<string,readonly [RegExp,string,string][]>={
+ "home:lighting":[
+  [/\b(?:galaxy|star|ocean wave|aurora) projector\b/i,"decorative-projectors","Decorative projectors"],
+  [/\b(?:led|rgb|neon) (?:light )?(?:strip|strips|tape|rope)\b|\b(?:strip lights?|tv backlights?|light strips?)\b/i,"led-strips","LED strips & mood lighting"],
+  [/\b(?:light bulbs?|smart bulbs?|wifi bulbs?|lightbulbs?|g[ux]\d+|e27|e14|b22)\b/i,"light-bulbs","Light bulbs"],
+  [/\b(?:floor|standing|torchiere) (?:standing )?(?:lamps?|lights?)\b|\blampadaire\b/i,"floor-lamps","Floor lamps"],
+  [/\b(?:table|desk|bedside|nightstand|reading|task) (?:lamps?|lights?)\b/i,"table-lamps","Table & desk lamps"],
+  [/\b(?:wall lights?|wall lamps?|sconces?)\b/i,"wall-lights","Wall lights"],
+  [/\b(?:ceiling lights?|track lights?|spotlights?)\b/i,"ceiling-lights","Ceiling & track lights"],
+  [/\b(?:lampshades?|lamp shades?)\b/i,"lampshades","Lampshades"]
+ ],
+ "home:chairs":[
+  [/\b(?:office|desk|ergonomic|gaming|executive) chairs?\b/i,"office-chairs","Office chairs"],
+  [/\b(?:dining|kitchen) chairs?\b/i,"dining-chairs","Dining chairs"],
+  [/\b(?:lounge chairs?|armchairs?|recliners?|accent chairs?|reading chairs?|rocking chairs?)\b/i,"lounge-chairs","Lounge chairs & armchairs"],
+  [/\b(?:bar stools?|counter stools?)\b/i,"bar-stools","Bar & counter stools"],
+  [/\b(?:ottomans?|poufs?|footstools?)\b/i,"ottomans","Ottomans & poufs"]
+ ],
+ "home:tables":[
+  [/\bcoffee tables?\b/i,"coffee-tables","Coffee tables"],
+  [/\b(?:side|end|accent|occasional) tables?\b/i,"side-tables","Side tables"],
+  [/\b(?:dining|kitchen) tables?\b/i,"dining-tables","Dining tables"],
+  [/\bconsole tables?\b/i,"console-tables","Console tables"],
+  [/\b(?:desks?|workstations?)\b/i,"desks","Desks"]
+ ],
+ "home:sofas":[
+  [/\b(?:sectional|modular|corner|l shape|l-shaped) (?:sofas?|couches?)\b/i,"modular-sofas","Modular & corner sofas"],
+  [/\b(?:sofa beds?|sleeper sofas?)\b/i,"sofa-beds","Sofa beds"]
+ ]
+};
+export function mosaicSectionProfile(p:EvidenceProduct){
+ const v=classifyProduct(p),text=String(p.title||"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[-_]/g," ");
+ // Pendant lighting is already a specific group; never match room/marketing
+ // hints such as 'table' unless the item is actually a decorative projector.
+ const hit=(v.kind==="pendant-lights"?(subtypes["home:lighting"]||[]).slice(0,1):(subtypes[v.category+":"+v.section]||[])).find(([re])=>re.test(text));
+ const kind=hit?.[1]||v.kind,label=hit?.[2]||v.label;
+ return {...v,kind,key:v.category+":"+kind,label:v.category==="all"?label:categoryLabels[v.category]+" · "+label};
+}
+export function mosaicSectionGroups<T extends EvidenceProduct>(products:readonly T[]){
+ type Group={key:string;category:string;section:string;label:string;entries:{product:T;index:number}[]};
+ const groups=new Map<string,Group>();
+ products.forEach((product,index)=>{const p=mosaicSectionProfile(product);let g=groups.get(p.key);if(!g){g={key:p.key,category:p.category,section:p.section,label:p.label,entries:[]};groups.set(p.key,g)}g.entries.push({product,index})});
+ const result=[...groups.values()],departments=new Map<string,number>();
+ for(const g of result)if(!departments.has(g.category))departments.set(g.category,departments.size);
+ const order=(category:string,section:string)=>{const index=catalogueSections(category).findIndex(s=>s.key===section);return index<0?999:index};
+ return result.sort((a,b)=>(a.category==="all"?1:0)-(b.category==="all"?1:0)||(departments.get(a.category)!-departments.get(b.category)!)||order(a.category,a.section)-order(b.category,b.section));
+}
 export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number):SectionLayout<T>{
  const columns=Math.max(2,Math.ceil(viewportWidth/CHUNK)),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
- const groups=groupCatalogueProducts(products),departments=new Map<string,number>();
- for(const g of groups)if(!departments.has(g.category))departments.set(g.category,departments.size);
- const order=(category:string,section:string)=>{const index=catalogueSections(category).findIndex(s=>s.key===section);return index<0?999:index};
- groups.sort((a,b)=>(a.category==="all"?1:0)-(b.category==="all"?1:0)||(departments.get(a.category)!-departments.get(b.category)!)||order(a.category,classifyProduct(a.entries[0].product).section)-order(b.category,classifyProduct(b.entries[0].product).section));
+ const groups=mosaicSectionGroups(products);
  let top=0,width=0;
  for(const g of groups){
   const count=g.entries.length,chunks=Math.ceil(count/COUNT),zoneWidth=Math.min(chunks,columns)*CHUNK,zoneTop=top;
