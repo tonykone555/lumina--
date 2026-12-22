@@ -14,8 +14,15 @@ const denied=await fetch(url,{method:"POST",headers,body:JSON.stringify({source:
 if(denied.status!==401&&denied.status!==403)throw new Error("YNOT catalogue smoke: unauthorized request was not denied ("+denied.status+")");
 const pages=await Promise.all(["primary","view"].flatMap(source=>[0,750].map(async offset=>{
  const query=new URLSearchParams({country:"eq.FR",offset:String(offset),limit:"751"}).toString();
- const r=await fetch(url,{method:"POST",headers:{...headers,"x-ynot-catalog-token":token},body:JSON.stringify({source,query}),signal:AbortSignal.timeout(22000)});
- if(!r.ok)throw new Error("YNOT catalogue smoke: read "+source+" failed with HTTP "+r.status);
+ // Retry transient upstream gateway errors without weakening the catalogue
+ // deployment check. Definitive auth/validation failures still stop the build.
+ let r;
+ for(let attempt=0;attempt<4;attempt++){
+  try{r=await fetch(url,{method:"POST",headers:{...headers,"x-ynot-catalog-token":token},body:JSON.stringify({source,query}),signal:AbortSignal.timeout(22000)});if(r.ok||![429,502,503,504].includes(r.status))break}
+  catch(e){if(attempt===3)throw e}
+  if(attempt<3)await new Promise(resolve=>setTimeout(resolve,1500*2**attempt));
+ }
+ if(!r?.ok)throw new Error("YNOT catalogue smoke: read "+source+" failed with HTTP "+(r?.status||"unreachable"));
  const rows=await r.json();if(!Array.isArray(rows))throw new Error("YNOT catalogue smoke: invalid response");
  return {source,offset,rows:rows.slice(0,750)};
 })));
