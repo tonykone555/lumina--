@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type ReactNode} from "react";
-import {ArrowLeft,ArrowUpRight,Sparkles,Compass,ShoppingBag,Truck,ShieldCheck,MessageCircle,ChevronDown} from "lucide-react";
+import {ArrowLeft,ArrowUpRight,Sparkles,Compass,ShoppingBag,Truck,ShieldCheck,MessageCircle,ChevronDown,ChevronLeft,ChevronRight} from "lucide-react";
 import {useRouter} from "next/navigation";
 import {discoveryTags} from "@/lib/visual/discovery-tags";
 import {YNOT_VISUAL_WORLDS as worlds} from "@/lib/visual/expanded-world-taxonomy";
@@ -49,13 +49,28 @@ export default function LivingMasonry({renderCover,onFind}:{renderCover:(id:stri
  const router=useRouter(),[active,setActive]=useState(0),[expanded,setExpanded]=useState<string|null>(null),[category,setCategory]=useState<string|null>(null);
  const [selectedTags,setSelectedTags]=useState<string[]>([]);const [findDraft,setFindDraft]=useState("");
  const [openInfo,setOpenInfo]=useState<string|null>(null);
- const track=useRef<HTMLDivElement>(null),activeRef=useRef(0),gesture=useRef<{x:number;y:number}|null>(null),dragged=useRef(false);
+ const track=useRef<HTMLDivElement>(null),activeRef=useRef(0),gesture=useRef<{x:number;y:number}|null>(null),dragged=useRef(false),mouseDrag=useRef<{id:number;x:number;y:number;left:number;moving:boolean;cancelled:boolean}|null>(null);
  const mosaicScroll=useRef<HTMLDivElement>(null),collectionsScroll=useRef<HTMLDivElement>(null),tagsScroll=useRef<HTMLDivElement>(null),tagSwipe=useRef<{x:number;y:number;left:number;axis:"x"|"y"|null}|null>(null);
  const world=worlds.find(w=>w.id===expanded),cat=world?.categories.find(c=>c.id===category),count=worlds.length+9;
  useEffect(()=>{activeRef.current=active},[active]);
  useEffect(()=>{const rail=track.current;if(!rail||typeof ResizeObserver==="undefined")return;let width=rail.clientWidth,cardWidth=(rail.firstElementChild as HTMLElement|null)?.offsetWidth||0,frame=0;const observer=new ResizeObserver(()=>{const nextWidth=rail.clientWidth,nextCard=(rail.firstElementChild as HTMLElement|null)?.offsetWidth||0;if(!nextWidth||!nextCard)return;if(nextWidth===width&&nextCard===cardWidth)return;width=nextWidth;cardWidth=nextCard;const index=activeRef.current;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const child=rail.children[index];if(!child)return;const r=child.getBoundingClientRect(),box=rail.getBoundingClientRect();rail.scrollTo({left:rail.scrollLeft+r.left+r.width/2-box.left-rail.clientWidth/2,behavior:"instant"});setActive(index)})});observer.observe(rail);if(rail.firstElementChild)observer.observe(rail.firstElementChild);return()=>{cancelAnimationFrame(frame);observer.disconnect()}},[]);
  useEffect(()=>{try{const raw=sessionStorage.getItem("ynot-worlds-return");if(!raw)return;const s=JSON.parse(raw);sessionStorage.removeItem("ynot-worlds-return");requestAnimationFrame(()=>{if(track.current&&Number.isFinite(s.left)){const rail=track.current,index=Math.max(0,Math.min(rail.children.length-1,Number(s.index)||0)),child=rail.children[index];if(child){const r=child.getBoundingClientRect(),box=rail.getBoundingClientRect();rail.scrollLeft=rail.scrollLeft+r.left+r.width/2-box.left-rail.clientWidth/2}else rail.scrollLeft=s.left;activeRef.current=index;setActive(index);const wide=matchMedia("(min-width:600px) and (min-aspect-ratio:1/1) and (max-width:1180px), (orientation:landscape) and (max-height:600px)").matches;window.scrollTo(0,wide?0:s.scroll||0)}})}catch{}},[]);
- function move(index:number){const next=Math.max(0,Math.min(count-1,index));track.current?.children[next]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest",inline:"center"});setActive(next)}
+ function move(index:number){const next=Math.max(0,Math.min(count-1,index)),rail=track.current,child=rail?.children[next];if(rail&&child){const r=child.getBoundingClientRect(),box=rail.getBoundingClientRect();rail.scrollTo({left:rail.scrollLeft+r.left+r.width/2-box.left-rail.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}activeRef.current=next;setActive(next)}
+ function nearest(rail:HTMLDivElement){const center=rail.getBoundingClientRect().left+rail.clientWidth/2;let closest=0,dist=Infinity;Array.from(rail.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});return closest}
+ function finishMouse(e:React.PointerEvent<HTMLDivElement>){
+  const s=mouseDrag.current,rail=e.currentTarget;if(!s||s.id!==e.pointerId)return;mouseDrag.current=null;rail.removeAttribute("data-dragging");rail.style.scrollSnapType="";
+  if(rail.hasPointerCapture(e.pointerId))rail.releasePointerCapture(e.pointerId);
+  if(s.moving){dragged.current=true;move(nearest(rail))}
+ }
+ useEffect(()=>{
+  const rail=track.current;if(!rail)return;let last=0;
+  const wheel=(e:WheelEvent)=>{if(!matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches||e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+   const node=e.target instanceof Element?e.target:null;
+   if(node?.closest("input,textarea,select,.living-mosaic-scroll,.living-collections-scroll,.living-tags-scroll,.living-info-scroll,.living-find-content"))return;
+   if(Math.abs(e.deltaY)<9)return;e.preventDefault();const now=Date.now();if(now-last<400)return;last=now;move(nearest(rail)+(e.deltaY>0?1:-1))
+  };
+  rail.addEventListener("wheel",wheel,{passive:false});return()=>rail.removeEventListener("wheel",wheel)
+ },[]);
  useEffect(()=>{
   const cleanups=([ [mosaicScroll.current,1],[tagsScroll.current,4],[collectionsScroll.current,2] ] as const).map(([el,index])=>{
    if(!el)return ()=>{};let rail:HTMLDivElement|null=null;
@@ -82,7 +97,12 @@ export default function LivingMasonry({renderCover,onFind}:{renderCover:(id:stri
  {active===5&&<div className="living-studio-intro living-find-intro"><span className="living-studio-wordmark"><b>YNOT</b> Find</span><div className="living-colour-marks living-studio-marks" aria-hidden="true"><i/><i/><i/><i/></div><h1>What are you imagining?</h1><p>Describe it. Discover it.</p></div>}
  {active===6&&<div className="living-studio-intro living-motion-intro"><span className="living-studio-wordmark"><b>YNOT</b> Motion</span><div className="living-colour-marks living-studio-marks" aria-hidden="true"><i/><i/><i/><i/></div><h1>Discover a world in motion.</h1></div>}
  {active===7&&<div className="living-studio-intro living-media-intro"><span className="living-studio-wordmark"><b>YNOT</b> Media</span><div className="living-colour-marks living-studio-marks" aria-hidden="true"><i/><i/><i/><i/></div><h1>Discover a world of inspiration.</h1></div>}
- <div className="living-track" ref={track} onScroll={e=>{const el=e.currentTarget,center=el.getBoundingClientRect().left+el.clientWidth/2;let closest=0,dist=Infinity;Array.from(el.children).forEach((child,i)=>{const r=child.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;closest=i}});setActive(closest)}} onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false}} onPointerMove={e=>{if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}} onPointerUp={()=>{gesture.current=null}} onPointerCancel={()=>{gesture.current=null;dragged.current=true}} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(active+(e.key==="ArrowRight"?1:-1))}}}>
+ <div className="living-desktop-navigation" aria-label="Browse YNOT worlds"><button type="button" aria-label="Previous world" disabled={active===0} onClick={()=>move(active-1)}><ChevronLeft size={25}/></button><button type="button" aria-label="Next world" disabled={active===count-1} onClick={()=>move(active+1)}><ChevronRight size={25}/></button></div>
+ <div className="living-track" ref={track} aria-label="YNOT world carousel" tabIndex={0} onScroll={e=>{const closest=nearest(e.currentTarget);activeRef.current=closest;setActive(closest)}}
+ onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};dragged.current=false;if(e.pointerType==="mouse"&&e.button===0&&!(e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true]"))mouseDrag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,moving:false,cancelled:false}}}
+ onPointerMove={e=>{const s=mouseDrag.current;if(s&&s.id===e.pointerId&&!s.cancelled){const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!s.moving&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){s.cancelled=true;return}if(!s.moving&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){s.moving=true;dragged.current=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.style.scrollSnapType="none";e.currentTarget.setAttribute("data-dragging","true")}if(s.moving){e.preventDefault();e.currentTarget.scrollLeft=s.left-dx;return}}if(gesture.current&&Math.abs(e.clientX-gesture.current.x)>10)dragged.current=true}}
+ onPointerUp={e=>{gesture.current=null;finishMouse(e)}} onPointerCancel={e=>{gesture.current=null;dragged.current=true;finishMouse(e)}} onPointerLeave={e=>{if(mouseDrag.current&&!mouseDrag.current.moving)mouseDrag.current=null}} onLostPointerCapture={e=>{finishMouse(e)}} onClickCapture={e=>{if(dragged.current&&e.detail!==0&&e.nativeEvent instanceof MouseEvent){e.preventDefault();e.stopPropagation();dragged.current=false}}}
+ onKeyDown={e=>{if((e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true]"))return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(activeRef.current+(e.key==="ArrowRight"?1:-1))}}}>
  <button type="button" className="living-panel living-studio-panel" aria-label="Enter YNOT Studio" data-current={active===0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/studio")}}><StudioCover/></button>
  <div className="living-panel living-mosaic-panel" data-current={active===1}><div ref={mosaicScroll} className="living-mosaic-scroll" role="button" aria-label="Open YNOT Mosaic; scroll to preview" tabIndex={0} onClick={e=>{if(!dragged.current||e.detail===0)router.push("/worlds/mosaic");dragged.current=false}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();router.push("/worlds/mosaic")}}}><div className="living-mosaic-cover">{[0,17,7,30,14,39,37,44,4,21,34,38,10,26,47,45,2,18,8,31,15,40,36,43,5,20,33,41,11,27,46,19,3,22,12,35,16,42,6,23,9,28,1,24,13,29,25,32].map(i=>mosaicCover[i]).filter(Boolean).map(p=><img key={p.id} src={p.image} alt="" loading="lazy" decoding="async"/>)}</div></div></div>
  <div className="living-panel living-collections-panel" data-current={active===2}>
@@ -261,6 +281,23 @@ export default function LivingMasonry({renderCover,onFind}:{renderCover:(id:stri
 @media (orientation:landscape) and (max-height:480px){
  .worlds .living-masonry{--menu-intro-h:73px;--menu-bottom-h:calc(95px + env(safe-area-inset-bottom,0px))}
  .worlds .living-studio-wordmark{font-size:20px}.worlds .living-studio-intro .living-studio-marks{margin:3px auto 4px;gap:12px}.worlds .living-studio-intro h1{font-size:16px}.worlds .living-studio-intro p{font-size:10px}
+}
+
+/* Desktop input and compact viewport layout. Touch retains the existing swipe behavior. */
+.living-desktop-navigation{display:none}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ .worlds .living-gallery{position:relative;min-width:0}
+ .worlds .living-track{cursor:grab;user-select:none;-webkit-user-select:none}
+ .worlds .living-track[data-dragging="true"]{cursor:grabbing;scroll-behavior:auto!important;scroll-snap-type:none!important}
+ .worlds .living-track[data-dragging="true"] *{cursor:grabbing!important;user-select:none!important}
+ .worlds .living-track:focus-visible{outline:2px solid #ffffff85;outline-offset:-3px}
+ .worlds .living-desktop-navigation{position:absolute;inset:50% 20px auto;transform:translateY(-50%);z-index:16;display:flex;justify-content:space-between;pointer-events:none}
+ .worlds .living-desktop-navigation button{pointer-events:auto;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #ffffff45;border-radius:50%;color:#fff;background:#252628c9;backdrop-filter:blur(16px);box-shadow:none;cursor:pointer}
+ .worlds .living-desktop-navigation button:hover{background:#414347}
+ .worlds .living-desktop-navigation button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+ .worlds .living-desktop-navigation button:disabled{opacity:.22;cursor:default}
+ .worlds .living-track> .living-panel{height:clamp(275px,calc(100dvh - 250px),720px)!important;max-height:720px}
+ .worlds .living-track> .living-world-square{height:clamp(275px,calc(100dvh - 250px),720px)!important}
 }
 `}</style></section>
 }

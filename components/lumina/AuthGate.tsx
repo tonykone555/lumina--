@@ -46,5 +46,11 @@ export default function AuthGate({openRequest=0,topLayer=false}:{openRequest?:nu
  .ynot-native-account-dialog::backdrop{background:rgba(0,0,0,.4)}
  .ynot-native-account-dialog .ynot-auth-shell{position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483647!important}
  .ynot-native-account-dialog .ynot-auth-card{position:relative!important;z-index:2!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;max-height:90dvh!important;overflow-y:auto!important}
+ @media(min-width:900px){
+  .ynot-native-account-dialog .ynot-auth-shell{box-sizing:border-box;padding:24px!important;overflow-y:auto!important}
+  .ynot-native-account-dialog .ynot-auth-card{box-sizing:border-box;width:min(520px,calc(100vw - 48px))!important;max-height:calc(100dvh - 48px)!important;overscroll-behavior:contain}
+  .ynot-native-account-dialog .ynot-auth-card .ynot-auth-email,.ynot-native-account-dialog .ynot-auth-card .ynot-auth-primary,.ynot-native-account-dialog .ynot-auth-card .ynot-google{max-width:100%;min-width:0}
+  .ynot-native-account-dialog .ynot-auth-card input{min-width:0;max-width:100%}
+ }
  `}</style></dialog>
 }
