@@ -1,6 +1,6 @@
 // Object-first spatial sections use the shared catalogue taxonomy.
 import {classifyProduct,groupCatalogueProducts,type EvidenceProduct} from "./product-classification.ts";
-export type ClusterProduct=EvidenceProduct&{id:string;title:string;category:string;mosaicNiche?:string;mosaicTone?:string};
+export type ClusterProduct=EvidenceProduct&{id:string;title:string;category:string;mosaicNiche?:string;mosaicTone?:string;images?:string[]};
 type Profile={group:string;niche:string;tone:string;family:string};
 export const NICHE_SEARCHES:readonly (readonly [string,string])[]=[
  ["home","sculptural table lamps"],["home","modern lounge chairs"],["home","kinetic desk objects"],["home","walnut workspace furniture"],
@@ -52,6 +52,16 @@ export function clusterCoordinate(index:number){
 // immediately instead of waiting for an arbitrary chunk size.
 export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T[],incoming:readonly T[],_flush=false,homeFirst=false):{placed:T[];pending:T[]}{
  const seen=new Set(placed.map(p=>p.id));
+ const later=new Map<string,T>();
+ for(const p of incoming)later.set(p.id,p);
+ // A later search can return a better/updated photo for a product already on
+ // the canvas. Retain the original product identity and add genuine fallbacks.
+ const enriched=placed.map(p=>{
+  const q=later.get(p.id);if(!q)return p;
+  const before=[...new Set([p.image,...(p.images||[])].filter((u):u is string=>typeof u==="string"&&u.startsWith("https://")))];
+  const after=[...new Set([...before,q.image,...(q.images||[])].filter((u):u is string=>typeof u==="string"&&u.startsWith("https://")))].slice(0,16);
+  return after.length>before.length?{...p,images:after}:p;
+ });
  const fresh=incoming.filter(p=>!seen.has(p.id)&&(seen.add(p.id),true));
  const departments=new Map<string,ReturnType<typeof groupCatalogueProducts<T>>>();
  for(const section of groupCatalogueProducts(fresh)){const list=departments.get(section.category)||[];list.push(section);departments.set(section.category,list)}
@@ -64,5 +74,5 @@ export function appendMosaicClusters<T extends ClusterProduct>(placed:readonly T
  const additions=sorted.flatMap(([category,groups])=>groups.sort((a,b)=>
   (last?.category===category?Number(b.key===category+":"+last.kind)-Number(a.key===category+":"+last.kind):0)||b.entries.length-a.entries.length
  ).flatMap(g=>g.entries.map(e=>e.product)));
- return {placed:[...placed,...additions],pending:[]};
+ return {placed:[...enriched,...additions],pending:[]};
 }

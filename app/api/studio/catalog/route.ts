@@ -10,7 +10,7 @@ import {tagsForSubcategory} from "@/lib/visual/subcategory-tags";
 import {newsTitles} from "@/lib/studio/news-store";
 import {tagSearchTerms} from "@/lib/visual/discovery-tags";
 import {excludedStudioProduct} from "@/lib/visual/studio-exclusions";
-import {studioCoverImage} from "@/lib/visual/studio-cover";
+import {studioCoverImage,isTechnicalStudioImage} from "@/lib/visual/studio-cover";
 import {MOSAIC_COLORS,mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 
 import {mosaicAudience,audienceSchedule,audienceScore,mosaicLanes,weaveMosaic,audienceSuitable,menCatalogueSchedule,mosaicLifestyleSuitable} from "@/lib/visual/mosaic-audience";
@@ -352,7 +352,7 @@ export async function GET(req:NextRequest){
    const key=search||themed||parallel?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?(bulkDiscovery?4:1):20),variants:matchedVariant?[matchedVariant]:Array.isArray(p.variants)?(light?p.variants.slice(0,40).map((v:any)=>({id:v?.id,label:v?.label||v?.title,available:v?.available})):p.variants.slice(0,40)):[],sourceUrl,category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION,currency,source:p.source||"shopify-global-catalog",description:String(p.description||"").slice(0,light?1800:5000),tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,40):[],
+    image:cover,images:Array.from(new Set([cover,preferredImage,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')&&(!light||!mosaic||!isTechnicalStudioImage(u))))).slice(0,light?(mosaic?8:bulkDiscovery?4:1):20),variants:matchedVariant?[matchedVariant]:Array.isArray(p.variants)?(light?p.variants.slice(0,40).map((v:any)=>({id:v?.id,label:v?.label||v?.title,available:v?.available})):p.variants.slice(0,40)):[],sourceUrl,category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION,currency,source:p.source||"shopify-global-catalog",description:String(p.description||"").slice(0,light?1800:5000),tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,40):[],
     ...(collectionEvidence?{collectionEvidence}:{}),...(collection?{tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,30):[],queryEvidence:term?(collectionProductQueryMatches(term,[],{title})?"title":collectionProductQueryMatches(term,searchVariants,{title,description:p.description})?"description":"tag-or-variant"):undefined}:{}),...(mosaic?{...clusterMetadata({id,title,category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }

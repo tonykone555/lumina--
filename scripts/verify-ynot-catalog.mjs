@@ -1,4 +1,5 @@
 import "./verify-catalogue-classification.mjs";
+import "./verify-mosaic-sections.mjs";
 import "./verify-guest-access.mjs";
 import "./verify-worlds-discovery.mjs";
 import "./verify-find-discovery.mjs";

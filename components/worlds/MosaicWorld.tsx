@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState,useMemo,useCallback,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,useMemo,useCallback,type PointerEvent as ReactPointerEvent} from "react";
 import {useRouter} from "next/navigation";
 import {ArrowLeft,Minus,Plus,RefreshCw,LayoutGrid,Layers,ChevronLeft,ChevronRight} from "lucide-react";
 import "./MosaicWorld.css";
@@ -7,17 +7,19 @@ import MosaicThemes from "./MosaicThemes";
 import MosaicFilm from "./MosaicFilm";
 import VisionWall from "./VisionWall";
 import {canonicalProduct,classifyProduct,productSectionLabel} from "@/lib/visual/product-classification";
-import {appendMosaicClusters,mosaicProfile} from "@/lib/visual/mosaic-clusters";
-import {mosaicChunkIndex as indexOf,mosaicBounds,mosaicDemand,mosaicFrontierDemand,mosaicCamera} from "@/lib/visual/mosaic-viewport";
+import {appendMosaicClusters} from "@/lib/visual/mosaic-clusters";
+import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionAnchor,mosaicSectionCamera} from "@/lib/visual/mosaic-section-layout";
+import CatalogueImage from "./CatalogueImage";
+import {mosaicChunkIndex as indexOf,mosaicBounds,mosaicDemand} from "@/lib/visual/mosaic-viewport";
 import {filmFormat,filmTake,type FilmFormat,type FilmTile} from "@/lib/visual/mosaic-film";
 import {mosaicAudience,audienceLabel,audienceSuitable,mosaicLifestyleSuitable,type Audience} from "@/lib/visual/mosaic-audience";
 import {mosaicColor,mosaicTheme,mosaicMatchesColor,mosaicMatchesTheme} from "@/lib/visual/mosaic-themes";
 type Product={productSection?:string;productKind?:string;classificationVersion?:number;description?:string;tags?:string[];variants?:unknown[];id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;images?:string[];mosaicNiche?:string;mosaicTone?:string;mosaicMatchedColor?:string};
 type Camera={x:number;y:number;z:number};
 type Point={x:number;y:number};
-const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v10";
+const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v11";
 // Fetch real matching objects automatically, including subsequent live pages.
-const AUTO_DISCOVERY_TARGET=3000;
+const AUTO_DISCOVERY_TARGET=3000; // Initial prefetch/film target only; discovery itself continues until the catalogue is exhausted.
 const INITIAL={x:-24,y:-36,z:1.1};
 const SCROLL_MID=12000;
 const FILTER_CACHE_LIMIT=8,FILTER_CACHE_TTL=5*60*1000;
@@ -31,9 +33,7 @@ function slots(cx:number,cy:number){const pos=((cx*13+cy*7)%9+9)%9,rx=pos%3,ry=M
 function imageUrl(src:string,width:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(width));return u.toString()}catch{return src}}
 function Tile({p,x,y,size,onOpen,highRes=false}:{p:Product;x:number;y:number;size:number;onOpen:()=>void;highRes?:boolean}){
  const width=highRes?(size>100?900:520):(size>100?420:240);
- const sources=[...new Set([imageUrl(p.image,width),p.image,...(p.images||[]).filter(im=>typeof im==="string"&&im.startsWith("https://")).flatMap(im=>[imageUrl(im,width),im])])];
- const [attempt,setAttempt]=useState(0);useEffect(()=>setAttempt(0),[p.id,p.image,highRes]);
- return <button className="ym-tile" type="button" aria-label={p.title+" · "+productSectionLabel(p)} onClick={onOpen} style={{left:x,top:y,width:size,height:size}}>{attempt<sources.length?<img key={sources[attempt]} src={sources[attempt]} alt={p.title} draggable={false} loading="eager" decoding="async" onError={()=>setAttempt(n=>n+1)}/>:<span>{p.title}</span>}</button>
+ return <button className="ym-tile" type="button" aria-label={p.title+" · "+productSectionLabel(p)} onClick={onOpen} style={{left:x,top:y,width:size,height:size}}><CatalogueImage p={p} width={width}/></button>
 }
 export default function MosaicWorld({seed,initialCapture=false,initialVision=false}:{seed:Product[];initialCapture?:boolean;initialVision?:boolean}){
  const arrange=(placed:Product[],incoming:Product[],homeFirst=false)=>appendMosaicClusters(placed,incoming,true,homeFirst);
@@ -44,15 +44,26 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const selectIndex=(index:number)=>{const n=Math.max(0,Math.min(data.current.length-1,index));productIndexRef.current=n;setProductIndex(n)};
  const [film,setFilm]=useState<{format:FilmFormat;take:number}|null>(null);
  const cam=useRef<Camera>(INITIAL),data=useRef(products),paging=useRef({page:0,cursor:"",more:true,version:22}),job=useRef<AbortController|null>(null),generation=useRef(0),frame=useRef(0),pointers=useRef(new Map<number,Point>()),gesture=useRef({moved:false,start:{x:0,y:0},last:{x:0,y:0},vx:0,vy:0,pinch:0}),suppress=useRef(false),dimensions=useRef(viewport),moreRef=useRef(true),emptyStreak=useRef(0),nextRequestAt=useRef(0),pending=useRef<Product[]>([]),filterCache=useRef(new Map<string,FilterSnapshot>()),restoredFilters=useRef<string|null>(null);
+ const layout=useMemo(()=>mosaicSectionLayout(products,viewport.w),[products,viewport.w]);
+ const sectionLayout=useRef(layout),sectionGeneration=useRef(generation.current),filmActive=useRef(false),restoringCamera=useRef(false);
+ filmActive.current=!!film;
  moreRef.current=more;
+ useLayoutEffect(()=>{
+  const previous=sectionLayout.current,changedFilter=sectionGeneration.current!==generation.current;
+  sectionLayout.current=layout;sectionGeneration.current=generation.current;
+  if(filmActive.current||initialVision)return;
+  const next=changedFilter?mosaicSectionCamera(INITIAL,dimensions.current,layout):restoringCamera.current?mosaicSectionCamera(cam.current,dimensions.current,layout):mosaicSectionAnchor(previous,layout,cam.current,dimensions.current);
+  restoringCamera.current=false;
+  if(next.x!==cam.current.x||next.y!==cam.current.y||next.z!==cam.current.z){cam.current=next;setCamera(next)}
+ },[layout,initialVision,film]);
  const updateCamera=useCallback((c:Camera)=>{
-  const v=dimensions.current,next=mosaicCamera(c,v,data.current.length,moreRef.current);
+  const v=dimensions.current,next=mosaicSectionCamera(c,v,sectionLayout.current);
   cam.current=next;setCamera(next);
-  if(moreRef.current){const demand=mosaicFrontierDemand(next,v,data.current.length);setWanted(w=>Math.max(w,demand+COUNT*12))}
+  if(moreRef.current&&next.y+sectionLayout.current.height*next.z<v.h*2)setWanted(w=>Math.max(w,data.current.length+COUNT*12))
  },[]);
  const filmPose=useCallback((c:Camera)=>{cam.current=c;setCamera(c)},[]);
  const stop=useCallback(()=>{cancelAnimationFrame(frame.current);frame.current=0},[]);
- useEffect(()=>{try{const saved=JSON.parse(sessionStorage.getItem(STORAGE)||"null");if(saved?.paging?.version===22&&Array.isArray(saved.products)&&saved.camera&&Number.isFinite(saved.camera.x)&&Number.isFinite(saved.camera.y)&&Number.isFinite(saved.camera.z)){const cached=unique(saved.products).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query||saved.category&&saved.category!=="all"||saved.color&&saved.color!=="all"||saved.theme&&saved.theme!=="all")));const restored=saved.paging?.version===22?cached:appendMosaicClusters([],cached,true).placed;pending.current=unique(Array.isArray(saved.pending)?saved.pending:[]).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query||saved.category&&saved.category!=="all"||saved.color&&saved.color!=="all"||saved.theme&&saved.theme!=="all")));data.current=restored;setProducts(restored);cam.current={...saved.camera,z:Math.max(.45,Math.min(1.7,saved.camera.z))};setCamera(cam.current);setCategory(saved.category||"all");setColor(mosaicColor(saved.color).id);setTheme(mosaicTheme(saved.theme).id);setAudience(mosaicAudience(saved.audience));setQuery(saved.query||"");setDraft(saved.query||"");if(saved.paging?.version===22&&Number.isInteger(saved.paging.page)){paging.current=saved.paging;setMore(saved.paging.more!==false)}restoredFilters.current=filterKey(saved.category||"all",saved.query||"",mosaicColor(saved.color).id,mosaicTheme(saved.theme).id,mosaicAudience(saved.audience));setWanted(Math.max(AUTO_DISCOVERY_TARGET,restored.length+104,mosaicDemand(cam.current,dimensions.current)));sessionStorage.removeItem(STORAGE)}}catch{}setReady(true);return()=>{stop();job.current?.abort()}},[stop]);
+ useEffect(()=>{try{const saved=JSON.parse(sessionStorage.getItem(STORAGE)||"null");if(saved?.paging?.version===22&&Array.isArray(saved.products)&&saved.camera&&Number.isFinite(saved.camera.x)&&Number.isFinite(saved.camera.y)&&Number.isFinite(saved.camera.z)){const cached=unique(saved.products).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query||saved.category&&saved.category!=="all"||saved.color&&saved.color!=="all"||saved.theme&&saved.theme!=="all")));const restored=saved.paging?.version===22?cached:appendMosaicClusters([],cached,true).placed;pending.current=unique(Array.isArray(saved.pending)?saved.pending:[]).filter(p=>matchesSelection(p,saved.category||"all",mosaicColor(saved.color).id)&&audienceSuitable(p.title,p.category,mosaicAudience(saved.audience))&&(mosaicLifestyleSuitable(p.title,p.category)||(saved.query||saved.category&&saved.category!=="all"||saved.color&&saved.color!=="all"||saved.theme&&saved.theme!=="all")));data.current=restored;restoringCamera.current=true;setProducts(restored);cam.current={...saved.camera,z:Math.max(.45,Math.min(1.7,saved.camera.z))};setCamera(cam.current);setCategory(saved.category||"all");setColor(mosaicColor(saved.color).id);setTheme(mosaicTheme(saved.theme).id);setAudience(mosaicAudience(saved.audience));setQuery(saved.query||"");setDraft(saved.query||"");if(saved.paging?.version===22&&Number.isInteger(saved.paging.page)){paging.current=saved.paging;setMore(saved.paging.more!==false)}restoredFilters.current=filterKey(saved.category||"all",saved.query||"",mosaicColor(saved.color).id,mosaicTheme(saved.theme).id,mosaicAudience(saved.audience));setWanted(Math.max(AUTO_DISCOVERY_TARGET,restored.length+104,mosaicDemand(cam.current,dimensions.current)));sessionStorage.removeItem(STORAGE)}}catch{}setReady(true);return()=>{stop();job.current?.abort()}},[stop]);
  useEffect(()=>{
   const el=surface.current;if(!el)return;
   // Vision is a fixed viewport, not the tall virtual Mosaic scroll document.
@@ -115,12 +126,13 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const bounds=mosaicBounds(camera,viewport,240);
  const visible=useMemo(()=>{const out:{x:number;y:number;size:number;p:Product}[]=[],missing:{x:number;y:number;size:number;key:string}[]=[];
   if(initialVision&&!captureMode&&!film)return {out,missing};
+  if(!film)return {out:mosaicSectionVisible(layout,camera,viewport),missing};
   for(let y=bounds.top;y<=bounds.bottom;y++)for(let x=bounds.left;x<=bounds.right;x++){
    const start=indexOf(x,y)*COUNT;
    slots(x,y).forEach((s,i)=>{const gap=3+((i+Math.abs(x*3+y*5))%3),tile={x:x*CHUNK+s.x*CELL+gap/2,y:y*CHUNK+s.y*CELL+gap/2,size:s.size*CELL-gap},p=products[start+i];if(p)out.push({...tile,p});else missing.push({...tile,key:x+":"+y+":"+i})});
   }
   return {out,missing};
- },[bounds.left,bounds.right,bounds.top,bounds.bottom,products,initialVision,captureMode,film]);
+ },[bounds.left,bounds.right,bounds.top,bounds.bottom,products,initialVision,captureMode,film,layout,camera,viewport]);
 
  const activeArea=useMemo(()=>{
   if(initialVision||!visible.out.length)return "";
@@ -128,7 +140,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   for(const t of visible.out){const x=camera.x+(t.x+t.size/2)*camera.z,y=camera.y+(t.y+t.size/2)*camera.z;
    if(x<0||y<0||x>viewport.w||y>viewport.h)continue;
    const d=(x-viewport.w/2)**2+(y-viewport.h/2)**2;if(d<distance){distance=d;nearest=t.p}}
-  return nearest?productSectionLabel(nearest):"";
+  return nearest?classifyProduct(nearest).category+":"+classifyProduct(nearest).kind:"";
  },[visible.out,camera,viewport,initialVision]);
 
  // Publish only the bounded customer-facing products actually available in Mosaic.
@@ -146,7 +158,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const demand=mosaicDemand(camera,viewport);
  useEffect(()=>{if(more)setWanted(v=>Math.max(v,demand+COUNT*4))},[demand,more]);
  useEffect(()=>{
-  if(!ready||busy||error||!more||(!cataloguePending&&products.length>=wanted&&!query&&category==="all"&&theme==="all"&&color==="all")||job.current)return;
+  if(!ready||busy||error||!more||job.current)return;
   const controller=new AbortController(),token=generation.current;job.current=controller;setBusy(true);
   const current=()=>!controller.signal.aborted&&token===generation.current;
   const wait=(ms:number)=>new Promise<void>(resolve=>{const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);controller.signal.removeEventListener("abort",done);resolve()}controller.signal.addEventListener("abort",done,{once:true})});
@@ -159,7 +171,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
     for(let attempt=0;attempt<3&&current();attempt++){
      try{
       const {page,cursor}=paging.current;
-      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",mosaicVersion:"25",audience});
+      const params=new URLSearchParams({page:String(page),category,light:"1",mosaicColor:color,mosaicTheme:theme,mosaic:"1",mosaicVersion:"26",audience});
       if(cursor)params.set("cursor",cursor);if(query){params.set("term",query);params.set("search","1")}
       const requestController=new AbortController();
       const abortRequest=()=>requestController.abort();controller.signal.addEventListener("abort",abortRequest,{once:true});
@@ -218,11 +230,11 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  <form className="ym-filter" role="search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onTouchStart={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();resetFilter(category,draft.trim())}}><select aria-label="Category" value={category} onChange={e=>resetFilter(e.target.value,"")}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><input type="search" enterKeyHint="search" aria-label="Search products or colours" placeholder="Find a colour or object" value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit">Find</button></form>
  {(theme!=="all"||color!=="all"||audience!=="all")&&<div className="ym-active-aesthetic" aria-label="Selected Mosaic aesthetic">{[theme!=="all"?mosaicTheme(theme).label:"",color!=="all"?mosaicColor(color).label:"",audience!=="all"?audienceLabel(audience):""].filter(Boolean).join(" · ")}</div>}
  {hint&&!vision&&<div className="ym-hint">Drag anywhere to explore</div>}
- <div className="ym-status" role="status">{activeArea&&!hint&&<span className="ym-area-label">{activeArea}</span>}{error?<button onClick={()=>{nextRequestAt.current=0;setError("");setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · Retry catalogue</button>:coolingDown?products.length+" objects found · resuming after cooldown":(busy||more&&(cataloguePending||products.length<wanted||!!query||category!=="all"||theme!=="all"||color!=="all"))?products.length+" objects found · discovering more…":!more&&query&&searchPartial?<button type="button" onClick={()=>{setSearchPartial(false);setError("");paging.current={page:0,cursor:"",more:true,version:22};moreRef.current=true;setMore(true);setWanted(v=>Math.max(v,data.current.length+300));setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · retry unavailable sources</button>:!more&&!products.length?"No matching objects · try another search":!more?products.length+" matching objects · search complete":<button type="button" onClick={()=>setWanted(v=>Math.max(v,data.current.length)+300)} aria-label="Discover more matching products">{products.length} objects discovered · More <Plus size={12}/></button>}</div>
+ <div className="ym-status" role="status">{layout.zones.length>0&&!hint&&!vision&&<select className="ym-area-label ym-section-jump" aria-label="Jump to product section" value={activeArea||layout.zones[0].key} onChange={e=>{const zone=layout.zones.find(g=>g.key===e.target.value);if(zone){stop();updateCamera({x:0,y:-zone.top*cam.current.z,z:cam.current.z})}}}>{layout.zones.map(g=><option key={g.key} value={g.key}>{g.label} ({g.count})</option>)}</select>}{error?<button onClick={()=>{nextRequestAt.current=0;setError("");setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · Retry catalogue</button>:coolingDown?products.length+" objects found · resuming after cooldown":(busy||more)?products.length+" objects found · discovering more…":!more&&query&&searchPartial?<button type="button" onClick={()=>{setSearchPartial(false);setError("");paging.current={page:0,cursor:"",more:true,version:22};moreRef.current=true;setMore(true);setWanted(v=>Math.max(v,data.current.length+300));setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · retry unavailable sources</button>:!more&&!products.length?"No matching objects · try another search":!more?products.length+" matching objects · search complete":<button type="button" onClick={()=>setWanted(v=>Math.max(v,data.current.length)+300)} aria-label="Discover more matching products">{products.length} objects discovered · More <Plus size={12}/></button>}</div>
  <div className="ym-controls"><button aria-label="Zoom out" onClick={()=>{stop();zoom(cam.current.z/1.25)}}><Minus size={20}/></button><span>{Math.round(camera.z*100)}%</span><button aria-label="Zoom in" onClick={()=>{stop();zoom(cam.current.z*1.25)}}><Plus size={20}/></button></div>
  {initialVision&&!film&&!captureMode&&<VisionWall products={products} selected={wallFocus?productIndex:null} query={filterKey(category,query,color,theme,audience)} loading={busy} hasMore={more} error={!!error} onSelect={i=>{selectIndex(i);setWallFocus(true)}} onClose={()=>setWallFocus(false)} onStep={d=>selectIndex(productIndex+d)} onDetails={()=>{if(focused){suppress.current=false;open(focused)}}} onMore={()=>setWanted(v=>Math.max(v,products.length+100))} onVisible={indices=>{visionVisible.current=indices}}/>}
  {vision&&!initialVision&&!film&&!captureMode&&<section className="ym-product-view" aria-label="Live product presentation" onPointerDown={e=>{swipeStart.current=e.clientX}} onPointerUp={e=>{const x=swipeStart.current;swipeStart.current=null;if(x!==null&&Math.abs(e.clientX-x)>55)selectIndex(productIndex+(e.clientX<x?1:-1))}} onPointerCancel={()=>{swipeStart.current=null}} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();selectIndex(productIndex+(e.key==="ArrowRight"?1:-1))}}}>
-  {focused?<><div className="ym-product-image" key={focused.id}><img src={imageUrl(focused.image,1200)} alt={focused.title} draggable={false}/></div><div className="ym-product-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={()=>{suppress.current=false;open(focused)}}>View product details</button></div></>:<div className="ym-product-empty" role="status">{error?"Catalogue temporarily unavailable":more?"Finding products…":"No matching products"}</div>}
+  {focused?<><div className="ym-product-image" key={focused.id}><CatalogueImage p={focused} width={1200}/></div><div className="ym-product-info"><small>{focused.brand}</small><h2>{focused.title}</h2><strong>{new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(focused.price)}</strong><button type="button" onClick={()=>{suppress.current=false;open(focused)}}>View product details</button></div></>:<div className="ym-product-empty" role="status">{error?"Catalogue temporarily unavailable":more?"Finding products…":"No matching products"}</div>}
   <div className="ym-product-nav"><button type="button" aria-label="Previous product" disabled={productIndex<=0} onClick={()=>selectIndex(productIndex-1)}><ChevronLeft size={24}/></button><span>{focused?`${productIndex+1} / ${products.length}${more?"+":""}`:busy?"Searching…":"0 products"}</span><button type="button" aria-label="Next product" disabled={productIndex>=products.length-1} onClick={()=>selectIndex(productIndex+1)}><ChevronRight size={24}/></button></div>
  </section>}
  {!captureMode&&!film&&(!vision||initialVision)&&<MosaicThemes instantColour={initialVision} color={color} theme={theme} audience={audience} onApply={(c,t,a)=>resetFilter(category,query,c,t,a)} onFilm={(c,t,a,f)=>{if(c!==color||t!==theme||a!==audience)resetFilter(category,query,c,t,a);chooseFilm(f)}}/>}
