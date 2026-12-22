@@ -182,7 +182,7 @@ export async function GET(req:NextRequest){
  if(parallel){
   // Four independent search streams for filters and keywords; eight weighted
   // lifestyle streams for default discovery. Every stream owns its own cursor.
-  const n=Math.min(req.nextUrl.searchParams.get("find")==="1"?3:search?6:themed||selected?6:4,schedule.length);
+  const n=Math.min(search?6:themed||selected?6:4,schedule.length);
   const deepQueries:SearchPair[]=deepSearch?[...schedule]:[];
   // Shopify's supported price tiers help shoppers discover different
   // offers without dropping their product, destination or budget constraints.
@@ -361,6 +361,7 @@ export async function GET(req:NextRequest){
  return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,cataloguePending,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...((deepSearch||bulkDiscovery)?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:cataloguePending||results.some(r=>r.value.provider==="saved")?"YNOT indexed catalogue":"Shopify Global Catalog live discovery"},
   {headers:{"Cache-Control":"private, no-store"}});
 }
+
 
 
 
