@@ -3,6 +3,7 @@ import {unstable_cache} from "next/cache";
 import {dynamicLuminaPrice} from "@/lib/commerce/engine";
 const PAGE_SIZE=60;
 const CACHED_SOURCE="ynot-saved-catalogue";
+type SearchVariant={id?:string;label:string;available?:boolean};
 type SavedRow={ynot_id:string;source_product_id?:string;original_title?:string;cleaned_title?:string;title:string;brand?:string;source_brand?:string;category?:string;country?:string;image_url:string;image_urls?:unknown;ynot_price:number|string;currency:string;best_source_url:string;last_seen_at?:string;intent_tags?:string[];enriched_description?:string};
 const CURRENCIES:Record<string,string>={FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",NL:"EUR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD"};
 const size=(n:number)=>Math.max(1,Math.min(750,Number.isFinite(n)?Math.floor(n):PAGE_SIZE));
@@ -29,7 +30,7 @@ export function mapSavedDiscovery(rows:SavedRow[],offset:number,country="FR",lim
   const id=canonical?row.ynot_id:row.source_product_id||row.ynot_id,title=String(row.original_title||row.cleaned_title||row.title||"").trim(),price=Number(row.ynot_price);
   const images=[...new Set([row.image_url,...(Array.isArray(row.image_urls)?row.image_urls:[])].filter(https))];
   if(!id||!title||!Number.isFinite(price)||price<=0||row.currency!==(CURRENCIES[country]||"EUR")||!images.length||!https(row.best_source_url))return [];
-  return [{id,ynotId:row.ynot_id,sourceProductId:row.source_product_id,title,brand:row.source_brand||row.brand||"Independent store",price,currency:row.currency,country:row.country||country,category:row.category||"general",image:images[0],images,url:row.best_source_url,source:canonical?"ynot-canonical-catalog":CACHED_SOURCE,tags:Array.isArray(row.intent_tags)?row.intent_tags:[],lastSeenAt:row.last_seen_at,description:row.enriched_description||"Saved catalogue discovery. Check the merchant for current price and availability."}];
+  return [{id,ynotId:row.ynot_id,sourceProductId:row.source_product_id,title,brand:row.source_brand||row.brand||"Independent store",price,currency:row.currency,country:row.country||country,category:row.category||"general",image:images[0],images,url:row.best_source_url,source:canonical?"ynot-canonical-catalog":CACHED_SOURCE,tags:Array.isArray(row.intent_tags)?row.intent_tags:[],variants:[] as SearchVariant[],lastSeenAt:row.last_seen_at,description:row.enriched_description||"Saved catalogue discovery. Check the merchant for current price and availability."}];
  });
  return {products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
 }
@@ -60,7 +61,7 @@ const cachedRows=unstable_cache(async(terms:string[],category:string,offset:numb
  const params=savedDiscoveryParams(terms,category,offset,country,limit);if(!params)return mapSavedDiscovery([],offset,country,limit,canonical);
  const rows:SavedRow[]=await catalogueRows("primary",params,limit);
  return mapSavedDiscovery(rows,offset,country,limit,canonical);
-},["ynot-saved-discovery-v3"],{revalidate:180});
+},["ynot-saved-discovery-v4"],{revalidate:180});
 export function searchSavedDiscovery(terms:string[],category:string,offset:number,limit=PAGE_SIZE){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",size(limit),false);}
 
 export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number}){
@@ -81,7 +82,7 @@ export async function searchYnotCatalogue(input:{query:string;terms?:string[];co
 // The existing YNOT View index contains a separate collection of real
 // France-market catalogue discoveries. Prices in this index are source
 // prices, so use the same YNOT retail engine used for live discovery.
-type ViewRow={id:string;source_product_id?:string;title:string;brand?:string;price:number|string;currency:string;image_url:string;product_url:string;primary_section?:string;raw?:{country?:string;tags?:string[]};last_seen_at?:string};
+type ViewRow={id:string;source_product_id?:string;title:string;brand?:string;price:number|string;currency:string;image_url:string;product_url:string;primary_section?:string;raw?:{country?:string;tags?:string[];description?:string;descriptionHtml?:string;variants?:unknown[]};last_seen_at?:string};
 const sectionCategory:Record<string,string>={"Home":"home","Tech":"tech","Phone Accessories":"tech","Fitness":"fitness","Watches":"jewelry","Accessories":"fashion","Jewelry":"jewelry","Beauty":"beauty","Bags":"fashion"};
 const viewSections:Record<string,string[]>={home:["Home"],tech:["Tech","Phone Accessories"],fitness:["Fitness"],fashion:["Accessories","Bags","Watches","Jewelry"],jewelry:["Jewelry","Watches","Accessories"],beauty:["Beauty"],travel:["Bags","Accessories"],kitchen:["Home"],outdoor:["Home"],sports:["Fitness"]};
 const viewRows=unstable_cache(async(terms:string[],category:string,offset:number,limit:number)=>{
@@ -96,8 +97,9 @@ const viewRows=unstable_cache(async(terms:string[],category:string,offset:number
   if(!id||!title||!https(row.image_url)||!https(row.product_url)||!Number.isFinite(cost)||cost<=0||row.currency!=="EUR"||row.raw?.country!=="FR")return [];
   const price=dynamicLuminaPrice({sourceId:"shopify-global-catalog",productId:id,title,category:cat==="beauty"?"skin":cat,price:cost,currency:"EUR",shipping:0,stockConfidence:.75,returnPolicyScore:.7,regionMatch:.75});
   if(!Number.isFinite(price)||price<=0)return [];
-  return [{id,ynotId:row.id,sourceProductId:row.source_product_id,title,brand:row.brand||"Independent store",price,currency:"EUR",country:"FR",category:cat,image:row.image_url,images:[row.image_url],url:row.product_url,source:"ynot-view-index",tags:Array.isArray(row.raw?.tags)?row.raw.tags:[],lastSeenAt:row.last_seen_at,description:"Indexed discovery. Check the merchant for current price and availability."}];
+  return [{id,ynotId:row.id,sourceProductId:row.source_product_id,title,brand:row.brand||"Independent store",price,currency:"EUR",country:"FR",category:cat,image:row.image_url,images:[row.image_url],url:row.product_url,source:"ynot-view-index",tags:Array.isArray(row.raw?.tags)?row.raw.tags:[],variants:Array.isArray(row.raw?.variants)?row.raw.variants.flatMap((v:any)=>v&&typeof (v.label||v.title)==="string"?[{id:typeof v.id==="string"?v.id:undefined,label:String(v.label||v.title),available:v.available!==false}]:[]):[],lastSeenAt:row.last_seen_at,description:typeof row.raw?.description==="string"?row.raw.description:typeof row.raw?.descriptionHtml==="string"?row.raw.descriptionHtml:"Indexed discovery. Check the merchant for current price and availability."}];
  });
  return{products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
-},["ynot-view-discovery-v2"],{revalidate:180});
+},["ynot-view-discovery-v3"],{revalidate:180});
 export function searchViewDiscovery(terms:string[],category:string,offset:number,limit=300){return viewRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),size(limit))}
+

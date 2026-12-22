@@ -47,3 +47,27 @@ console.log("YNOT warm palette smoke: distinct indexed candidates before product
 
 if(!collectionDescriptionColour("colour-blue","Classic armchair","A chair with a rich navy blue velvet finish.")||!collectionDescriptionColour("colour-green","Classic armchair","The colour is sage green.")||!collectionTagColour("colour-yellow","Classic bag",["yellow","travel"])||!collectionTagColour("colour-orange","Classic vase",["color_orange"])||collectionTagColour("colour-orange","Classic vase",["blue","orange"])||!collectionProductQueryMatches("pendant light",[],{title:"Model A",description:"A handmade pendant light"})||!collectionProductQueryMatches("handbag",[],{title:"Model A",tags:["handbag"]})||!collectionProductQueryMatches("yellow",[],{title:"Model A",variants:[{label:"Yellow",available:true}]}))throw Error("YNOT combined product colour evidence failed");
 console.log("YNOT collection evidence smoke: description, colour tags and available variant names passed");
+
+
+// Regression: Vision mounts only its viewport, and all catalogue surfaces
+// match indexed metadata rather than being limited to title-only queries.
+const {catalogueCategory,catalogueCategoryMatches,catalogueSearchMatches,catalogueColourEvidence,visionWindow}=await import("../lib/visual/catalogue-discovery.ts");
+if(catalogueCategory({title:"Model A",category:"home"})!=="home"||
+ !catalogueCategoryMatches({title:"Model A",tags:["pendant light"]},"home")||
+ !catalogueSearchMatches("pendant light",[],{title:"Model A",description:"A handmade pendant light"})||
+ !catalogueSearchMatches("handbag",[],{title:"Model B",tags:["handbag"]})||
+ !catalogueSearchMatches("yellow",[],{title:"Model C",variants:[{label:"Yellow",available:true}]})||
+ catalogueSearchMatches("yellow",[],{title:"Model C",variants:[{label:"Yellow",available:false}]})||
+ !catalogueColourEvidence({title:"Classic chair",description:"Colour: yellow"},"yellow"))throw Error("YNOT shared catalogue metadata matching failed");
+for(const count of [30,300,3000,100000])for(const offset of [0,200,10000,500000]){
+ const wall=visionWindow(offset,1280,193,count);
+ if(wall.end<wall.start||wall.end>count||wall.end-wall.start>14)throw Error("YNOT Vision viewport failed");
+}
+const departments=new Map();
+for(const page of pages)for(const row of page.rows){
+ const id=row.source_product_id||row.ynot_id||row.id,title=String(row.original_title||row.cleaned_title||row.title||"");
+ if(id&&title&&!departments.has(id))departments.set(id,catalogueCategory({title,category:row.category||"",description:row.enriched_description||row.raw?.description,tags:row.intent_tags||row.raw?.tags}));
+}
+const totals=Object.fromEntries(["home","fashion","tech","beauty","fitness","jewelry","travel","all"].map(cat=>[cat,[...departments.values()].filter(c=>c===cat).length]));
+console.log("YNOT shared category search smoke: real indexed records by inferred department",JSON.stringify(totals));
+console.log("YNOT Vision smoke: bounded viewport verified at 100,000 logical tiles");

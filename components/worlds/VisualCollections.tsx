@@ -45,7 +45,7 @@ export default function VisualCollections({slug}:{slug?:string}){
    const delay=Math.max(0,j.readyAt-Date.now());if(delay){j.cooling=delay>2000;syncStatus();await wait(delay);if(!current())return;j.cooling=false;syncStatus()}
    for(let attempt=0;attempt<3&&current();attempt++){
     try{
-     const params=new URLSearchParams({collection:j.id,category:"all",page:String(j.page),light:"1",collectionPhase:j.phase,catalogVersion:"21"});
+     const params=new URLSearchParams({collection:j.id,category:"all",page:String(j.page),light:"1",collectionPhase:j.phase,catalogVersion:"23"});
      if(j.query){params.set("search","1");params.set("term",j.query)}
      if(j.cursor)params.set("cursor",j.cursor);
      const controller=new AbortController(),abort=()=>controller.abort();j.controller.signal.addEventListener("abort",abort,{once:true});const timeout=window.setTimeout(abort,35000);
@@ -139,3 +139,4 @@ export default function VisualCollections({slug}:{slug?:string}){
   `}</style>
  </main>
 }
+
