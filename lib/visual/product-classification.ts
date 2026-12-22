@@ -130,7 +130,7 @@ const titleRule=(title:unknown)=>{
  if(/\bcar phone (?:mount|holder|charger)\b/.test(t))return rules.find(r=>r.kind==="car-accessories");
  if(/\b(?:shirt dress|t shirt dress)\b/.test(t))return rules.find(r=>r.kind==="dresses");
  if(/\b(?:set|sets|combo|piece|pieces|pcs)\b/.test(t)&&[/(?:necklace|collier)/,/(?:bracelet|bangle)/,/(?:earring|ear ring)/,/(?:\bring\b|\brings\b)/].filter(re=>re.test(t)).length>=2)return rules.find(r=>r.kind==="jewelry-sets");
- const core=t.split(/\b(?:for|compatible with|fits|designed for|pour|para)\b/)[0].trim();
+ const core=t.split(/\b(?:for|with|compatible with|fits|designed for|pour|para|avec|con)\b/)[0].trim();
  const hit=rules.find(r=>r.re.test(core));
  return hit||rules.find(r=>r.re.test(t));
 };

@@ -20,7 +20,8 @@ const examples=[
  ["Archangel Michael Cap","fashion","accessories"],["OVERSIZED TECH L/S TEE","fashion","tops"],
  ["Magnetic Automatic Bottle Opener with Cap Catcher","kitchen","cookware"],["WallShelfie 2.0 - Floating Shelf","home","storage"],
  ["Pack de 3 Bandes de Résistance","fitness","training"],["Warm White LED Strip Light","home","lighting"],
- ["Spacious Moving Storage Bin - Zippered Organizer for Quilts, Bedding & Sweaters","home","storage"]
+ ["Spacious Moving Storage Bin - Zippered Organizer for Quilts, Bedding & Sweaters","home","storage"],
+ ["Modern Outdoor Hanging Chair Rattan Porch Swing Chair with Khaki Cushion Pillow","outdoor","outdoor-furniture"],["Desk with USB Charger","home","tables"]
 ];
 for(const [title,category,section] of examples){
  const p={title,category:"home"};const profile=classifyProduct(p);
@@ -45,4 +46,4 @@ assert.equal(grouped.flatMap(g=>g.entries).length,products.length);
 assert.equal(new Set(appended.map(p=>p.id)).size,products.length);
 assert.deepEqual(appended.slice(0,placed.length),placed);
 for(const g of grouped)assert(g.entries.every(({product})=>g.key===classifyProduct(product).category+":"+classifyProduct(product).kind));
-console.log("YNOT taxonomy smoke: 35 ambiguous object types, description/tag/variant evidence, broad searches, 12,001 products without dropping results or moving loaded tiles verified.");
+console.log("YNOT taxonomy smoke: 37 ambiguous object types, description/tag/variant evidence, broad searches, 12,001 products without dropping results or moving loaded tiles verified.");
