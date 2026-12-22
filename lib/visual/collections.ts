@@ -187,13 +187,14 @@ export function collectionTagColour(slug:string,title:string,tags:unknown):strin
 // The same cached YNOT index serves every product search. Search original
 // titles, genuine descriptions, intent tags and available variant names.
 const queryWords=(q:string)=>q.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/(?:under|below|less than|up to|max|over|above|more than|at least|min)\s*(?:€|eur|£|gbp|\$|usd)?\s*\d+(?:[.,]\d+)?/gi," ").match(/[\p{L}\p{N}]+/gu)?.filter(w=>w.length>1&&!["please","find","show","me","the","for","with","and","some","want","need","looking","products","product"].includes(w))||[];
-const singularQueryWord=(w:string)=>w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
+const singularQueryWord=(w:string)=>w.endsWith("ies")?w.slice(0,-3)+"y":/(?:sses|ches|shes|xes|zzes)$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith("s")&&!/(?:ss|us|is)$/.test(w)?w.slice(0,-1):w;
 export function collectionProductQueryMatches(query:string,alternatives:readonly string[],product:{title?:string;brand?:string;description?:string;tags?:unknown;variants?:unknown[]}):boolean{
  if(!query.trim())return true;
  const tags=Array.isArray(product.tags)?product.tags.filter((t):t is string=>typeof t==="string"):[];
- const variants=Array.isArray(product.variants)?product.variants.flatMap((v:any)=>v&&v.available!==false?[String(v.label||v.title||"")]:[]):[];
+ const variants=Array.isArray(product.variants)?product.variants.flatMap((v:any)=>v&&v.available!==false?[String(v.label||v.title||""),...(Array.isArray(v.selectedOptions)?v.selectedOptions.flatMap((o:any)=>[String(o?.name||""),String(o?.value||"")]):[])]:[]):[];
  const text=[product.title,product.brand,product.description,...tags,...variants].filter(Boolean).join(" ");
  const tokens=new Set(queryWords(text).map(singularQueryWord));
  const groups=[query,...alternatives].map(q=>queryWords(q).map(singularQueryWord)).filter(x=>x.length);
  return !groups.length||groups.some(group=>group.every(word=>tokens.has(word)));
 }
+
