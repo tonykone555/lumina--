@@ -24,7 +24,7 @@ function collectionBackHref(params:URLSearchParams):string{
 
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
-function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","24");normalized.set("light","1");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","25");normalized.set("light","1");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
 type StudioPage={products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string;retryAfterMs?:number;cataloguePending?:boolean};
 const studioDelay=(ms:unknown)=>typeof ms==="number"&&Number.isFinite(ms)&&ms>0?ms:0;
 const studioWait=(ms:number,signal:AbortSignal)=>new Promise<void>(resolve=>{if(signal.aborted){resolve();return}const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);signal.removeEventListener("abort",done);resolve()}signal.addEventListener("abort",done,{once:true})});
@@ -125,7 +125,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
    job.readyAt=Date.now()+studioDelay(data.retryAfterMs);
    if(searchJob.current!==job||job.controller.signal.aborted)return;
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
-   setSearchResults(prev=>{const ids=new Set(prev.map(p=>p.id));return [...prev,...incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true))]});
+   setSearchResults(prev=>{const ids=new Set(prev.map(p=>p.id));const fresh=incoming.filter(p=>!ids.has(p.id)&&(ids.add(p.id),true));return [...prev,...groupCatalogueProducts(fresh).flatMap(g=>g.entries.map(e=>e.product))]});
    const cursor=data.nextCursor||"",page=data.nextPage??job.page;job.more=Boolean(data.hasMore&&(page!==job.page||cursor!==job.cursor));job.page=page;job.cursor=cursor;setSearchMore(job.more);
   }catch{if(searchJob.current===job&&!job.controller.signal.aborted)setSearchError("Search interrupted. Tap retry to continue.")}
   finally{job.busy=false;if(searchJob.current===job&&!job.controller.signal.aborted)setSearchBusy(false)}
@@ -301,7 +301,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
    const data=await response.json() as StudioPage;browseFailures.current=0;
    browseReadyAt.current=Date.now()+studioDelay(data.retryAfterMs);browseIndexPending.current=data.cataloguePending===true;
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
-   setCatalog(previous=>{const additions=new Map(incoming.map(p=>[p.id,p]));const merged=previous.map(p=>{const fresh=additions.get(p.id);if(!fresh)return p;additions.delete(p.id);return {...p,category:fresh.category,productSection:fresh.productSection,productKind:fresh.productKind,classificationVersion:fresh.classificationVersion,description:fresh.description||p.description,tags:fresh.tags?.length?fresh.tags:p.tags,variants:fresh.variants?.length?fresh.variants:p.variants}});return [...merged,...additions.values()]});
+   setCatalog(previous=>{const additions=new Map(incoming.map(p=>[p.id,p]));const merged=previous.map(p=>{const fresh=additions.get(p.id);if(!fresh)return p;additions.delete(p.id);return {...p,category:fresh.category,productSection:fresh.productSection,productKind:fresh.productKind,classificationVersion:fresh.classificationVersion,description:fresh.description||p.description,tags:fresh.tags?.length?fresh.tags:p.tags,variants:fresh.variants?.length?fresh.variants:p.variants}});return [...merged,...groupCatalogueProducts([...additions.values()]).flatMap(g=>g.entries.map(e=>e.product))]});
    nextRef.current=data.nextPage??page+1;cursorRef.current=data.nextCursor||"";moreRef.current=Boolean(data.hasMore&&(nextRef.current!==page||cursorRef.current));setNextPage(n=>n+1);setHasMore(moreRef.current);
   }catch{setLoadError(true)}
   finally{loadingRef.current=false;setLoadingMore(false)}

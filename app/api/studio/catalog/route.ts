@@ -28,22 +28,6 @@ const SEARCHES=[[["home","designer pendant light"],["fashion","women midi dress"
  [["electric","electric bicycle"],["sports","basketball accessories"],["electric","electric surfboard"],["sports","soccer ball"]]] as const;
 type CatalogProduct={id?:string;title?:string;brand?:string;price?:number;currency?:string;image?:string;images?:unknown[];variants?:unknown[];url?:string;description?:string;tags?:string[];source?:string};
 const rejection=/gift card|digital download|pattern only|manual pdf|replacement part|screen protector for|charger cable only|pillow case only|sofa cover|chair cover|slipcover|wall sticker|free shipping/i;
-const checks:Record<string,RegExp>={
- home:/pendant|lamp|light|chandelier|armchair|chair|sofa|couch|table|console|ottoman|furniture|shelf|bed|rug|vase|mirror|decor|stool/i,
- fashion:/dress|shirt|sweater|cardigan|hoodie|trousers|pants|jeans|skirt|coat|jacket|sneaker|boots|shoes|handbag|tote|blouse|linen|jumpsuit/i,
- beauty:/serum|skincare|moisturiz|cream|lipstick|makeup|concealer|foundation|mascara|shampoo|hair|fragrance|perfume|conditioner/i,
- tech:/headphone|earbud|speaker|watch|camera|smartphone|phone|laptop|tablet|keyboard|mouse|monitor|projector|electronics/i,
- fitness:/yoga|dumbbell|resistance band|exercise|gym|fitness|running|training|kettlebell|pilates|sport/i,
- jewelry:/necklace|pendant|earring|bracelet|ring|jewelry|jewellery|gemstone/i,
- kitchen:/coffee|espresso|air fryer|cookware|cooking|dinnerware|ceramic|plate|cup|mug|pot|pan|cutlery|kettle/i,
- outdoor:/outdoor|patio|garden|camping|tent|pergola|lantern|lawn|grill/i,
- pets:/dog|cat|pet|leash|scratcher|kennel|aquarium/i,
- travel:/suitcase|luggage|backpack|travel|weekender|duffle|packing cube/i,
- kids:/baby|toddler|kids|children|stroller|toy|nursery|playset/i,
- auto:/car |auto|vehicle|automotive|detailing|dashboard|seat cover|carphone/i,
- electric:/electric|ebike|e-bike|scooter|dirt bike|efoil|surfboard/i,
- sports:/football|soccer|basketball|tennis|racket|ripple ball|sport|training ball/i
-};
 function score(title:string,brand:string,price:number,description:string){
  const txt=(title+" "+brand).toLowerCase();
  let n=0;
@@ -207,7 +191,7 @@ export async function GET(req:NextRequest){
   const shopLanes=Math.min(6,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const cursorVersion=16;
-  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v2",sectionKey,...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
+  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v3",sectionKey,...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
   const identified=!!(process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET),maxShopConcurrency=identified?4:1;
   let shopConcurrency=identified?3:1,cleanRounds=0,shopifyResumeAt=0;
   let savedOffset=0,savedDone=liveOnly,savedFailures=0,viewOffset=0,viewDone=liveOnly||!bulkDiscovery,viewFailures=0;

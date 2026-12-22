@@ -3,7 +3,7 @@
 export type EvidenceProduct={title?:string;category?:string;brand?:string;description?:string;tags?:unknown;variants?:unknown[];image?:string;productSection?:string;productKind?:string;classificationVersion?:number};
 export type ProductSection={key:string;label:string;queries:string[]};
 export type ProductProfile={category:string;section:string;kind:string;label:string};
-export const CLASSIFICATION_VERSION=1;
+export const CLASSIFICATION_VERSION=2;
 export const categoryLabels:Record<string,string>={home:"Home",fashion:"Fashion",beauty:"Beauty",tech:"Tech",fitness:"Fitness",jewelry:"Jewelry",kitchen:"Kitchen",outdoor:"Outdoor",pets:"Pets",travel:"Travel",kids:"Kids",auto:"Auto",electric:"Electric",sports:"Sports",all:"Other objects"};
 const make=(key:string,label:string,queries:string)=>({key,label,queries:queries.split("|").filter(Boolean)});
 const other=make("other","Other objects","");
@@ -13,7 +13,7 @@ const sections:Record<string,ProductSection[]>={
  beauty:[make("skincare","Skincare","face serum|skincare|moisturizer|sunscreen|body lotion"),make("makeup","Makeup","lipstick|mascara|makeup|foundation"),make("hair","Hair","shampoo|hair conditioner|hair styling|hair serum|hair dryer"),make("fragrance","Fragrance","perfume|fragrance|cologne"),make("grooming","Grooming","shaver|beard trimmer|nail care|beauty device")],
  tech:[make("audio","Audio","headphones|earbuds|speakers|microphones|turntable|amplifier"),make("phones","Phones","smartphones|mobile phones|iPhone"),make("wearables","Wearables","smartwatch|fitness tracker"),make("cameras","Cameras","digital camera|camera lens|action camera|camera tripod"),make("computing","Computing","laptops|computers|tablet|keyboard|monitor|printer"),make("gaming","Gaming","gaming console|game controller|gaming handheld"),make("accessories","Tech accessories","phone accessories|phone case|phone stand|charging cable|power bank|ring light|adapters"),make("gadgets","Gadgets & smart home","projector|smart home|robot|electronic gadgets|security camera")],
  fitness:[make("training","Strength training","dumbbells|kettlebells|resistance bands|barbell|weight bench"),make("yoga","Yoga & Pilates","yoga mat|pilates equipment"),make("running","Running","running shoes|running belt"),make("gym-gear","Gym gear","fitness equipment|lifting straps|gym gloves|massage gun|exercise bike|treadmill")],
- jewelry:[make("necklaces","Necklaces","necklaces|pendant necklace"),make("earrings","Earrings","earrings"),make("rings","Rings","rings|signet ring"),make("bracelets","Bracelets","bracelets|bangles"),make("watches","Watches","wristwatch|mechanical watch|chronograph"),make("other-jewelry","Other jewelry","jewelry|brooch|anklet|cufflinks"),make("accessories","Jewelry accessories","jewelry box|ring holder|watch strap")],
+ jewelry:[make("necklaces","Necklaces","necklaces|pendant necklace"),make("earrings","Earrings","earrings"),make("rings","Rings","rings|signet ring"),make("bracelets","Bracelets","bracelets|bangles"),make("watches","Watches","wristwatch|mechanical watch|chronograph"),make("sets","Jewelry sets","jewelry sets|necklace and earrings set|bracelet and ring set"),make("other-jewelry","Other jewelry","jewelry|brooch|anklet|cufflinks"),make("accessories","Jewelry accessories","jewelry box|ring holder|watch strap")],
  kitchen:[make("coffee","Coffee & tea","coffee machine|coffee grinder|espresso maker|tea kettle"),make("appliances","Appliances","air fryer|blender|mixer|toaster|microwave|kitchen appliances"),make("dinnerware","Dinnerware","dinnerware|plates|bowls|mugs|cutlery|glassware"),make("cookware","Cookware & utensils","cookware|frying pan|cooking pots|kitchen utensils|cutting board"),make("storage","Kitchen storage","food containers|spice rack|kitchen organizers")],
  outdoor:[make("outdoor-furniture","Outdoor furniture","outdoor chairs|patio furniture|garden table|sun loungers|pergola"),make("lighting","Outdoor lighting","garden lighting|outdoor lamps|solar lights"),make("camping","Camping","camping tents|sleeping bag|camping equipment|binoculars"),make("garden","Garden","garden tools|planters|lawn mower|barbecue|garden equipment")],
  pets:[make("dogs","Dogs","dog beds|dog leash|dog toys|dog harness"),make("cats","Cats","cat trees|cat toys|cat litter"),make("other-pets","Other pets","pet accessories|aquarium|bird cage")],
@@ -31,6 +31,13 @@ const rule=(category:string,section:string,kind:string,label:string,re:RegExp):R
 // Compound object nouns before ambiguous components: e.g. ring light is
 // technology, coffee table is furniture, and a sofa cover is not a sofa.
 const rules:Rule[]=[
+ rule("tech","accessories","charging-accessories","Charging & electronics accessories",/\b(?:usb (?:c )?(?:chargers?|charging ports?|charging stations?|power outlets?)|wireless chargers?|(?:usb|magsafe) charging docks?|cable covers?|cable management|cable organizers?)\b/),
+ rule("fashion","trousers","trousers","Trousers & skirts",/\b(?:track pants?|cargo pants?|jogger pants?|sweatpants?|gym pants?|training pants?|denim jeans|dress pants?|trousers?)\b/),
+ rule("home","storage","storage","Storage & cabinets",/\b(?:storage (?:bins?|baskets?|box(?:es)?|bags?|containers?)|moving storage|closet organizers?|shoe racks?|wall shelves|floating shelves|floating shelf|wall shelf)\b/),
+ rule("fashion","accessories","fashion-accessories","Fashion accessories",/\b(?:bag scarves?|bag scarf|handbag charms?|wallet chains?|baseball caps?|trucker caps?|snapback caps?)\b/),
+ rule("kitchen","cookware","cookware","Cookware & utensils",/\b(?:bottle openers?|corkscrews?|can openers?|jar openers?)\b/),
+ rule("beauty","skincare","skincare","Skincare",/\b(?:red light therapy (?:mask|device)|led face mask|light therapy face mask)\b/),
+ rule("jewelry","sets","jewelry-sets","Jewelry sets",/\b(?:jewel(?:ry|lery) sets?|jewel(?:ry|lery) (?:gift|combo) sets?|necklace (?:and )?earrings? sets?|necklace (?:and )?bracelets? sets?|earrings? (?:and )?necklace sets?)\b/),
  rule("tech","accessories","phone-accessories","Phone accessories",/\b(?:(?:phone|smartphone|iphone|ipad|tablet|magsafe|mobile|cell phone|laptop|computer) (?:ring|stand|holder|mount|grip|case|cover|charger|dock|cooler|fan|screen protector|bag|sleeve)|(?:charging|usb c|usb|lightning) (?:cable|adapter|hub)|(?:holder|mount|stand|case|cover|grip) for (?:phone|smartphone|iphone|tablet)|power banks?|screen protectors?|phone cases?|phone holders?|phone stands?|phone grips?|pop sockets?|popsockets?)\b/),
  rule("auto","accessories","car-accessories","Car accessories",/\b(?:car phone (?:mount|holder|charger)|car mounts?|car chargers?|dash ?cams?|car parts|exhaust|downpipes?|brake pads?|radiator|carplay|vehicle accessories|car accessories|car model parts)\b/),
  rule("tech","accessories","camera-lighting","Photo & video accessories",/\b(?:ring lights?|selfie (?:light|stick)|video lights?|studio (?:photo|photography) lights?|camera (?:case|bag|strap|mount|accessories)|tripods?|gimbals?)\b/),
@@ -46,8 +53,8 @@ const rules:Rule[]=[
  rule("pets","dogs","dog-supplies","Dog supplies",/\b(?:dogs?|pupp(?:y|ies)|canine|chien|perro)\b/),
  rule("pets","cats","cat-supplies","Cat supplies",/\b(?:cats?|kitten|feline|chat|gato)\b/),
  rule("pets","other-pets","pet-supplies","Pet supplies",/\b(?:pet (?:beds?|toys?|feeders?|accessories|furniture|supplies)|aquariums?|bird cages?|hamster|reptile|fish tanks?)\b/),
- rule("outdoor","lighting","outdoor-lighting","Outdoor lighting",/\b(?:(?:outdoor|garden|patio|solar) (?:lights?|lamps?|lighting|lanterns?)|solar powered lights?)\b/),
- rule("outdoor","outdoor-furniture","outdoor-furniture","Outdoor furniture",/\b(?:(?:outdoor|patio|garden|balcony) (?:sofas?|couches?|chairs?|tables?|loungers?|furniture|benches?|dining|sets?)|sun loungers?|pergolas?|gazebos?|hammocks?)\b/),
+ rule("outdoor","lighting","outdoor-lighting","Outdoor lighting",/\b(?:(?:outdoor|garden|patio|solar) (?:[a-z]+ ){0,3}(?:lights?|lamps?|lighting|lanterns?)|solar powered lights?)\b/),
+ rule("outdoor","outdoor-furniture","outdoor-furniture","Outdoor furniture",/\b(?:(?:outdoor|patio|garden|balcony) (?:[a-z]+ ){0,3}(?:sofas?|couches?|chairs?|tables?|loungers?|furniture|benches?|dining sets?|lounge sets?|sets?)|sun loungers?|pergolas?|gazebos?|hammocks?)\b/),
  rule("electric","e-bikes","e-bikes","E-bikes",/\b(?:e bikes?|ebikes?|electric (?:bicycles?|bikes?)|velo electrique|bicicleta electrica)\b/),
  rule("electric","scooters","electric-scooters","Electric scooters",/\b(?:electric scooters?|e scooters?|escooters?|trottinette electrique)\b/),
  rule("electric","electric-ride","electric-rides","Electric ride",/\b(?:electric (?:dirt bikes?|motorcycles?|skateboards?|longboards?|surfboards?|ride)|efoils?|e foil|hoverboards?)\b/),
@@ -55,34 +62,34 @@ const rules:Rule[]=[
  rule("kids","baby","baby-gear","Baby gear",/\b(?:strollers?|pushchairs?|prams?|baby carriers?|baby monitors?|baby cribs?|cots?|high chairs?|nursery furniture|baby bottles?|pacifiers?|diapers?|poussettes?)\b/),
  rule("kids","clothing","kids-clothing","Kids clothing",/\b(?:(?:baby|toddler|kids|children|infant|girls|boys) (?:clothing|clothes|shirts?|tops?|dresses?|shoes?|pants|rompers?|bodysuits?|jackets?|outfits?)|onesies?|babywear)\b/),
  rule("kids","toys","toys","Toys & games",/\b(?:toys?|playsets?|dollhouses?|dolls?|lego|building blocks?|board games?|plushies?|stuffed animals?|educational games?|model building kits?|jigsaw puzzles?)\b/),
- rule("home","lighting","pendant-lights","Pendant lights & chandeliers",/\b(?:pendant (?:lights?|lamps?|lighting)|chandeliers?|ceiling (?:lights?|lamps?|fixtures?)|suspension (?:luminaire|lampe)|lustres?)\b/),
+ rule("home","lighting","pendant-lights","Pendant lights & chandeliers",/\b(?:pendant (?:lights?|lamps?|lighting)|chandeliers?|ceiling (?:lights?|lamps?|fixtures?|pendants?)|suspension (?:luminaire|lampe)|lustres?)\b/),
  rule("jewelry","necklaces","necklaces","Necklaces",/\b(?:necklaces?|pendant jewelry|pendant jewellery|pendant necklaces?|colliers?|collares?)\b/),
- rule("home","lighting","lamps","Lamps & lighting",/\b(?:lamps?|lampshades?|light fixtures?|wall lights?|sconces?|lighting|light bulbs?|luminaires?|lampes?|lamparas?|apliques?)\b/),
+ rule("home","lighting","lamps","Lamps & lighting",/\b(?:lamps?|lampshades?|light fixtures?|wall lights?|led (?:strip|tube|panel) lights?|led strips?|strip lights?|night lights?|book lights?|motion lights?|disco lights?|track lights?|sconces?|lighting|light bulbs?|luminaires?|lampes?|lamparas?|apliques?)\b/),
  rule("home","sofas","sofas","Sofas",/\b(?:sofas?|couches?|settees?|sectionals?|loveseats?|canapes?|divans?|chaise longues?)\b/),
  rule("home","chairs","chairs","Chairs & armchairs",/\b(?:chairs?|armchairs?|recliners?|fauteuils?|chaises?|sillas?|sillones?)\b/),
  rule("home","chairs","stools-benches","Stools & benches",/\b(?:stools?|ottomans?|benches?|poufs?|tabourets?)\b/),
  rule("home","tables","tables","Tables & desks",/\b(?:coffee tables?|side tables?|dining tables?|console tables?|bedside tables?|desks?|workstations?|tables?|bureaux?|mesas?)\b/),
  rule("home","bedroom","beds","Beds & mattresses",/\b(?:beds?|mattresses?|headboards?|bedframes?|lits?|matelas|colchones?)\b/),
- rule("home","storage","storage","Storage & cabinets",/\b(?:shoe racks?|shoe storage|shoe cabinets?|coat racks?|cabinet[s]?|wardrobes?|dressers?|bookcases?|shelves|shelving|sideboards?|nightstands?|drawers?|desk organi[sz]ers?|storage furniture|commodes?|armoires?|etageres?)\b/),
+ rule("home","storage","storage","Storage & cabinets",/\b(?:shoe racks?|shoe storage|shoe cabinets?|coat racks?|cabinet[s]?|wardrobes?|dressers?|bookcases?|shelf|shelves|shelving|sideboards?|nightstands?|drawers?|desk organi[sz]ers?|storage furniture|commodes?|armoires?|etageres?)\b/),
  rule("home","textiles","rugs","Rugs & bedding",/\b(?:rugs?|carpets?|bedding|duvets?|bed sheets?|tapis|alfombras?)\b/),
  rule("home","d-cor","mirrors","Mirrors",/\b(?:mirrors?|miroirs?|espejos?)\b/),
- rule("home","d-cor","decor","Décor & home objects",/\b(?:vases?|wall clocks?|clocks?|sculptures?|wall art|art prints?|candles?|home decor|decoration|desk sculptures?|picture frames?)\b/),
+ rule("home","d-cor","decor","Décor & home objects",/\b(?:vases?|wall clocks?|clocks?|sculptures?|wall art|art prints?|candles?|home decor|wall decor|decor|decoration|wooden plaques?|desk sculptures?|picture frames?)\b/),
  rule("beauty","hair","hair-care","Hair care",/\b(?:shampoo|hair (?:serum|conditioner|oil|dryer|spray|straightener|mask|styling|care|brush|curler|extensions?)|conditioners?|curling irons?|cheveux)\b/),
  rule("beauty","fragrance","fragrance","Fragrance",/\b(?:perfumes?|fragrance|cologne|eau de (?:parfum|toilette)|parfums?)\b/),
  rule("beauty","makeup","makeup","Makeup",/\b(?:lipsticks?|mascara|foundation|concealer|make ?up|blush|eyeshadow|lip gloss|eyeliner)\b/),
  rule("beauty","skincare","skincare","Skincare",/\b(?:skin ?care|face (?:serum|cream|wash|mask|cleanser)|serums?|moisturi[sz]ers?|sunscreen|body lotion|face oils?|facial cleansers?|creme visage)\b/),
  rule("beauty","grooming","grooming","Grooming & nail care",/\b(?:shavers?|beard trimmers?|razors?|grooming|nail polish|nail kits?|manicure|beauty devices?)\b/),
- rule("fashion","tops","tops","Tops",/\b(?:dress shirts?|t shirts?|shirts?|blouses?|sweaters?|hoodies?|cardigans?|polo shirts?|tank tops?|chemises?|camisetas?)\b/),
+ rule("fashion","tops","tops","Tops",/\b(?:dress shirts?|t shirts?|tees?|shirts?|blouses?|sweaters?|hoodies?|cardigans?|polo shirts?|tank tops?|chemises?|camisetas?)\b/),
  rule("fashion","dresses","dresses","Dresses & jumpsuits",/\b(?:dress(?:es)?|gowns?|jumpsuits?|robes?|vestidos?)\b/),
- rule("fashion","trousers","trousers","Trousers & skirts",/\b(?:trousers?|pants|jeans|skirts?|shorts|leggings|pantalons?)\b/),
+ rule("fashion","trousers","trousers","Trousers & skirts",/\b(?:trousers?|pants?|jeans|skirts?|shorts|leggings|pantalons?)\b/),
  rule("fashion","outerwear","outerwear","Outerwear",/\b(?:jackets?|coats?|blazers?|parkas?|manteaux?|vestes?)\b/),
  rule("fitness","running","running","Running gear",/\b(?:running shoes?|running belts?|running vests?|jogging shoes?)\b/),
  rule("fashion","shoes","shoes","Shoes",/\b(?:sneakers?|trainers?|shoes?|boots?|sandals?|loafers?|heels?|chaussures?|zapatos?)\b/),
  rule("travel","luggage","luggage","Suitcases & luggage",/\b(?:suitcases?|luggage|carry ons?|valises?|maletas?)\b/),
- rule("travel","bags","travel-bags","Travel bags",/\b(?:backpacks?|rucksacks?|weekender bags?|duff(?:el|le) bags?|travel bags?)\b/),
+ rule("travel","bags","travel-bags","Travel bags",/\b(?:backpacks?|rucksacks?|weekender bags?|duff(?:el|le) bags?|travel bags?|dry bags?|backpacking bags?)\b/),
  rule("travel","accessories","travel-accessories","Travel accessories",/\b(?:packing cubes?|travel pillows?|passport holders?|luggage tags?|travel accessories|travel organi[sz]ers?)\b/),
- rule("fashion","bags","handbags","Handbags",/\b(?:handbags?|tote bags?|crossbody bags?|purses?|clutch bags?|shoulder bags?|sling bags?|sac a main)\b/),
- rule("fashion","accessories","fashion-accessories","Fashion accessories",/\b(?:sunglasses?|wallets?|card holders?|hats?|caps|scarves?|socks?|underwear|lingerie|ties|gloves?)\b/),
+ rule("fashion","bags","handbags","Handbags",/\b(?:handbags?|totes?|tote bags?|crossbody totes?|crossbody bags?|purses?|clutch bags?|shoulder bags?|sling bags?|sac a main)\b/),
+ rule("fashion","accessories","fashion-accessories","Fashion accessories",/\b(?:sunglasses?|wallets?|card holders?|hats?|caps?|scarves?|socks?|underwear|lingerie|ties|gloves?)\b/),
  rule("jewelry","earrings","earrings","Earrings",/\b(?:earrings?|ear rings?|boucles d oreilles|pendientes)\b/),
  rule("jewelry","bracelets","bracelets","Bracelets",/\b(?:bracelets?|bangles?|pulseras?)\b/),
  rule("jewelry","rings","rings","Rings",/\b(?:rings?|bagues?|anillos?)\b/),
@@ -101,7 +108,7 @@ const rules:Rule[]=[
  rule("tech","computing","computer-peripherals","Computer peripherals",/\b(?:keyboards?|keypads?|computer mice|gaming mouse|mouse pads?|monitors?|printers?|scanners?|graphics cards?|ssds?|hard drives?|usb hubs?)\b/),
  rule("tech","accessories","charging-accessories","Charging & electronics accessories",/\b(?:chargers?|charging stations?|power adapters?|usb cables?|adapters?|docking stations?|portable fans?|electronic accessories)\b/),
  rule("tech","gadgets","gadgets","Gadgets & smart home",/\b(?:projectors?|robots?|robotics|smart home|led matrix|security systems?|electronics|electronic gadgets|smart plugs?|smart switches?|sensors?|drones?)\b/),
- rule("fitness","training","strength","Strength training",/\b(?:dumbbells?|kettlebells?|barbells?|resistance bands?|weight benches?|weight plates?|strength training|pull up bars?|halteres?)\b/),
+ rule("fitness","training","strength","Strength training",/\b(?:dumbbells?|kettlebells?|barbells?|resistance bands?|bandes de resistance|weight benches?|weight plates?|strength training|pull up bars?|halteres?)\b/),
  rule("fitness","yoga","yoga","Yoga & Pilates",/\b(?:yoga|pilates|exercise mats?)\b/),
  rule("fitness","gym-gear","fitness","Gym & fitness equipment",/\b(?:fitness equipment|gym equipment|exercise bikes?|treadmills?|rowing machines?|fitness gear|gym gear|training equipment|exercise equipment)\b/),
  rule("sports","equipment","sports","Sports equipment",/\b(?:golf|cycling|bicycles?|mountain bikes?|swimming|volleyball|skateboards?|fishing equipment|sports equipment|skiing|snowboard|surfboards?)\b/),
@@ -122,6 +129,7 @@ const titleRule=(title:unknown)=>{
  const t=normalize(title);if(!t)return undefined;
  if(/\bcar phone (?:mount|holder|charger)\b/.test(t))return rules.find(r=>r.kind==="car-accessories");
  if(/\b(?:shirt dress|t shirt dress)\b/.test(t))return rules.find(r=>r.kind==="dresses");
+ if(/\b(?:set|sets|combo|piece|pieces|pcs)\b/.test(t)&&[/(?:necklace|collier)/,/(?:bracelet|bangle)/,/(?:earring|ear ring)/,/(?:\bring\b|\brings\b)/].filter(re=>re.test(t)).length>=2)return rules.find(r=>r.kind==="jewelry-sets");
  const core=t.split(/\b(?:for|compatible with|fits|designed for|pour|para)\b/)[0].trim();
  const hit=rules.find(r=>r.re.test(core));
  return hit||rules.find(r=>r.re.test(t));
@@ -140,7 +148,7 @@ export function classifyProduct(p:EvidenceProduct):ProductProfile{
   const variants=Array.isArray(p.variants)?p.variants.flatMap((v:any)=>v&&v.available!==false?[v.label||v.title||""]:[]):[];
   const variantRules=variants.map(titleRule).filter((r):r is Rule=>!!r);
   const desc=String(p.description||"").replace(/<[^>]*>/g," ").trim().split(/[.!?\n]/)[0].slice(0,200);
-  const descRule=titleRule(desc);
+  const descRule=titleRule(desc)||String(p.description||"").replace(/<[^>]*>/g," ").slice(0,1200).split(/[.!?\n]/).slice(1,5).filter(line=>/^\s*(?:this|our|a|an|the|introducing|meet|discover)\b/i.test(line)).map(titleRule).find(Boolean);
   const evidence=[...tagRules,...variantRules,...(descRule?[descRule]:[])];
   const compatible=hinted?evidence.filter(r=>r.category===hinted):evidence;
   const strong=compatible.find(r=>compatible.every(o=>o.category===r.category));

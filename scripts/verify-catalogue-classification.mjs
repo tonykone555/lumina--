@@ -12,7 +12,15 @@ const examples=[
  ["Apple MacBook Pro","tech","computing"],["Dress Shirt","fashion","tops"],
  ["Shirt Dress","fashion","dresses"],["Hair Serum","beauty","hair"],
  ["Table Tennis Racket","sports","tennis"],["Electric Bike","electric","e-bikes"],
- ["Kids Clothing","kids","clothing"],["Carry-on Suitcase","travel","luggage"]
+ ["Kids Clothing","kids","clothing"],["Carry-on Suitcase","travel","luggage"],
+ ["2113 - Foundation Track Pants","fashion","trousers"],["Under Desk/Sofa Dual USB Charger DIY Furniture USB Charging Port","tech","accessories"],
+ ["Black Outdoor Hanging Swing Chair","outdoor","outdoor-furniture"],["HOUE Nami Garden Lounge Chair","outdoor","outdoor-furniture"],
+ ["Outdoor Pendant Light Saigon","outdoor","lighting"],["8 Seat Garden Corner Sofa Dining Set","outdoor","outdoor-furniture"],
+ ["Square Chain Jewelry Set — Necklace, Bracelet & Ring","jewelry","sets"],["Mini Uptown Tote Black","fashion","bags"],
+ ["Archangel Michael Cap","fashion","accessories"],["OVERSIZED TECH L/S TEE","fashion","tops"],
+ ["Magnetic Automatic Bottle Opener with Cap Catcher","kitchen","cookware"],["WallShelfie 2.0 - Floating Shelf","home","storage"],
+ ["Pack de 3 Bandes de Résistance","fitness","training"],["Warm White LED Strip Light","home","lighting"],
+ ["Spacious Moving Storage Bin - Zippered Organizer for Quilts, Bedding & Sweaters","home","storage"]
 ];
 for(const [title,category,section] of examples){
  const p={title,category:"home"};const profile=classifyProduct(p);
@@ -37,4 +45,4 @@ assert.equal(grouped.flatMap(g=>g.entries).length,products.length);
 assert.equal(new Set(appended.map(p=>p.id)).size,products.length);
 assert.deepEqual(appended.slice(0,placed.length),placed);
 for(const g of grouped)assert(g.entries.every(({product})=>g.key===classifyProduct(product).category+":"+classifyProduct(product).kind));
-console.log("YNOT taxonomy smoke: 20 ambiguous object types, description/tag/variant evidence, broad searches, 12,001 products without dropping results or moving loaded tiles verified.");
+console.log("YNOT taxonomy smoke: 35 ambiguous object types, description/tag/variant evidence, broad searches, 12,001 products without dropping results or moving loaded tiles verified.");
