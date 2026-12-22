@@ -16,12 +16,12 @@ const a=mosaicSectionLayout(first,390),b=mosaicSectionLayout(appended,390);
 assert.equal(b.tiles.length,12001);assert.equal(b.byId.size,12001);
 for(const zone of b.zones){
  const contents=b.tiles.filter(t=>t.section===zone.key);assert.equal(contents.length,zone.count);
- assert(contents.every(t=>{const p=mosaicSectionProfile(t.p);return zone.key===p.key&&t.y>=zone.top&&t.y+t.size<=zone.bottom}));
+ assert(contents.every(t=>{const p=mosaicSectionProfile(t.p);return zone.key===p.key&&t.y>=zone.top&&t.y+t.size<=zone.bottom&&t.x>=zone.left&&t.x+t.size<=zone.right}));
 }
-for(let i=1;i<b.zones.length;i++)assert(b.zones[i].top>b.zones[i-1].bottom);
+for(let i=0;i<b.zones.length;i++)for(let j=i+1;j<b.zones.length;j++){const a=b.zones[i],z=b.zones[j];assert(a.right<=z.left||z.right<=a.left||a.bottom<=z.top||z.bottom<=a.top, a.key+' overlaps '+z.key)}
 assert.equal(b.zones.length,new Set(b.zones.map(z=>z.key)).size);
 const categories=b.zones.map(z=>z.key.split(":")[0]);for(const c of new Set(categories)){assert(categories.slice(categories.indexOf(c),categories.lastIndexOf(c)+1).every(x=>x===c))}
-const v={w:390,h:760},target=a.zones.at(-2),camera=mosaicSectionCamera({x:-10,y:-target.top,z:1},v,a);
+const v={w:390,h:760},target=a.zones.at(-2),camera=mosaicSectionCamera({x:-target.left,y:-target.top,z:1},v,a);
 const screen=mosaicSectionVisible(a,camera,v,0);assert(screen.length>0);
 const anchor=mosaicSectionAnchor(a,b,camera,v),after=mosaicSectionVisible(b,anchor,v,0);assert(after.some(t=>screen.some(s=>s.p.id===t.p.id)));
 assert(mosaicSectionVisible(b,anchor,v,220).length<250);
