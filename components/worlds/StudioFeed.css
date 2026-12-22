@@ -478,3 +478,8 @@ body:has(.studio-stage) #__next,body:has(.studio-stage) main{margin:0}
  .studio-desktop-category{height:clamp(140px,39dvh,260px)}
 }
 @media(prefers-reduced-motion:reduce){.studio-desktop-category{transition:none}}
+
+
+/* Object sections use the same taxonomy as the catalogue and spatial wall. */
+.studio-product-section{margin:0 0 24px;min-width:0}
+.studio-product-section h2{margin:12px 4px 14px;font-size:13px;font-weight:600;letter-spacing:.025em;line-height:1.3;color:inherit}

@@ -1,3 +1,4 @@
+import "./verify-catalogue-classification.mjs";
 import "./verify-guest-access.mjs";
 import "./verify-worlds-discovery.mjs";
 // Production build smoke test: verify the real private YNOT read service
@@ -73,3 +74,4 @@ for(const page of pages)for(const row of page.rows){
 const totals=Object.fromEntries(["home","fashion","tech","beauty","fitness","jewelry","travel","all"].map(cat=>[cat,[...departments.values()].filter(c=>c===cat).length]));
 console.log("YNOT shared category search smoke: real indexed records by inferred department",JSON.stringify(totals));
 console.log("YNOT Vision smoke: bounded viewport verified at 100,000 logical tiles");
+

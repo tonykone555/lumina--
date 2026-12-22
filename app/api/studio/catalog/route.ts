@@ -2,7 +2,8 @@ import {NextRequest,NextResponse} from "next/server";
 import {searchCatalogue,queryVariants,catalogueIntent,CatalogueRateLimitError} from "@/lib/catalog/search-catalogue";
 import {searchSavedDiscovery,searchViewDiscovery} from "@/lib/catalog/saved-discovery";
 import {getCollection,collectionResearchTerms,colourCollections,paletteIds,collectionDescriptionColour,collectionImageColour,collectionTagColour,collectionProductQueryMatches,type CollectionEvidence} from "@/lib/visual/collections";
-import {catalogueCategory,catalogueCategoryMatches,catalogueSearchMatches,catalogueColourEvidence} from "@/lib/visual/catalogue-discovery";
+import {catalogueSearchMatches,catalogueColourEvidence} from "@/lib/visual/catalogue-discovery";
+import {classifyProduct,CLASSIFICATION_VERSION,catalogueSections,broadCatalogueQuery} from "@/lib/visual/product-classification";
 import {worldProductPlan,worldProductMatches} from "@/lib/visual/world-product-discovery";
 import {YNOT_VISUAL_WORLDS} from "@/lib/visual/expanded-world-taxonomy";
 import {tagsForSubcategory} from "@/lib/visual/subcategory-tags";
@@ -54,6 +55,7 @@ function score(title:string,brand:string,price:number,description:string){
  return n;
 }
 const categoryQueries:Record<string,string[]>={home:["furniture","pendant lights","ceiling lights","floor lamps","table lamps","wall lights","sofas","armchairs","dining chairs","coffee tables","dining tables","side tables","desks","beds","cabinets","shelving","mirrors","rugs","vases"],fashion:["dresses","shirts","tops","trousers","jeans","skirts","jackets","coats","shoes","sneakers","boots","handbags"],beauty:["skincare","face serum","moisturizer","makeup","lipstick","shampoo","hair styling","perfume"],tech:["headphones","earbuds","speakers","phones","smart watches","cameras","laptops","tablets","keyboards","monitors","projectors"],fitness:["fitness equipment","dumbbells","kettlebells","resistance bands","yoga mats","pilates","running shoes","gym gear"],jewelry:["necklaces","earrings","rings","bracelets","jewelry"],kitchen:["coffee machines","cookware","dinnerware","kitchen appliances","air fryers","kettles","blenders","cutlery"],outdoor:["outdoor furniture","garden lighting","pergolas","camping tents","garden tools","grills"],pets:["dog beds","dog leashes","cat trees","cat toys","pet accessories","aquariums"],travel:["luggage","suitcases","backpacks","travel accessories","packing cubes"],kids:["baby products","strollers","kids clothing","educational toys","playsets","nursery furniture"],auto:["car accessories","car detailing","car organizers","dashboard accessories","car phone mounts"],electric:["electric bikes","electric scooters","electric dirt bikes","electric motorcycles","electric surfboards","efoils"],sports:["football","basketball","tennis","sports equipment","golf","cycling","swimming","padel","badminton","volleyball"]};
+for(const category of Object.keys(categoryQueries))categoryQueries[category]=[...new Set([...categoryQueries[category],...catalogueSections(category).flatMap(s=>s.queries).filter(Boolean)])];
 const categorySchedule:readonly (readonly [string,string])[]=Array.from({length:Math.max(...Object.values(categoryQueries).map(q=>q.length))},(_,i)=>Object.entries(categoryQueries).flatMap(([category,queries])=>queries[i]?[[category,queries[i]] as const]:[])).flat();
 export async function GET(req:NextRequest){
  const pageNumber=Number(req.nextUrl.searchParams.get("page")||"0");
@@ -62,6 +64,9 @@ export async function GET(req:NextRequest){
  const light=req.nextUrl.searchParams.get("light")==="1";
  const cursor=req.nextUrl.searchParams.get("cursor")||"";
  const selected=Object.hasOwn(categoryQueries,categoryParam);
+ const sectionKey=req.nextUrl.searchParams.get("studioSection")||"";
+ const sectionPlan=sectionKey&&selected?catalogueSections(categoryParam).find(s=>s.key===sectionKey):undefined;
+ if(sectionKey&&!sectionPlan)return NextResponse.json({error:"Invalid Studio product section",products:[]},{status:400});
  const theme=mosaicTheme(req.nextUrl.searchParams.get("mosaicTheme")),color=mosaicColor(req.nextUrl.searchParams.get("mosaicColor"));
  const themed=theme.id!=="all"||color.id!=="all";
  const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
@@ -87,13 +92,13 @@ export async function GET(req:NextRequest){
  const world=YNOT_VISUAL_WORLDS.find(w=>w.id===worldId),worldCat=world?.categories.find(c=>c.id===worldCategory),worldSub=worldCat?.subcategories.find(s=>s.id===worldSubcategory);
  if(worldId&&(!worldCat||!worldSub))return NextResponse.json({error:"Invalid Worlds category",products:[]},{status:400});
  const worldPlan=worldSub?worldProductPlan(worldId,worldCategory,worldSub,req.nextUrl.searchParams.get("worldTag")||"",tagsForSubcategory(worldId,worldCategory,worldSub.id,worldSub.title)):null;
- const search=!!term;
+ const search=!!term||!!sectionPlan;
  const tagIds=(req.nextUrl.searchParams.get("tags")||"").split(",").slice(0,6);
  const tagTerms=tagSearchTerms(tagIds);
  const deepSearch=(bulkDiscovery||studioFast)&&search;
  const searchVariants=tagTerms.length?tagTerms:queryVariants(term,deepSearch?16:6);
- const originalBudget=search?catalogueIntent(term,"FR"):null;
- const explicitLifestyle=search||selected;
+ const originalBudget=term?catalogueIntent(term,"FR"):null;
+ const explicitLifestyle=search||selected||themed;
  // Explore genuine product subtypes for broad requests, without changing
  // specified colours, materials, model identifiers or budgets.
  if(deepSearch){
@@ -154,7 +159,10 @@ export async function GET(req:NextRequest){
  // the first keyword. Keep the facet attached to every live query.
  const worldIndexAliases=worldPlan?worldPlan.indexTerms.flatMap(t=>queryVariants(t,16)):[];
  if(worldPlan)searchVariants.splice(0,searchVariants.length,...new Set(worldPlan.liveTerms.flatMap(t=>queryVariants(t,16))));
- const baseSchedule:readonly (readonly [string,string])[]=collection?collectionResearchTerms(collection.id,term,searchVariants).map(q=>["all",q] as const):themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(bulkDiscovery?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
+ const broad=term&&!sectionPlan&&!worldPlan?broadCatalogueQuery(term):null;
+ const sectionQueries=sectionPlan?(sectionPlan.queries.length?sectionPlan.queries:categoryQueries[categoryParam]).map(q=>[categoryParam,[term,q].filter(Boolean).join(" ")] as const):null;
+ const broadQueries=broad?[...new Set(broad.queries)].map(q=>[selected?categoryParam:"all",q] as const):null;
+ const baseSchedule:readonly (readonly [string,string])[]=collection?collectionResearchTerms(collection.id,term,searchVariants).map(q=>["all",q] as const):themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:sectionQueries?sectionQueries:broadQueries?.length?broadQueries:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(bulkDiscovery?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
  const audienceQueries=mosaic?audienceSchedule(baseSchedule,audience).filter(([c,q])=>explicitLifestyle||mosaicLifestyleSuitable(q,c)):baseSchedule;
  // Broad colour/theme lookups are kept, but Men's discovery leads with specific
  // object searches so an entire first screen cannot be filled by generic clothes.
@@ -199,7 +207,7 @@ export async function GET(req:NextRequest){
   const shopLanes=Math.min(6,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const cursorVersion=16;
-  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v1",...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
+  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v2",sectionKey,...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
   const identified=!!(process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET),maxShopConcurrency=identified?4:1;
   let shopConcurrency=identified?3:1,cleanRounds=0,shopifyResumeAt=0;
   let savedOffset=0,savedDone=liveOnly,savedFailures=0,viewOffset=0,viewDone=liveOnly||!bulkDiscovery,viewFailures=0;
@@ -308,11 +316,13 @@ export async function GET(req:NextRequest){
   for(const p of result.value.products){
    let title=String(p.title||"").trim();const id=String(p.id||"");
    const candidate={...p,category:(p as any).category||""};
-   const category=(bulkDiscovery||search)?(selected?categoryParam:catalogueCategory(candidate)):(result.value.category==="all"?(Object.keys(checks).find(k=>checks[k].test(title))||"home"):result.value.category);let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;let collectionEvidence:CollectionEvidence|undefined;
+   const classification=classifyProduct(candidate),category=classification.category;
+   let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;let collectionEvidence:CollectionEvidence|undefined;
    if(worldPlan){if(!worldProductMatches(worldPlan,p,worldIndexAliases))continue}
-   else if(term&&(collection||result.value.provider==="saved")&&!catalogueSearchMatches(term,searchVariants,p))continue;
-   if((bulkDiscovery||search)&&(!category||(selected&&!catalogueCategoryMatches(candidate,categoryParam))||(mosaic&&result.value.provider!=="saved"&&result.value.category!=="all"&&!catalogueCategoryMatches(candidate,result.value.category))))continue;
-   if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||(search&&/\bsofas?\b/i.test(term)&&(!/\b(?:sofas?|couch(?:es)?|loveseats?|sectionals?|settees?)\b/i.test(title+" "+String(p.description||"")+" "+(p.tags||[]).join(" "))||/\b(?:cover|slipcover|replacement|cushion covers?|legs|miniature|dollhouse|protectors?)\b/i.test(title)))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
+   else if(term&&!catalogueSearchMatches(term,searchVariants,candidate))continue;
+   if(selected&&category!==categoryParam)continue;
+   if(sectionPlan&&classification.section!==sectionPlan.key)continue;
+   if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||!/^https:\/\//.test(String(p.image||""))||!/^https:\/\//.test(String(p.url||"")))continue;
    if(mosaic&&(!audienceSuitable(title,category,audience)||(!explicitLifestyle&&!mosaicLifestyleSuitable(title,category))))continue;
    // Match an actual title or a pictured, available variant first. Otherwise
    // use explicit merchant colour descriptions, structured tags or the primary
@@ -358,8 +368,8 @@ export async function GET(req:NextRequest){
    const key=search||themed||parallel?id:(title+" "+String(p.brand||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
    if(distinct.has(key))continue;
    distinct.set(key,{id,title,brand:p.brand||"Independent store",price:Math.round(price*100)/100,
-    image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?(bulkDiscovery?4:1):20),variants:matchedVariant?[matchedVariant]:Array.isArray(p.variants)?(light?p.variants.slice(0,40).map((v:any)=>({id:v?.id,label:v?.label||v?.title,available:v?.available})):p.variants.slice(0,40)):[],sourceUrl,category,currency,source:p.source||"shopify-global-catalog",description:String(p.description||"").slice(0,light?1800:5000),tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,40):[],
-    ...(collectionEvidence?{collectionEvidence}:{}),...(collection?{tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,30):[],queryEvidence:term?(collectionProductQueryMatches(term,[],{title})?"title":collectionProductQueryMatches(term,searchVariants,{title,description:p.description})?"description":"tag-or-variant"):undefined}:{}),...(mosaic?{...clusterMetadata({id,title,category}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
+    image:cover,images:Array.from(new Set([cover,...preferredImages].filter((u):u is string=>typeof u==='string'&&u.startsWith('https://')))).slice(0,light?(bulkDiscovery?4:1):20),variants:matchedVariant?[matchedVariant]:Array.isArray(p.variants)?(light?p.variants.slice(0,40).map((v:any)=>({id:v?.id,label:v?.label||v?.title,available:v?.available})):p.variants.slice(0,40)):[],sourceUrl,category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION,currency,source:p.source||"shopify-global-catalog",description:String(p.description||"").slice(0,light?1800:5000),tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,40):[],
+    ...(collectionEvidence?{collectionEvidence}:{}),...(collection?{tags:Array.isArray(p.tags)?p.tags.filter((t):t is string=>typeof t==="string").slice(0,30):[],queryEvidence:term?(collectionProductQueryMatches(term,[],{title})?"title":collectionProductQueryMatches(term,searchVariants,{title,description:p.description})?"description":"tag-or-variant"):undefined}:{}),...(mosaic?{...clusterMetadata({id,title,category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION}),mosaicMatchedColor:color.id!=="all"?color.id:undefined}:{}),lane:result.value.lane,score:score(title,p.brand||"",price,String(p.description||""))+audienceScore(title+" "+String(p.description||"").slice(0,600),category,audience)});
   }
  }
  const rows=[...distinct.values()];if(collection&&term){const priority:Record<string,number>={title:3,description:2,"tag-or-variant":1};rows.sort((a,b)=>(priority[b.queryEvidence]||0)-(priority[a.queryEvidence]||0)||b.score-a.score)}else if(!search||audience!=="all")rows.sort((a,b)=>b.score-a.score);else if(worldPlan)rows.sort((a,b)=>Number(worldProductMatches(worldPlan,{title:b.title},worldIndexAliases))-Number(worldProductMatches(worldPlan,{title:a.title},worldIndexAliases))||b.score-a.score);else if(search)rows.sort((a,b)=>Number(catalogueSearchMatches(term,searchVariants,{title:b.title,brand:b.brand}))-Number(catalogueSearchMatches(term,searchVariants,{title:a.title,brand:a.brand})));
@@ -367,5 +377,6 @@ export async function GET(req:NextRequest){
  return NextResponse.json({products:products.map(({lane,...p})=>p),page:pageNumber,hasMore,nextPage,nextCursor,cataloguePending,searches:results.map(r=>r.value.query),retryAfterMs:retryAfterMs||undefined,...((deepSearch||bulkDiscovery)?{searchProgress:{received:results.reduce((n,r)=>n+(r.value.rawCount??r.value.products.length),0),valid:results.reduce((n,r)=>n+r.value.products.length,0),displayed:products.length,failedStreams,hasMore}}:{}),source:cataloguePending||results.some(r=>r.value.provider==="saved")?"YNOT indexed catalogue":"Shopify Global Catalog live discovery"},
   {headers:{"Cache-Control":"private, no-store"}});
 }
+
 
 

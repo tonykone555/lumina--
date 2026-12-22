@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {classifyProduct,canonicalProduct,catalogueSections,groupCatalogueProducts,productSectionLabel} from "@/lib/visual/product-classification";
 import {catalogueCategoryMatches} from "@/lib/visual/catalogue-discovery";
 import Link from "next/link";
 import {createPortal} from "react-dom";
@@ -23,7 +24,7 @@ function collectionBackHref(params:URLSearchParams):string{
 
 
 type Showcase={productId:string;videoUrl:string;title?:string;subtitle?:string;duration?:number;referenceImage?:string;updatedAt?:string;qualityStatus?:string};
-function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","23");normalized.set("light","1");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
+function studioCatalogueUrl(params:URLSearchParams){const normalized=new URLSearchParams(params);normalized.set("studioFast","1");normalized.set("catalogVersion","24");normalized.set("light","1");for(const key of ["term","cursor","category","page"]){const value=normalized.get(key);if(!value||(key==="page"&&value==="0")||(key==="category"&&value==="all"))normalized.delete(key)}normalized.sort();return "/api/studio/catalog?"+normalized.toString()}
 type StudioPage={products?:Product[];hasMore?:boolean;nextPage?:number;nextCursor?:string;retryAfterMs?:number;cataloguePending?:boolean};
 const studioDelay=(ms:unknown)=>typeof ms==="number"&&Number.isFinite(ms)&&ms>0?ms:0;
 const studioWait=(ms:number,signal:AbortSignal)=>new Promise<void>(resolve=>{if(signal.aborted){resolve();return}const timer=window.setTimeout(done,ms);function done(){window.clearTimeout(timer);signal.removeEventListener("abort",done);resolve()}signal.addEventListener("abort",done,{once:true})});
@@ -43,93 +44,15 @@ function MasonryTile({children,onClick,label}:{children:React.ReactNode;onClick:
 }
 function ShowcaseVideo({media,product,active=true,controls=false}:{media:Showcase;product:Product;active?:boolean;controls?:boolean}){const [failed,setFailed]=useState(false);const ref=useRef<HTMLVideoElement>(null);useEffect(()=>{const v=ref.current;if(!v)return;if(active)void v.play().catch(()=>{});else v.pause()},[active,media.videoUrl]);if(failed)return <img src={product.image} alt={product.title}/>;return <div className="studio-showcase-hero"><video ref={ref} src={active?media.videoUrl:undefined} poster={product.image} muted autoPlay={active} loop playsInline controls={controls} preload={active?"auto":"none"} onError={()=>setFailed(true)}/>{!controls&&<div className="studio-showcase-caption"><small>YNOT {product.category.toUpperCase()}</small><strong>{media.title||product.title}</strong>{media.subtitle&&<span>{media.subtitle}</span>}</div>}</div>}
 type Variant={id?:string;label?:string;available?:boolean;image?:string;images?:string[]};
-type Product={tags?:string[];currency?:string;source?:string;variants?:Variant[];id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;description?:string;images?:string[];score?:number};
+type Product={productSection?:string;productKind?:string;classificationVersion?:number;tags?:string[];currency?:string;source?:string;variants?:Variant[];id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;description?:string;images?:string[];score?:number};
 type Category="news"|"all"|"featured"|"home"|"fashion"|"beauty"|"tech"|"fitness"|"jewelry"|"kitchen"|"outdoor"|"pets"|"travel"|"kids"|"auto"|"electric"|"sports";
 const tabs:{key:Category;label:string}[]=[
  {key:"all",label:"Discover"},{key:"news",label:"NEWS"},{key:"featured",label:"Best finds"},{key:"home",label:"Home"},{key:"fashion",label:"Fashion"},{key:"beauty",label:"Beauty"},{key:"tech",label:"Tech"},{key:"fitness",label:"Fitness"},{key:"jewelry",label:"Jewelry"},{key:"kitchen",label:"Kitchen"},{key:"outdoor",label:"Outdoor"},{key:"pets",label:"Pets"},{key:"travel",label:"Travel"},{key:"kids",label:"Kids"},{key:"auto",label:"Auto"},{key:"electric",label:"Electric"},{key:"sports",label:"Sports"}
 ];
 type NavStep="categories"|"types"|"styles";
 type Subtype={key:string;label:string;test:(title:string)=>boolean};
-const subtypeGroups:Record<string,Subtype[]>={
- electric:[{key:"e-bikes",label:"E-bikes",test:t=>/ebike|e-bike|electric bicycle/i.test(t)},{key:"scooters",label:"Scooters",test:t=>/scooter/i.test(t)},{key:"electric-ride",label:"Electric ride",test:t=>/dirt bike|motorcycle|board|efoil|surfboard|electric/i.test(t)}],
- sports:[{key:"football",label:"Football",test:t=>/football|soccer/i.test(t)},{key:"basketball",label:"Basketball",test:t=>/basketball/i.test(t)},{key:"tennis",label:"Tennis",test:t=>/tennis|racket/i.test(t)},{key:"equipment",label:"Equipment",test:t=>/sport|training|ball|equipment/i.test(t)}],
- "home":[
-  {key:"lighting",label:"Lighting",test:t=>/pendant|lamp|light|chandelier|fixture/i.test(t)},
-  {key:"chairs",label:"Chairs",test:t=>/chair|armchair|recliner|stool/i.test(t)},
-  {key:"sofas",label:"Sofas",test:t=>/sofa|couch|loveseat|sectional/i.test(t)},
-  {key:"tables",label:"Tables",test:t=>/table|console|desk/i.test(t)},
-  {key:"d-cor",label:"Décor",test:t=>/rug|mirror|vase|decor|shelf|cabinet|bed|ottoman/i.test(t)},
- ],
- "fashion":[
-  {key:"dresses",label:"Dresses",test:t=>/dress|gown|jumpsuit/i.test(t)},
-  {key:"tops",label:"Tops",test:t=>/shirt|blouse|tee|sweater|cardigan|hoodie/i.test(t)},
-  {key:"trousers",label:"Trousers",test:t=>/trouser|pant|jean|skirt|shorts/i.test(t)},
-  {key:"outerwear",label:"Outerwear",test:t=>/coat|jacket|blazer/i.test(t)},
-  {key:"shoes",label:"Shoes",test:t=>/shoe|sneaker|boot|sandal/i.test(t)},
-  {key:"bags",label:"Bags",test:t=>/handbag|bag|tote|purse/i.test(t)},
- ],
- "beauty":[
-  {key:"skincare",label:"Skincare",test:t=>/serum|moisturiz|skincare|face cream|sunscreen/i.test(t)},
-  {key:"makeup",label:"Makeup",test:t=>/lipstick|mascara|foundation|concealer|makeup|blush/i.test(t)},
-  {key:"hair",label:"Hair",test:t=>/shampoo|conditioner|hair|curler/i.test(t)},
-  {key:"fragrance",label:"Fragrance",test:t=>/perfume|fragrance|eau de/i.test(t)},
- ],
- "tech":[
-  {key:"audio",label:"Audio",test:t=>/headphone|earbud|speaker|audio/i.test(t)},
-  {key:"phones",label:"Phones",test:t=>/phone|smartphone/i.test(t)},
-  {key:"wearables",label:"Wearables",test:t=>/smartwatch|smart watch|wearable/i.test(t)},
-  {key:"cameras",label:"Cameras",test:t=>/camera|lens/i.test(t)},
-  {key:"computing",label:"Computing",test:t=>/laptop|tablet|keyboard|monitor|computer|projector/i.test(t)},
- ],
- "fitness":[
-  {key:"training",label:"Training",test:t=>/dumbbell|kettlebell|resistance|training|weight/i.test(t)},
-  {key:"yoga",label:"Yoga",test:t=>/yoga|pilates|mat/i.test(t)},
-  {key:"running",label:"Running",test:t=>/running|sneaker|shoe/i.test(t)},
-  {key:"gym-gear",label:"Gym gear",test:t=>/gym|sport|fitness|exercise/i.test(t)},
- ],
- "jewelry":[
-  {key:"necklaces",label:"Necklaces",test:t=>/necklace|pendant/i.test(t)},
-  {key:"earrings",label:"Earrings",test:t=>/earring/i.test(t)},
-  {key:"rings",label:"Rings",test:t=>/ring/i.test(t)},
-  {key:"bracelets",label:"Bracelets",test:t=>/bracelet/i.test(t)},
-  {key:"other-jewelry",label:"Other jewelry",test:t=>/jewel|gemstone/i.test(t)},
- ],
- "kitchen":[
-  {key:"coffee",label:"Coffee",test:t=>/coffee|espresso/i.test(t)},
-  {key:"appliances",label:"Appliances",test:t=>/air fryer|kettle|blender|mixer|toaster/i.test(t)},
-  {key:"dinnerware",label:"Dinnerware",test:t=>/plate|cup|dinnerware|mug|ceramic/i.test(t)},
-  {key:"cookware",label:"Cookware",test:t=>/pot|pan|cookware|cast iron|cooking/i.test(t)},
- ],
- "outdoor":[
-  {key:"outdoor-furniture",label:"Outdoor furniture",test:t=>/patio|outdoor|pergola|lounge/i.test(t)},
-  {key:"lighting",label:"Lighting",test:t=>/lamp|lantern|lighting/i.test(t)},
-  {key:"camping",label:"Camping",test:t=>/camp|tent/i.test(t)},
-  {key:"garden",label:"Garden",test:t=>/garden|lawn|grill/i.test(t)},
- ],
- "pets":[
-  {key:"dogs",label:"Dogs",test:t=>/dog|leash|kennel/i.test(t)},
-  {key:"cats",label:"Cats",test:t=>/cat|scratcher/i.test(t)},
-  {key:"other-pets",label:"Other pets",test:t=>/pet|aquarium/i.test(t)},
- ],
- "travel":[
-  {key:"luggage",label:"Luggage",test:t=>/luggage|suitcase/i.test(t)},
-  {key:"bags",label:"Bags",test:t=>/backpack|weekender|duffle/i.test(t)},
-  {key:"accessories",label:"Accessories",test:t=>/travel|packing/i.test(t)},
- ],
- "kids":[
-  {key:"baby",label:"Baby",test:t=>/baby|nursery|stroller/i.test(t)},
-  {key:"toys",label:"Toys",test:t=>/toy|playset|educational/i.test(t)},
-  {key:"clothing",label:"Clothing",test:t=>/kids|toddler|children/i.test(t)},
- ],
- "auto":[
-  {key:"accessories",label:"Accessories",test:t=>/car|auto|vehicle|phone mount/i.test(t)},
-  {key:"care",label:"Care",test:t=>/detailing|cleaner|wash/i.test(t)},
-  {key:"interior",label:"Interior",test:t=>/organizer|seat|dashboard/i.test(t)},
- ],
-};
-const normalizeCategory=(cat:string):Category=>cat==="lighting"||cat==="chairs"||cat==="furniture"?"home":tabs.some(t=>t.key===cat)?cat as Category:"home";
-const primary=(name:string)=>subtypeGroups[name]||[];
-const matchesSubtype=(p:Product,sub:string,cat=normalizeCategory(p.category))=>primary(cat).some(x=>x.key===sub&&x.test(productText(p)));
+const primary=(name:string)=>catalogueSections(name);
+const matchesSubtype=(p:Product,sub:string,cat=classifyProduct(p).category)=>{const v=classifyProduct(p);return v.category===cat&&v.section===sub};
 const styles:Subtype[]=[
 {key:"modern",label:"Modern",test:t=>/modern|contemporary|minimal/i.test(t)},
 {key:"classic",label:"Classic",test:t=>/classic|traditional|vintage|retro/i.test(t)},
@@ -296,13 +219,13 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  const publishedCatalog=useMemo(()=>{
   const ids=new Set(catalog.map(p=>p.id));
   const published=showcaseProducts.filter(p=>valid(p)&&!ids.has(p.id)&&showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image));
-  return [...catalog,...published];
+  return [...catalog,...published].map(canonicalProduct);
  },[catalog,showcaseProducts,showcases]);
  const categoryItems=useMemo(()=>category==="news"?newsProducts:category==="all"?publishedCatalog:category==="featured"?publishedCatalog.filter(p=>Number(p.score||0)>=63).sort((a,b)=>Number(b.score||0)-Number(a.score||0)):publishedCatalog.filter(p=>catalogueCategoryMatches(p,category)),[category,publishedCatalog,newsProducts]);
  const typedItems=useMemo(()=>!subtype?categoryItems:categoryItems.filter(p=>matchesSubtype(p,subtype,category)),[categoryItems,subtype]);
  const sliderStyles=useMemo(()=>applicableStyles(category,subtype),[category,subtype]);
  const items=useMemo(()=>{const seen=new Set<string>();return (searchQuery?searchResults:typedItems).filter(p=>valid(p)&&!seen.has(p.id)&&(seen.add(p.id),true)).filter(p=>(!style||styles.some(x=>x.key===style&&x.test(productText(p))))&&(priceLimit===12000||p.price<=priceLimit)&&(!colour||(colours[colour]?.test.test(productText(p))??true))).sort((a,b)=>{if(searchQuery||category==="news")return 0;const eligible=(p:Product)=>{const v=showcases[p.id];return v&&v.qualityStatus!=="rejected"&&(!v.referenceImage||photoIdentity(v.referenceImage)===photoIdentity(p.image))?v:undefined};const av=eligible(a),bv=eligible(b);return Number(!!bv)-Number(!!av)||(av&&bv?(Date.parse(bv.updatedAt||"")||0)-(Date.parse(av.updatedAt||"")||0):0)})},[showcases,typedItems,category,subtype,style,priceLimit,colour,searchQuery,searchResults]);
- const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>option.test(productText(p)))})),[category,categoryItems]);
+ const subOptions=useMemo(()=>primary(category).map(option=>({key:option.key,label:option.label,products:categoryItems.filter(p=>matchesSubtype(p,option.key,category))})),[category,categoryItems]);
  const styleOptions=useMemo(()=>[{key:"",label:"All styles",products:typedItems},...sliderStyles.map(x=>({key:x.key,label:x.label,products:typedItems.filter(p=>x.test(productText(p)))}))],[typedItems,sliderStyles]);
  const displayBubbles=useMemo(()=>{
   if(navStep==="categories")return tabs.map(tab=>({key:tab.key,label:tab.label,products:tab.key==="news"?newsProducts:tab.key==="all"?catalog:tab.key==="featured"?catalog.filter(p=>Number(p.score||0)>=63):catalog.filter(p=>catalogueCategoryMatches(p,tab.key))}));
@@ -378,7 +301,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
    const data=await response.json() as StudioPage;browseFailures.current=0;
    browseReadyAt.current=Date.now()+studioDelay(data.retryAfterMs);browseIndexPending.current=data.cataloguePending===true;
    const incoming=(Array.isArray(data.products)?data.products:[]).filter(valid);
-   setCatalog(previous=>{const additions=new Map(incoming.map(p=>[p.id,p]));const merged=previous.map(p=>{const fresh=additions.get(p.id);if(!fresh)return p;additions.delete(p.id);return {...p,description:fresh.description||p.description,tags:fresh.tags?.length?fresh.tags:p.tags,variants:fresh.variants?.length?fresh.variants:p.variants}});return [...merged,...additions.values()]});
+   setCatalog(previous=>{const additions=new Map(incoming.map(p=>[p.id,p]));const merged=previous.map(p=>{const fresh=additions.get(p.id);if(!fresh)return p;additions.delete(p.id);return {...p,category:fresh.category,productSection:fresh.productSection,productKind:fresh.productKind,classificationVersion:fresh.classificationVersion,description:fresh.description||p.description,tags:fresh.tags?.length?fresh.tags:p.tags,variants:fresh.variants?.length?fresh.variants:p.variants}});return [...merged,...additions.values()]});
    nextRef.current=data.nextPage??page+1;cursorRef.current=data.nextCursor||"";moreRef.current=Boolean(data.hasMore&&(nextRef.current!==page||cursorRef.current));setNextPage(n=>n+1);setHasMore(moreRef.current);
   }catch{setLoadError(true)}
   finally{loadingRef.current=false;setLoadingMore(false)}
@@ -420,17 +343,16 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
   if(searchQuery||category==="all"||category==="featured"){setFilterLoading(false);setFilterError("");return}
   const controller=new AbortController();selectionRef.current=controller;
   const cat=category;
-  const label=primary(cat).find(x=>x.key===subtype)?.label||"";
-  const extra=styles.find(x=>x.key===style)?.label||"";
+   const extra=styles.find(x=>x.key===style)?.label||"";
   // A normal department always starts with the entire indexed catalogue.
   // A subtype or style is also a real full-catalogue search, not a local slice.
-  const term=[extra,label].filter(Boolean).join(" ");
+  const term=extra;
   let page=0,cursor="",failures=0,restarted=false;
   setFilterLoading(true);setFilterError("");
   void(async()=>{
    try{
     while(!controller.signal.aborted){
-     const params=new URLSearchParams({category:cat,term,page:String(page),cursor});
+     const params=new URLSearchParams({category:cat,term,page:String(page),cursor,...(subtype?{studioSection:subtype}:{})});
      let data:StudioPage;
      try{
       const res=await fetch(studioCatalogueUrl(params),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)]),cache:"no-store"});
@@ -504,9 +426,10 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("view")==="grid")setGridView(true);const ids=(params.get("tags")||"").split(",").slice(0,6);if(!selectedTagTerms(ids).length)return;const labels=discoveryTags.flatMap(g=>g.tags.filter(t=>ids.includes(t[0])).map(t=>t[1]));const query=labels.join(" + ");searchJob.current?.controller.abort();searchJob.current={query,scope:"all",page:0,cursor:"",more:true,busy:false,controller:new AbortController(),tags:ids.join(",")};setCategory("all");setSubtype("");setNavStep("categories");setSearchQuery(query);setSearchResults([]);setSearchMore(true);chooseIndex(0);void loadSearch()},[loadSearch]);
  useEffect(()=>{if(!searchQuery||!searchMore||searchBusy||searchError||motionOpen)return;const timer=window.setTimeout(()=>void loadSearch(),items.length-currentIndex<36?75:150);return()=>clearTimeout(timer)},[searchQuery,searchMore,searchBusy,searchError,items.length,currentIndex,loadSearch,motionOpen]);
  const searchHeader=<button type="button" className="studio-glass-nav-toggle" aria-expanded={navOpen} onClick={()=>{setSearchOpen(false);setNavOpen(v=>!v);setFlipped(false)}}>{searchQuery||(subtype?primary(category).find(x=>x.key===subtype)?.label||subtype:category==="all"?"YNOT STUDIO":tabs.find(t=>t.key===category)?.label||"YNOT STUDIO")}</button>;
- const searchControls=<div className="studio-side-search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><button type="button" className="studio-side-search-trigger" aria-label="Search products" aria-expanded={searchOpen} onClick={()=>{setNavOpen(false);setSearchScope(category==="featured"||category==="news"?"all":category);setSearchOpen(v=>!v)}}>{searchOpen?<X size={20}/>:<Search size={20}/>}</button>{searchQuery&&!searchOpen&&<button type="button" className="studio-side-clear" aria-label="Clear search" onClick={()=>{clearSearch();chooseIndex(0)}}><X size={13}/></button>}{searchOpen&&<form className="studio-search-form" onSubmit={submitSearch}><div><Search size={17}/><input ref={searchInput} value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="Discover anything..." aria-label="Search Shopify products"/><button type="submit">Find</button></div><div className="studio-search-scopes"><button type="button" aria-pressed={searchScope==="all"} onClick={()=>setSearchScope("all")}>All products</button>{category!=="all"&&category!=="featured"&&category!=="news"&&<button type="button" aria-pressed={searchScope===category} onClick={()=>setSearchScope(category)}>{tabs.find(t=>t.key===category)?.label}</button>}</div></form>}</div>;
+ const searchControls=<div className="studio-side-search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}><button type="button" className="studio-side-search-trigger" aria-label="Search products" aria-expanded={searchOpen} onClick={()=>{setNavOpen(false);setSearchScope(category==="featured"||category==="news"?"all":category);setSearchOpen(v=>!v)}}>{searchOpen?<X size={20}/>:<Search size={20}/>}</button>{searchQuery&&!searchOpen&&<button type="button" className="studio-side-clear" aria-label="Clear search" onClick={()=>{clearSearch();chooseIndex(0)}}><X size={13}/></button>}{searchOpen&&<form className="studio-search-form" onSubmit={submitSearch}><div><Search size={17}/><input ref={searchInput} value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="Discover anything..." aria-label="Search YNOT catalogue"/><button type="submit">Find</button></div><div className="studio-search-scopes"><button type="button" aria-pressed={searchScope==="all"} onClick={()=>setSearchScope("all")}>All products</button>{category!=="all"&&category!=="featured"&&category!=="news"&&<button type="button" aria-pressed={searchScope===category} onClick={()=>setSearchScope(category)}>{tabs.find(t=>t.key===category)?.label}</button>}</div></form>}</div>;
+ const gridSections=useMemo(()=>groupCatalogueProducts(items.slice(0,gridLimit)),[items,gridLimit]);
  const productGrid=<div ref={gridScroll} className="studio-product-grid-scroll" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onScroll={e=>{const el=e.currentTarget;gridPositions.current.set(gridKey,el.scrollTop);if(el.scrollHeight-el.scrollTop-el.clientHeight<700){setGridLimit(n=>Math.min(items.length+48,n+48));if(searchQuery)void loadSearch();else if(category==="all"||category==="featured")void loadMore()}}}>
- <div className="studio-product-grid">{items.slice(0,gridLimit).map((p,i)=><MasonryTile key={p.id} label={p.title+" "+money(p.price)} onClick={()=>{if(gridScroll.current)gridPositions.current.set(gridKey,gridScroll.current.scrollTop);chooseIndex(i);setFlipped(false);setGridView(false)}}><div className="studio-grid-photo">{showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image)?<GridShowcaseVideo key={showcases[p.id].videoUrl} media={showcases[p.id]} product={p}/>:<img src={studioImage(p.image,640)} alt="" loading={i<6?"eager":"lazy"} fetchPriority={i<4?"high":"auto"} decoding="async" draggable={false}/>}</div><span className="studio-grid-product-name">{p.title}</span><strong>{p.source==="ynot-saved-catalogue"?"~ ":""}{money(p.price)}</strong></MasonryTile>)}</div>
+ {gridSections.map(section=><section className="studio-product-section" key={section.key}><h2>{section.label}</h2><div className="studio-product-grid">{section.entries.map(({product:p,index:i})=><MasonryTile key={p.id} label={p.title+" "+money(p.price)} onClick={()=>{if(gridScroll.current)gridPositions.current.set(gridKey,gridScroll.current.scrollTop);chooseIndex(i);setFlipped(false);setGridView(false)}}><div className="studio-grid-photo">{showcases[p.id]?.qualityStatus==="verified"&&photoIdentity(showcases[p.id]?.referenceImage||"")===photoIdentity(p.image)?<GridShowcaseVideo key={showcases[p.id].videoUrl} media={showcases[p.id]} product={p}/>:<img src={studioImage(p.image,640)} alt="" loading={i<6?"eager":"lazy"} fetchPriority={i<4?"high":"auto"} decoding="async" draggable={false}/>}</div><span className="studio-grid-product-name">{p.title}</span><strong>{p.source==="ynot-saved-catalogue"?"~ ":""}{money(p.price)}</strong></MasonryTile>)}</div></section>)}
  {items.length>gridLimit&&<button type="button" className="studio-grid-more" onClick={()=>setGridLimit(n=>n+48)}>Show more products</button>}
  {(searchBusy||filterLoading||loadingMore)&&<p className="studio-grid-status" role="status">Finding more products…</p>}
  {searchError&&<button type="button" className="studio-grid-more" onClick={()=>void loadSearch()}>Retry search</button>}
@@ -529,16 +452,16 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  {navStep==="types"&&<button type="button" className="studio-glass-nav-all" onClick={()=>setNavOpen(false)}>View all {tabs.find(t=>t.key===category)?.label} products</button>}
  </div>}
  </nav>{searchControls}{desktopCategories}<header className="studio-glass-header"><Link href={backHref} replace={Boolean(returnToCollection)} aria-label="Back"><ArrowLeft size={22}/></Link></header><div className="studio-empty-filter-message"><p>{searchBusy||filterLoading||loadingMore?"Finding matching products…":category==="news"?"Discovering new products…":searchQuery?"No matching products found.":"No loaded products match these filters."}</p>{(searchError||filterError)&&<small>{searchError||filterError}</small>}{searchError&&<button onClick={()=>void loadSearch()}>Retry search</button>}{filterError&&<button onClick={()=>setCategoryRetry(n=>n+1)}>Retry catalogue</button>}{searchQuery&&<button onClick={clearSearch}>Clear search</button>}<button onClick={()=>{setPriceLimit(12000);if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setStyle("");setSliderMode("Browse")}}>Reset filters</button><button onClick={()=>{setCategory("all");setSubtype("");setStyle("");setPriceLimit(12000);if(colourTimer.current)clearTimeout(colourTimer.current);colourDragging.current=false;setColour(0);setDraftColour(0);setNavStep("categories")}}>All products</button></div>{smartSlider}</main>;
- const matchingWorld=normalizeCategory(current.category);
+ const matchingWorld=classifyProduct(current).category;
  const worldIds:Record<string,string>={home:"home-interiors",fashion:"fashion",beauty:"beauty",tech:"tech",fitness:"fitness",jewelry:"jewelry",kitchen:"kitchen",outdoor:"outdoor",pets:"pets",travel:"travel",kids:"baby-kids",auto:"automotive",electric:"electric",sports:"sports"};
- const selectedWorld=worldIds[matchingWorld]||"home-interiors";
+ const selectedWorld=worldIds[matchingWorld];
  const taxonomyWorld=YNOT_VISUAL_WORLDS.find(w=>w.id===selectedWorld);
  const productWords=(current.title||"").toLowerCase();
  const taxonomyCandidates=matchingWorld==="home"?[]:taxonomyWorld?.categories.flatMap(c=>c.subcategories.map(s=>({category:c.id,subcategory:s.id,term:String(s.queries?.[0]||s.title||"")})))||[];
  const bestPath=taxonomyCandidates.map(p=>({...p,hit:p.term.toLowerCase().split(/\s+/).filter(w=>w.length>3&&productWords.includes(w)).length})).sort((a,b)=>b.hit-a.hit)[0];
- const categoryPath=matchingWorld==="home"?(current.category==="lighting"||/chandelier|lamp|light/i.test(current.title)?"lighting/chandeliers":current.category==="chairs"||/chair/i.test(current.title)?"living/armchairs":/sofa|couch|loveseat/i.test(current.title)?"living/sofas":"living/coffee-tables"):(bestPath?bestPath.category+"/"+bestPath.subcategory:null);
+ const categoryPath=matchingWorld==="home"?({"lighting":"lighting/chandeliers","chairs":"living/armchairs","sofas":"living/sofas","tables":"living/coffee-tables"} as Record<string,string>)[classifyProduct(current).section]:(bestPath?.hit?bestPath.category+"/"+bestPath.subcategory:null);
  const masonryParams=new URLSearchParams({studio:"1",product:current.id,title:current.title,brand:current.brand||"",image:current.image,price:String(current.price),url:current.sourceUrl||"",description:typeof current.description==="string"?current.description.slice(0,600):"",origin:"studio"});
- const masonryHref=categoryPath?"/worlds/"+selectedWorld+"/"+categoryPath+"?"+masonryParams.toString():"/worlds/studio?product="+encodeURIComponent(current.id);
+ const masonryHref=selectedWorld&&categoryPath?"/worlds/"+selectedWorld+"/"+categoryPath+"?"+masonryParams.toString():"/worlds/studio?product="+encodeURIComponent(current.id);
  const progress=items.length>1?currentIndex/(items.length-1):0;
  return <main className="studio-stage studio-glass-stage" tabIndex={0} aria-label="YNOT Studio product gallery" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={()=>{swipe.current=null}} onWheel={onWheel} onKeyDown={e=>{if(gridView||(e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowDown"){e.preventDefault();setSafeIndex(currentIndex+1)}else if(e.key==="ArrowUp"){e.preventDefault();setSafeIndex(currentIndex-1)}else if(e.key==="ArrowLeft"){e.preventDefault();slideCategory(-1)}else if(e.key==="ArrowRight"){e.preventDefault();slideCategory(1)}else if(e.key==="Escape")setFlipped(false)}}>
  {searchControls}
@@ -568,7 +491,7 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
 
  {detailLoading&&gallery.length<2&&<small style={{textAlign:"center",color:"#aaa"}}>Loading product photos…</small>}
  {(gallery.length>1||showcase)&&<div className="studio-reverse-gallery" aria-label="Product videos and photos">{showcase&&<button type="button" aria-label="View product showcase video" aria-pressed={!preview} onClick={()=>setPreview("")} className="studio-showcase-thumb"><img src={current.image} alt=""/><span>▶</span></button>}{gallery.map((url,i)=><button key={url} tabIndex={flipped?0:-1} type="button" aria-label={"View product image "+(i+1)} aria-pressed={(!showcase||!!preview)&&(preview||current.image)===url} onClick={()=>setPreview(url)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
- <div className="studio-reverse-heading"><small>{current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price,current.currency)}</strong>{(current.source==="ynot-saved-catalogue"||current.source==="ynot-view-index")&&<small>Saved discovery · confirm current price and availability with the merchant.</small>}</div>
+ <div className="studio-reverse-heading"><small>{productSectionLabel(current)} · {current.brand||"YNOT Studio"}</small><h1>{current.title}</h1><strong className="studio-glass-price">{money(current.price,current.currency)}</strong>{(current.source==="ynot-saved-catalogue"||current.source==="ynot-view-index")&&<small>Saved discovery · confirm current price and availability with the merchant.</small>}</div>
  <section className="studio-reverse-description studio-structured-description" aria-label="Product information">
   <small>Product information</small>
   {structuredDescription.overview.length>0&&<div className="studio-description-overview">{structuredDescription.overview.map((line,i)=><p key={i}>{line}</p>)}</div>}
@@ -591,3 +514,4 @@ export default function StudioFeed({products,showcaseProducts}:{products:Product
  {toast&&<div className="studio-toast" role="status"><Check size={16}/>{toast}</div>}
  </main>
 }
+

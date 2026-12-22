@@ -102,7 +102,7 @@ export function mosaicLanes(full:readonly Pair[],audience:Audience):Lane[]{
  {weight:7,queries:unique([...accentQueries,...decorTail.filter(([,q])=>!/light|lamp/.test(q))])},
  {weight:12,queries:unique([...tech,...(audience==="men"?MEN_TECH:[]),...tail(["tech"])])},
  {weight:14,queries:unique([...interleave(kitchen,outdoor),...interleave(tail(["kitchen"]),tail(["outdoor"]))])},
- {weight:5,queries:unique(interleave(style,[...other,...tail(["beauty","fitness","sports","travel","pets","kids"])]))}
+ {weight:5,queries:unique(interleave(style,[...other,...tail(["beauty","fitness","sports","travel","pets","kids","auto","electric"])]))}
  ];
 }
 // Smooth weighted round-robin. Preserve every result, never discard excess rows.
@@ -114,3 +114,4 @@ export function weaveMosaic<T>(buckets:T[][],weights:number[]):T[]{
  }
  return out;
 }
+
