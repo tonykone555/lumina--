@@ -4,7 +4,7 @@ import {classifyProduct,categoryLabels,catalogueSections,type EvidenceProduct} f
 import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,MOSAIC_COUNT as COUNT,type Camera,type Viewport} from "./mosaic-viewport.ts";
 type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
-export type SectionZone={key:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
+export type SectionZone={key:string;section:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
 export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number};
 export const SECTION_GAP=12;
 function slots(cx:number,cy:number){
@@ -61,9 +61,46 @@ export function mosaicSectionGroups<T extends EvidenceProduct>(products:readonly
  const order=(category:string,section:string)=>{const index=catalogueSections(category).findIndex(s=>s.key===section);return index<0?999:index};
  return result.sort((a,b)=>(a.category==="all"?1:0)-(b.category==="all"?1:0)||(departments.get(a.category)!-departments.get(b.category)!)||order(a.category,a.section)-order(b.category,b.section));
 }
+// Research terms are discovery hints only: every result must still match the
+// exact visual profile. Indexed and live streams retain independent cursors.
+const focusAliases:Record<string,string[]>={
+ "pendant-lights":["pendant light","pendant lamp","chandelier","ceiling pendant","hanging light","ceiling light","glass pendant light","alabaster pendant light","designer pendant light","suspension luminaire"],
+ "floor-lamps":["floor lamp","standing lamp","torchiere lamp","lampadaire"],
+ "table-lamps":["table lamp","desk lamp","bedside lamp","reading lamp","task light"],
+ "wall-lights":["wall light","wall lamp","wall sconce","sconce"],
+ "ceiling-lights":["ceiling light","track light","spotlight"],
+ "led-strips":["LED strip light","RGB strip","TV backlight","neon strip","light strip"],
+ "light-bulbs":["light bulb","smart bulb","LED bulb","wifi bulb"],
+ "decorative-projectors":["galaxy projector","star projector","ocean wave projector"],
+ "lounge-chairs":["lounge chair","armchair","accent chair","recliner","reading chair","rocking chair"],
+ "dining-chairs":["dining chair","kitchen chair","upholstered dining chair"],
+ "office-chairs":["office chair","desk chair","ergonomic chair","gaming chair"],
+ "bar-stools":["bar stool","counter stool"],"ottomans":["ottoman","pouf","footstool"],
+ "modular-sofas":["modular sofa","sectional sofa","corner sofa","modular couch","L shaped sofa"],
+ "sofa-beds":["sofa bed","sleeper sofa","sleeper couch"],"sofas":["sofa","couch","settee","loveseat"],
+ "coffee-tables":["coffee table","round coffee table","travertine coffee table"],"side-tables":["side table","end table","accent table"],
+ "dining-tables":["dining table","kitchen table"],"console-tables":["console table"],"desks":["desk","workstation","writing desk"],
+ "computers":["laptop","desktop computer","tablet","MacBook"],"audio":["headphones","earbuds","speaker","microphone","turntable"],
+ "coffee-tea":["coffee machine","espresso machine","coffee grinder","tea kettle"]
+};
+export function mosaicFocusPlan(key:string,section:string){
+ const [category,kind,...extra]=key.split(":");
+ if(extra.length||!category||!kind||!Object.hasOwn(categoryLabels,category)||category==="all"||!/^[a-z0-9-]{1,60}$/.test(kind)||kind==="other")return null;
+ const canonical=catalogueSections(category).find(s=>s.key===section)||catalogueSections(category).find(s=>s.key===kind);
+ const terms=[...new Set([...(focusAliases[kind]||[kind.replace(/-/g," ")]),...(canonical?.queries||[])])];
+ return {key,category,kind,terms};
+}
+export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds:number,globalReadyAt:number,focusReadyAt:number,now:number){
+ if(!focusMore)return globalMore?"global":null;
+ if(!globalMore)return "focus";
+ if(focusReadyAt>now&&globalReadyAt<=now)return "global";
+ if(globalReadyAt>now&&focusReadyAt<=now)return "focus";
+ return focusRounds<3?"focus":"global";
+}
 export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number):SectionLayout<T>{
- const columns=Math.max(2,Math.ceil(viewportWidth/CHUNK)),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
  const groups=mosaicSectionGroups(products);
+ const largestGroup=groups.reduce((n,g)=>Math.max(n,g.entries.length),0);
+ const columns=Math.max(2,Math.ceil(viewportWidth/CHUNK),Math.min(12,Math.ceil(Math.sqrt(Math.ceil(largestGroup/COUNT))))),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
  // Pack each type into its own compact mosaic island, then place the whole
  // island on the lowest open skyline. Small types share space side by side,
  // not individual tile slots. No screen-wide empty bands for rare types.
@@ -89,7 +126,7 @@ export function mosaicSectionLayout<T extends Product>(products:readonly T[],vie
    t.x+=left;t.y+=top;tiles.push(t);byId.set(t.p.id,t);
    for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}
   }
-  zones.push({key:g.key,label:g.label,top,bottom,left,right,width:zoneWidth,count});
+  zones.push({key:g.key,section:g.section,label:g.label,top,bottom,left,right,width:zoneWidth,count});
   width=Math.max(width,right);height=Math.max(height,bottom);
  }
  return {zones,tiles,byId,rows,width,height,columns};
@@ -107,8 +144,7 @@ export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<
  if(!layout.tiles.length)return {...c,z};
  const clamp=(n:number,extent:number,viewport:number)=>extent*z<=viewport?(viewport-extent*z)/2:Math.max(viewport-extent*z,Math.min(0,n));
  const y=clamp(c.y,layout.height,v.h);
- const visibleZones=layout.zones.filter(g=>g.bottom*z+y>0&&g.top*z+y<v.h);
- const width=Math.max(CHUNK,...visibleZones.map(g=>g.right));
+ const width=Math.max(CHUNK,layout.width);
  return {z,x:clamp(c.x,width,v.w),y};
 }
 export function mosaicSectionAnchor<T extends Product>(before:SectionLayout<T>,after:SectionLayout<T>,camera:Camera,v:Viewport):Camera{

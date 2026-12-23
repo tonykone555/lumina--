@@ -82,9 +82,23 @@ export async function searchYnotCatalogue(input:{query:string;terms?:string[];co
 // The existing YNOT View index contains a separate collection of real
 // France-market catalogue discoveries. Prices in this index are source
 // prices, so use the same YNOT retail engine used for live discovery.
-type ViewRow={id:string;source_product_id?:string;title:string;brand?:string;price:number|string;currency:string;image_url:string;product_url:string;primary_section?:string;raw?:{country?:string;tags?:string[];description?:string;descriptionHtml?:string;variants?:unknown[]};last_seen_at?:string};
+type ViewRow={id:string;source_product_id?:string;title:string;brand?:string;price:number|string;currency:string;image_url:string;product_url:string;primary_section?:string;raw?:{country?:string;tags?:string[];description?:string;descriptionHtml?:string;variants?:unknown[];[key:string]:unknown};last_seen_at?:string};
 const sectionCategory:Record<string,string>={"Home":"home","Tech":"tech","Phone Accessories":"tech","Fitness":"fitness","Watches":"jewelry","Accessories":"fashion","Jewelry":"jewelry","Beauty":"beauty","Bags":"fashion"};
 const viewSections:Record<string,string[]>={home:["Home"],tech:["Tech","Phone Accessories"],fitness:["Fitness"],fashion:["Accessories","Bags","Watches","Jewelry"],jewelry:["Jewelry","Watches","Accessories"],beauty:["Beauty"],travel:["Bags","Accessories"],kitchen:["Home"],outdoor:["Home"],sports:["Fitness"]};
+// Preserve actual merchant media in the secondary index, not just its thumbnail.
+function indexedImageUrls(raw:unknown):string[]{
+ const out:string[]=[];const visit=(v:unknown,depth:number)=>{
+  if(depth>6||out.length>=24)return;
+  if(https(v)){if(!/\.(?:mp4|webm|mov|m3u8)(?:[?#]|$)/i.test(v)&&!out.includes(v))out.push(v);return}
+  if(Array.isArray(v)){for(const part of v.slice(0,30))visit(part,depth+1);return}
+  if(!v||typeof v!=="object")return;
+  const item=v as Record<string,unknown>;
+  if(/video|model_3d|external_video/i.test(String(item.mediaContentType||item.type||item.mimeType||"")))return;
+  for(const name of ["images","image_urls","imageUrls","image","image_url","featured_image","featuredImage","media","previewImage","src","url","originalSrc","edges","nodes","node"])if(name in item)visit(item[name],depth+1);
+ };
+ if(raw&&typeof raw==="object"){const r=raw as Record<string,unknown>;for(const name of ["images","image_urls","imageUrls","image","featured_image","featuredImage","media"])visit(r[name],0)}
+ return out;
+}
 const viewRows=unstable_cache(async(terms:string[],category:string,offset:number,limit:number)=>{
  const params=new URLSearchParams({select:"id,source_product_id,title,brand,price,currency,image_url,product_url,primary_section,raw,last_seen_at",active:"eq.true",source:"eq.shopify-global-catalog",currency:"eq.EUR","raw->>country":"eq.FR",price:"gt.0",order:"offer_score.desc.nullslast,id.asc",offset:String(offset),limit:String(size(limit)+1)});
  if(viewSections[category])params.set("primary_section","in.("+viewSections[category].map(s=>'"'+s+'"').join(",")+")");
@@ -94,12 +108,13 @@ const viewRows=unstable_cache(async(terms:string[],category:string,offset:number
  const rows:ViewRow[]=await catalogueRows("view",params,limit);
  const products:ReturnType<typeof mapSavedDiscovery>["products"]=rows.slice(0,size(limit)).flatMap(row=>{
   const id=row.source_product_id||row.id,title=String(row.title||"").trim(),cost=Number(row.price),cat=sectionCategory[row.primary_section||""]||"general";
-  if(!id||!title||!https(row.image_url)||!https(row.product_url)||!Number.isFinite(cost)||cost<=0||row.currency!=="EUR"||row.raw?.country!=="FR")return [];
+  const images=[...new Set([row.image_url,...indexedImageUrls(row.raw)].filter(https))];
+  if(!id||!title||!images.length||!https(row.product_url)||!Number.isFinite(cost)||cost<=0||row.currency!=="EUR"||row.raw?.country!=="FR")return [];
   const price=dynamicLuminaPrice({sourceId:"shopify-global-catalog",productId:id,title,category:cat==="beauty"?"skin":cat,price:cost,currency:"EUR",shipping:0,stockConfidence:.75,returnPolicyScore:.7,regionMatch:.75});
   if(!Number.isFinite(price)||price<=0)return [];
-  return [{id,ynotId:row.id,sourceProductId:row.source_product_id,title,brand:row.brand||"Independent store",price,currency:"EUR",country:"FR",category:cat,image:row.image_url,images:[row.image_url],url:row.product_url,source:"ynot-view-index",tags:Array.isArray(row.raw?.tags)?row.raw.tags:[],variants:Array.isArray(row.raw?.variants)?row.raw.variants.flatMap((v:any)=>v&&typeof (v.label||v.title)==="string"?[{id:typeof v.id==="string"?v.id:undefined,label:String(v.label||v.title),available:v.available!==false}]:[]):[],lastSeenAt:row.last_seen_at,description:typeof row.raw?.description==="string"?row.raw.description:typeof row.raw?.descriptionHtml==="string"?row.raw.descriptionHtml:"Indexed discovery. Check the merchant for current price and availability."}];
+  return [{id,ynotId:row.id,sourceProductId:row.source_product_id,title,brand:row.brand||"Independent store",price,currency:"EUR",country:"FR",category:cat,image:images[0],images,url:row.product_url,source:"ynot-view-index",tags:Array.isArray(row.raw?.tags)?row.raw.tags:[],variants:Array.isArray(row.raw?.variants)?row.raw.variants.flatMap((v:any)=>v&&typeof (v.label||v.title)==="string"?[{id:typeof v.id==="string"?v.id:undefined,label:String(v.label||v.title),available:v.available!==false}]:[]):[],lastSeenAt:row.last_seen_at,description:typeof row.raw?.description==="string"?row.raw.description:typeof row.raw?.descriptionHtml==="string"?row.raw.descriptionHtml:"Indexed discovery. Check the merchant for current price and availability."}];
  });
  return{products,nextOffset:rows.length>size(limit)?offset+size(limit):null};
-},["ynot-view-discovery-v3"],{revalidate:180});
+},["ynot-view-discovery-v4"],{revalidate:180});
 export function searchViewDiscovery(terms:string[],category:string,offset:number,limit=300){return viewRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),size(limit))}
 
