@@ -31,9 +31,9 @@ function valid(p:any):p is Product{return !!p&&typeof p.id==="string"&&typeof p.
 function unique(items:Product[]){const ids=new Set<string>();return items.filter(p=>valid(p)&&!ids.has(p.id)&&(ids.add(p.id),true)).map(canonicalProduct)}
 function slots(cx:number,cy:number){const pos=((cx*13+cy*7)%9+9)%9,rx=pos%3,ry=Math.floor(pos/3),out:{x:number;y:number;size:number}[]=[];for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){if(x===rx&&y===ry){out.push({x,y,size:2});continue}if(x>=rx&&x<=rx+1&&y>=ry&&y<=ry+1)continue;out.push({x,y,size:1})}return out}
 function imageUrl(src:string,width:number){try{const u=new URL(src);if(u.hostname==="cdn.shopify.com")u.searchParams.set("width",String(width));return u.toString()}catch{return src}}
-function Tile({p,x,y,size,onOpen,onUnavailable,highRes=false}:{p:Product;x:number;y:number;size:number;onOpen:()=>void;onUnavailable?:()=>void;highRes?:boolean}){
+function Tile({p,x,y,size,onOpen,onUnavailable,highRes=false,inViewport=true}:{p:Product;x:number;y:number;size:number;onOpen:()=>void;onUnavailable?:()=>void;highRes?:boolean;inViewport?:boolean}){
  const width=highRes?(size>100?900:520):(size>100?420:240);
- return <button className="ym-tile" type="button" aria-label={p.title+" · "+productSectionLabel(p)} onClick={onOpen} style={{left:x,top:y,width:size,height:size}}><CatalogueImage p={p} width={width} onUnavailable={onUnavailable}/></button>
+ return <button className="ym-tile" type="button" aria-label={p.title+" · "+productSectionLabel(p)} onClick={onOpen} style={{left:x,top:y,width:size,height:size}}><CatalogueImage p={p} width={width} loading={inViewport||highRes?"eager":"lazy"} onUnavailable={onUnavailable}/></button>
 }
 export default function MosaicWorld({seed,initialCapture=false,initialVision=false}:{seed:Product[];initialCapture?:boolean;initialVision?:boolean}){
  const arrange=(placed:Product[],incoming:Product[],homeFirst=false)=>appendMosaicClusters(placed,incoming,true,homeFirst);
@@ -48,6 +48,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const focusPages=useRef(new Map<string,FocusPage>()),focusRounds=useRef(0);
  const [activeFocus,setActiveFocus]=useState("");
  const [photoFailures,setPhotoFailures]=useState<Map<string,string>>(()=>new Map());
+ const photoRetryHistory=useRef(new Set<string>());
  const markPhotoFailure=useCallback((id:string,signature:string)=>setPhotoFailures(old=>{if(old.get(id)===signature)return old;const next=new Map(old);next.set(id,signature);return next}),[]);
  const unavailable=(p:Product)=>photoFailures.get(p.id)===cataloguePhotoSignature(p);
  const layout=useMemo(()=>mosaicSectionLayout(photoFailures.size?products.filter(p=>!unavailable(p)):products,viewport.w),[products,viewport.w,photoFailures]);
@@ -160,6 +161,18 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const focusPlan=!vision&&!initialVision&&!captureMode&&!film&&focusZone?mosaicFocusPlan(focusZone.key,focusZone.section):null;
  const focusMore=!!focusPlan&&focusPages.current.get(focusPlan.key)?.more!==false;
  const discovering=more||focusMore;
+ // Retry a bounded number of temporary failures after the supplier has had
+ // time to recover. Never leave failed photos permanently cached as broken.
+ useEffect(()=>{
+  if(!activeFocus||!photoFailures.size||vision||captureMode||film)return;
+  const timer=window.setTimeout(()=>{
+   const eligible=data.current.filter(p=>photoFailures.get(p.id)===cataloguePhotoSignature(p)&&mosaicSectionProfile(p).key===activeFocus&&!photoRetryHistory.current.has(p.id+":"+cataloguePhotoSignature(p))).slice(0,8);
+   if(!eligible.length)return;
+   for(const p of eligible)photoRetryHistory.current.add(p.id+":"+cataloguePhotoSignature(p));
+   setPhotoFailures(old=>{const next=new Map(old);for(const p of eligible)if(next.get(p.id)===cataloguePhotoSignature(p))next.delete(p.id);return next});
+  },45000);
+  return()=>window.clearTimeout(timer);
+ },[activeFocus,photoFailures,vision,captureMode,film]);
 
  // Publish only the bounded customer-facing products actually available in Mosaic.
  // The voice agent consumes this context; it never duplicates provider searches.
@@ -256,7 +269,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   window.addEventListener("ynot:live-open-product",onOpen);return()=>window.removeEventListener("ynot:live-open-product",onOpen);
  },[category,query,color,theme,audience,router,vision,initialVision]);
  return <main className="ym-world" data-capture={captureMode?"1":undefined} data-film={film?"1":undefined} data-product-view={vision&&!film&&!captureMode?"1":undefined} data-vision-wall={initialVision?"1":undefined} style={{"--ym-scroll":scrollOffset+"px","--ym-view-height":viewport.h+"px"} as React.CSSProperties}><div className="ym-surface" ref={surface} tabIndex={0} aria-label="Mosaic canvas. Drag or use arrow keys to explore." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={e=>{if(e.pointerType==="mouse"&&!e.currentTarget.hasPointerCapture(e.pointerId))up(e)}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;const delta:Record<string,number[]>={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]};if(delta[e.key]){e.preventDefault();const [x,y]=delta[e.key];updateCamera({...cam.current,x:cam.current.x+x,y:cam.current.y+y})}}}>
- <div className="ym-plane" style={{transform:"translate("+camera.x+"px,"+(camera.y+scrollOffset)+"px) scale("+camera.z+")"}}>{more&&!vision&&!film&&!captureMode&&visible.missing.map(t=><div key={t.key} className="ym-tile-loading" aria-hidden="true" style={{left:t.x,top:t.y,width:t.size,height:t.size}}/>)}{(!vision||captureMode||film)&&visible.out.map(t=><Tile key={t.p.id} {...t} highRes={captureMode||!!film} onOpen={()=>open(t.p)} onUnavailable={film?undefined:()=>markPhotoFailure(t.p.id,cataloguePhotoSignature(t.p))}/>)}</div></div>
+ <div className="ym-plane" style={{transform:"translate("+camera.x+"px,"+(camera.y+scrollOffset)+"px) scale("+camera.z+")"}}>{more&&!vision&&!film&&!captureMode&&visible.missing.map(t=><div key={t.key} className="ym-tile-loading" aria-hidden="true" style={{left:t.x,top:t.y,width:t.size,height:t.size}}/>)}{(!vision||captureMode||film)&&visible.out.map(t=><Tile key={t.p.id} {...t} highRes={captureMode||!!film} inViewport={camera.x+(t.x+t.size)*camera.z>0&&camera.y+(t.y+t.size)*camera.z>0&&camera.x+t.x*camera.z<viewport.w&&camera.y+t.y*camera.z<viewport.h} onOpen={()=>open(t.p)} onUnavailable={film?undefined:()=>markPhotoFailure(t.p.id,cataloguePhotoSignature(t.p))}/>)}</div></div>
  <header className="ym-header"><button className="ym-orb" type="button" aria-label="Back to YNOT worlds" onClick={()=>router.push("/worlds")}><ArrowLeft size={20}/></button><div className="ym-brand">YNOT <small>{initialVision?"VISION":"MOSAIC"}</small></div><button className="ym-glass" type="button" aria-label={initialVision?"Switch to Mosaic":"Switch to Vision"} aria-pressed={initialVision} title={initialVision?"YNOT Mosaic":"YNOT Vision"} onClick={()=>{const params=new URLSearchParams();for(const [k,v] of [["category",category],["q",query],["color",color],["theme",theme],["audience",audience]])if(v&&v!=="all")params.set(k,v);const suffix=params.toString();router.push((initialVision?"/worlds/mosaic":"/worlds/vision")+(suffix?"?"+suffix:""))}}>{initialVision?<LayoutGrid size={21}/>:<Layers size={21}/>}</button></header>
  <form className="ym-filter" role="search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onTouchStart={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();resetFilter(category,draft.trim())}}><select aria-label="Category" value={category} onChange={e=>resetFilter(e.target.value,"")}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><input type="search" enterKeyHint="search" aria-label="Search products or colours" placeholder="Find a colour or object" value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit">Find</button></form>
  {(theme!=="all"||color!=="all"||audience!=="all")&&<div className="ym-active-aesthetic" aria-label="Selected Mosaic aesthetic">{[theme!=="all"?mosaicTheme(theme).label:"",color!=="all"?mosaicColor(color).label:"",audience!=="all"?audienceLabel(audience):""].filter(Boolean).join(" · ")}</div>}

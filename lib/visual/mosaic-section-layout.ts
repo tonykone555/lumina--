@@ -93,7 +93,7 @@ export function mosaicFocusPlan(key:string,section:string){
 export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds:number,globalReadyAt:number,focusReadyAt:number,now:number){
  if(!focusMore)return globalMore?"global":null;
  if(!globalMore)return "focus";
- if(focusReadyAt>now&&globalReadyAt<=now)return "global";
+ if(focusReadyAt>now+500&&globalReadyAt<=now)return "global";
  if(globalReadyAt>now&&focusReadyAt<=now)return "focus";
  return focusRounds<3?"focus":"global";
 }

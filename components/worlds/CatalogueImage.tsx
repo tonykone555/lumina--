@@ -27,7 +27,7 @@ function repairPhotos(p:Product):Promise<string[]>{
 }
 function Photo({p,sources,width,loading,onUnavailable}:{p:Product;sources:string[];width:number;loading:"eager"|"lazy";onUnavailable?:()=>void}){
  const key=p.id+":"+width+":"+cataloguePhotoSignature(p);const imageRef=useRef<HTMLImageElement>(null);
- const [ordered]=useState(()=>{const previous=recentSuccess.get(key);return previous&&sources.includes(previous)?[previous,...sources.filter(s=>s!==previous)]:sources});
+ const [ordered]=useState(()=>{const previous=recentSuccess.get(key);return previous?[previous,...sources.filter(s=>s!==previous)]:sources});
  const [attempt,setAttempt]=useState(0),[loaded,setLoaded]=useState(false),[recovered,setRecovered]=useState<string[]>([]),[checked,setChecked]=useState(false);
  const allSources=useMemo(()=>[...new Set([...ordered,...recovered.flatMap(im=>[catalogueThumbnail(im,width),im])])],[ordered,recovered,width]);
  const src=allSources[attempt];
@@ -41,7 +41,7 @@ function Photo({p,sources,width,loading,onUnavailable}:{p:Product;sources:string
  useEffect(()=>{if(!src||loaded||loading==="lazy")return;const timer=window.setTimeout(()=>{const img=imageRef.current;if(img?.complete&&img.naturalWidth>0)markLoaded(img);else retry()},9000);return()=>window.clearTimeout(timer)},[src,loaded,loading]);
  if(!src&&onUnavailable)return <span aria-hidden="true" className="yn-catalogue-image-pending"/>;
  if(!src)return <span className="yn-catalogue-image-missing" style={{display:"grid",placeItems:"center",height:"100%",padding:8,textAlign:"center",fontSize:12}}>{p.title}</span>;
- return <img ref={imageRef} key={src} src={src} alt={p.title} draggable={false} loading={loading} decoding="async" style={{opacity:loaded?1:0}} onLoad={e=>{if(!e.currentTarget.naturalWidth){retry();return}markLoaded(e.currentTarget)}} onError={retry}/>;
+ return <img ref={imageRef} key={src} src={src} alt={p.title} draggable={false} loading={loading} fetchPriority={loading==="eager"?"high":"low"} decoding="async" style={{opacity:loaded?1:0}} onLoad={e=>{if(!e.currentTarget.naturalWidth){retry();return}markLoaded(e.currentTarget)}} onError={retry}/>;
 }
 export default memo(function CatalogueImage({p,width,loading="eager",onUnavailable}:{p:Product;width:number;loading?:"eager"|"lazy";onUnavailable?:()=>void}){
  const sources=useMemo(()=>candidates(p,width),[p.image,p.images,width]);

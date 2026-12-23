@@ -36,6 +36,7 @@ assert.equal(mosaicFocusPlan("all:other","other"),null);
 assert.equal(mosaicFocusTurn(true,true,0,0,0,100),"focus");
 assert.equal(mosaicFocusTurn(true,true,3,0,0,100),"global");
 assert.equal(mosaicFocusTurn(true,true,0,0,1000,100),"global");
+assert.equal(mosaicFocusTurn(true,true,0,0,175,100),"focus");
 assert.equal(mosaicFocusTurn(true,true,3,1000,0,100),"focus");
 assert.equal(mosaicFocusTurn(false,true,3,0,0,100),"focus");
 assert.equal(mosaicFocusTurn(false,false,3,0,0,100),null);
