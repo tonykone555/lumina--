@@ -18,6 +18,7 @@ export default async function ShoppingProduct({params}:{params:Promise<{id:strin
  return <main style={{maxWidth:1000,margin:"auto",padding:24,fontFamily:"system-ui"}}>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
  <header style={{fontWeight:700,letterSpacing:4}}>YNOT</header>
+ <nav aria-label="Product directory"><a href="/shopping">All products</a>{p.category&&<> · <a href={"/shopping?category="+encodeURIComponent(String(p.category))}>{String(p.category)}</a></>}{p.brand&&<> · <a href={"/shopping?brand="+encodeURIComponent(String(p.brand))}>{String(p.brand)}</a></>}</nav>
  <h1>{String(p.title)}</h1>
  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:16}}>
  {images.map((src,i)=><img key={src} src={src} alt={String(p.title)+" — image "+(i+1)} loading={i===0?"eager":"lazy"} style={{width:"100%",aspectRatio:"1 / 1",objectFit:"contain",background:"#f5f5f5",borderRadius:12}}/>)}
