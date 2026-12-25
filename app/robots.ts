@@ -1,8 +1,9 @@
 import type {MetadataRoute} from "next";
 export default function robots():MetadataRoute.Robots{
+ const publicPaths=["/shopping/","/ai-shopping","/sitemap.xml","/robots.txt","/_next/static/"];
  return {rules:[
- {userAgent:"*",disallow:"/"},
- {userAgent:"OAI-SearchBot",allow:["/shopping/","/ai-shopping","/sitemap.xml","/robots.txt","/_next/static/"],disallow:"/"},
+ {userAgent:"*",allow:publicPaths,disallow:"/"},
+ {userAgent:"OAI-SearchBot",allow:publicPaths,disallow:"/"},
  {userAgent:"GPTBot",disallow:"/"}
  ],sitemap:"https://ynotworld.app/sitemap.xml"};
 }
