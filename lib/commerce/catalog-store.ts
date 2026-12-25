@@ -154,3 +154,8 @@ export async function recordCommerceEvent(input:{
   const rows=await request("ynot_commerce_events",{method:"POST",body:JSON.stringify(row)});
   return rows[0]||row;
 }
+
+export async function listSeoProductsPage(after?:string){
+ const cursor=after?"&ynot_id=gt."+encodeURIComponent(after):"";
+ return request("ynot_catalog_products?active=eq.true&ad_eligible=eq.true&commerce_status=eq.commerce_ready&feed_selected=eq.true&select=ynot_id,ynot_price,currency,image_url,image_urls&order=ynot_id.asc&limit=500"+cursor);
+}
