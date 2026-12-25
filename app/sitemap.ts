@@ -3,7 +3,7 @@ import {listSeoProductsPage} from "@/lib/commerce/catalog-store";
 export const dynamic="force-dynamic";
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const base="https://ynotworld.app";
- const pages:MetadataRoute.Sitemap=[{url:base+"/ai-shopping",changeFrequency:"weekly",priority:.8}];
+ const pages:MetadataRoute.Sitemap=[{url:base+"/ai-shopping",changeFrequency:"weekly",priority:.8},{url:base+"/shopping",changeFrequency:"daily",priority:.8}];
  let cursor:string|undefined;
  while(pages.length<50000){
   const products=await listSeoProductsPage(cursor);
