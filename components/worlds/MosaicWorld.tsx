@@ -51,15 +51,16 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const photoRetryHistory=useRef(new Set<string>());
  const markPhotoFailure=useCallback((id:string,signature:string)=>setPhotoFailures(old=>{if(old.get(id)===signature)return old;const next=new Map(old);next.set(id,signature);return next}),[]);
  const unavailable=(p:Product)=>photoFailures.get(p.id)===cataloguePhotoSignature(p);
- const layout=useMemo(()=>mosaicSectionLayout(photoFailures.size?products.filter(p=>!unavailable(p)):products,viewport.w),[products,viewport.w,photoFailures]);
+ const stableLayout=useRef<{generation:number;layout:ReturnType<typeof mosaicSectionLayout<Product>>}|null>(null);
+ const layout=useMemo(()=>{const prior=stableLayout.current;const next=mosaicSectionLayout(products,viewport.w,prior?.generation===generation.current?prior.layout:undefined);return next},[products,viewport.w]);
  const sectionLayout=useRef(layout),sectionGeneration=useRef(generation.current),filmActive=useRef(false),restoringCamera=useRef(false);
  filmActive.current=!!film;
  moreRef.current=more;
  useLayoutEffect(()=>{
   const previous=sectionLayout.current,changedFilter=sectionGeneration.current!==generation.current;
-  sectionLayout.current=layout;sectionGeneration.current=generation.current;
+  sectionLayout.current=layout;sectionGeneration.current=generation.current;stableLayout.current={generation:generation.current,layout};
   if(filmActive.current||initialVision)return;
-  const next=changedFilter?mosaicSectionCamera(INITIAL,dimensions.current,layout):restoringCamera.current?mosaicSectionCamera(cam.current,dimensions.current,layout):mosaicSectionAnchor(previous,layout,cam.current,dimensions.current);
+  const next=changedFilter?mosaicSectionCamera(INITIAL,dimensions.current,layout):restoringCamera.current?mosaicSectionCamera(cam.current,dimensions.current,layout):mosaicSectionCamera(cam.current,dimensions.current,layout);
   restoringCamera.current=false;
   if(next.x!==cam.current.x||next.y!==cam.current.y||next.z!==cam.current.z){cam.current=next;setCamera(next)}
  },[layout,initialVision,film]);
