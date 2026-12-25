@@ -159,3 +159,8 @@ export async function listSeoProductsPage(after?:string){
  const cursor=after?"&ynot_id=gt."+encodeURIComponent(after):"";
  return request("ynot_catalog_products?active=eq.true&ad_eligible=eq.true&commerce_status=eq.commerce_ready&feed_selected=eq.true&select=ynot_id,ynot_price,currency,image_url,image_urls&order=ynot_id.asc&limit=500"+cursor);
 }
+
+export async function listPublicDirectoryPage(after?:string,category?:string,brand?:string){
+ const eq=(v:string)=>encodeURIComponent('"'+v.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"');
+ return request("ynot_catalog_products?active=eq.true&ad_eligible=eq.true&commerce_status=eq.commerce_ready&feed_selected=eq.true&select=ynot_id,title,brand,category,ynot_price,currency,image_url,image_urls&order=ynot_id.asc&limit=100"+(after?"&ynot_id=gt."+eq(after):"")+(category?"&category=eq."+eq(category):"")+(brand?"&brand=eq."+eq(brand):""));
+}
