@@ -197,7 +197,7 @@ export async function middleware(req: NextRequest) {
   // Public marketing pages must be able to hydrate before account sign-in.
   // Expose only immutable compiled UI assets, never RSC/data routes or APIs.
   const path = req.nextUrl.pathname;
-  const publicDiscovery = new Set(["/live", "/live/", "/ai-shopping", "/robots.txt", "/sitemap.xml"]);
+  const publicDiscovery = new Set(["/live", "/live/", "/ai-shopping", "/shopping", "/robots.txt", "/sitemap.xml"]);
   const publicBuildAsset = /^\/_next\/static\/(?:chunks|css|media)\/[A-Za-z0-9_./%\[\]()-]+\.(?:js|css|woff2?|ttf|otf)$/.test(path) && !path.includes("..");
   if ((req.method === "GET" || req.method === "HEAD") && (publicBuildAsset || publicDiscovery.has(path) || /^\/shopping\/[^/]+$/.test(path))) return NextResponse.next();
   const blocked=await privateGate(req);if(blocked)return blocked;
