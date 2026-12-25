@@ -1,0 +1,14 @@
+import { z } from "zod";
+import { TemplateSchema } from "./schema.mjs";
+import raw from "./site.json";
+export type Site = z.infer<typeof TemplateSchema>;
+export type Media = Site["hero"]["slides"][number];
+export type Project = Site["projects"][number];
+export type Category = Site["categories"][number];
+export type Chapter = Project["chapters"][number];
+export const site: Site = TemplateSchema.parse(raw);
+export const categories = site.categories;
+export const projects = site.projects;
+export const projectFor = (slug:string) => projects.find(p=>p.slug===slug);
+export const categoryFor = (slug:string) => categories.find(c=>c.slug===slug);
+export const categoryProjects = (slug:string) => projects.filter(p=>p.category===slug);

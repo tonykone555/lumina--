@@ -1,0 +1,5 @@
+import {site,categoryProjects} from "../content/config";
+import {Hero} from "../components/Hero";
+import {CategorySection,StudioIntro} from "../components/Editorial";
+import {Journal} from "../components/Journal";
+export default function Home(){return <><Hero hero={site.hero} motion={site.motion}/><StudioIntro intro={site.intro} motion={site.motion}/><div id="work">{site.categories.map((cat,i)=><CategorySection key={cat.slug} category={cat} projects={categoryProjects(cat.slug)} labels={site.labels} motion={site.motion} index={i}/>)}</div><Journal journal={site.journal} labels={site.labels}/></>}

@@ -1,0 +1,1071 @@
+{
+  "version": 1,
+  "locale": "en",
+  "brand": {
+    "name": "YNOT Design Studio",
+    "wordmark": "YNOT / STUDIO",
+    "descriptor": "Architecture · Interiors · Digital experiences",
+    "conceptNotice": "Independent design concepts. Visualisations are illustrative, not built-project photographs.",
+    "metaDescription": "An original architectural portfolio and configurable digital experience by YNOT Design Studio."
+  },
+  "theme": {
+    "background": "#f8f6f1",
+    "ink": "#24221f",
+    "muted": "#746f66",
+    "surface": "#eee9df",
+    "accent": "#615e50",
+    "heroInk": "#ffffff",
+    "headingFont": "classic",
+    "bodyFont": "humanist",
+    "gutter": 118,
+    "sectionSpace": 112,
+    "maxWidth": 1600,
+    "imageRadius": 0,
+    "headingScale": 1
+  },
+  "motion": {
+    "enabled": true,
+    "revealMs": 720,
+    "heroIntervalMs": 6500,
+    "heroTransitionMs": 950,
+    "hoverZoom": true,
+    "pageFadeMs": 450
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Residences",
+        "href": "/collections/residences"
+      },
+      {
+        "label": "Interiors",
+        "href": "/collections/interiors"
+      },
+      {
+        "label": "Hospitality",
+        "href": "/collections/hospitality"
+      },
+      {
+        "label": "Studio",
+        "href": "/#studio",
+        "children": [
+          {
+            "label": "Our approach",
+            "href": "/#studio"
+          },
+          {
+            "label": "Design in detail",
+            "href": "/#journal"
+          },
+          {
+            "label": "All projects",
+            "href": "/projects"
+          }
+        ]
+      },
+      {
+        "label": "Contact",
+        "href": "/#contact"
+      }
+    ],
+    "menuLabel": "Menu",
+    "closeLabel": "Close",
+    "homeLabel": "Home",
+    "contactLabel": "Get in touch",
+    "ariaLabel": "Primary navigation"
+  },
+  "hero": {
+    "eyebrow": "A different perspective",
+    "title": "Spaces made\nto be felt.",
+    "subtitle": "Architecture, interiors and the art of living.",
+    "alignment": "left",
+    "height": "viewport",
+    "slides": [
+      {
+        "src": "/architecture/hero-motion.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-02.webp",
+        "alt": "Silent cinematic movement over an original conceptual coastal interior visual",
+        "caption": "Animated concept visual, not filmed property footage",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project. Silent crop and pan from the original visual.",
+        "focus": "center"
+      },
+      {
+        "src": "/architecture/hotel-forest.webp",
+        "alt": "Forest retreat concept with illuminated glass facade and pool",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Hospitality amongst the trees"
+      },
+      {
+        "src": "/architecture/interior-06.webp",
+        "alt": "Minimal interior sheltered by a mature tree",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Light and shadow"
+      }
+    ],
+    "cta": {
+      "label": "Explore our work",
+      "href": "#work"
+    },
+    "pauseLabel": "Pause slideshow",
+    "playLabel": "Play slideshow",
+    "previousLabel": "Previous image",
+    "nextLabel": "Next image"
+  },
+  "intro": {
+    "eyebrow": "The studio",
+    "title": "Thoughtful spaces.\nEnduring experiences.",
+    "text": "We explore the relationship between architecture, material and everyday life. Our digital presentations bring design intent into focus, inviting people to discover space at their own pace.",
+    "links": [
+      {
+        "label": "Selected work",
+        "href": "#work"
+      },
+      {
+        "label": "Our approach",
+        "href": "#studio"
+      },
+      {
+        "label": "All projects",
+        "href": "/projects"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "slug": "residences",
+      "title": "Houses & villas",
+      "eyebrow": "01 / Selected residences",
+      "description": "Contemporary spaces in conversation with the landscape.",
+      "layout": "editorial",
+      "leadProject": "casa-marea"
+    },
+    {
+      "slug": "interiors",
+      "title": "Interior spaces",
+      "eyebrow": "02 / Selected interiors",
+      "description": "Material, light and atmosphere, considered down to the detail.",
+      "layout": "masonry",
+      "leadProject": "atelier-luz"
+    },
+    {
+      "slug": "hospitality",
+      "title": "Hospitality & destinations",
+      "eyebrow": "03 / Selected hospitality",
+      "description": "Places for connection, retreat and discovery.",
+      "layout": "editorial",
+      "leadProject": "cote-retreat"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "casa-marea",
+      "title": "Casa Marea",
+      "location": "Mediterranean · Concept",
+      "category": "residences",
+      "cover": {
+        "src": "/architecture/interior-02.webp",
+        "alt": "Warm modern villa opening towards a Mediterranean coastline",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Living spaces with long sea views"
+      },
+      "summary": "A study in coastal living: layered stone, shaded terraces and a continuous horizon.",
+      "chapters": [
+        {
+          "eyebrow": "01 / The setting",
+          "title": "A house that opens to the horizon",
+          "body": "Arrival is composed as a sequence of shaded thresholds, culminating in an uninterrupted view. Natural finishes soften the architectural geometry.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-01.webp",
+              "alt": "Light-filled villa living room with timber beams and terrace",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Between interior and exterior"
+            }
+          ],
+          "expandedBody": "A continuous flooring treatment and deep openings frame the transition to exterior rooms. The illustration explores visual relationships rather than verified dimensions or a construction proposal."
+        },
+        {
+          "eyebrow": "02 / Daily rituals",
+          "title": "The everyday, elevated",
+          "body": "The kitchen and private suites are conceived around warm timber, tactile stone and controlled daylight.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-02.webp",
+              "alt": "Stone kitchen island and timber ceiling",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Kitchen"
+            },
+            {
+              "src": "/architecture/coastal-01-03.webp",
+              "alt": "Bedroom with sea-facing windows",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Private suite"
+            }
+          ]
+        },
+        {
+          "eyebrow": "03 / Inside out",
+          "title": "Life beyond the walls",
+          "body": "Outdoor rooms offer a change in pace. The terrace, water and quiet bathing spaces balance openness and shelter.",
+          "layout": "trio",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-05.webp",
+              "alt": "Shaded outdoor dining terrace",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Outdoor living"
+            },
+            {
+              "src": "/architecture/coastal-01-06.webp",
+              "alt": "Turquoise pool and planted terrace",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Arrival at the water"
+            },
+            {
+              "src": "/architecture/coastal-01-04.webp",
+              "alt": "Warm stone bathroom with window",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material studies"
+            }
+          ]
+        }
+      ],
+      "next": "casa-pinar"
+    },
+    {
+      "slug": "casa-pinar",
+      "title": "Casa Pinar",
+      "location": "Woodland · Concept",
+      "category": "residences",
+      "cover": {
+        "src": "/architecture/pine-interior-01.webp",
+        "alt": "Timber-lined living room opening to a pine forest",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Interior and landscape meet"
+      },
+      "summary": "An intimate residential concept immersed in the landscape.",
+      "chapters": [
+        {
+          "eyebrow": "01 / Landscape",
+          "title": "A room with the trees",
+          "body": "Glazing frames the woodland and extends the visual depth of everyday interiors.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-interior-03.webp",
+              "alt": "Forest house living room with olive seating",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Soft furnishings"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Materiality",
+          "title": "Warmth through restraint",
+          "body": "Timber, stone and a muted palette establish a welcoming domestic rhythm.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-01-02.webp",
+              "alt": "Timber kitchen with tall windows",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Kitchen"
+            },
+            {
+              "src": "/architecture/pine-01-03.webp",
+              "alt": "Relaxed bedroom looking onto greenery",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Private suite"
+            }
+          ]
+        },
+        {
+          "eyebrow": "03 / Open air",
+          "title": "A sheltered retreat",
+          "body": "Outdoor living, the courtyard pool and the bathing spaces are explored as quiet moments.",
+          "layout": "trio",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-01-05.webp",
+              "alt": "Dining veranda among pine trees",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Terrace"
+            },
+            {
+              "src": "/architecture/pine-01-06.webp",
+              "alt": "Pool in a landscaped courtyard",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Landscape"
+            },
+            {
+              "src": "/architecture/pine-01-04.webp",
+              "alt": "Natural stone bathroom",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Bath"
+            }
+          ]
+        }
+      ],
+      "next": "casa-alba"
+    },
+    {
+      "slug": "casa-alba",
+      "title": "Casa Alba",
+      "location": "Coastal living · Concept",
+      "category": "residences",
+      "summary": "A luminous residence exploring generous openings and the rhythm of daylight.",
+      "cover": {
+        "src": "/architecture/interior-04.webp",
+        "alt": "Illustrative architecture concept: Casa Alba",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-06.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-05.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/coastal-01-03.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "casa-olivar"
+    },
+    {
+      "slug": "casa-olivar",
+      "title": "Casa Olivar",
+      "location": "Mediterranean garden · Concept",
+      "category": "residences",
+      "summary": "A courtyard residence concept that balances landscape, shade and privacy.",
+      "cover": {
+        "src": "/architecture/interior-06.webp",
+        "alt": "Illustrative architecture concept: Casa Olivar",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-05.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-04.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/coastal-01-06.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "atelier-luz"
+    },
+    {
+      "slug": "atelier-luz",
+      "title": "Atelier Luz",
+      "location": "Residential · Concept",
+      "category": "interiors",
+      "cover": {
+        "src": "/architecture/interior-03.webp",
+        "alt": "Minimal stone and timber living room framed by a broad window",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "A restrained material palette"
+      },
+      "summary": "An interior landscape in which daylight and proportion guide the experience.",
+      "chapters": [
+        {
+          "eyebrow": "01 / Atmosphere",
+          "title": "Light as a design material",
+          "body": "Neutral tones and carefully placed openings make the interior feel spacious without overpowering it.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-04.webp",
+              "alt": "Sunlit living room with expansive glazing",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Living room"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Texture",
+          "title": "A balance of detail",
+          "body": "Soft furnishings, timber and stone create subtle visual layers.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-05.webp",
+              "alt": "Earth-toned living room and courtyard glazing",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material atmosphere"
+            },
+            {
+              "src": "/architecture/interior-06.webp",
+              "alt": "Minimal interior sheltered by a mature tree",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Light and shadow"
+            }
+          ]
+        }
+      ],
+      "next": "salon-nogal"
+    },
+    {
+      "slug": "salon-nogal",
+      "title": "Salón Nogal",
+      "location": "Residential · Concept",
+      "category": "interiors",
+      "cover": {
+        "src": "/architecture/pine-interior-02.webp",
+        "alt": "Contemporary lounge with natural warm wood and seating",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "A quiet interior composition"
+      },
+      "summary": "A warm interior palette for relaxed conversation and informal gathering.",
+      "chapters": [
+        {
+          "eyebrow": "01 / Composition",
+          "title": "A quieter way to gather",
+          "body": "A layered lounge places views and conversation at the centre of the composition.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-interior-04.webp",
+              "alt": "Lounge opening to the terrace at dusk",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Evening atmosphere"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Finishes",
+          "title": "Texture and reflection",
+          "body": "Natural surfaces and softly lit alcoves articulate an unhurried rhythm.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-01-02.webp",
+              "alt": "Timber kitchen with tall windows",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Kitchen"
+            },
+            {
+              "src": "/architecture/pine-01-04.webp",
+              "alt": "Natural stone bathroom",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Bath"
+            }
+          ]
+        }
+      ],
+      "next": "salon-arena"
+    },
+    {
+      "slug": "salon-arena",
+      "title": "Salón Arena",
+      "location": "Interior study · Concept",
+      "category": "interiors",
+      "summary": "An interior composition drawn from earthen tones, natural surfaces and soft light.",
+      "cover": {
+        "src": "/architecture/interior-05.webp",
+        "alt": "Illustrative architecture concept: Salón Arena",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-03.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-02.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/coastal-01-04.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "estudio-bosque"
+    },
+    {
+      "slug": "estudio-bosque",
+      "title": "Estudio Bosque",
+      "location": "Interior study · Concept",
+      "category": "interiors",
+      "summary": "A visual study of layered forest-facing interiors and subdued furnishings.",
+      "cover": {
+        "src": "/architecture/pine-interior-03.webp",
+        "alt": "Illustrative architecture concept: Estudio Bosque",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-interior-04.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-01-02.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/pine-01-03.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "cote-retreat"
+    },
+    {
+      "slug": "cote-retreat",
+      "title": "Côte Retreat",
+      "location": "Coastal hospitality · Concept",
+      "category": "hospitality",
+      "cover": {
+        "src": "/architecture/hotel-coast.webp",
+        "alt": "Terraced coastal hospitality concept with infinity pool",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "A sequence of terraces towards the sea"
+      },
+      "summary": "A hospitality concept shaped by terraces, water and panoramic outlooks.",
+      "chapters": [
+        {
+          "eyebrow": "01 / Arrival",
+          "title": "A destination shaped by the coast",
+          "body": "The concept explores how outdoor terraces and sheltered rooms can frame successive views.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/hotel-coast.webp",
+              "alt": "Terraced coastal hospitality concept with infinity pool",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "A sequence of terraces towards the sea"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Spatial rhythm",
+          "title": "From public to private",
+          "body": "The visual study considers gathering, rest and intimate moments of transition.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/interior-04.webp",
+              "alt": "Sunlit living room with expansive glazing",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Living room"
+            },
+            {
+              "src": "/architecture/coastal-01-05.webp",
+              "alt": "Shaded outdoor dining terrace",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Outdoor living"
+            }
+          ]
+        },
+        {
+          "eyebrow": "03 / The wider setting",
+          "title": "A landscape of places",
+          "body": "The site illustration explores the relationship of buildings to open space and the coast.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/masterplan.webp",
+              "alt": "Aerial architectural concept of coastal residences",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Illustrative site plan"
+            }
+          ]
+        }
+      ],
+      "next": "bosque-retreat"
+    },
+    {
+      "slug": "bosque-retreat",
+      "title": "Bosque Retreat",
+      "location": "Woodland hospitality · Concept",
+      "category": "hospitality",
+      "cover": {
+        "src": "/architecture/hotel-forest.webp",
+        "alt": "Forest retreat concept with illuminated glass facade and pool",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Hospitality amongst the trees"
+      },
+      "summary": "A contemporary woodland retreat, imagined with an emphasis on material warmth and light.",
+      "chapters": [
+        {
+          "eyebrow": "01 / Arrival",
+          "title": "An architecture of stillness",
+          "body": "A light-filled arrival sequence connects the envisioned retreat to its surroundings.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/hotel-forest.webp",
+              "alt": "Forest retreat concept with illuminated glass facade and pool",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Hospitality amongst the trees"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Experience",
+          "title": "Moments of retreat",
+          "body": "The concept moodboards explore indoor and outdoor rooms with a common timber and stone language.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-interior-04.webp",
+              "alt": "Lounge opening to the terrace at dusk",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Evening atmosphere"
+            },
+            {
+              "src": "/architecture/pine-01-05.webp",
+              "alt": "Dining veranda among pine trees",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Terrace"
+            }
+          ]
+        },
+        {
+          "eyebrow": "03 / Site study",
+          "title": "Architecture within the landscape",
+          "body": "An illustrative aerial studies the balance between terrain, buildings and trees.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-masterplan.webp",
+              "alt": "Aerial architectural concept of wooded residences",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Illustrative site plan"
+            }
+          ]
+        }
+      ],
+      "next": "horizonte"
+    },
+    {
+      "slug": "horizonte",
+      "title": "Horizonte",
+      "location": "Coastal development · Concept",
+      "category": "hospitality",
+      "summary": "A conceptual masterplan study considering arrival, shared spaces and landscape.",
+      "cover": {
+        "src": "/architecture/masterplan.webp",
+        "alt": "Illustrative architecture concept: Horizonte",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/hotel-coast.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/coastal-01-05.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/coastal-01-06.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "arboleda"
+    },
+    {
+      "slug": "arboleda",
+      "title": "Arboleda",
+      "location": "Woodland development · Concept",
+      "category": "hospitality",
+      "summary": "A conceptual development studying the relationship of dwelling, woodland and terrain.",
+      "cover": {
+        "src": "/architecture/pine-masterplan.webp",
+        "alt": "Illustrative architecture concept: Arboleda",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Concept hero"
+      },
+      "chapters": [
+        {
+          "eyebrow": "01 / Design intent",
+          "title": "A considered perspective",
+          "body": "This independent visual exploration considers spatial rhythm and the relationship between architecture and its setting.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/hotel-forest.webp",
+              "alt": "Architecture and landscape study",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Spatial study"
+            }
+          ]
+        },
+        {
+          "eyebrow": "02 / Atmosphere",
+          "title": "Details that shape experience",
+          "body": "A series of conceptual material and atmosphere studies explores how different spaces could feel.",
+          "layout": "pair",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/pine-01-05.webp",
+              "alt": "Concept material and landscape visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Material study"
+            },
+            {
+              "src": "/architecture/pine-01-06.webp",
+              "alt": "Concept spatial atmosphere visual",
+              "kind": "image",
+              "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+              "focus": "center",
+              "caption": "Atmosphere study"
+            }
+          ]
+        }
+      ],
+      "next": "casa-marea"
+    }
+  ],
+  "journal": {
+    "enabled": true,
+    "eyebrow": "Notes from the studio",
+    "title": "Design in detail",
+    "items": [
+      {
+        "title": "The coastal concept",
+        "description": "A study of views, shading and landscape.",
+        "media": {
+          "src": "/architecture/masterplan.webp",
+          "alt": "Aerial architectural concept of coastal residences",
+          "kind": "image",
+          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+          "focus": "center",
+          "caption": "Illustrative site plan"
+        },
+        "href": "/projects/casa-marea"
+      },
+      {
+        "title": "Material & light",
+        "description": "A digital study of the quiet interior.",
+        "media": {
+          "src": "/architecture/interior-06.webp",
+          "alt": "Minimal interior sheltered by a mature tree",
+          "kind": "image",
+          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+          "focus": "center",
+          "caption": "Light and shadow"
+        },
+        "href": "/projects/atelier-luz"
+      },
+      {
+        "title": "Woodland living",
+        "description": "Exploring the transition from inside to outside.",
+        "media": {
+          "src": "/architecture/pine-masterplan.webp",
+          "alt": "Aerial architectural concept of wooded residences",
+          "kind": "image",
+          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+          "focus": "center",
+          "caption": "Illustrative site plan"
+        },
+        "href": "/projects/casa-pinar"
+      }
+    ]
+  },
+  "footer": {
+    "eyebrow": "Let’s create something",
+    "title": "The next space starts with a conversation.",
+    "description": "A configurable independent portfolio concept for architecture, interior design and hospitality studios.",
+    "links": [
+      {
+        "label": "Selected projects",
+        "href": "/projects"
+      },
+      {
+        "label": "The studio",
+        "href": "/#studio"
+      }
+    ],
+    "social": [],
+    "note": "© YNOT Design Studio · Concept portfolio",
+    "groupLabels": [
+      "Explore",
+      "Studio"
+    ]
+  },
+  "labels": {
+    "allProjects": "All projects",
+    "viewProject": "Discover project",
+    "viewCollection": "View all",
+    "projectLocation": "Location",
+    "openGallery": "Open gallery",
+    "closeGallery": "Close gallery",
+    "previous": "Previous",
+    "next": "Next",
+    "nextProject": "Up next",
+    "readMore": "Read more",
+    "readLess": "Read less",
+    "skip": "Skip to content",
+    "contact": "Contact",
+    "back": "Back to projects",
+    "exploreProject": "Explore project"
+  }
+}

@@ -1,0 +1,5 @@
+# Media provenance
+
+All bundled architecture stills come from the user's previously generated FORMA v3 concept demo (the original project source ZIP delivered on 22 December 2026). They are original conceptual visualizations, not photographs of completed real properties. The image selection is independently re-curated for this master and compressed into local WebP files (up to 1440px wide; selected detail thumbnails are 508px sources). The hero MP4 is a new silent six-second pan/zoom animation of the original interior concept image, not filmed footage and contains no music. Original fictional names and editorial copy are specific to this sample. Media credits are embedded in each manifest entry.
+
+No third-party LUV Studio photographs, promotional video, proprietary font, text, logo, or other protected media is packaged. System font stacks avoid downloading any proprietary font. For an actual client site, obtain rights to all client media and licensed typefaces; replace the demonstration visuals with actual supplied projects and verified project details before removing the concept notice.

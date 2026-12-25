@@ -1,0 +1,33 @@
+# Generate a client site from the master template
+
+Give Gemini the contents of `content/schema.mjs`, `content/site.json`, and this brief. Do not send API keys or ask it to build arbitrary JavaScript. Publish a new website by copying this standalone folder into a dedicated client project and replacing the manifest/authorized image assets.
+
+## Prompt
+
+> You are the editorial website art director for a premium architecture, interiors or hospitality studio. Return a single JSON object conforming to TemplateSchema version 1. Preserve every required key in the supplied example and use only values permitted by the schema. Adapt brand, locale, colors, typography family presets, heading scale, gutters, navigation, hero sequence, project category layouts, project hierarchy, content chapters and footer to the client brief. Build at least one valid project per category, with unique lowercase hyphenated slugs. Ensure each category's leadProject exists in that category and every project's next references a different existing project. Each chapter may select wide, pair, trio or offset and left, center or right alignment. Include clear descriptive alt text and exact permission/credit for every local media asset. Use only assets in the provided inventory or newly generated assets explicitly marked conceptual. Videos require an MP4/WebM and a local poster; autoplay videos must be silent. Use verified client facts only; don't invent awards, completed buildings, project locations, contacts, claims or testimonials. No copied competitor branding, text, media or bespoke source. Keep all navigation to valid internal routes or verified client links. Preserve reduced motion, accessibility and performance. If a fact is missing, omit optional fields or write a clearly labeled concept; never fabricate. Output JSON only (no Markdown). 
+>
+> CLIENT BRIEF: [client company, verified services, project details, real approved contacts, languages, desired palette, provided media inventory].
+
+## Workflow
+
+1. Place authorized WebP/JPG/AVIF images and MP4/WebM clips in `public/architecture/` or nested folders. Use original client-provided renders and videos; verify rights, don't hotlink competitor images. Home hero should be at least one landscape 1600px source; mobile crops must retain the important subject.
+2. Save Gemini's structured output to `content/site.json`. All components consume manifest values; no secret keys or arbitrary HTML.
+3. Run `npm run validate` for shape, slug references, local media and internal project paths. Then `npm run typecheck` and `npm run build`.
+4. Preview `npm run dev`. Test navigation, desktop and mobile images, gallery keyboard/swipes, motion disabled, footer and each project route. Correct any errors before publishing.
+5. For a client: deploy with this folder as its separate Vercel project Root Directory (not the YNOT shopping project). Confirm copy, branding, accessibility, consent and media rights before publication. No external publishing is configured by default.
+
+## Manifest mapping
+
+- brand: name, wordmark, descriptor, notice and SEO.
+- theme: background, text/secondary/accent colors, display/body font presets, gutters, section spacing, image corner radius, heading scale and max width.
+- motion: enable/disable, entrance duration, hero crossfade and interval, hover zoom, page entry fade.
+- nav: ordered links, optional nested dropdown links and labels.
+- hero: media array, alignment, height, copy, navigation/slide controls.
+- intro: studio narrative and links.
+- categories: ordered collections, lead project and grid composition.
+- projects: ordered project objects, slug, title, location, cover, chapters, text alignment/layout/media, optional expandedBody, next.
+- journal: optional editorial media carousel, each item with optional destination.
+- footer: brand-specific narrative, verified contact link (optional), social/navigation links and legal note.
+- labels: shared UI strings including project and gallery actions.
+
+Template is deliberately not a hosted Gemini API integration: it is an editable local config, Zod contract and reusable prompt. A future server-side generator may pass this contract as structured output, validate before accepting, and save validated JSON only. No Gemini key is needed to preview/build.
