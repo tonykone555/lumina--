@@ -6,7 +6,7 @@ type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
 export type SectionZone={key:string;section:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
 export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number};
-export const SECTION_GAP=12;
+export const SECTION_GAP=0;
 function slots(cx:number,cy:number){
  const pos=((cx*13+cy*7)%9+9)%9,rx=pos%3,ry=Math.floor(pos/3),out:{x:number;y:number;size:number}[]=[];
  for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(x===rx&&y===ry){out.push({x,y,size:2});continue}if(x>=rx&&x<=rx+1&&y>=ry&&y<=ry+1)continue;out.push({x,y,size:1})}
@@ -97,44 +97,36 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
  if(globalReadyAt>now&&focusReadyAt<=now)return "focus";
  return focusRounds<3?"focus":"global";
 }
-export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number):SectionLayout<T>{
- const groups=mosaicSectionGroups(products);
- const largestGroup=groups.reduce((n,g)=>Math.max(n,g.entries.length),0);
- const columns=Math.max(2,Math.ceil(viewportWidth/CHUNK),Math.min(12,Math.ceil(Math.sqrt(Math.ceil(largestGroup/COUNT))))),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
- // Pack each type into its own compact mosaic island, then place the whole
- // island on the lowest open skyline. Small types share space side by side,
- // not individual tile slots. No screen-wide empty bands for rare types.
- const unit=CELL*2,pitch=unit+SECTION_GAP,skyline=Array(columns*2).fill(0) as number[];
- let width=0,height=0;
- for(const g of groups){
-  const count=g.entries.length,chunks=Math.ceil(count/COUNT),groupColumns=Math.min(columns,Math.ceil(Math.sqrt(chunks)));
-  const local:SectionTile<T>[]=[];let zoneWidth=0,zoneHeight=0;
-  for(let i=0;i<chunks;i++){
-   const cx=i%groupColumns,cy=Math.floor(i/groupColumns),items=g.entries.slice(i*COUNT,(i+1)*COUNT);
-   const shapes=items.length===1?[{x:0,y:0,size:2}]:items.length<=4?Array.from({length:items.length},(_,k)=>({x:(k%2)*2,y:Math.floor(k/2)*2,size:2})):slots(cx,cy);
-   items.forEach(({product:p},j)=>{
-    const shape=shapes[j],gap=4,t={p,x:cx*CHUNK+shape.x*CELL+gap/2,y:cy*CHUNK+shape.y*CELL+gap/2,size:shape.size*CELL-gap,section:g.key};
-    local.push(t);zoneWidth=Math.max(zoneWidth,t.x+t.size+gap/2);zoneHeight=Math.max(zoneHeight,t.y+t.size+gap/2);
-   });
-  }
-  const span=Math.ceil(zoneWidth/unit),rise=Math.ceil(zoneHeight/unit);
-  let col=0,level=Infinity;
-  for(let x=0;x+span<=skyline.length;x++){const y=Math.max(...skyline.slice(x,x+span));if(y<level){level=y;col=x}}
-  for(let x=col;x<col+span;x++)skyline[x]=level+rise;
-  const left=col*pitch,top=level*pitch,right=left+zoneWidth,bottom=top+zoneHeight;
-  for(const t of local){
-   t.x+=left;t.y+=top;tiles.push(t);byId.set(t.p.id,t);
-   for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}
-  }
-  zones.push({key:g.key,section:g.section,label:g.label,top,bottom,left,right,width:zoneWidth,count});
-  width=Math.max(width,right);height=Math.max(height,bottom);
+export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>):SectionLayout<T>{
+ const groups=mosaicSectionGroups(products),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
+ const columns=Math.max(4,Math.ceil(viewportWidth/CHUNK)),occupied=new Map<string,string>(),blocks=new Map<string,{x:number;y:number}[]>();
+ const current=new Map(products.map(p=>[p.id,p]));
+ const add=(t:SectionTile<T>)=>{tiles.push(t);byId.set(t.p.id,t);for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}};
+ const reserve=(key:string,x:number,y:number)=>{const k=x+":"+y;if(occupied.has(k))return;occupied.set(k,key);const list=blocks.get(key)||[];list.push({x,y});blocks.set(key,list)};
+ for(const t of previous?.tiles||[]){const p=current.get(t.p.id);if(!p)continue;reserve(t.section,Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));add({...t,p});}
+ function allocate(key:string){
+  const own=blocks.get(key)||[];
+  const candidates=new Map<string,{x:number;y:number}>();
+  for(const k of occupied.keys()){const [x,y]=k.split(":").map(Number);for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){const a=x+dx,b=y+dy,id=a+":"+b;if(!occupied.has(id))candidates.set(id,{x:a,y:b})}}
+  const score=(p:{x:number;y:number})=>{const distance=own.length?Math.min(...own.map(b=>Math.abs(b.x-p.x)+Math.abs(b.y-p.y))):0;return distance*1000+Math.max(Math.abs(p.x),Math.abs(p.y))*10+Math.abs(p.x)+Math.abs(p.y)};
+  const next=[...candidates.values()].sort((a,b)=>score(a)-score(b))[0]||{x:0,y:0};reserve(key,next.x,next.y);return next;
  }
+ for(const g of groups){
+  const incoming=g.entries.map(e=>e.product).filter(p=>!byId.has(p.id));
+  const fill=(b:{x:number;y:number})=>{for(const shape of slots(b.x,b.y)){if(!incoming.length)break;const x=b.x*CHUNK+shape.x*CELL+2,y=b.y*CHUNK+shape.y*CELL+2;if(tiles.some(t=>t.x===x&&t.y===y))continue;add({p:incoming.shift()!,x,y,size:shape.size*CELL-4,section:g.key})}};
+  for(const b of blocks.get(g.key)||[])fill(b);
+  while(incoming.length)fill(allocate(g.key));
+  const local=tiles.filter(t=>t.section===g.key);if(!local.length)continue;
+  const left=Math.min(...local.map(t=>t.x)),top=Math.min(...local.map(t=>t.y)),right=Math.max(...local.map(t=>t.x+t.size)),bottom=Math.max(...local.map(t=>t.y+t.size));
+  zones.push({key:g.key,section:g.section,label:g.label,top,bottom,left,right,width:right-left,count:local.length});
+ }
+ const width=tiles.length?Math.max(...tiles.map(t=>t.x+t.size)):0,height=tiles.length?Math.max(...tiles.map(t=>t.y+t.size)):0;
  return {zones,tiles,byId,rows,width,height,columns};
 }
 export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport,padding=220):SectionTile<T>[] {
  const x0=(-camera.x-padding)/camera.z,x1=(v.w-camera.x+padding)/camera.z,y0=(-camera.y-padding)/camera.z,y1=(v.h-camera.y+padding)/camera.z;
  const result:SectionTile<T>[]=[],seen=new Set<SectionTile<T>>();
- for(let y=Math.max(0,Math.floor(y0/CHUNK));y<=Math.min(Math.floor(layout.height/CHUNK),Math.floor(y1/CHUNK));y++)for(const t of layout.rows.get(y)||[]){
+ for(let y=Math.floor(y0/CHUNK);y<=Math.floor(y1/CHUNK);y++)for(const t of layout.rows.get(y)||[]){
   if(!seen.has(t)&&t.x+t.size>=x0&&t.x<=x1&&t.y+t.size>=y0&&t.y<=y1){seen.add(t);result.push(t)}
  }
  return result;
@@ -142,10 +134,9 @@ export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:
 export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<T>):Camera{
  const z=Math.max(.45,Math.min(1.7,c.z));
  if(!layout.tiles.length)return {...c,z};
- const clamp=(n:number,extent:number,viewport:number)=>extent*z<=viewport?(viewport-extent*z)/2:Math.max(viewport-extent*z,Math.min(0,n));
- const y=clamp(c.y,layout.height,v.h);
- const width=Math.max(CHUNK,layout.width);
- return {z,x:clamp(c.x,width,v.w),y};
+ const left=Math.min(...layout.zones.map(g=>g.left)),right=Math.max(...layout.zones.map(g=>g.right)),top=Math.min(...layout.zones.map(g=>g.top)),bottom=Math.max(...layout.zones.map(g=>g.bottom));
+ const clamp=(n:number,min:number,max:number,viewport:number)=> (max-min)*z<=viewport?(viewport-(min+max)*z)/2:Math.max(viewport-max*z,Math.min(-min*z,n));
+ return {z,x:clamp(c.x,left,right,v.w),y:clamp(c.y,top,bottom,v.h)};
 }
 export function mosaicSectionAnchor<T extends Product>(before:SectionLayout<T>,after:SectionLayout<T>,camera:Camera,v:Viewport):Camera{
  // Keep the product under the viewport centre in place while earlier sections
