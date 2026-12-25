@@ -5,7 +5,8 @@ import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,MOSAIC_COUNT as COUNT,type Cam
 type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
 export type SectionZone={key:string;section:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
-export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number};
+type SectionLane={left:number;width:number};
+export type SectionLayout<T>={lanes:Map<string,SectionLane>;zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number};
 export const SECTION_GAP=0;
 function slots(cx:number,cy:number){
  const pos=((cx*13+cy*7)%9+9)%9,rx=pos%3,ry=Math.floor(pos/3),out:{x:number;y:number;size:number}[]=[];
@@ -99,29 +100,43 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
 }
 export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>):SectionLayout<T>{
  const groups=mosaicSectionGroups(products),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
- const columns=Math.max(4,Math.ceil(viewportWidth/CHUNK)),occupied=new Map<string,string>(),blocks=new Map<string,{x:number;y:number}[]>();
- const current=new Map(products.map(p=>[p.id,p]));
- const add=(t:SectionTile<T>)=>{tiles.push(t);byId.set(t.p.id,t);for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}};
- const reserve=(key:string,x:number,y:number)=>{const k=x+":"+y;if(occupied.has(k))return;occupied.set(k,key);const list=blocks.get(key)||[];list.push({x,y});blocks.set(key,list)};
- for(const t of previous?.tiles||[]){const p=current.get(t.p.id);if(!p)continue;reserve(t.section,Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));add({...t,p});}
- function allocate(key:string){
-  const own=blocks.get(key)||[];
-  const candidates=new Map<string,{x:number;y:number}>();
-  for(const k of occupied.keys()){const [x,y]=k.split(":").map(Number);for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){const a=x+dx,b=y+dy,id=a+":"+b;if(!occupied.has(id))candidates.set(id,{x:a,y:b})}}
-  const score=(p:{x:number;y:number})=>{const distance=own.length?Math.min(...own.map(b=>Math.abs(b.x-p.x)+Math.abs(b.y-p.y))):0;return distance*1000+Math.max(Math.abs(p.x),Math.abs(p.y))*10+Math.abs(p.x)+Math.abs(p.y)};
-  const next=[...candidates.values()].sort((a,b)=>score(a)-score(b))[0]||{x:0,y:0};reserve(key,next.x,next.y);return next;
- }
+ // Give each object kind a stable, exclusive band of chunks. A band has a
+ // compact initial width and expands vertically in both directions. New
+ // kinds get a neighbouring band rather than forcing existing tiles to move.
+ const lanes=new Map<string,SectionLane>(previous?.lanes||[]);
+ let rightEdge=lanes.size?Math.max(...Array.from(lanes.values(),lane=>lane.left+lane.width)):0;
  for(const g of groups){
+  if(lanes.has(g.key))continue;
+  const width=Math.max(1,Math.min(12,Math.ceil(Math.sqrt(Math.ceil(g.entries.length/COUNT)))));
+  const left=lanes.size?rightEdge:-Math.floor((width-1)/2);
+  lanes.set(g.key,{left,width});
+  rightEdge=left+width;
+ }
+ const columns=Math.max(4,Math.ceil(viewportWidth/CHUNK),...Array.from(lanes.values(),lane=>lane.width));
+ const occupied=new Map<string,string>(),blocks=new Map<string,{x:number;y:number}[]>(),used=new Set<string>();
+ const current=new Map(groups.flatMap(g=>g.entries.map(e=>[e.product.id,{p:e.product,section:g.key}] as const)));
+ const add=(t:SectionTile<T>)=>{tiles.push(t);byId.set(t.p.id,t);used.add(t.x+":"+t.y);for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}};
+ const reserve=(key:string,x:number,y:number)=>{const k=x+":"+y;if(occupied.has(k))return;occupied.set(k,key);const list=blocks.get(key)||[];list.push({x,y});blocks.set(key,list)};
+ for(const t of previous?.tiles||[]){const c=current.get(t.p.id);if(!c||c.section!==t.section)continue;reserve(t.section,Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));add({...t,p:c.p})}
+ for(const g of groups){
+  const lane=lanes.get(g.key)!;
   const incoming=g.entries.map(e=>e.product).filter(p=>!byId.has(p.id));
-  const fill=(b:{x:number;y:number})=>{for(const shape of slots(b.x,b.y)){if(!incoming.length)break;const x=b.x*CHUNK+shape.x*CELL+2,y=b.y*CHUNK+shape.y*CELL+2;if(tiles.some(t=>t.x===x&&t.y===y))continue;add({p:incoming.shift()!,x,y,size:shape.size*CELL-4,section:g.key})}};
+  let cursor=0;
+  const fill=(b:{x:number;y:number})=>{for(const shape of slots(b.x,b.y)){if(cursor===incoming.length)break;const x=b.x*CHUNK+shape.x*CELL+2,y=b.y*CHUNK+shape.y*CELL+2;if(used.has(x+":"+y))continue;add({p:incoming[cursor++],x,y,size:shape.size*CELL-4,section:g.key})}};
   for(const b of blocks.get(g.key)||[])fill(b);
-  while(incoming.length)fill(allocate(g.key));
+  // Fill rows as 0,+1,-1,+2,-2…: all allocated chunks remain connected
+  // while either vertical direction can continue growing without a limit.
+  for(let n=0;cursor<incoming.length;n++){
+   const row=Math.floor(n/lane.width),y=row%2?(row+1)/2:-row/2,x=lane.left+n%lane.width;
+   if(occupied.has(x+":"+y))continue;
+   reserve(g.key,x,y);fill({x,y});
+  }
   const local=tiles.filter(t=>t.section===g.key);if(!local.length)continue;
   const left=Math.min(...local.map(t=>t.x)),top=Math.min(...local.map(t=>t.y)),right=Math.max(...local.map(t=>t.x+t.size)),bottom=Math.max(...local.map(t=>t.y+t.size));
   zones.push({key:g.key,section:g.section,label:g.label,top,bottom,left,right,width:right-left,count:local.length});
  }
  const width=tiles.length?Math.max(...tiles.map(t=>t.x+t.size)):0,height=tiles.length?Math.max(...tiles.map(t=>t.y+t.size)):0;
- return {zones,tiles,byId,rows,width,height,columns};
+ return {lanes,zones,tiles,byId,rows,width,height,columns};
 }
 export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport,padding=220):SectionTile<T>[] {
  const x0=(-camera.x-padding)/camera.z,x1=(v.w-camera.x+padding)/camera.z,y0=(-camera.y-padding)/camera.z,y1=(v.h-camera.y+padding)/camera.z;
