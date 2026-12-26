@@ -17,11 +17,14 @@
     "heroInk": "#ffffff",
     "headingFont": "classic",
     "bodyFont": "humanist",
-    "gutter": 118,
-    "sectionSpace": 112,
-    "maxWidth": 1600,
+    "gutter": 52,
+    "sectionSpace": 60,
+    "maxWidth": 1800,
     "imageRadius": 0,
-    "headingScale": 1
+    "headingScale": 1,
+    "presentation": "cinematic",
+    "mediaGutter": 12,
+    "mediaGap": 8
   },
   "motion": {
     "enabled": true,
