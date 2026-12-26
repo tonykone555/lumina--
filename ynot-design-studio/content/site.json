@@ -24,7 +24,9 @@
     "headingScale": 1,
     "presentation": "cinematic",
     "mediaGutter": 12,
-    "mediaGap": 8
+    "mediaGap": 8,
+    "projectPreview": "mosaic",
+    "galleryNavigation": "thumbnails"
   },
   "motion": {
     "enabled": true,
@@ -1069,6 +1071,7 @@
     "skip": "Skip to content",
     "contact": "Contact",
     "back": "Back to projects",
-    "exploreProject": "Explore project"
+    "exploreProject": "Explore project",
+    "imagePreviews": "Image previews"
   }
 }

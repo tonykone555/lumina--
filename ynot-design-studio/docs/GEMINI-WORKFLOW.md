@@ -19,13 +19,13 @@ Give Gemini the contents of `content/schema.mjs`, `content/site.json`, and this 
 ## Manifest mapping
 
 - brand: name, wordmark, descriptor, notice and SEO.
-- theme: background, text/secondary/accent colors, display/body font presets, gutters, section spacing, image corner radius, heading scale and max width. `presentation: "cinematic"` makes media nearly full-bleed with text directly over photos; `"editorial"` keeps the conventional separate text blocks and captions. `mediaGutter` and `mediaGap` control the tighter photo spacing in cinematic mode.
+- theme: background, text/secondary/accent colors, display/body font presets, gutters, section spacing, image corner radius, heading scale and max width. `presentation: "cinematic"` makes media nearly full-bleed with text directly over photos; `"editorial"` keeps the conventional separate text blocks and captions. `mediaGutter` and `mediaGap` control the tighter photo spacing in cinematic mode. `projectPreview: "mosaic"` combines a dominant cover and two individual project images; `"single"` restores single covers. Optional `project.previewMedia` selects up to two approved local assets, otherwise the first unique chapter images are used. `galleryNavigation: "thumbnails"` replaces numerical slide counters with selectable media previews; `"counter"` restores the numbering.
 - motion: enable/disable, entrance duration, hero crossfade and interval, hover zoom, page entry fade.
 - nav: ordered links, optional nested dropdown links and labels.
 - hero: media array, alignment, height, copy, navigation/slide controls.
 - intro: studio narrative and links.
 - categories: ordered collections, lead project and grid composition.
-- projects: ordered project objects, slug, title, location, cover, chapters, text alignment/layout/media, optional expandedBody, next.
+- projects: ordered project objects, slug, title, location, cover, optional previewMedia, chapters, text alignment/layout/media, optional expandedBody, next.
 - journal: optional editorial media carousel, each item with optional destination.
 - footer: brand-specific narrative, verified contact link (optional), social/navigation links and legal note.
 - labels: shared UI strings including project and gallery actions.
