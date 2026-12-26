@@ -17,5 +17,5 @@ export function FilmCollection({collection,mode,preview=false}:{collection:Colle
 }
 
 export function ArchiveFeature({item,collection}:{item:NonNullable<Site["archiveFilms"]>["items"][number];collection:NonNullable<Site["archiveFilms"]>}){
- return <section className="archive-feature" aria-label={item.title}><Reveal enabled={site.motion.enabled} kind="media"><div className="archive-feature-media"><FilmPlayer media={item.media} labels={site.filmLabels} motionEnabled={site.motion.enabled}/><div className="archive-feature-title"><p className="eyebrow">{collection.eyebrow}</p><h2>{item.title}</h2><p>{item.description}</p></div></div></Reveal><p className="archive-feature-note">{collection.notice}</p></section>
+ return <section className="archive-feature" aria-label={item.title}><Reveal enabled={site.motion.enabled} kind="media"><div className="archive-feature-media"><FilmPlayer media={item.media} labels={site.filmLabels} motionEnabled={site.motion.enabled}/><div className="archive-feature-title"><p className="eyebrow">{collection.eyebrow}</p><h2>{item.title}</h2><p>{item.description}</p></div></div></Reveal>{collection.notice&&<p className="archive-feature-note">{collection.notice}</p>}</section>
 }

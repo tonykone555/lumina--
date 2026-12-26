@@ -179,6 +179,7 @@
       "eyebrow": "Selected residences",
       "description": "Contemporary spaces in conversation with the landscape.",
       "layout": "puzzle",
+      "puzzleStyle": "square",
       "leadProject": "chalet-nival"
     },
     {
@@ -187,6 +188,7 @@
       "eyebrow": "Selected interiors",
       "description": "Material, light and atmosphere, considered down to the detail.",
       "layout": "puzzle",
+      "puzzleStyle": "wide",
       "leadProject": "avenue-residence"
     },
     {
@@ -195,6 +197,7 @@
       "eyebrow": "Selected hospitality",
       "description": "Places for connection, retreat and discovery.",
       "layout": "puzzle",
+      "puzzleStyle": "portrait",
       "leadProject": "dar-dune"
     }
   ],
@@ -1570,18 +1573,17 @@
     "error": "Film unavailable"
   },
   "archiveFilms": {
-    "eyebrow": "Spatial studies",
+    "eyebrow": "Architectural visualisations",
     "title": "Architecture in motion",
     "description": "Explore selected sequences from our earlier spatial visualisations and camera studies.",
-    "notice": "Illustrative visualisation experiments; not recordings of completed properties or client commissions.",
     "items": [
       {
         "title": "Villa walkthrough",
         "description": "A contemporary living space and its relationship with the garden.",
         "media": {
-          "src": "/films/villa-walkthrough.mp4",
+          "src": "/films/villa-walkthrough-full.mp4",
           "kind": "video",
-          "poster": "/films/villa-walkthrough.webp",
+          "poster": "/films/villa-walkthrough-full.webp",
           "alt": "Villa walkthrough in motion",
           "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
           "focus": "center"

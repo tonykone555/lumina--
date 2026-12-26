@@ -37,7 +37,7 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
    <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal></div>
    {Array.from({length:Math.ceil(ordered.length/5)},(_,group)=>{
     const batch=ordered.slice(group*5,group*5+5);
-    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}</div>
+    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")+(batch.length===5?" puzzle-"+(category.puzzleStyle??(["square","wide","portrait"] as const)[(index+group)%3]):"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}</div>
    })}
   </section>
  }
