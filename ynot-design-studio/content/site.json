@@ -72,6 +72,10 @@
         "href": "/furniture"
       },
       {
+        "label": "Interactive Villas",
+        "href": "/interactive-villas/index.html"
+      },
+      {
         "label": "Experience",
         "href": "/experience"
       },
@@ -1945,5 +1949,15 @@
       "title": "Beauty lies in the detail.",
       "body": "Light, texture and natural materials create a quieter rhythm. Our visual studies invite you to slow down and consider the way each element connects."
     }
-  ]
+  ],
+  "villaCommunity": {
+    "href": "/interactive-villas/index.html",
+    "preview": {
+      "src": "/interactive-villas/assets/masterplan.webp",
+      "kind": "image",
+      "alt": "Illustrative aerial view of Coastal Terraces villa community",
+      "credit": "Original user-authorized FORMA v3 interactive masterplan visualisation. Illustrative residences, not an actual development.",
+      "focus": "center"
+    }
+  }
 }

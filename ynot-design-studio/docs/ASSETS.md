@@ -19,3 +19,7 @@ Chalet Nival (alpine residence), Avenue Residence (Rome-inspired urban penthouse
 ## Original studio and design-process imagery
 
 The `public/studio/` collection is original generated illustrative imagery created specifically for YNOT Design Studio. It portrays fictional design professionals and environments and is not documentary photography of YNOT employees, clients or commissioned projects. The Studio and Contact hero MP4s are silent looping lateral crops of their corresponding original generated stills; they are not recordings of people. The Journal contact sheet was generated as four distinct editorial frames and cropped individually. The source credits are stored on each media item in `content/site.json`.
+
+## Interactive villa community
+
+The full-screen interactive villa community is an integrated copy of the user's authorized FORMA v3 source from 22 December 2026. All 78 recovered original visualisations are WebP-encoded at their original dimensions. It retains two illustrative neighbourhoods (Coastal Terraces and Pine Ridge), ten selectable residences, four aerial perspectives per neighbourhood with matched mobile geometry, and six images per residence. Its figures and descriptions are fictional sample specifications, not real listings or completed properties. The aerial and interior interactions use image-based pan, zoom and galleries, not a live 3D scan or real geographic map. The original source is separately preserved. The studio menu entry, preview and full-document link are configurable.

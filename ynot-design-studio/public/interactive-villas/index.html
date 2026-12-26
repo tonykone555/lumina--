@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="description" content="Explore two illustrative villa communities in an interactive architectural masterplan by YNOT Design Studio."><title>Interactive Villas | YNOT Design Studio</title><link rel="preload" as="image" href="assets/coastal-mobile.webp" media="(max-width: 800px) and (orientation: portrait)"><link rel="preload" as="image" href="assets/masterplan.webp" media="(min-width: 801px), (orientation: landscape)"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="app">
+<main id="scene">
+  <a class="ynot-return" href="/" aria-label="Return to YNOT Design Studio"><strong>YNOT / STUDIO</strong><span>Return to studio</span></a>
+  <div id="mapView" class="viewport" aria-label="Interactive aerial masterplan">
+    <div id="world" class="world"><img id="aerial" alt="Photorealistic concept aerial of modern villas"><div id="hotspots"></div></div>
+  </div>
+  <div id="interiorView" class="viewport interior" hidden aria-label="Interior point of view">
+    <img id="interiorImage" alt="Illustrative villa interior point of view">
+    <div class="pov-overlay"></div>
+    <div class="pov-label"><span id="povArea"></span><h2 id="povTitle"></h2></div>
+    <div class="gallery-controls" aria-label="Residence photo gallery"><div class="gallery-line"><button id="prevImage" aria-label="Previous photo">‹</button><div class="gallery-caption"><span id="roomName"></span><span id="photoCounter"></span></div><button id="nextImage" aria-label="Next photo">›</button></div><div id="gallerySteps"></div></div>
+    <div class="pov-actions"><button id="returnMap">Back to area</button><button id="resetPOV">Recenter</button></div>
+  </div>
+  <aside id="detail" class="detail" aria-label="Selected residence details" hidden>
+    <div class="detail-top"><span id="detailIndex"></span><button id="closeDetail" aria-label="Back to area">Close ×</button></div>
+    <div class="detail-copy"><span class="overline" id="detailType"></span><h2 id="detailName"></h2><h3 id="detailRoom" class="detail-room"></h3><p id="detailDescription"></p><dl id="specs"></dl><p class="demo-note">Illustrative design · Sample specifications</p></div>
+    <div class="detail-pages"><button id="prevVilla">Previous</button><span id="detailCounter"></span><button id="nextVilla">Next</button></div>
+  </aside>
+  <nav class="area-nav" id="areaNav" aria-label="Neighborhoods">
+    <div id="areaButtons"></div>
+    <span class="concept-note">Illustrative masterplan</span>
+  </nav>
+  <div class="map-tools" id="mapTools" aria-label="Map controls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="resetMap" aria-label="Reset area view">Reset</button></div>
+  <div class="angle-navigation" id="angleNavigation" aria-label="Aerial perspectives">
+    <button id="prevAngle" class="angle-button angle-left" aria-label="Previous aerial angle"><span aria-hidden="true">‹</span></button>
+    <button id="nextAngle" class="angle-button angle-right" aria-label="Next aerial angle"><span aria-hidden="true">›</span></button>
+    <span id="angleCounter" aria-live="polite">Aerial 1 / 4</span>
+  </div>
+  <button id="openMenu" class="menu-trigger" aria-expanded="false" aria-controls="editorial"><span>Menu</span><i aria-hidden="true"></i></button>
+  <div class="sr-only" id="hint" role="status" aria-live="polite">Select a residence to explore its interior.</div>
+</main>
+<section id="editorial" class="editorial" hidden aria-label="Residences and hotels">
+  <header class="editorial-nav"><a class="brand-word" href="#editorialTop" aria-label="Costa Alta home">COSTA<span>ALTA</span></a><nav aria-label="Explore the collection"><button data-scroll="residences" class="editorial-tab active">Houses &amp; Villas</button><button data-scroll="hotels" class="editorial-tab">Hotels</button><button data-scroll="information" class="editorial-tab">Information</button></nav><button id="closeMenu" class="back-aerial">Aerial view <span aria-hidden="true">×</span></button></header>
+  <div id="editorialScroll" class="editorial-scroll">
+    <section id="editorialTop" class="editorial-hero"><div class="hero-parallax"><img src="assets/masterplan.webp" alt="Costa Alta coastal residences" fetchpriority="low"></div><div class="hero-text"><span>Coastal living &amp; architecture</span><h1>Discover Costa Alta</h1><p>Explore a collection of private residences and retreats.</p></div><button class="hero-scroll" data-scroll="residences">Discover the residences</button></section>
+    <section id="residences" class="editorial-section"><div class="section-intro reveal-on-scroll"><h2>Houses &amp; Villas</h2><p>Two distinct settings. Each residence has its own character, private outdoor space and connection to the landscape.</p></div><div id="residenceCollection"></div></section>
+    <section id="hotels" class="editorial-section hotels-section"><div class="section-intro reveal-on-scroll"><h2>Hotels</h2><p>Two imagined destinations, shaped by the coast and the forest.</p></div><div id="hotelCollection"></div></section>
+    <section id="information" class="editorial-section information-section"><div class="section-intro reveal-on-scroll"><h2>Information</h2><p>Browse each residence, explore its interiors or return to the aerial masterplan to discover the collection from different perspectives.</p></div><div class="information-grid reveal-on-scroll"><div><h3>Coastal Terraces</h3><p>Six private residences overlooking the Mediterranean landscape.</p><button class="editorial-link" data-area="coastal">Explore this area</button></div><div><h3>Pine Ridge</h3><p>Four quiet woodland homes framed by mature pine trees.</p><button class="editorial-link" data-area="pines">Explore this area</button></div></div><p class="editorial-note">Illustrative properties and sample specifications. <a href="/" class="ynot-editorial-return">Return to YNOT Design Studio</a></p></section>
+  </div>
+</section>
+</div><script src="data.js"></script><script src="views.js"></script><script src="app.js"></script><script src="editorial.js"></script>
+</body></html>
