@@ -85,7 +85,7 @@ export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["he
   function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
   const ready=()=>schedule();
   function startOpening(){
-   if(!v||playPending||playBlocked||!v.paused||intro.current.taken||intro.current.done||preference.matches||!motion.enabled||failed||document.hidden||root.getBoundingClientRect().top>1)return;
+   if(!root||!v||playPending||playBlocked||!v.paused||intro.current.taken||intro.current.done||preference.matches||!motion.enabled||failed||document.hidden||root.getBoundingClientRect().top>1)return;
    playPending=true;v.muted=true;
    v.play().then(()=>{playPending=false;if(!active||intro.current.taken||intro.current.done||document.hidden)v.pause();else schedule()}).catch(()=>{playPending=false;playBlocked=true;schedule()});
   }
