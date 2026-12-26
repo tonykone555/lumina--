@@ -8,7 +8,6 @@ export function LiquidGlass({entry}:{entry:Interlude}){
  return <aside className="liquid-glass-interlude" aria-label={entry.title}>
   <div className="liquid-glass-scene" aria-hidden="true"><MediaView media={entry.background}/></div>
   <div className="liquid-glass-panel">
-   <div className="liquid-glass-rim" aria-hidden="true"/>
    <Reveal kind="text" enabled={site.motion.enabled} className="liquid-glass-title">
     <p className="eyebrow">{entry.eyebrow}</p><h2>{entry.title}</h2>
    </Reveal>
