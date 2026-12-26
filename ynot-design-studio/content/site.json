@@ -94,6 +94,14 @@
           {
             "label": "All projects",
             "href": "/projects"
+          },
+          {
+            "label": "Interior studies",
+            "href": "/interior-studies"
+          },
+          {
+            "label": "Architecture in motion",
+            "href": "/films"
           }
         ]
       },
@@ -2569,5 +2577,261 @@
         }
       ]
     }
-  }
+  },
+  "homeChapters": [
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "description": "Distinctive residences and destinations shaped by landscape, material and light.",
+      "tone": "light",
+      "layout": "mosaic",
+      "links": [
+        {
+          "label": "Houses & villas",
+          "href": "/collections/residences"
+        },
+        {
+          "label": "Hospitality",
+          "href": "/collections/hospitality"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Casa Marea",
+          "label": "Coastal residences",
+          "href": "/projects/casa-marea",
+          "media": {
+            "src": "/architecture/coastal-01-06.webp",
+            "alt": "Turquoise pool and planted terrace",
+            "kind": "image",
+            "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+            "focus": "center",
+            "caption": "Arrival at the water"
+          }
+        },
+        {
+          "title": "Chalet Nival",
+          "label": "Alpine architecture",
+          "href": "/projects/chalet-nival",
+          "media": {
+            "src": "/architecture/alpine-cover.webp",
+            "kind": "image",
+            "alt": "Contemporary timber and stone mountain chalet at dusk",
+            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Dar Dune",
+          "label": "Hospitality",
+          "href": "/projects/dar-dune",
+          "media": {
+            "src": "/architecture/desert-cover.webp",
+            "kind": "image",
+            "alt": "Terracotta desert hospitality retreat with reflecting water and dunes",
+            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Spaces in context.",
+          "label": "Architecture & landscape",
+          "href": "/projects",
+          "tone": "dark",
+          "description": "Explore the complete project archive."
+        }
+      ]
+    },
+    {
+      "id": "interiors",
+      "title": "Interiors",
+      "description": "An exploration of atmosphere, natural finishes and detail through projects, photography and motion.",
+      "tone": "dark",
+      "layout": "interior",
+      "links": [
+        {
+          "label": "Interior projects",
+          "href": "/collections/interiors"
+        },
+        {
+          "label": "Photography & bathroom films",
+          "href": "/interior-studies"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Avenue Residence",
+          "label": "Urban interiors",
+          "href": "/projects/avenue-residence",
+          "media": {
+            "src": "/architecture/urban-cover.webp",
+            "kind": "image",
+            "alt": "Original city penthouse with olive velvet sofa and Rome-inspired skyline",
+            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Sculptural concrete staircase",
+          "label": "Photography · Leon Jacobs",
+          "href": "/interior-studies/concrete-stairs",
+          "media": {
+            "src": "/references/concrete-stairs.webp",
+            "kind": "image",
+            "alt": "Photographed modern curved staircase and concrete pillar",
+            "credit": "Photograph by Leon Jacobs, Unsplash License. Original source: https://unsplash.com/photos/modern-curved-staircase-with-a-concrete-pillar-84XbZreMq2c. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Warm stone retreat",
+          "label": "Bathroom motion study",
+          "href": "/interior-studies#bathroom-studies",
+          "media": {
+            "src": "/films/st-johns-bathroom.mp4",
+            "kind": "video",
+            "poster": "/films/st-johns-bathroom.webp",
+            "alt": "Silent conceptual bathroom walkthrough with warm stone, bathtub and timber louvres",
+            "credit": "Existing user-provided YNOT architectural walkthrough visualisation, silent excerpt. Illustrative digital study, not verified footage of a completed property.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "An arched living space",
+          "label": "Photography · Franco Debartolo",
+          "href": "/interior-studies/debartolo-living",
+          "media": {
+            "src": "/references/debartolo-living.webp",
+            "kind": "image",
+            "alt": "Photographed contemporary living and dining room",
+            "credit": "Photograph by Franco Debartolo, Unsplash License. Original source: https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "The art of detail.",
+          "label": "Interior studies",
+          "href": "/interior-studies",
+          "tone": "light",
+          "description": "Discover real photography and more bathroom films."
+        }
+      ]
+    },
+    {
+      "id": "furniture",
+      "title": "Furniture",
+      "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
+      "tone": "light",
+      "layout": "film",
+      "links": [
+        {
+          "label": "Furniture collection",
+          "href": "/furniture"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Alba bouclé armchair",
+          "label": "Seating",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/alba-boucle.mp4",
+            "kind": "video",
+            "poster": "/films/alba-boucle.webp",
+            "alt": "Alba bouclé armchair in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Orange sculptural armchair",
+          "label": "Seating",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/orange-suede.mp4",
+            "kind": "video",
+            "poster": "/films/orange-suede.webp",
+            "alt": "Orange sculptural armchair in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Avourio oak sideboard",
+          "label": "Storage",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/avourio-sideboard.mp4",
+            "kind": "video",
+            "poster": "/films/avourio-sideboard.webp",
+            "alt": "Avourio oak sideboard in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Materials",
+      "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
+      "tone": "light",
+      "layout": "materials"
+    },
+    {
+      "id": "immersive-experiences",
+      "title": "Immersive experiences",
+      "description": "View architecture from a different perspective. Explore villas, spatial films and interactive interiors.",
+      "tone": "dark",
+      "layout": "experience",
+      "links": [
+        {
+          "label": "Interactive villas",
+          "href": "/interactive-villas/index.html"
+        },
+        {
+          "label": "Interactive interiors",
+          "href": "/experience"
+        },
+        {
+          "label": "All walkthroughs",
+          "href": "/films"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Explore the villa community",
+          "label": "Interactive masterplan",
+          "href": "/interactive-villas/index.html",
+          "media": {
+            "src": "/interactive-villas/assets/signature-masterplan.webp",
+            "kind": "image",
+            "alt": "Illustrative aerial view of the distinct Coastal Terraces villa designs",
+            "credit": "Original user-authorized FORMA v3 interactive masterplan visualisation. Illustrative residences, not an actual development.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Villa walkthrough",
+          "label": "Architecture in motion",
+          "href": "/films",
+          "media": {
+            "src": "/films/villa-walkthrough-full.mp4",
+            "kind": "video",
+            "poster": "/films/villa-walkthrough-full.webp",
+            "alt": "Villa walkthrough in motion",
+            "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Step inside.",
+          "label": "Interactive experience",
+          "href": "/experience",
+          "tone": "light",
+          "description": "Discover panoramic interiors and design details."
+        }
+      ]
+    }
+  ]
 }

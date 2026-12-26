@@ -5,13 +5,14 @@ import {useEffect,useRef,useState} from "react";
 import type {Site,Media} from "../content/config";
 import {CinematicLink} from "./CinematicLink";
 export function Header({brand,nav,skip,styleMode="transparent",previews={},defaultPreview}:{brand:Site["brand"];nav:Site["nav"];skip:string;styleMode?:Site["theme"]["headerStyle"];previews?:Record<string,Media>;defaultPreview?:Media}){
- const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
+ const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
  const path=usePathname(),trigger=useRef<HTMLButtonElement>(null),overlay=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null);
  const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact";
  useEffect(()=>{
   let frame=0;setOnMedia(null);
   const update=()=>{setScrolled(window.scrollY>72);const y=Math.min(34,(header.current?.getBoundingClientRect().height||64)/2);
    const covered=[...document.querySelectorAll(".hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
+   const light=[...document.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y});setLightSurface(light);
    setOnMedia(covered);
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};
@@ -24,7 +25,7 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);trigger.current?.focus()}if(e.key==="Tab"){const list=[trigger.current,...Array.from(overlay.current?.querySelectorAll<HTMLAnchorElement>("a")||[])].filter(Boolean) as HTMLElement[];if(!list.length)return;const i=list.indexOf(document.activeElement as HTMLElement);if((e.shiftKey&&i<=0)||(!e.shiftKey&&i===list.length-1)){e.preventDefault();list[e.shiftKey?list.length-1:0].focus()}}};window.addEventListener("keydown",key);return()=>{document.body.style.overflow=old;if(main)main.inert=false;if(foot)foot.inert=false;window.removeEventListener("keydown",key)}},[open]);
  const selected=previews[preview]??defaultPreview;
  const close=()=>{setOpen(false);setDropdown(null)};
- return <><a href="#main" className="skip">{skip}</a><header ref={header} className={"header "+((open||(styleMode==="transparent"?!(onMedia??hasHero):dropdown!==null||scrolled||!hasHero))?"solid":"transparent")+(open?" menu-open":dropdown!==null?" dropdown-open":"")}><nav className="header-inner" aria-label={nav.ariaLabel}>
+ return <><a href="#main" className="skip">{skip}</a><header ref={header} className={"header "+((open||(styleMode==="transparent"?!(onMedia??hasHero):dropdown!==null||scrolled||!hasHero))?"solid":"transparent")+(lightSurface?" light-surface":"")+(open?" menu-open":dropdown!==null?" dropdown-open":"")}><nav className="header-inner" aria-label={nav.ariaLabel}>
   <CinematicLink href="/" className="wordmark" ariaLabel={brand.name+" "+nav.homeLabel} onClick={close}>{brand.wordmark}</CinematicLink>
   <div className="desktop-nav">{nav.links.map((l,i)=>l.children?.length?<div key={l.href} className="nav-dropdown"><button aria-expanded={dropdown===i} aria-controls={"nav-group-"+i} onClick={()=>setDropdown(dropdown===i?null:i)}>{l.label}</button>{dropdown===i&&<div className="nav-dropdown-panel" id={"nav-group-"+i}>{l.children.map(c=><CinematicLink key={c.href} href={c.href} onClick={close}>{c.label}</CinematicLink>)}</div>}</div>:<CinematicLink key={l.href} href={l.href} className={path===l.href?"current":""} onClick={close}>{l.label}</CinematicLink>)}</div>
   <button className="menu-toggle" ref={trigger} aria-expanded={open} aria-controls="studio-menu" onClick={()=>{setOpen(!open);setDropdown(null)}}>{open?nav.closeLabel:nav.menuLabel}</button>
