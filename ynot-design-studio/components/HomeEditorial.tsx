@@ -10,11 +10,10 @@ type Editorial=NonNullable<Site["homeEditorial"]>;
 
 export function HomeMaterials({content,embedded=false}:{content:Editorial["materials"];embedded?:boolean}){
  const categories=["All finishes",...new Set(content.items.map(item=>item.group))];
- const [category,setCategory]=useState(categories[0]),[selected,setSelected]=useState(0);
- const rail=useRef<HTMLDivElement>(null),drag=useRef<{x:number,left:number,moved:boolean,id:number}|null>(null),skipClick=useRef(false);
+ const [category,setCategory]=useState(categories[0]);
+ const rail=useRef<HTMLDivElement>(null),drag=useRef<{x:number,left:number,moved:boolean,id:number}|null>(null);
  const items=category===categories[0]?content.items:content.items.filter(item=>item.group===category);
- const active=items[Math.min(selected,items.length-1)];
- useEffect(()=>{setSelected(0);rail.current?.scrollTo({left:0,behavior:"instant"})},[category]);
+ useEffect(()=>{rail.current?.scrollTo({left:0,behavior:"instant"})},[category]);
  const move=(direction:number)=>{
   const el=rail.current;if(!el)return;
   const tile=el.querySelector<HTMLElement>(".home-material-card");
@@ -22,30 +21,25 @@ export function HomeMaterials({content,embedded=false}:{content:Editorial["mater
  };
  function start(e:PointerEvent<HTMLDivElement>){
   if(e.pointerType!=="mouse"||e.button!==0||!rail.current)return;
-  skipClick.current=false;drag.current={x:e.clientX,left:rail.current.scrollLeft,moved:false,id:e.pointerId};
+  drag.current={x:e.clientX,left:rail.current.scrollLeft,moved:false,id:e.pointerId};
  }
  function during(e:PointerEvent<HTMLDivElement>){
   const d=drag.current,el=rail.current;if(!d||!el||e.pointerId!==d.id)return;
   const dx=e.clientX-d.x;if(!d.moved&&Math.abs(dx)<8)return;
   if(!d.moved){d.moved=true;el.setPointerCapture(e.pointerId);el.classList.add("dragging")}
-  el.scrollLeft=d.left-dx;skipClick.current=true;
+  el.scrollLeft=d.left-dx;
  }
  function end(e:PointerEvent<HTMLDivElement>){
   const d=drag.current,el=rail.current;if(!d||!el||e.pointerId!==d.id)return;
-  drag.current=null;el.classList.remove("dragging");if(d.moved)window.setTimeout(()=>{skipClick.current=false},120);
- }
- function choose(index:number){
-  if(skipClick.current)return;
-  setSelected(index);
+  drag.current=null;el.classList.remove("dragging");
  }
  return <section id={embedded?undefined:"materials"} className="home-material-library" data-header-tone="light" aria-label="Material library">
   {!embedded&&<Reveal kind="text" enabled={site.motion.enabled} className="home-material-heading"><div><p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2></div><p>{content.description}</p></Reveal>}
   <div className="material-toolbar"><nav tabIndex={0} aria-label="Material types">{categories.map(group=><button key={group} type="button" aria-pressed={category===group} onClick={()=>setCategory(group)}>{group}</button>)}</nav></div>
   <Reveal kind="card" enabled={site.motion.enabled} className="material-rail-reveal reveal-from-left">
   <div ref={rail} className="home-material-rail" role="region" aria-label="Swipeable material samples. Use touch, mouse drag or keyboard arrow keys." tabIndex={0} onPointerDown={start} onPointerMove={during} onPointerUp={end} onPointerCancel={end} onKeyDown={e=>{if(e.target!==rail.current)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}}>
-   {items.map((item,index)=><button type="button" key={item.name} className="home-material-card" aria-pressed={index===selected} onClick={()=>choose(index)}><span className={"home-material-sample material-texture-"+item.texture} style={{"--sample":item.color} as CSSProperties} aria-hidden="true"/><span className="home-material-label"><small>{item.group}</small><strong>{item.name}</strong></span></button>)}
+   {items.map(item=><div key={item.name} className="home-material-card" title={item.use}><span className={"home-material-sample material-texture-"+item.texture} style={{"--sample":item.color} as CSSProperties} aria-hidden="true"/><span className="home-material-label"><small>{item.group}</small><strong>{item.name}</strong></span></div>)}
   </div></Reveal>
-  {active&&<div className="home-material-inspection" aria-live="polite"><div className={"material-inspect-chip material-texture-"+active.texture} style={{"--sample":active.color} as CSSProperties} aria-hidden="true"/><div><p className="eyebrow">Selected material</p><h3>{active.name}</h3></div><div><p>{active.use}</p><small>Illustrative colour and texture direction; actual samples vary.</small></div></div>}
  </section>
 }
 export function HomeReferences({content}:{content:NonNullable<Editorial["references"]>}){

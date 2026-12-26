@@ -1605,3 +1605,22 @@ html[data-studio-transition] .route-enter{animation:none}
  .collection-note-copy>p:not(.eyebrow){font-size:12px;line-height:1.45}
  .collection-note-copy .eyebrow{font-size:9px}
 }
+
+/* Keep the opening film within its own scroll section, including when
+   the iOS browser controls expand/collapse. The scroll runway stays stable
+   while the visible viewport changes and the next section remains in flow. */
+.scroll-walkthrough{isolation:isolate;clip-path:inset(0);overflow-anchor:none;touch-action:pan-y pinch-zoom}
+.walkthrough-stage.hero{isolation:isolate}
+.walkthrough-media{overflow:hidden;pointer-events:none}
+.walkthrough-media video,.walkthrough-media img{pointer-events:none;transform:translateZ(0);backface-visibility:hidden}
+.scroll-walkthrough:not(.walkthrough-static)[data-walkthrough-exiting="true"] .walkthrough-navigation{opacity:0;pointer-events:none;transition:opacity .22s ease}
+.scroll-walkthrough:not(.walkthrough-static)[data-walkthrough-exiting="true"] .walkthrough-navigation:focus-within{opacity:1;pointer-events:auto}
+@supports(height:100dvh){
+ .scroll-walkthrough{height:calc(100dvh + (var(--walkthrough-screens) - 1)*100svh)}
+ .walkthrough-stage.hero{height:100dvh}
+ @media(max-width:767px){.scroll-walkthrough{height:calc(100dvh + (var(--walkthrough-mobile-screens) - 1)*100svh)}}
+ .walkthrough-static.scroll-walkthrough{height:100dvh}
+ @media(prefers-reduced-motion:reduce){.scroll-walkthrough{height:100dvh}}
+}
+.home-material-card{cursor:grab;user-select:none}
+.home-material-rail.dragging .home-material-card{cursor:grabbing}
