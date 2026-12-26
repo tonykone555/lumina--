@@ -24,7 +24,7 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
    {chapter.links?.length?<nav tabIndex={0} className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}</div>
   </div>
   {chapter.layout==="materials"&&site.homeEditorial?<HomeMaterials content={site.homeEditorial.materials} embedded/>:
-  <div className={"chapter-tiles chapter-layout-"+chapter.layout+(palette?" chapter-with-palette":"")+(chapter.layout==="film"&&chapter.tiles?.some(t=>!t.media)?" chapter-film-with-note":"")}>
+  <div data-tile-count={(chapter.tiles?.length??0)+(palette?1:0)} className={"chapter-tiles chapter-layout-"+chapter.layout+(palette?" chapter-with-palette":"")+(chapter.layout==="film"&&chapter.tiles?.some(t=>!t.media)?" chapter-film-with-note":"")}>
    {chapter.tiles?.map((tile,i)=><Reveal key={tile.title} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className={"chapter-tile "+(tile.media?"chapter-picture":"chapter-text-tile chapter-tile-"+(tile.tone??"light"))+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])}>
     {tile.media?<Link className="chapter-picture-link" href={tile.href} aria-label={tile.title}>
       {tile.media.kind==="video"?<FilmPlayer media={tile.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={tile.media}/>}

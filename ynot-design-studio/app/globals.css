@@ -1824,3 +1824,90 @@ html[data-studio-transition] .route-enter{animation:none}
  .walkthrough-with-opening .hero-inner{padding-top:calc(88px + env(safe-area-inset-top,0px))}
 }
 @media(prefers-reduced-motion:reduce){.walkthrough-with-opening .walkthrough-media>video,.walkthrough-with-opening .walkthrough-media>img{width:100%;height:100%;inset:0}}
+
+/* Editorial rhythm. Photography has room to breathe; the alternating
+   monochrome idea tiles supply contrast without adding a separate text band. */
+.curated-home .chapter-tiles{gap:2px}
+.curated-home .chapter-heading{padding:clamp(35px,4.7vw,72px) clamp(20px,5vw,80px) clamp(23px,3vw,42px)}
+.curated-home .home-chapter:first-of-type .chapter-heading{padding-top:clamp(38px,4.9vw,76px)}
+.curated-home .chapter-heading h2{font-size:clamp(35px,4.6vw,72px);line-height:1.04}
+.curated-home .chapter-navigation[data-quiet=true] .chapter-indicator[aria-expanded=false]{opacity:0;visibility:hidden;pointer-events:none}
+.curated-home .chapter-indicator{transition:opacity .28s ease}
+.curated-home .chapter-text-tile.chapter-tile-light{background:#fff;color:#111}
+.curated-home .chapter-text-tile.chapter-tile-dark{background:#080808;color:#fff}
+.curated-home .chapter-text-link h3{overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:pretty}
+.curated-home .chapter-picture-caption h3{overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance;font-size:clamp(18px,2.4vw,36px)}
+.curated-home .chapter-picture-caption p,.curated-home .chapter-text-link>p:first-child{font-size:clamp(9px,.8vw,12px);letter-spacing:.085em}
+.curated-home .chapter-picture-caption{padding:clamp(13px,2.5vw,33px)}
+.curated-home .chapter-text-link{padding:clamp(16px,2.7vw,38px);gap:clamp(8px,1vw,15px)}
+.curated-home .chapter-text-link>p:last-child{font-size:clamp(13px,1.05vw,17px)}
+/* Architecture: one cinematic feature followed by a tall image and a
+   compact photographic / black / white / material grouping. */
+#architecture .chapter-tiles[data-tile-count="6"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(420px,46vw,760px) clamp(200px,21vw,340px) clamp(200px,21vw,340px);
+ grid-template-areas:"a a a a a a a a a a a a" "b b b b b c c c c d d d" "b b b b b e e e e f f f";
+ aspect-ratio:auto;
+}
+#architecture .chapter-tiles[data-tile-count="6"] .chapter-palette-tile{grid-area:f}
+#architecture .chapter-tiles[data-tile-count="6"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(34px,5.1vw,74px)}
+#architecture .chapter-tiles[data-tile-count="6"] .chapter-text-link h3{font-size:clamp(19px,2.45vw,38px)}
+/* Interiors: a dominant editorial photograph, two smaller studies and a
+   wide bathroom film; black and white notes pair beneath. */
+#interiors .chapter-tiles[data-tile-count="7"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(180px,20vw,320px) clamp(180px,20vw,320px) clamp(240px,27vw,400px) clamp(150px,15vw,230px);
+ grid-template-areas:"a a a a a a a b b b b b" "a a a a a a a d d d d d" "c c c c c c c e e e e e" "f f f f f f f g g g g g";
+ aspect-ratio:auto;
+}
+#interiors .chapter-tiles[data-tile-count="7"] .chapter-tile:nth-child(6){grid-area:f}
+#interiors .chapter-tiles[data-tile-count="7"] .chapter-palette-tile{grid-area:g}
+#interiors .chapter-tiles[data-tile-count="7"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(30px,4.5vw,64px)}
+#interiors .chapter-tiles[data-tile-count="7"] .chapter-text-link h3{font-size:clamp(19px,2.45vw,38px)}
+#interiors .chapter-palette-tile .material-editorial-palette{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+/* Portrait product films stay in their natural orientation; two contrast
+   notes fill the negative space in the middle column. */
+#furniture .chapter-tiles[data-tile-count="5"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,clamp(230px,23vw,370px));
+ grid-template-areas:"a a a b b b c c c e e e" "a a a d d d c c c e e e";aspect-ratio:auto;
+}
+#furniture .chapter-tiles[data-tile-count="5"] .chapter-text-link h3{font-size:clamp(19px,2.3vw,36px)}
+#furniture .chapter-tiles[data-tile-count="5"] .chapter-picture-link>.film-media video{object-fit:cover}
+#materials.home-chapter{border-top:0}
+#materials .chapter-heading{background:#080808;color:#fff}
+#immersive-experiences .chapter-tiles[data-tile-count="4"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(380px,44vw,720px) clamp(230px,24vw,380px);
+ grid-template-areas:"a a a a a a a a a a a a" "b b b b b b c c c d d d";aspect-ratio:auto;
+}
+#immersive-experiences .chapter-tiles[data-tile-count="4"] .chapter-text-link h3{font-size:clamp(19px,2.35vw,37px)}
+@media(max-width:767px){
+ .curated-home .chapter-heading,.curated-home .home-chapter:first-of-type .chapter-heading{padding:34px 18px 22px}
+ .curated-home .chapter-heading h2{font-size:clamp(29px,9vw,54px);max-width:100%;overflow-wrap:normal}
+ .curated-home .chapter-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #architecture .chapter-tiles[data-tile-count="6"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(310px,95vw,500px) 25vw 25vw minmax(176px,auto) minmax(104px,auto);
+  grid-template-areas:"a a a a" "b b c c" "b b c c" "d d e e" "f f f f";
+ }
+ #architecture .chapter-tiles[data-tile-count="6"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(30px,8.2vw,54px)}
+ #architecture .chapter-palette-tile .material-editorial-palette{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+ #interiors .chapter-tiles[data-tile-count="7"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(290px,78vw,480px) 25vw 25vw clamp(265px,68vw,450px) minmax(182px,auto) minmax(104px,auto);
+  grid-template-areas:"a a a a" "b b d d" "b b d d" "c c c c" "e e f f" "g g g g";
+ }
+ #interiors .chapter-tiles[data-tile-count="7"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(27px,7vw,48px)}
+ #furniture .chapter-tiles[data-tile-count="5"]{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;aspect-ratio:auto;gap:2px}
+ #furniture .chapter-tiles[data-tile-count="5"] .chapter-tile{flex:0 0 70vw;aspect-ratio:9/16;scroll-snap-align:start}
+ #furniture .chapter-tiles[data-tile-count="5"] .chapter-text-tile{flex-basis:57vw}
+ #immersive-experiences .chapter-tiles[data-tile-count="4"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(250px,73vw,450px) clamp(220px,58vw,350px) minmax(175px,auto);
+  grid-template-areas:"a a a a" "b b b b" "c c d d";
+ }
+ .curated-home .chapter-picture-caption{padding:12px}
+ .curated-home .chapter-picture-caption h3{font-size:clamp(15px,4.4vw,23px)}
+ #architecture .chapter-tiles[data-tile-count="6"] .chapter-text-link,
+ #interiors .chapter-tiles[data-tile-count="7"] .chapter-text-link,
+ #immersive-experiences .chapter-tiles[data-tile-count="4"] .chapter-text-link{padding:14px;gap:7px}
+ #architecture .chapter-tiles[data-tile-count="6"] .chapter-text-link h3,
+ #interiors .chapter-tiles[data-tile-count="7"] .chapter-text-link h3,
+ #immersive-experiences .chapter-tiles[data-tile-count="4"] .chapter-text-link h3{font-size:clamp(18px,5.2vw,27px);line-height:1.13}
+ .curated-home .chapter-text-link>p:last-child{font-size:12px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){.curated-home .chapter-indicator{transition:none}}

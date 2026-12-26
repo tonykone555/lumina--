@@ -2637,6 +2637,13 @@
           "href": "/projects",
           "tone": "dark",
           "description": "Explore the complete project archive."
+        },
+        {
+          "title": "Form and feeling.",
+          "label": "Beyond the image",
+          "description": "Let visitors experience a place before they arrive.",
+          "tone": "light",
+          "href": "#home-panorama"
         }
       ],
       "palette": "residences"
@@ -2713,6 +2720,13 @@
           "href": "/interior-studies",
           "tone": "light",
           "description": "Discover real photography and more bathroom films."
+        },
+        {
+          "title": "From materials to mood.",
+          "label": "Spatial storytelling",
+          "description": "Light, texture and detail create the feeling of a room.",
+          "tone": "dark",
+          "href": "/collections/interiors"
         }
       ],
       "palette": "interiors"
@@ -2764,6 +2778,13 @@
           }
         },
         {
+          "title": "Beyond the object.",
+          "label": "Product storytelling",
+          "description": "Imagery and motion tailored to your collection.",
+          "tone": "light",
+          "href": "/furniture"
+        },
+        {
           "title": "Avourio oak sideboard",
           "label": "Storage",
           "href": "/furniture",
@@ -2782,14 +2803,14 @@
       "id": "materials",
       "title": "Materials",
       "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
-      "tone": "light",
+      "tone": "dark",
       "layout": "materials"
     },
     {
       "id": "immersive-experiences",
       "title": "Immersive experiences",
       "description": "View architecture from a different perspective. Explore villas, spatial films and interactive interiors.",
-      "tone": "dark",
+      "tone": "light",
       "layout": "experience",
       "links": [
         {
@@ -2841,6 +2862,13 @@
           "href": "/experience",
           "tone": "light",
           "description": "Discover panoramic interiors and design details."
+        },
+        {
+          "title": "A new perspective.",
+          "label": "Interactive spaces",
+          "description": "A digital space should be explored, not only viewed.",
+          "tone": "dark",
+          "href": "/interactive-villas/panorama.html"
         }
       ]
     }
