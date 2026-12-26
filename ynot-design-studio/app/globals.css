@@ -262,3 +262,118 @@
 
 /* Establish the offscreen start pose immediately; only entrances animate. */
 .reveal[data-reveal="waiting"],[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>.chapter-text>*,[data-reveal-style="cinematic"] .reveal[data-reveal="waiting"] :is(.card-caption,figcaption){transition:none!important}
+
+
+/* Slow architectural reveals: the image comes into focus, without a hard wipe
+   or noticeable upward slide. Titles and body copy fade at different moments. */
+[data-reveal-style="soft"] .reveal{transition:opacity var(--reveal-ms) cubic-bezier(.36,.1,.32,1),transform var(--reveal-ms) cubic-bezier(.36,.1,.32,1);transition-delay:var(--reveal-delay)}
+[data-reveal-style="soft"] .reveal[data-reveal="waiting"]{opacity:0;transform:translateY(5px)}
+[data-reveal-style="soft"] .reveal[data-reveal="visible"]{opacity:1;transform:none}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]{opacity:1;transform:none;transition:none}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>*,[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>.chapter-text>*{--item-delay:0ms;transition:opacity var(--reveal-ms) cubic-bezier(.36,.1,.32,1),transform var(--reveal-ms) cubic-bezier(.36,.1,.32,1);transition-delay:calc(var(--reveal-delay) + var(--item-delay))}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>:nth-child(2),[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>.chapter-text>:first-child{--item-delay:var(--stagger-ms)}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>:nth-child(3),[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>.chapter-text>:nth-child(2){--item-delay:calc(var(--stagger-ms)*2)}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>:nth-child(n+4){--item-delay:calc(var(--stagger-ms)*3)}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>.chapter-text{opacity:1!important;transform:none!important;transition:none}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>*,[data-reveal-style="soft"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>.chapter-text>*{opacity:0;transform:translateY(5px);transition:none!important}
+[data-reveal-style="soft"] .reveal[data-reveal-kind="text"][data-reveal="visible"]>*,[data-reveal-style="soft"] .reveal[data-reveal-kind="text"][data-reveal="visible"]>.chapter-text>*{opacity:1;transform:none}
+[data-reveal-style="soft"] .hero-copy,[data-reveal-style="soft"] .project-hero-copy{animation:soft-enter var(--reveal-ms) cubic-bezier(.36,.1,.32,1) both}
+[data-reveal-style="soft"] .route-enter{animation-duration:var(--page-fade-ms)}
+@keyframes soft-enter{from{opacity:0}to{opacity:1}}
+
+/* A four-column/four-row editorial puzzle. Different widths and heights
+   keep the collection varied; tile positions alternate between categories. */
+.project-puzzle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));height:clamp(580px,67vw,1000px);gap:var(--media-gap);margin-bottom:var(--media-gap);grid-template-areas:"a a b b" "a a b b" "a a c d" "a a c d"}
+.project-puzzle.mirrored{grid-template-areas:"b b a a" "b b a a" "c d a a" "c d a a"}
+.project-puzzle.puzzle-count-3{grid-template-areas:"a a b b" "a a b b" "a a c c" "a a c c"}
+.project-puzzle.puzzle-count-3.mirrored{grid-template-areas:"b b a a" "b b a a" "c c a a" "c c a a"}
+.project-puzzle.puzzle-count-2{grid-template-areas:"a a a b" "a a a b" "a a a b" "a a a b"}
+.project-puzzle.puzzle-count-1{grid-template-areas:"a a a a" "a a a a" "a a a a" "a a a a";height:clamp(420px,55vw,800px)}
+.project-puzzle>.puzzle-tile:nth-child(1){grid-area:a}.project-puzzle>.puzzle-tile:nth-child(2){grid-area:b}.project-puzzle>.puzzle-tile:nth-child(3){grid-area:c}.project-puzzle>.puzzle-tile:nth-child(4){grid-area:d}
+.project-puzzle>.puzzle-tile{min-width:0;min-height:0;overflow:hidden}
+.project-puzzle .project-card,.project-puzzle .project-card>a,.project-puzzle .card-media{height:100%;width:100%;min-height:0;aspect-ratio:auto}
+[data-presentation="cinematic"] .project-puzzle .card-caption{padding:clamp(14px,2.4vw,36px);right:0}
+[data-presentation="cinematic"] .project-puzzle .card-caption h3{font-size:clamp(22px,3vw,54px);overflow-wrap:anywhere}
+[data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(1) .card-caption h3{font-size:clamp(40px,5.4vw,82px)}
+[data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(n+3) .card-caption h3{font-size:clamp(22px,2vw,34px)}
+[data-presentation="cinematic"] .project-puzzle .feature-mini-mosaic{top:clamp(14px,2.4vw,36px);right:clamp(14px,2.4vw,36px);bottom:auto;width:clamp(100px,13vw,205px);height:clamp(44px,6vw,92px)}
+[data-presentation="cinematic"] .project-puzzle .card-category{display:none}
+[data-presentation="cinematic"][data-category-heading="interlude"] .category-puzzle .category-lead .category-copy{padding-block:clamp(38px,5vw,82px)}
+[data-presentation="cinematic"] .category-puzzle .category-lead{margin-bottom:var(--media-gap)}
+
+/* The project narrative follows an editorial hierarchy: uppercase label,
+   large left-aligned serif heading, restrained paragraph beneath it. */
+[data-chapter-writing="stacked"] .project-chapter{border-top:0;padding-top:clamp(43px,6vw,95px)}
+[data-chapter-writing="stacked"] .project-chapter>.reveal:first-child{padding-inline:clamp(24px,8.5vw,140px)}
+[data-chapter-writing="stacked"] .project-chapter .chapter-text{display:flex;flex-direction:column;align-items:flex-start;max-width:none;gap:22px;margin:17px 0 clamp(30px,4vw,60px)}
+[data-chapter-writing="stacked"] .chapter-text h2{max-width:20ch;font-size:clamp(38px,4.35vw,76px);letter-spacing:-.045em;line-height:1.04;text-wrap:pretty}
+[data-chapter-writing="stacked"] .chapter-text .expandable-copy{max-width:560px;font-size:16px;line-height:1.65}
+[data-chapter-writing="stacked"] .chapter-text p{color:var(--ink);line-height:1.65}
+[data-chapter-writing="stacked"] .chapter-text .line-link{margin-top:13px;font-size:13px}
+[data-chapter-writing="stacked"] .text-center .chapter-text{align-items:center;text-align:center}
+[data-chapter-writing="stacked"] .text-right .chapter-text{align-items:flex-start;text-align:right}
+[data-chapter-writing="stacked"] .overview-copy h2{font-size:clamp(38px,4.3vw,70px);margin:14px 0 30px}
+[data-chapter-writing="stacked"] .project-summary{padding-top:30px}
+[data-presentation="cinematic"] .gallery-slide{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:var(--media-gap);scrollbar-width:thin;align-items:stretch}
+[data-presentation="cinematic"] .gallery-slide figure{flex:0 0 66%;height:clamp(340px,51vw,760px);scroll-snap-align:start}
+[data-presentation="cinematic"] .gallery-slide figure:last-child{scroll-snap-align:end}
+[data-presentation="cinematic"] .gallery-slide .gallery-tile{height:100%;min-height:0;aspect-ratio:auto}
+.gallery-slide[data-dragging="true"]{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}
+.gallery-slide img{user-select:none;-webkit-user-drag:none}
+.gallery-slide .gallery-tile{cursor:grab}
+.gallery-slide[data-dragging="true"] .gallery-tile{cursor:grabbing}
+.slide-controls{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:8px clamp(18px,4vw,60px) 2px;color:var(--ink)}
+.slide-controls button{font-size:11px;text-transform:uppercase;letter-spacing:.11em;padding:8px 0}
+.slide-controls button:hover{text-decoration:underline}
+.slide-controls span{width:50px;height:1px;background:var(--muted);opacity:.5}
+
+/* Media puzzle: each real image occupies one or more cells of a 4×4 grid,
+   not sixteen duplicated images. Additional groups remain configurable. */
+[data-presentation="cinematic"] .gallery-mosaic{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));height:clamp(500px,66vw,940px);gap:var(--media-gap);grid-template-areas:"a a b b" "a a b b" "a a c d" "a a c d";margin-bottom:var(--media-gap)}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(1){grid-area:a}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(2){grid-area:b}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(3){grid-area:c}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(4){grid-area:d}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(5){grid-area:e}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(6){grid-area:f}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(7){grid-area:g}
+[data-presentation="cinematic"] .gallery-mosaic figure:nth-child(8){grid-area:h}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-1{grid-template-areas:"a a a a" "a a a a" "a a a a" "a a a a";height:clamp(320px,50vw,700px)}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-2{grid-template-areas:"a a a b" "a a a b" "a a a b" "a a a b"}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-3{grid-template-areas:"a a b b" "a a b b" "a a c c" "a a c c"}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-5{grid-template-areas:"a a b b" "a a b b" "c c d e" "c c d e"}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-6{grid-template-areas:"a a b c" "a a b c" "d d e f" "d d e f"}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-7{grid-template-areas:"a a b c" "a a b c" "d d e f" "d d g f"}
+[data-presentation="cinematic"] .gallery-mosaic.mosaic-count-8{grid-template-areas:"a a b c" "a a b c" "d d e f" "g g h h"}
+[data-presentation="cinematic"] .gallery-mosaic figure{min-width:0;min-height:0;margin:0}
+[data-presentation="cinematic"] .gallery-mosaic .gallery-tile{height:100%;min-height:0;aspect-ratio:auto}
+[data-presentation="cinematic"] .gallery-mosaic figcaption{font-size:clamp(13px,1.8vw,25px);padding:clamp(9px,1.5vw,23px)}
+@media(max-width:767px){
+ .project-puzzle,.project-puzzle.mirrored{height:clamp(650px,175vw,900px);grid-template-rows:1.1fr 1.1fr 1fr 1fr;grid-template-areas:"a a a a" "a a a a" "b b c c" "b b d d"}
+ .project-puzzle.puzzle-count-3,.project-puzzle.puzzle-count-3.mirrored{height:clamp(560px,145vw,770px);grid-template-areas:"a a a a" "a a a a" "b b c c" "b b c c"}
+ .project-puzzle.puzzle-count-2{height:clamp(480px,130vw,730px);grid-template-areas:"a a a a" "a a a a" "b b b b" "b b b b"}
+ .project-puzzle.puzzle-count-1{height:clamp(360px,100vw,600px);grid-template-areas:"a a a a" "a a a a" "a a a a" "a a a a"}
+ [data-presentation="cinematic"] .project-puzzle .card-caption{padding:12px}
+ [data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(1) .card-caption{padding:20px}
+ [data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(1) .card-caption h3{font-size:clamp(36px,10vw,62px)}
+ [data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(n+2) .card-caption h3{font-size:clamp(18px,5vw,30px)}
+ [data-presentation="cinematic"] .project-puzzle .puzzle-tile:nth-child(n+2) .card-caption p{font-size:10px}
+ [data-presentation="cinematic"] .project-puzzle .feature-mini-mosaic{top:14px;right:14px;bottom:auto;width:105px;height:45px}
+ [data-chapter-writing="stacked"] .project-chapter{padding-top:38px}
+ [data-chapter-writing="stacked"] .project-chapter>.reveal:first-child{padding-inline:22px}
+ [data-chapter-writing="stacked"] .project-chapter .chapter-text{margin:12px 0 25px;gap:14px}
+ [data-chapter-writing="stacked"] .chapter-text h2{font-size:clamp(31px,8.8vw,49px)}
+ [data-chapter-writing="stacked"] .chapter-text .expandable-copy{font-size:15px}
+ [data-presentation="cinematic"] .gallery-slide figure{flex-basis:87%;height:clamp(310px,106vw,590px)}
+ [data-presentation="cinematic"] .gallery-slide figcaption{font-size:19px}
+ [data-presentation="cinematic"] .gallery-mosaic{height:clamp(480px,139vw,790px);grid-template-areas:"a a a a" "a a a a" "b b c c" "b b d d"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-1{height:clamp(300px,90vw,540px)}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-2{grid-template-areas:"a a a a" "a a a a" "b b b b" "b b b b"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-3{grid-template-areas:"a a a a" "a a a a" "b b c c" "b b c c"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-5{grid-template-areas:"a a a a" "a a a a" "b b c c" "d d e e"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-6{grid-template-areas:"a a b b" "a a b b" "c c d d" "e e f f"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-7{grid-template-areas:"a a a a" "b b c c" "d d e e" "f f g g"}
+ [data-presentation="cinematic"] .gallery-mosaic.mosaic-count-8{grid-template-areas:"a a b b" "c c d d" "e e f f" "g g h h"}
+ [data-presentation="cinematic"] .gallery-mosaic figcaption{font-size:clamp(12px,3.8vw,18px);padding:10px;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){[data-reveal-style="soft"] .reveal,[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>*,[data-reveal-style="soft"] .reveal[data-reveal-kind="text"]>.chapter-text>*{opacity:1!important;transform:none!important;transition:none!important}}

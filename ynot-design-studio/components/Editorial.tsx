@@ -18,8 +18,8 @@ function previewMedia(project:Project):Media[]{
  }
  return photos;
 }
-export function ProjectCard({project,labels,large=false,featured=false}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean}){
- const previews=site.theme.projectPreview==="mosaic"?previewMedia(project):[];
+export function ProjectCard({project,labels,large=false,featured=false,single=false}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean;single?:boolean}){
+ const previews=!single&&site.theme.projectPreview==="mosaic"?previewMedia(project):[];
  const isMosaic=previews.length>0&&!featured;
  return <article className={"project-card "+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><Link href={"/projects/"+project.slug} aria-label={labels.viewProject+": "+project.title}><div className="card-media">
   <div className="preview-main"><MediaView media={project.cover}/></div>
@@ -29,6 +29,16 @@ export function ProjectCard({project,labels,large=false,featured=false}:{project
 }
 export function CategorySection({category,projects,labels,motion,index}:{category:Category;projects:Project[];labels:Site["labels"];motion:Site["motion"];index:number}){
  const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=projects.filter(p=>p.slug!==featured?.slug);
+ if(category.layout==="puzzle"){
+  const ordered=featured?[featured,...remaining]:remaining;
+  return <section className="section category category-puzzle" id={category.slug}>
+   <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p><LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/></Reveal></div>
+   {Array.from({length:Math.ceil(ordered.length/4)},(_,group)=>{
+    const batch=ordered.slice(group*4,group*4+4);
+    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0}/></Reveal>)}</div>
+   })}
+  </section>
+ }
  return <section className={"section category category-"+category.layout+" "+(index%2?"alternate":"")} id={category.slug}>
  <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p><LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/></Reveal>{featured&&<Reveal enabled={motion.enabled} kind="media"><ProjectCard project={featured} labels={labels} large featured/></Reveal>}</div>
  <div className="category-grid">{remaining.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels}/></Reveal>)}</div></section>
@@ -39,6 +49,12 @@ export function ProjectIndex({title,description,projects,labels,motion}:{title:s
 export function ProjectChapter({chapter,labels,motion}:{chapter:Chapter;labels:Site["labels"];motion:Site["motion"]}){
  return <section className={"section project-chapter text-"+chapter.align}><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{chapter.eyebrow}</p><div className="chapter-text"><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></div></Reveal><Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation} motion={motion}/></section>
 }
+export function ProjectOverview({project,labels,motion}:{project:Project;labels:Site["labels"];motion:Site["motion"]}){
+ const seen=new Set<string>();const media=[project.cover,...project.chapters.flatMap(c=>c.media)].filter(m=>{if(seen.has(m.src))return false;seen.add(m.src);return true});
+ if(media.length<2)return null;
+ return <section className="section project-chapter project-overview"><Reveal enabled={motion.enabled} kind="text" className="overview-copy"><p className="eyebrow">{labels.imagePreviews}</p><h2>{project.title}</h2></Reveal><Gallery media={media} layout="mosaic" labels={labels} motion={motion}/></section>
+}
 export function NextProject({project,labels}:{project:Project;labels:Site["labels"]}){
  return <Reveal enabled={site.motion.enabled} kind="media"><Link className="next-project" href={"/projects/"+project.slug}><MediaView media={project.cover}/><div className="hero-shade"/><div><p className="eyebrow">{labels.nextProject}</p><h2>{project.title}</h2><span>{project.location}</span></div></Link></Reveal>
 }
+

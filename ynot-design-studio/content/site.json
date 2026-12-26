@@ -29,17 +29,19 @@
     "galleryNavigation": "thumbnails",
     "headerStyle": "transparent",
     "categoryHeading": "interlude",
-    "titleCase": "uppercase"
+    "titleCase": "uppercase",
+    "projectOverview": "mosaic",
+    "chapterWriting": "stacked"
   },
   "motion": {
     "enabled": true,
-    "revealMs": 850,
+    "revealMs": 2300,
     "heroIntervalMs": 6500,
-    "heroTransitionMs": 950,
+    "heroTransitionMs": 1750,
     "hoverZoom": true,
-    "pageFadeMs": 450,
-    "staggerMs": 95,
-    "revealStyle": "cinematic"
+    "pageFadeMs": 850,
+    "staggerMs": 180,
+    "revealStyle": "soft"
   },
   "nav": {
     "links": [
@@ -151,7 +153,7 @@
       "title": "Houses & villas",
       "eyebrow": "Selected residences",
       "description": "Contemporary spaces in conversation with the landscape.",
-      "layout": "editorial",
+      "layout": "puzzle",
       "leadProject": "casa-marea"
     },
     {
@@ -159,7 +161,7 @@
       "title": "Interior spaces",
       "eyebrow": "Selected interiors",
       "description": "Material, light and atmosphere, considered down to the detail.",
-      "layout": "masonry",
+      "layout": "puzzle",
       "leadProject": "atelier-luz"
     },
     {
@@ -167,7 +169,7 @@
       "title": "Hospitality & destinations",
       "eyebrow": "Selected hospitality",
       "description": "Places for connection, retreat and discovery.",
-      "layout": "editorial",
+      "layout": "puzzle",
       "leadProject": "cote-retreat"
     }
   ],
@@ -209,7 +211,7 @@
           "eyebrow": "Daily rituals",
           "title": "The everyday, elevated",
           "body": "The kitchen and private suites are conceived around warm timber, tactile stone and controlled daylight.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -234,7 +236,7 @@
           "eyebrow": "Inside out",
           "title": "Life beyond the walls",
           "body": "Outdoor rooms offer a change in pace. The terrace, water and quiet bathing spaces balance openness and shelter.",
-          "layout": "trio",
+          "layout": "mosaic",
           "align": "left",
           "media": [
             {
@@ -302,7 +304,7 @@
           "eyebrow": "Materiality",
           "title": "Warmth through restraint",
           "body": "Timber, stone and a muted palette establish a welcoming domestic rhythm.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -327,7 +329,7 @@
           "eyebrow": "Open air",
           "title": "A sheltered retreat",
           "body": "Outdoor living, the courtyard pool and the bathing spaces are explored as quiet moments.",
-          "layout": "trio",
+          "layout": "mosaic",
           "align": "left",
           "media": [
             {
@@ -395,7 +397,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -455,7 +457,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -515,7 +517,7 @@
           "eyebrow": "Texture",
           "title": "A balance of detail",
           "body": "Soft furnishings, timber and stone create subtle visual layers.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -575,7 +577,7 @@
           "eyebrow": "Finishes",
           "title": "Texture and reflection",
           "body": "Natural surfaces and softly lit alcoves articulate an unhurried rhythm.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -635,7 +637,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -695,7 +697,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -755,7 +757,7 @@
           "eyebrow": "Spatial rhythm",
           "title": "From public to private",
           "body": "The visual study considers gathering, rest and intimate moments of transition.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -832,7 +834,7 @@
           "eyebrow": "Experience",
           "title": "Moments of retreat",
           "body": "The design moodboards explore indoor and outdoor rooms with a common timber and stone language.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -909,7 +911,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
@@ -969,7 +971,7 @@
           "eyebrow": "Atmosphere",
           "title": "Details that shape experience",
           "body": "A series of material and atmosphere studies explores how different spaces could feel.",
-          "layout": "pair",
+          "layout": "slide",
           "align": "left",
           "media": [
             {
