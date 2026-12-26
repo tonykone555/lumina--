@@ -9,11 +9,11 @@
     "metaDescription": "An original architectural portfolio and configurable digital experience by YNOT Design Studio."
   },
   "theme": {
-    "background": "#202323",
-    "ink": "#1e2424",
-    "muted": "#505858",
-    "surface": "#2c3030",
-    "accent": "#475655",
+    "background": "#000000",
+    "ink": "#f5f5f5",
+    "muted": "#b5b5b5",
+    "surface": "#0b0b0b",
+    "accent": "#b8b8b8",
     "heroInk": "#ffffff",
     "headingFont": "system",
     "bodyFont": "system",
@@ -45,6 +45,9 @@
     "heroIntervalMs": 9000,
     "heroTransitionMs": 1750,
     "hoverZoom": true,
+    "autoSlides": true,
+    "slideIntervalMs": 5500,
+    "slideDurationMs": 1400,
     "pageFadeMs": 850,
     "staggerMs": 180,
     "revealStyle": "soft"
@@ -273,7 +276,8 @@
               "focus": "center",
               "caption": "Slate and timber chalet bathroom"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "Material rhythm",
@@ -381,7 +385,8 @@
               "focus": "center",
               "caption": "Travertine bathroom and dark oak vanity"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "The material palette",
@@ -489,7 +494,8 @@
               "focus": "center",
               "caption": "Desert spa"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "Light and craft",
@@ -583,7 +589,8 @@
               "focus": "center",
               "caption": "Private suite"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "Inside out",
@@ -684,7 +691,8 @@
               "focus": "center",
               "caption": "Private suite"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "Open air",
@@ -785,7 +793,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "casa-olivar",
@@ -853,7 +862,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "chalet-nival",
@@ -921,7 +931,8 @@
               "focus": "center",
               "caption": "Light and shadow"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "salon-nogal",
@@ -989,7 +1000,8 @@
               "focus": "center",
               "caption": "Bath"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "salon-arena",
@@ -1057,7 +1069,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "estudio-bosque",
@@ -1125,7 +1138,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "avenue-residence",
@@ -1193,7 +1207,8 @@
               "focus": "center",
               "caption": "Outdoor living"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "The wider setting",
@@ -1278,7 +1293,8 @@
               "focus": "center",
               "caption": "Terrace"
             }
-          ]
+          ],
+          "surface": "black"
         },
         {
           "eyebrow": "Site study",
@@ -1363,7 +1379,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "arboleda",
@@ -1431,7 +1448,8 @@
               "focus": "center",
               "caption": "Atmosphere study"
             }
-          ]
+          ],
+          "surface": "black"
         }
       ],
       "next": "dar-dune",
@@ -1896,5 +1914,19 @@
       "Wesley ceramic side table",
       "Mora sofa"
     ]
-  }
+  },
+  "interludes": [
+    {
+      "afterCategory": "residences",
+      "eyebrow": "A sense of place",
+      "title": "Space changes the way we live.",
+      "body": "Architecture is both a frame for everyday life and a dialogue with its surroundings. We explore how proportion, landscape and light shape an experience."
+    },
+    {
+      "afterCategory": "interiors",
+      "eyebrow": "Material & atmosphere",
+      "title": "Beauty lies in the detail.",
+      "body": "Light, texture and natural materials create a quieter rhythm. Our visual studies invite you to slow down and consider the way each element connects."
+    }
+  ]
 }
