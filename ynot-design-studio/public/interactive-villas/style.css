@@ -464,3 +464,9 @@ button:disabled{opacity:.35;cursor:not-allowed}
  #gallerySteps .dossier-materials-inline .dossier-material-expand{min-height:36px;padding:7px 10px}
  #gallerySteps .dossier-materials-inline .dossier-material-thumb{height:36px}
 }
+
+/* A labelled entry point to the full spherical room tour. */
+.pov-actions{flex-wrap:wrap;max-width:calc(100% - 32px);align-items:center}
+#openPanorama{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;color:#fff;text-decoration:none;background:#15141178;border:1px solid #fff9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;letter-spacing:.065em;text-transform:uppercase;white-space:nowrap}
+#openPanorama[hidden]{display:none}
+@media(max-width:800px){.pov-actions{gap:10px}#openPanorama{font-size:10px;padding:8px 9px}}

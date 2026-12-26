@@ -104,6 +104,7 @@ function renderMosaic(photos){
 function updatePhoto(index,instant=false){
  if(!selected)return;
  const photos=getPhotos(selected);photoIndex=(index+photos.length)%photos.length;const photo=photos[photoIndex],token=++photoLoadToken;
+ const panorama=$('#openPanorama');panorama.hidden=currentArea.id!=='coastal'||selected.id!=='01';panorama.href='panorama.html?room='+(photoIndex===1?'kitchen':'living');
  $('#detailRoom').textContent=photo.room;$('#detailDescription').textContent=photo.copy;renderMosaic(photos);
  resetPov();
  const next=new Image();let displayed=false;next.onload=()=>{if(displayed||token!==photoLoadToken)return;displayed=true;img.src=photo.src;img.alt=selected.name+' — '+photo.room+' (illustrative image)';if(!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.42},{opacity:1}],{duration:420,easing:'ease-out'});};
@@ -208,5 +209,5 @@ function stopPov(e){
 }
 povStage.addEventListener('pointerup',stopPov);povStage.addEventListener('pointercancel',stopPov);
 povStage.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();povZoom=clamp(povZoom*Math.exp(-e.deltaY*.002),1.03,3);setPov()},{passive:false});
-loadArea('coastal');addEventListener('resize',()=>{const should=portrait()&&currentAngle().mobile?'mobile':'desktop';if(should!==layout)applyLayout();else if(mode==='map')fit()});
+loadArea('coastal');if(new URLSearchParams(location.search).get('villa')==='oliva'){selected=villas.find(v=>v.id==='01');openInterior()}addEventListener('resize',()=>{const should=portrait()&&currentAngle().mobile?'mobile':'desktop';if(should!==layout)applyLayout();else if(mode==='map')fit()});
 aerial.addEventListener('load',()=>{if(mode==='map'&&!selected)fit()});
