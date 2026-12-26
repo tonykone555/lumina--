@@ -179,7 +179,7 @@
       "eyebrow": "Selected residences",
       "description": "Contemporary spaces in conversation with the landscape.",
       "layout": "puzzle",
-      "leadProject": "casa-marea"
+      "leadProject": "chalet-nival"
     },
     {
       "slug": "interiors",
@@ -187,7 +187,7 @@
       "eyebrow": "Selected interiors",
       "description": "Material, light and atmosphere, considered down to the detail.",
       "layout": "puzzle",
-      "leadProject": "atelier-luz"
+      "leadProject": "avenue-residence"
     },
     {
       "slug": "hospitality",
@@ -195,10 +195,334 @@
       "eyebrow": "Selected hospitality",
       "description": "Places for connection, retreat and discovery.",
       "layout": "puzzle",
-      "leadProject": "cote-retreat"
+      "leadProject": "dar-dune"
     }
   ],
   "projects": [
+    {
+      "slug": "chalet-nival",
+      "title": "Chalet Nival",
+      "location": "Alpine landscape",
+      "category": "residences",
+      "summary": "A contemporary mountain refuge shaped by dark timber, stone and the warmth of evening light.",
+      "cover": {
+        "src": "/architecture/alpine-cover.webp",
+        "kind": "image",
+        "alt": "Contemporary timber and stone mountain chalet at dusk",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center"
+      },
+      "previewMedia": [
+        {
+          "src": "/architecture/alpine-wide.webp",
+          "kind": "image",
+          "alt": "Double height alpine living room and mountain glazing",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        },
+        {
+          "src": "/architecture/alpine-detail-3.webp",
+          "kind": "image",
+          "alt": "Timber and gray stone dining room",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        }
+      ],
+      "chapters": [
+        {
+          "eyebrow": "A mountain sanctuary",
+          "title": "A house in the landscape",
+          "body": "Weathered larch and gray stone express the protective character of a traditional chalet through a contemporary silhouette.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/alpine-wide.webp",
+              "kind": "image",
+              "alt": "Double height alpine living room and mountain glazing",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Double height alpine living room and mountain glazing"
+            }
+          ]
+        },
+        {
+          "eyebrow": "Private moments",
+          "title": "A quieter kind of luxury",
+          "body": "Wool, slate and timber bring the landscape indoors without competing with the mountain views.",
+          "layout": "slide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/alpine-detail-1.webp",
+              "kind": "image",
+              "alt": "Wood and wool chalet bedroom",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Wood and wool chalet bedroom"
+            },
+            {
+              "src": "/architecture/alpine-detail-2.webp",
+              "kind": "image",
+              "alt": "Slate and timber chalet bathroom",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Slate and timber chalet bathroom"
+            }
+          ]
+        },
+        {
+          "eyebrow": "Material rhythm",
+          "title": "Warmth through texture",
+          "body": "The relationship between deep eaves, natural materials and the outdoor terrace is the centre of this study.",
+          "layout": "mosaic",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/alpine-detail-3.webp",
+              "kind": "image",
+              "alt": "Timber and gray stone dining room",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Timber and gray stone dining room"
+            },
+            {
+              "src": "/architecture/alpine-detail-4.webp",
+              "kind": "image",
+              "alt": "Mountain terrace overlooking alpine peaks",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Mountain terrace overlooking alpine peaks"
+            }
+          ]
+        }
+      ],
+      "next": "casa-marea",
+      "film": {
+        "src": "/films/chalet-nival.mp4",
+        "poster": "/architecture/alpine-cover.webp",
+        "kind": "video",
+        "alt": "Chalet Nival illustrated architecture in motion",
+        "credit": "Original YNOT Design Studio concept visualisations, edited into a silent cinematic lateral-motion film. Not filmed walkthrough footage.",
+        "focus": "center"
+      }
+    },
+    {
+      "slug": "avenue-residence",
+      "title": "Avenue Residence",
+      "location": "Rome-inspired cityscape",
+      "category": "interiors",
+      "summary": "An urban penthouse imagined through smoked oak, olive velvet and the shifting colours of the city skyline.",
+      "cover": {
+        "src": "/architecture/urban-cover.webp",
+        "kind": "image",
+        "alt": "Original city penthouse with olive velvet sofa and Rome-inspired skyline",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center"
+      },
+      "previewMedia": [
+        {
+          "src": "/architecture/urban-wide.webp",
+          "kind": "image",
+          "alt": "Travertine kitchen and dining with city views",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        },
+        {
+          "src": "/architecture/urban-detail-3.webp",
+          "kind": "image",
+          "alt": "Bronze lamp and olive velvet interior detail",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        }
+      ],
+      "chapters": [
+        {
+          "eyebrow": "City perspectives",
+          "title": "A view worth framing",
+          "body": "The floor-to-ceiling glazing allows the historic skyline to become a changing element of the interior.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/urban-wide.webp",
+              "kind": "image",
+              "alt": "Travertine kitchen and dining with city views",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Travertine kitchen and dining"
+            }
+          ]
+        },
+        {
+          "eyebrow": "Quiet sophistication",
+          "title": "Private spaces",
+          "body": "Soft textiles and warm natural materials create a more intimate counterpoint to the panoramic living spaces.",
+          "layout": "slide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/urban-detail-1.webp",
+              "kind": "image",
+              "alt": "Contemporary city penthouse bedroom",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Contemporary city penthouse bedroom"
+            },
+            {
+              "src": "/architecture/urban-detail-2.webp",
+              "kind": "image",
+              "alt": "Travertine bathroom and dark oak vanity",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Travertine bathroom and dark oak vanity"
+            }
+          ]
+        },
+        {
+          "eyebrow": "The material palette",
+          "title": "A considered composition",
+          "body": "Travertine, dark oak, bronze and tactile upholstery are brought together through carefully controlled proportions.",
+          "layout": "mosaic",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/urban-detail-3.webp",
+              "kind": "image",
+              "alt": "Bronze lamp and olive velvet interior detail",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Bronze lamp and olive velvet interior detail"
+            },
+            {
+              "src": "/architecture/urban-detail-4.webp",
+              "kind": "image",
+              "alt": "Urban rooftop terrace overlooking the city at dusk",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Urban rooftop terrace overlooking the city at dusk"
+            }
+          ]
+        }
+      ],
+      "next": "atelier-luz",
+      "film": {
+        "src": "/films/avenue-residence.mp4",
+        "poster": "/architecture/urban-cover.webp",
+        "kind": "video",
+        "alt": "Avenue Residence illustrated architecture in motion",
+        "credit": "Original YNOT Design Studio concept visualisations, edited into a silent cinematic lateral-motion film. Not filmed walkthrough footage.",
+        "focus": "center"
+      }
+    },
+    {
+      "slug": "dar-dune",
+      "title": "Dar Dune",
+      "location": "Desert landscape",
+      "category": "hospitality",
+      "summary": "An intimate desert retreat conceived as an architecture of shade, earth and stillness.",
+      "cover": {
+        "src": "/architecture/desert-cover.webp",
+        "kind": "image",
+        "alt": "Terracotta desert hospitality retreat with reflecting water and dunes",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center"
+      },
+      "previewMedia": [
+        {
+          "src": "/architecture/desert-wide.webp",
+          "kind": "image",
+          "alt": "Shaded desert hotel guest lounge",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        },
+        {
+          "src": "/architecture/desert-detail-3.webp",
+          "kind": "image",
+          "alt": "Terracotta corridor with geometric apertures",
+          "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+          "focus": "center"
+        }
+      ],
+      "chapters": [
+        {
+          "eyebrow": "A desert arrival",
+          "title": "In harmony with the horizon",
+          "body": "Recessed courtyards, terracotta surfaces and distant dunes define a tranquil sequence between shelter and openness.",
+          "layout": "wide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/desert-wide.webp",
+              "kind": "image",
+              "alt": "Shaded desert hotel guest lounge",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Shaded desert hotel guest lounge"
+            }
+          ]
+        },
+        {
+          "eyebrow": "An oasis of calm",
+          "title": "The art of slow living",
+          "body": "Soft linen and warm stone create restful guest spaces shaped by the movement of daylight.",
+          "layout": "slide",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/desert-detail-1.webp",
+              "kind": "image",
+              "alt": "Earth plaster desert guest suite",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Earth plaster desert guest suite"
+            },
+            {
+              "src": "/architecture/desert-detail-2.webp",
+              "kind": "image",
+              "alt": "Desert spa with warm stone and patterned sunlight",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Desert spa"
+            }
+          ]
+        },
+        {
+          "eyebrow": "Light and craft",
+          "title": "Earth in every detail",
+          "body": "Geometric openings and sculptural materials reveal the quiet character of an immersive desert experience.",
+          "layout": "mosaic",
+          "align": "left",
+          "media": [
+            {
+              "src": "/architecture/desert-detail-3.webp",
+              "kind": "image",
+              "alt": "Terracotta corridor with geometric apertures",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Terracotta corridor"
+            },
+            {
+              "src": "/architecture/desert-detail-4.webp",
+              "kind": "image",
+              "alt": "Woven fabric and handmade ceramic material detail",
+              "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+              "focus": "center",
+              "caption": "Woven fabric and handmade ceramic material detail"
+            }
+          ]
+        }
+      ],
+      "next": "cote-retreat",
+      "film": {
+        "src": "/films/dar-dune.mp4",
+        "poster": "/architecture/desert-cover.webp",
+        "kind": "video",
+        "alt": "Dar Dune illustrated architecture in motion",
+        "credit": "Original YNOT Design Studio concept visualisations, edited into a silent cinematic lateral-motion film. Not filmed walkthrough footage.",
+        "focus": "center"
+      }
+    },
     {
       "slug": "casa-marea",
       "title": "Casa Marea",
@@ -528,7 +852,7 @@
           ]
         }
       ],
-      "next": "atelier-luz",
+      "next": "chalet-nival",
       "film": {
         "src": "/films/casa-olivar.mp4",
         "kind": "video",
@@ -800,7 +1124,7 @@
           ]
         }
       ],
-      "next": "cote-retreat",
+      "next": "avenue-residence",
       "film": {
         "src": "/films/estudio-bosque.mp4",
         "kind": "video",
@@ -1106,7 +1430,7 @@
           ]
         }
       ],
-      "next": "casa-marea",
+      "next": "dar-dune",
       "film": {
         "src": "/films/arboleda.mp4",
         "kind": "video",

@@ -2,7 +2,7 @@
 import {useEffect} from "react";
 import {usePathname} from "next/navigation";
 
-const SELECTOR=".studio-intro,.category-copy,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.film-collection-heading,.journal-head";
+const SELECTOR=".studio-intro,.category-copy,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.chapter-glass,.film-collection-heading,.journal-head";
 function safeImage(el:Element|null|undefined){
  const src=el?.getAttribute("poster")??el?.getAttribute("src");
  return src&&/^\/(?!\/)[\w/.-]+\.(?:webp|jpg|jpeg|png|avif)$/i.test(src)?src:null;

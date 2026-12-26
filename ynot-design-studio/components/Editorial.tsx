@@ -35,8 +35,8 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
   const ordered=featured?[featured,...remaining]:remaining;
   return <section className="section category category-puzzle" id={category.slug}>
    <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal></div>
-   {Array.from({length:Math.ceil(ordered.length/4)},(_,group)=>{
-    const batch=ordered.slice(group*4,group*4+4);
+   {Array.from({length:Math.ceil(ordered.length/5)},(_,group)=>{
+    const batch=ordered.slice(group*5,group*5+5);
     return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}</div>
    })}
   </section>
@@ -49,7 +49,9 @@ export function ProjectIndex({title,description,projects,labels,motion}:{title:s
  return <section className="section index-section"><Reveal enabled={motion.enabled} kind="text" className="index-heading"><p className="eyebrow">{labels.allProjects}</p><h1>{title}</h1><p className="index-description">{description}</p></Reveal><div className="index-grid">{projects.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels} large moving={i%2===0}/></Reveal>)}</div></section>
 }
 export function ProjectChapter({chapter,labels,motion}:{chapter:Chapter;labels:Site["labels"];motion:Site["motion"]}){
- return <section className={"section project-chapter text-"+chapter.align}><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{chapter.eyebrow}</p><div className="chapter-text"><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></div></Reveal><Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation} motion={motion}/></section>
+ const media=chapter.media[0],background=media.kind==="video"?media.poster:media.src,glass=site.theme.textSurface==="overlay-glass";
+ const copy=<Reveal enabled={motion.enabled} kind="text" className={glass?"chapter-glass":""}><p className="eyebrow">{chapter.eyebrow}</p><div className="chapter-text"><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></div></Reveal>;
+ return <section className={"section project-chapter text-"+chapter.align+(glass?" narrative-chapter":"")}>{glass?<div className="chapter-narrative" style={{backgroundImage:"url("+background+")"}}>{copy}</div>:copy}<Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation} motion={motion}/></section>
 }
 export function ProjectOverview({project,labels,motion}:{project:Project;labels:Site["labels"];motion:Site["motion"]}){
  const seen=new Set<string>();const media=[project.cover,...project.chapters.flatMap(c=>c.media)].filter(m=>{if(seen.has(m.src))return false;seen.add(m.src);return true});

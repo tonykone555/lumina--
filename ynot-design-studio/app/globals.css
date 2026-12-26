@@ -740,3 +740,34 @@ html[data-studio-transition] .route-enter{animation:none}
 [data-link-underline="off"] :is(a,.line-link,.experience-dismiss,.slide-controls button){text-decoration:none!important}
 [data-link-underline="off"] .line-link{border-bottom:0!important;padding-bottom:0}
 [data-link-underline="off"] :is(.desktop-nav a,.desktop-nav a.current,.desktop-nav a:hover,.menu-links a){border-bottom-color:transparent!important}
+/* A fifth project joins the same architectural puzzle without an orphaned row. */
+.project-puzzle.puzzle-count-5{grid-template-areas:"a a b b" "a a b b" "a a c d" "e e c d"}
+.project-puzzle.puzzle-count-5.mirrored{grid-template-areas:"b b a a" "b b a a" "c d a a" "c d e e"}
+.project-puzzle>.puzzle-tile:nth-child(5){grid-area:e}
+@media(max-width:767px){.project-puzzle.puzzle-count-5,.project-puzzle.puzzle-count-5.mirrored{height:clamp(670px,175vw,900px);grid-template-areas:"a a a a" "a a a a" "b b c c" "d d e e"}}
+
+/* Square architectural glass and uncropped in-flow chapter narratives. */
+[data-text-surface="overlay-glass"] :is(.category-copy,.project-chapter>.reveal:first-child,.chapter-glass,.intro-glass-grid,.project-summary>.reveal,.index-heading,.film-collection-heading,.journal-head,.contact-panel,.studio-copy-panel,.experience-detail,.footer-with-film .footer-top){border-radius:0!important}
+[data-text-surface="overlay-glass"] :is(.category-copy,.project-chapter>.reveal:first-child,.chapter-glass,.intro-glass-grid,.project-summary>.reveal,.index-heading,.film-collection-heading,.journal-head,.contact-panel,.studio-copy-panel,.experience-detail)::after{border-radius:0}
+[data-text-surface="overlay-glass"] .narrative-chapter{padding-top:0}
+.chapter-narrative{display:flex;align-items:center;justify-content:flex-start;position:relative;isolation:isolate;width:100%;min-height:clamp(265px,31vw,450px);padding:clamp(18px,4vw,55px);background-size:cover;background-position:center}
+.chapter-narrative::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.12),transparent);pointer-events:none}
+.text-center .chapter-narrative{justify-content:center}
+.text-right .chapter-narrative{justify-content:flex-end}
+[data-text-surface="overlay-glass"] .chapter-narrative>.chapter-glass{position:relative;isolation:isolate;width:min(100%,840px);padding:clamp(20px,4vw,48px);background:linear-gradient(145deg,rgba(24,30,30,.50),rgba(17,21,21,.36) 60%,rgba(16,21,21,.52));-webkit-backdrop-filter:blur(19px) saturate(1.25);backdrop-filter:blur(19px) saturate(1.25);color:#fff;border:1px solid #ffffff45;box-shadow:inset 0 1px 0 #ffffff35,0 12px 45px #0003;border-radius:0;overflow:visible}
+.chapter-glass::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at var(--glass-shine,50%) 0%,rgba(255,255,255,.19),transparent 55%)}
+[data-text-surface="overlay-glass"] .chapter-glass :is(h2,p,.eyebrow,.line-link){color:#fff!important;text-shadow:0 1px 6px #0006}
+[data-text-surface="overlay-glass"] .narrative-chapter .chapter-text{margin:12px 0 0;gap:15px;max-width:none;overflow:visible}
+[data-text-surface="overlay-glass"] .narrative-chapter .chapter-text h2{font-size:clamp(32px,4.2vw,58px);max-width:22ch}
+[data-text-surface="overlay-glass"] .narrative-chapter .chapter-text .expandable-copy{max-width:64ch;font-size:16px;line-height:1.75}
+[data-text-surface="overlay-glass"] .narrative-chapter .chapter-text .expandable-copy p{line-height:1.65}
+[data-text-surface="overlay-glass"] .narrative-chapter .gallery-wide .gallery-tile{min-height:0;aspect-ratio:1.7}
+[data-text-surface="overlay-glass"] .inquiry-form :is(input,textarea,select,button){border-radius:0}
+@media(max-width:767px){
+ .chapter-narrative{padding:18px 12px;min-height:0}
+ [data-text-surface="overlay-glass"] .chapter-narrative>.chapter-glass{padding:22px 18px}
+ [data-text-surface="overlay-glass"] .narrative-chapter .chapter-text h2{font-size:clamp(27px,7vw,41px)}
+ [data-text-surface="overlay-glass"] .narrative-chapter .chapter-text .expandable-copy{font-size:14px}
+ [data-text-surface="overlay-glass"] .narrative-chapter .gallery-wide .gallery-tile{aspect-ratio:1.12}
+ [data-text-surface="overlay-glass"] .narrative-chapter .gallery-slide figure{height:clamp(320px,110vw,490px)}
+}

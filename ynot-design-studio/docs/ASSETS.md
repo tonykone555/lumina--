@@ -11,3 +11,6 @@ The film showcase contains original lateral-motion edits of the existing FORMA v
 Footer background clips are silent scenic edits of approved existing imagery: a cropped coast panorama from the previously generated suite study and a seamless forest-hillside pan of original FORMA v3 artwork. Both are illustrative.
 
 The scroll-controlled hero is a silent, continuous terrace-to-lounge excerpt of the previously generated coastal suite visualisation, encoded with frequent keyframes for bidirectional scroll seeking. It remains illustrative.
+
+## Three original portfolio expansions
+Chalet Nival (alpine residence), Avenue Residence (Rome-inspired urban penthouse), and Dar Dune (desert hospitality) are newly generated original concept studies for YNOT. Each includes its own cover, full-resolution companion scene, four distinct detail views, and a silent motion film cut from approved imagery. None represents a completed commission or an identified property.
