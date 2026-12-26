@@ -9,8 +9,8 @@ const link = z.object({label:nonEmpty,href:safeLink}).strict();
 const navLink=link.extend({children:z.array(link).min(1).optional()}).strict();
 const chapter=z.object({eyebrow:nonEmpty,title:nonEmpty,body:nonEmpty,expandedBody:nonEmpty.optional(),layout:z.enum(["wide","pair","trio","offset","slide","mosaic"]),align:z.enum(["left","center","right"]),media:z.array(media).min(1).max(12)}).strict();
 const project=z.object({slug,title:nonEmpty,location:nonEmpty,category:slug,summary:nonEmpty,cover:media,previewMedia:z.array(media).max(2).optional(),film:media.optional(),heroTitle:nonEmpty.optional(),year:nonEmpty.optional(),chapters:z.array(chapter).min(1),next:slug.optional()}).strict();
-const filmItem=z.object({title:nonEmpty,description:nonEmpty,media}).strict();
-const filmCollection=z.object({title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,notice:nonEmpty,items:z.array(filmItem).min(1),linkLabel:nonEmpty.optional(),linkHref:safeLink.optional()}).strict();
+const filmItem=z.object({title:nonEmpty,description:nonEmpty,media,afterCategory:slug.optional()}).strict();
+const filmCollection=z.object({title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,notice:nonEmpty,afterCategory:slug.optional(),items:z.array(filmItem).min(1),linkLabel:nonEmpty.optional(),linkHref:safeLink.optional()}).strict();
 const category=z.object({slug,title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,layout:z.enum(["editorial","equal","masonry","puzzle"]),leadProject:slug}).strict();
 export const TemplateSchema=z.object({
   version:z.literal(1),locale:z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/),
@@ -23,7 +23,7 @@ export const TemplateSchema=z.object({
   categories:z.array(category).min(1),projects:z.array(project).min(1),
   archiveFilms:filmCollection.optional(),furniture:filmCollection.optional(),filmLabels:z.object({play:nonEmpty,pause:nonEmpty,fullscreen:nonEmpty,heading:nonEmpty,projectNote:nonEmpty,error:nonEmpty}).default({play:"Play film",pause:"Pause film",fullscreen:"Full screen",heading:"In motion",projectNote:"Animated architectural visualisation",error:"Film unavailable"}),
   journal:z.object({enabled:z.boolean(),eyebrow:nonEmpty,title:nonEmpty,items:z.array(z.object({title:nonEmpty,description:nonEmpty,media,href:safeLink.optional()}).strict())}).strict(),
-  footer:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,links:z.array(link),social:z.array(link),contact:link.optional(),note:nonEmpty,groupLabels:z.tuple([nonEmpty,nonEmpty]).default(["Explore","Studio"])}).strict(),
+  footer:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,links:z.array(link),social:z.array(link),contact:link.optional(),note:nonEmpty,backgroundFilms:z.array(z.object({media,paths:z.array(nonEmpty).optional()}).strict()).max(4).optional(),groupLabels:z.tuple([nonEmpty,nonEmpty]).default(["Explore","Studio"])}).strict(),
   labels:z.object({allProjects:nonEmpty,viewProject:nonEmpty,viewCollection:nonEmpty,projectLocation:nonEmpty,openGallery:nonEmpty,closeGallery:nonEmpty,previous:nonEmpty,next:nonEmpty,nextProject:nonEmpty,readMore:nonEmpty,readLess:nonEmpty,skip:nonEmpty,contact:nonEmpty,back:nonEmpty,exploreProject:nonEmpty.default("Explore project"),imagePreviews:nonEmpty.default("Image previews")}).strict()
 }).strict().superRefine((c,ctx)=>{
   const ids=new Set(c.projects.map(p=>p.slug)),cats=new Set(c.categories.map(p=>p.slug));

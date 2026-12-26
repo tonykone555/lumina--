@@ -1161,6 +1161,37 @@
     "groupLabels": [
       "Explore",
       "Studio"
+    ],
+    "backgroundFilms": [
+      {
+        "media": {
+          "src": "/films/footer-coast.mp4",
+          "poster": "/films/footer-coast.webp",
+          "kind": "video",
+          "alt": "Illustrative sea panorama with green coastline and marina",
+          "credit": "Silent scenic extract of the user-authorized prior coastal visualisation, not a filmed location.",
+          "focus": "center"
+        }
+      },
+      {
+        "media": {
+          "src": "/films/footer-nature.mp4",
+          "poster": "/films/footer-nature.webp",
+          "kind": "video",
+          "alt": "Illustrative wooded Mediterranean hillside",
+          "credit": "Silent seamless lateral pan of original FORMA v3 nature and architecture visualisation.",
+          "focus": "center"
+        },
+        "paths": [
+          "/collections/interiors",
+          "/projects/casa-pinar",
+          "/projects/salon-nogal",
+          "/projects/estudio-bosque",
+          "/projects/bosque-retreat",
+          "/projects/arboleda",
+          "/furniture"
+        ]
+      }
     ]
   },
   "labels": {
@@ -1205,7 +1236,8 @@
           "alt": "Villa walkthrough in motion",
           "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
           "focus": "center"
-        }
+        },
+        "afterCategory": "residences"
       },
       {
         "title": "Hospitality walkthrough",
@@ -1217,7 +1249,8 @@
           "alt": "Hospitality walkthrough in motion",
           "credit": "Excerpt from the previously generated and user-authorized St Johns suite visualisation. No real project attribution.",
           "focus": "center"
-        }
+        },
+        "afterCategory": "hospitality"
       }
     ]
   },
@@ -1325,6 +1358,7 @@
           "focus": "center"
         }
       }
-    ]
+    ],
+    "afterCategory": "interiors"
   }
 }

@@ -7,3 +7,5 @@ No third-party LUV Studio photographs, promotional video, proprietary font, text
 
 ## Motion assets
 The film showcase contains original lateral-motion edits of the existing FORMA v3 concept imagery, separately labelled as visualisations. Two curated legacy walkthrough excerpts are reused from the user's previously generated Villa Amara and St Johns suite visualisation work with the user's explicit direction to reuse existing clips; they are illustrative studies, not real project photographs or claims of commission. No original audio is carried forward. The furniture section reuses eight existing YNOT Studio catalogue product visualisations requested by the user; no product prices, stock or purchase claims are made. All product films are AI visualisations. Do not copy these media to a new client site without rights confirmation.
+
+Footer background clips are silent scenic edits of approved existing imagery: a cropped coast panorama from the previously generated suite study and a seamless forest-hillside pan of original FORMA v3 artwork. Both are illustrative.

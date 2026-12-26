@@ -11,7 +11,11 @@ export function FilmCollection({collection,mode,preview=false}:{collection:Colle
  const isFurniture=mode==="furniture";
  return <section id={isFurniture?"furniture":"films"} className={"section film-collection "+(isFurniture?"furniture-collection":"archive-collection")+(!preview&&isFurniture?" furniture-full":"")}>
   <Reveal kind="text" enabled={site.motion.enabled} className="film-collection-heading"><p className="eyebrow">{collection.eyebrow}</p>{!preview&&isFurniture?<h1>{collection.title}</h1>:<h2>{collection.title}</h2>}<p>{collection.description}</p>{preview&&collection.linkHref&&collection.linkLabel&&<Link className="line-link" href={collection.linkHref}>{collection.linkLabel}</Link>}</Reveal>
-  <div className="film-collection-grid">{items.map((item,i)=><Reveal key={item.media.src} kind="media" className="film-card" delay={(i%3)*site.motion.staggerMs} enabled={site.motion.enabled}><article><FilmPlayer media={item.media} labels={site.filmLabels} portrait={isFurniture} automatic={i===0} motionEnabled={site.motion.enabled}/><div className="film-card-caption"><h3>{item.title}</h3><p>{item.description}</p></div></article></Reveal>)}</div>
+  <div className="film-collection-grid">{items.map((item,i)=><Reveal key={item.media.src} kind="media" className="film-card" delay={(i%3)*site.motion.staggerMs} enabled={site.motion.enabled}><article><FilmPlayer media={item.media} labels={site.filmLabels} portrait={isFurniture} automatic motionEnabled={site.motion.enabled}/><div className="film-card-caption"><h3>{item.title}</h3><p>{item.description}</p></div></article></Reveal>)}</div>
   <p className="film-collection-notice">{collection.notice}</p>{preview&&collection.linkHref&&collection.linkLabel&&<Link className="line-link film-collection-more" href={collection.linkHref}>{collection.linkLabel}</Link>}
  </section>
+}
+
+export function ArchiveFeature({item,collection}:{item:NonNullable<Site["archiveFilms"]>["items"][number];collection:NonNullable<Site["archiveFilms"]>}){
+ return <section className="archive-feature" aria-label={item.title}><Reveal enabled={site.motion.enabled} kind="media"><div className="archive-feature-media"><FilmPlayer media={item.media} labels={site.filmLabels} motionEnabled={site.motion.enabled}/><div className="archive-feature-title"><p className="eyebrow">{collection.eyebrow}</p><h2>{item.title}</h2><p>{item.description}</p></div></div></Reveal><p className="archive-feature-note">{collection.notice}</p></section>
 }
