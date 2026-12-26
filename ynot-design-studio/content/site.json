@@ -2801,7 +2801,7 @@
       "id": "materials",
       "title": "Materials",
       "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
-      "tone": "dark",
+      "tone": "light",
       "layout": "materials"
     },
     {

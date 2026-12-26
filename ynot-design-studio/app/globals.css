@@ -1872,7 +1872,7 @@ html[data-studio-transition] .route-enter{animation:none}
 #furniture .chapter-tiles[data-tile-count="5"] .chapter-text-link h3{font-size:clamp(19px,2.3vw,36px)}
 #furniture .chapter-tiles[data-tile-count="5"] .chapter-picture-link>.film-media video{object-fit:cover}
 #materials.home-chapter{border-top:0}
-#materials .chapter-heading{background:#080808;color:#fff}
+#materials .chapter-heading{background:#fff;color:#111}
 #immersive-experiences .chapter-tiles[data-tile-count="4"]{
  grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(380px,44vw,720px) clamp(230px,24vw,380px);
  grid-template-areas:"a a a a a a a a a a a a" "b b b b b b c c c d d d";aspect-ratio:auto;
