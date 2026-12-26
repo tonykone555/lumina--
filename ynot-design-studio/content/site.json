@@ -33,6 +33,7 @@
     "projectOverview": "mosaic",
     "chapterWriting": "stacked",
     "textSurface": "overlay-glass",
+    "textLayout": "editorial-split",
     "glassBackdrop": "/architecture/interior-02.webp",
     "titleTreatment": "spaced",
     "showCollectionLink": false,
