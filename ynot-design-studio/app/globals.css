@@ -464,3 +464,60 @@
 .footer-with-film .footer-end{border-top-color:#ffffff60}
 .footer-with-film a:focus-visible{outline-color:#fff}
 @media(max-width:767px){.archive-feature-media .film-media{height:clamp(360px,62svh,570px)}.archive-feature-title{padding:24px}.archive-feature-title h2{font-size:clamp(32px,9vw,54px)}.archive-feature-title>p:last-child{font-size:13px}.footer-with-film.section{padding:48px 22px 24px;min-height:550px}}
+
+/* Architectural glass: a continuous, cool surface with a diffuse reflection
+   of the nearby media. The specular highlight follows scroll position; the
+   reflection is restrained and typography always remains in the foreground. */
+[data-text-surface="glass"]{background:var(--bg)}
+[data-text-surface="glass"] :is(.studio-intro,.category-copy,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.film-collection-heading,.journal-head){
+ --glass-shine:50%;--glass-drift:0px;
+}
+[data-text-surface="glass"] :is(.studio-intro,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.film-collection-heading,.journal-head),
+[data-text-surface="glass"][data-category-heading="interlude"] .category-copy,
+[data-text-surface="glass"] .category-puzzle .category-copy{
+ position:relative;isolation:isolate;overflow:clip;
+ color:var(--ink);background:#dce1e1;
+ box-shadow:inset 0 1px 0 #ffffffc9,inset 0 -1px 0 #aeb8b72e;
+}
+[data-text-surface="glass"] :is(.studio-intro,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.film-collection-heading,.journal-head)::before,
+[data-text-surface="glass"][data-category-heading="interlude"] .category-copy::before,
+[data-text-surface="glass"] .category-puzzle .category-copy::before{
+ content:"";position:absolute;inset:-38px;z-index:-2;pointer-events:none;
+ background-image:var(--glass-art,var(--glass-default));background-position:center 55%;background-size:cover;background-repeat:no-repeat;
+ transform:translate3d(0,var(--glass-drift),0) scale(1.13);
+ filter:blur(31px) saturate(.58);opacity:.69;
+}
+[data-text-surface="glass"] :is(.studio-intro,.index-heading,.breadcrumb,.project-summary,.project-chapter>.reveal:first-child,.film-collection-heading,.journal-head)::after,
+[data-text-surface="glass"][data-category-heading="interlude"] .category-copy::after,
+[data-text-surface="glass"] .category-puzzle .category-copy::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at var(--glass-shine) 0%,rgba(255,255,255,.82),transparent 54%),
+ linear-gradient(118deg,rgba(244,249,249,.79),rgba(226,233,234,.54) 46%,rgba(255,255,255,.62) 74%,rgba(209,222,224,.78));
+ border-block:1px solid rgba(255,255,255,.57);
+}
+[data-text-surface="glass"][data-presentation="cinematic"][data-category-heading="interlude"] .category-copy{background:#dce1e1;color:var(--ink);text-shadow:none}
+[data-text-surface="glass"] .category-copy p:not(.eyebrow),[data-text-surface="glass"] .intro-detail>p{color:#394444}
+[data-text-surface="glass"] .category-copy .line-link{color:var(--ink);border-color:currentColor}
+[data-text-surface="glass"] .project-chapter{padding-top:0}
+[data-text-surface="glass"] .project-chapter>.reveal:first-child{padding-block:clamp(34px,5vw,82px) 2px}
+[data-text-surface="glass"] .project-overview>.reveal:first-child{padding-bottom:18px}
+[data-text-surface="glass"] .project-summary{padding-block:clamp(32px,5vw,70px)}
+[data-text-surface="glass"] .breadcrumb{padding-block:18px;color:#434c4c}
+[data-text-surface="glass"] .index-section{padding-top:0}
+[data-text-surface="glass"] .index-heading{padding-top:clamp(84px,9vw,142px);padding-bottom:16px}
+[data-text-surface="glass"] .furniture-full{padding-top:0}
+[data-text-surface="glass"] .furniture-full .film-collection-heading{padding-top:clamp(85px,9vw,145px)}
+[data-text-surface="glass"] .journal{padding-top:0}
+[data-text-surface="glass"] .journal-head{padding-block:clamp(32px,4vw,70px);margin-bottom:var(--media-gap)}
+[data-text-surface="glass"] .header.solid:not(.menu-open){background:transparent;text-shadow:0 1px 5px #ffffffc9}
+[data-text-surface="glass"] .header.menu-open,[data-text-surface="glass"] .nav-dropdown-panel{background:#eef1f1}
+@media(min-width:768px){[data-text-surface="glass"] .studio-intro{padding-block:clamp(44px,6vw,92px)}}
+@media(max-width:767px){
+ [data-text-surface="glass"] .project-chapter>.reveal:first-child{padding-block:28px 2px}
+ [data-text-surface="glass"] .project-summary{padding-block:26px 30px}
+ [data-text-surface="glass"] .index-heading,[data-text-surface="glass"] .furniture-full .film-collection-heading{padding-top:82px}
+ [data-text-surface="glass"] .journal-head{padding-block:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-text-surface="glass"] [data-glass="true"]::before{transform:scale(1.13)}
+}

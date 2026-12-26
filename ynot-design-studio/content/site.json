@@ -9,11 +9,11 @@
     "metaDescription": "An original architectural portfolio and configurable digital experience by YNOT Design Studio."
   },
   "theme": {
-    "background": "#f8f6f1",
-    "ink": "#24221f",
-    "muted": "#746f66",
-    "surface": "#eee9df",
-    "accent": "#615e50",
+    "background": "#e6e9e9",
+    "ink": "#242727",
+    "muted": "#505858",
+    "surface": "#dde1e1",
+    "accent": "#475655",
     "heroInk": "#ffffff",
     "headingFont": "classic",
     "bodyFont": "humanist",
@@ -31,7 +31,9 @@
     "categoryHeading": "interlude",
     "titleCase": "uppercase",
     "projectOverview": "mosaic",
-    "chapterWriting": "stacked"
+    "chapterWriting": "stacked",
+    "textSurface": "glass",
+    "glassBackdrop": "/architecture/interior-02.webp"
   },
   "motion": {
     "enabled": true,
