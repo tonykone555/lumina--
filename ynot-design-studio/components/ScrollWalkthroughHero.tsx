@@ -4,7 +4,7 @@ import {useLayoutEffect,useRef,useState} from "react";
 import type {CSSProperties} from "react";
 import type {Site} from "../content/config";
 
-export function ScrollWalkthroughHero({hero,motion}:{hero:Site["hero"];motion:Site["motion"]}){
+export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["hero"];motion:Site["motion"];showCopy?:boolean}){
  const config=hero.walkthrough!;
  const section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null);
  const runway=useRef<{width:number;length:number;ratio:number}|null>(null);
@@ -72,13 +72,13 @@ export function ScrollWalkthroughHero({hero,motion}:{hero:Site["hero"];motion:Si
   return()=>{active=false;cancelAnimationFrame(frame);clearRelease();root.removeEventListener("touchstart",unlock);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("scroll",schedule);v?.removeEventListener("loadedmetadata",ready);v?.removeEventListener("loadeddata",ready);v?.removeEventListener("seeked",ready);document.removeEventListener("visibilitychange",schedule);preference.removeEventListener("change",onPreference);preference.removeEventListener("change",schedule);v?.pause()};
  },[motion.enabled,failed,reduced,compact,config.media.src,config.mobileScrollScreens,config.scrollScreens]);
  const scrollStyle={"--walkthrough-screens":config.scrollScreens,"--walkthrough-mobile-screens":config.mobileScrollScreens} as CSSProperties;
- return <section ref={section} style={scrollStyle} className={"scroll-walkthrough"+(compact?" walkthrough-static":"")} aria-label={config.media.alt} data-walkthrough-progress="0" data-walkthrough-copy-hidden="false" data-walkthrough-exiting="false" data-walkthrough-phase="before">
+ return <section ref={section} style={scrollStyle} className={"scroll-walkthrough"+(compact?" walkthrough-static":"")+(showCopy?"":" walkthrough-visual-only")} aria-label={config.media.alt} data-walkthrough-progress="0" data-walkthrough-copy-hidden="false" data-walkthrough-exiting="false" data-walkthrough-phase="before">
   <div ref={stage} className={"hero walkthrough-stage align-"+hero.alignment}>
    <div className="walkthrough-media">
     {hidden?<img src={config.media.poster} alt={config.media.alt} fetchPriority="high"/>:<video ref={video} src={config.media.src} poster={config.media.poster} muted playsInline preload="auto" aria-label={config.media.alt} disablePictureInPicture onError={()=>{setCompactFailure((section.current?.getBoundingClientRect().top??0)>=-1&&window.scrollY<=1);setFailed(true)}}/>}
    </div><div className="hero-shade"/>
-   <div className="hero-inner walkthrough-inner"><div className="hero-copy"><p className="eyebrow">{hero.eyebrow}</p><h1>{hero.title}</h1><p>{hero.subtitle}</p></div></div>
-   <div className="walkthrough-navigation"><Link className="line-link" href={hero.cta.href}>{hero.cta.label}</Link>{!hidden&&<div className="walkthrough-cue">{config.cue&&<span>{config.cue}</span>}<div className="walkthrough-track" aria-hidden="true"><i/></div></div>}</div>
+   {showCopy&&<div className="hero-inner walkthrough-inner"><div className="hero-copy"><p className="eyebrow">{hero.eyebrow}</p><h1>{hero.title}</h1><p>{hero.subtitle}</p></div></div>}
+   <div className="walkthrough-navigation">{showCopy&&<Link className="line-link" href={hero.cta.href}>{hero.cta.label}</Link>}{!hidden&&<div className="walkthrough-cue">{config.cue&&<span>{config.cue}</span>}<div className="walkthrough-track" aria-hidden="true"><i/></div></div>}</div>
   </div>
  </section>
 }
