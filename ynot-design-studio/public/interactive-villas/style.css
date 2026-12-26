@@ -325,3 +325,104 @@ button:disabled{opacity:.35;cursor:not-allowed}
  .dossier-material-list{gap:10px 12px}
  .dossier-details{grid-template-columns:1fr;gap:5px}.dossier-details dd{margin-bottom:14px}
 }
+
+/* Full-screen architectural document viewers. Square, quiet controls and a
+   dedicated drawing panel; no change to the villa mosaic or aerial scene. */
+.dossier-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#000;overscroll-behavior:contain}
+.dossier-dialog::backdrop{background:#000}
+#dossierContent{display:flex;flex-direction:column;gap:clamp(16px,2.4vw,36px);height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:max(30px,env(safe-area-inset-top)) max(36px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(36px,env(safe-area-inset-left))}
+.dossier-close{position:absolute;float:none;top:max(24px,env(safe-area-inset-top));right:max(36px,env(safe-area-inset-right));z-index:5;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid #fff5;background:#0b0b0b;color:#fff;font-size:33px;font-weight:200;line-height:1;border-radius:0}
+.dossier-close:hover,.dossier-square:hover:not(:disabled),.dossier-level-button:hover,.dossier-material-thumb:hover{background:#fff;color:#000}
+.dossier-modal-header{flex:none;padding-right:68px}
+.dossier-modal-header .dossier-kicker{margin:0 0 9px}
+.dossier-modal-header .dossier-modal-title{margin:0;font:300 clamp(32px,5vw,68px)/1.07 var(--serif);letter-spacing:.085em;text-transform:uppercase}
+.dossier-square,.dossier-level-button,.dossier-material-thumb{border:1px solid #fff3;background:#111;border-radius:0;min-height:44px;color:#fff;transition:background .22s,color .22s,border-color .22s}
+.dossier-square{display:grid;place-items:center;min-width:44px;width:48px;height:48px;padding:0;font-size:25px;line-height:1}
+.dossier-fit{width:auto;padding:0 15px;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.dossier-square:disabled{opacity:.3}
+.dossier-plan-panel{flex:1;min-height:0;display:grid;grid-template-columns:clamp(238px,25vw,340px) minmax(0,1fr);gap:2px;background:#1a1a1a;border:1px solid #fff2}
+.dossier-plan-sidebar{min-height:0;overflow:auto;background:#080808;padding:clamp(18px,2vw,32px);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.dossier-plan-sidebar p{margin:0}
+.dossier-panel-heading{font:300 clamp(23px,2.7vw,35px)/1.15 var(--serif);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
+.dossier-levels{display:grid;grid-template-columns:1fr;gap:6px;width:100%;margin:0}
+.dossier-levels .dossier-level-button{padding:12px 14px;text-align:left;letter-spacing:.09em;border:1px solid #fff3;text-transform:uppercase;font-size:12px;line-height:1.3}
+.dossier-levels .dossier-level-button[aria-pressed=true]{background:#e8e4dc;color:#000;border-color:#e8e4dc}
+.dossier-room-list{display:flex;flex-wrap:wrap;gap:6px}
+.dossier-room-list span{font-size:11px;line-height:1.3;padding:6px 8px;border:1px solid #fff2;color:#d0d0d0}
+.dossier-plan-large{display:flex;flex-direction:column;min-width:0;min-height:0;background:#111}
+.dossier-plan-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:#d7d1c5;scrollbar-color:#746d62 #d7d1c5}
+.dossier-plan-stage.is-zoomed{display:block}
+.dossier-plan-paper{display:grid;place-items:center;width:100%;height:100%;padding:clamp(8px,2vw,24px)}
+.dossier-plan-stage.is-zoomed .dossier-plan-paper{width:calc(100% * var(--plan-scale,1));height:calc(100% * var(--plan-scale,1))}
+.dossier-plan-paper svg{display:block;width:100%;height:100%;max-height:none;min-height:0}
+.dossier-plan-toolbar{flex:none;display:flex;align-items:center;gap:6px;padding:10px;background:#080808}
+.dossier-plan-zoom-label{margin-right:auto;padding-left:4px;color:#ccc;font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+.dossier-material-viewer{min-height:0;flex:1;display:flex;flex-direction:column;gap:12px;position:relative}
+.dossier-material-rail{min-height:0;flex:1;position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:8px;touch-action:pan-x pinch-zoom;cursor:grab}
+.dossier-material-rail::-webkit-scrollbar{display:none}
+.dossier-material-rail.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.dossier-material-slide{flex:0 0 100%;min-width:0;min-height:0;position:relative;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#151515;isolation:isolate}
+.dossier-finish-sample{position:absolute;inset:0;background-color:var(--finish);pointer-events:none;background-image:radial-gradient(ellipse at 30% 20%,#fff3,transparent 55%),linear-gradient(125deg,#fff1,transparent 40%,#0002)}
+.dossier-finish-sample:after{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:repeating-linear-gradient(139deg,transparent 0 3px,#0001 3px 4px,transparent 4px 11px),radial-gradient(ellipse at 80% 8%,#fff3,transparent 50%);mix-blend-mode:soft-light}
+.texture-wood:after{background-image:repeating-linear-gradient(88deg,#0004 0 1px,transparent 1px 5px,#fff3 7px,transparent 16px),repeating-linear-gradient(91deg,transparent 0 28px,#0002 32px,transparent 40px);opacity:.8}
+.texture-textile:after{background-image:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#fff5 0 1px,transparent 1px 4px);opacity:.8}
+.texture-metal:after{background-image:linear-gradient(125deg,transparent 20%,#fff9 42%,#fff1 48%,transparent 60%),repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 3px);opacity:.7}
+.texture-clay:after{background-image:radial-gradient(ellipse at 35% 50%,#0005,transparent 50%),repeating-linear-gradient(28deg,transparent 0 7px,#fff3 8px,transparent 9px 13px)}
+.texture-plant:after{background-image:radial-gradient(circle at 30% 40%,#1d381a88,transparent 39%),radial-gradient(circle at 75% 30%,#afc18f88,transparent 45%),repeating-linear-gradient(43deg,transparent 0 5px,#1837133a 5px 7px)}
+.dossier-material-caption{position:absolute;inset:auto 0 0;padding:clamp(20px,4vw,68px);z-index:1;background:linear-gradient(0deg,#000c,transparent);color:#fff;pointer-events:none}
+.dossier-material-caption .dossier-kicker{color:#fff;margin:0 0 10px;text-shadow:0 1px 5px #0008}
+.dossier-material-caption h3{margin:0;font:300 clamp(33px,6.6vw,92px)/1.08 var(--serif);letter-spacing:.075em;text-transform:uppercase;text-shadow:0 1px 18px #0004}
+.dossier-material-navigation{display:flex;gap:12px;align-items:stretch;flex:none;min-width:0}
+.dossier-material-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:1;min-width:0}
+.dossier-material-thumb{display:flex;align-items:center;gap:9px;padding:8px;text-align:left;font-size:clamp(10px,1vw,13px);line-height:1.2;overflow:hidden}
+.dossier-material-thumb[aria-pressed=true]{border-color:#fff;background:#e8e4dc;color:#000}
+.dossier-thumb-sample{display:block;flex:none;width:36px;height:36px;border:1px solid #fff4}
+.dossier-material-arrows{display:flex;align-items:stretch;gap:5px}
+.dossier-material-arrows .dossier-square{height:100%;min-height:48px;font-size:32px}
+.dossier-material-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dossier-design-body{max-width:78ch;margin-top:12px}
+@media(max-width:800px){
+ #dossierContent{padding:max(18px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:16px}
+ .dossier-close{top:max(14px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;font-size:29px}
+ .dossier-modal-header{padding-right:52px}.dossier-modal-header .dossier-kicker{font-size:10px;margin-bottom:7px}.dossier-modal-header .dossier-modal-title{font-size:clamp(30px,8.5vw,48px)}
+ .dossier-plan-panel{display:flex;flex-direction:column;min-height:420px;flex:1}
+ .dossier-plan-sidebar{display:grid;grid-template-columns:1fr;gap:7px;padding:12px;overflow:visible}
+ .dossier-plan-sidebar>.dossier-kicker{font-size:10px}
+ .dossier-plan-sidebar .dossier-panel-heading,.dossier-plan-sidebar .dossier-room-list,.dossier-plan-sidebar>.dossier-kicker:nth-last-child(2){display:none}
+ .dossier-plan-sidebar .dossier-caption{font-size:10px}
+ .dossier-levels{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+ .dossier-levels .dossier-level-button{padding:10px 8px;font-size:11px;text-align:center;min-height:44px}
+ .dossier-plan-large{flex:1;min-height:260px}
+ .dossier-plan-toolbar{padding:6px}
+ .dossier-plan-toolbar .dossier-square{height:44px;min-width:44px}
+ .dossier-material-viewer{min-height:320px;gap:8px}
+ .dossier-material-navigation{display:grid;grid-template-columns:1fr;gap:7px}
+ .dossier-material-thumbs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .dossier-material-thumb{min-height:74px;padding:5px 3px;display:grid;grid-template-rows:32px auto;justify-items:center;align-content:start;gap:4px;font-size:9px;text-align:center;hyphens:auto}
+ .dossier-thumb-sample{width:32px;height:32px}
+ .dossier-material-arrows{justify-content:space-between}
+ .dossier-material-arrows .dossier-square{height:44px;min-height:44px;width:48%}
+ .dossier-material-caption{padding:21px 16px}
+ .dossier-material-caption h3{font-size:clamp(31px,9vw,55px);overflow-wrap:anywhere}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #dossierContent{padding:14px 16px;gap:8px}
+ .dossier-modal-header .dossier-modal-title{font-size:30px}
+ .dossier-close{top:12px;right:16px}
+ .dossier-plan-panel{min-height:250px;display:grid;grid-template-columns:200px 1fr}
+ .dossier-plan-sidebar{overflow:auto;display:flex;padding:12px}
+ .dossier-material-viewer{min-height:250px}
+ .dossier-material-navigation{display:flex}
+}
+@media(prefers-reduced-motion:reduce){.dossier-square,.dossier-level-button,.dossier-material-thumb{transition:none}}
+/* Fine illustrative surface grain gives each proposed finish some depth
+   without representing it as a photographed manufacturer's sample. */
+.dossier-finish-sample::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.41' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.82'/%3E%3C/svg%3E");background-size:230px 230px}
+.texture-wood::before{background-size:100% 160px;opacity:.19}
+.texture-stone::before,.texture-clay::before{background-size:420px 360px;opacity:.32}
+.texture-metal::before{opacity:.07}
+@media(max-width:800px){
+ .dossier-material-arrows{justify-content:center;gap:6px}
+ .dossier-material-arrows .dossier-square{width:44px;height:44px}
+}
+.dossier-material-rail:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:0}

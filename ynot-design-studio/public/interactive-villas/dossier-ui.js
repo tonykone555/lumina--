@@ -79,23 +79,174 @@ function makeMaterialList(dossier,limit=dossier.materials.length){
   const row=dom("div","dossier-material-row"),swatch=dom("i","dossier-swatch");swatch.style.background=m.color;swatch.setAttribute("aria-hidden","true");const copy=dom("div","");copy.append(dom("strong","",m.name),dom("small","",m.use));row.append(swatch,copy);list.append(row)
  }return list;
 }
+// A full-viewport architectural document viewer. The original mosaic stays
+// in place underneath so returning to the residence never resets its scroll.
+const reduceDossierMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function dossierButton(label,text,cls="dossier-square"){
+ const button=dom("button",cls,text);button.type="button";button.setAttribute("aria-label",label);return button;
+}
+function makePlanPanel(dossier,villaName){
+ const panel=dom("section","dossier-plan-panel");
+ const side=dom("aside","dossier-plan-sidebar");
+ side.append(dom("p","dossier-kicker","Select a level"));
+ const controls=dom("div","dossier-levels");
+ const levelName=dom("h3","dossier-panel-heading");
+ const notes=dom("p","dossier-caption");
+ const roomList=dom("div","dossier-room-list");
+ const levelCount=dom("p","dossier-kicker","Spaces");
+ side.append(controls,levelName,notes,levelCount,roomList);
+ const drawing=dom("div","dossier-plan-large");
+ const paper=dom("div","dossier-plan-paper");
+ const stage=dom("div","dossier-plan-stage");
+ stage.tabIndex=0;stage.setAttribute("aria-label","Floor plan drawing. Scroll to explore when zoomed in.");
+ stage.append(paper);
+ const bar=dom("div","dossier-plan-toolbar");
+ const status=dom("span","dossier-plan-zoom-label","Fit to panel");
+ const fit=dossierButton("Fit floor plan","Fit","dossier-square dossier-fit");
+ const minus=dossierButton("Zoom out of floor plan","−");
+ const plus=dossierButton("Zoom in to floor plan","+");
+ bar.append(status,fit,minus,plus);drawing.append(stage,bar);panel.append(side,drawing);
+ let zoom=1,selected=0;
+ function setZoom(value){
+  zoom=Math.min(3,Math.max(1,value));
+  paper.style.setProperty("--plan-scale",String(zoom));
+  stage.classList.toggle("is-zoomed",zoom>1);
+  status.textContent=zoom===1?"Fit to panel":Math.round(zoom*100)+"%";
+  plus.disabled=zoom>=3;minus.disabled=zoom<=1;
+  if(zoom===1)stage.scrollTo({top:0,left:0,behavior:"instant"});
+ }
+ fit.onclick=()=>setZoom(1);minus.onclick=()=>setZoom(zoom-.5);plus.onclick=()=>setZoom(zoom+.5);
+ const show=(i)=>{
+  selected=i;const f=dossier.plans[i];
+  const svg=makePlanSvg(f,villaName);
+  // On narrow screens, devote the width to the rooms instead of the large
+  // drawing-sheet margins. The original paper remains on desktop.
+  if(matchMedia("(max-width: 800px) and (orientation: portrait)").matches){
+   const zones=[...f.rooms,...f.outdoor],pad=14;
+   const x=Math.min(...zones.map(z=>z.x))-pad,y=Math.min(...zones.map(z=>z.y))-pad;
+   const width=Math.max(...zones.map(z=>z.x+z.w))-x+pad,height=Math.max(...zones.map(z=>z.y+z.h))-y+pad;
+   svg.setAttribute("viewBox",[x,y,width,height].join(" "));
+  }
+  paper.replaceChildren(svg);
+  levelName.textContent=f.name;notes.textContent=f.note;
+  roomList.replaceChildren(...[...f.rooms,...f.outdoor].map(r=>dom("span","",r.name)));
+  Array.from(controls.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+  setZoom(1);
+ };
+ dossier.plans.forEach((f,i)=>{
+  const btn=dossierButton("Show "+f.name,f.name,"dossier-level-button");
+  btn.onclick=()=>show(i);controls.append(btn);
+ });
+ show(selected);
+ return panel;
+}
+function materialTexture(name){
+ const n=name.toLowerCase();
+ if(/oak|cedar|timber|wood/.test(n))return "wood";
+ if(/linen|wool|bouclé/.test(n))return "textile";
+ if(/glass|bronze|zinc/.test(n))return "metal";
+ if(/plant/.test(n))return "plant";
+ if(/clay|terracotta|ceramic/.test(n))return "clay";
+ return "stone";
+}
+function makeMaterialSlider(dossier){
+ const root=dom("section","dossier-material-viewer");
+ const rail=dom("div","dossier-material-rail");
+ rail.tabIndex=0;rail.setAttribute("aria-label","Proposed materials. Swipe left or right to explore.");
+ rail.setAttribute("role","region");
+ const navigation=dom("div","dossier-material-navigation");
+ const thumbStrip=dom("div","dossier-material-thumbs");
+ const prev=dossierButton("Previous material","‹"),next=dossierButton("Next material","›");
+ const status=dom("span","dossier-material-status");status.setAttribute("aria-live","polite");status.setAttribute("aria-atomic","true");
+ const arrows=dom("div","dossier-material-arrows");arrows.append(prev,next);
+ navigation.append(thumbStrip,arrows); root.append(rail,navigation,status);
+ const cards=[],thumbs=[];
+ let active=0,raf=0,pending=null;
+ dossier.materials.forEach((m,i)=>{
+  const card=dom("article","dossier-material-slide");card.setAttribute("aria-label",m.name+" — "+m.use);
+  const swatch=dom("div","dossier-finish-sample texture-"+materialTexture(m.name));swatch.style.setProperty("--finish",m.color);swatch.setAttribute("aria-hidden","true");
+  const caption=dom("div","dossier-material-caption");
+  caption.append(dom("p","dossier-kicker","Proposed finish · "+m.use),dom("h3","",m.name));
+  card.append(swatch,caption);rail.append(card);cards.push(card);
+  const thumb=dossierButton("Show "+m.name,"","dossier-material-thumb");
+  const sample=dom("span","dossier-thumb-sample");sample.style.backgroundColor=m.color;sample.setAttribute("aria-hidden","true");
+  thumb.append(sample,dom("span","",m.name));
+  thumb.onclick=()=>go(i);thumbStrip.append(thumb);thumbs.push(thumb);
+ });
+ function select(i){
+  active=i;thumbs.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+  cards.forEach((c,j)=>c.classList.toggle("active",j===i));
+  prev.disabled=i===0;next.disabled=i===cards.length-1;
+  status.textContent=dossier.materials[i].name+" · "+dossier.materials[i].use;
+ }
+ function go(i){
+  i=Math.max(0,Math.min(cards.length-1,i));
+  pending=i;select(i);
+  rail.scrollTo({left:rail.scrollLeft+cards[i].getBoundingClientRect().left-rail.getBoundingClientRect().left,behavior:reduceDossierMotion()?"instant":"smooth"});
+ }
+ function sync(){
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{
+   raf=0;if(!root.isConnected)return;
+   const box=rail.getBoundingClientRect();const i=cards.reduce((best,c,j)=>Math.abs(c.getBoundingClientRect().left-box.left)<Math.abs(cards[best].getBoundingClientRect().left-box.left)?j:best,0);
+   if(pending!==null){
+    if(i===pending&&Math.abs(cards[i].getBoundingClientRect().left-box.left)<3)pending=null;
+    else return;
+   }
+   if(i!==active)select(i);
+  });
+ }
+ rail.addEventListener("scroll",sync,{passive:true});
+ rail.addEventListener("pointerdown",()=>{pending=null},{passive:true});
+ rail.addEventListener("touchstart",()=>{pending=null},{passive:true});
+ rail.addEventListener("wheel",()=>{pending=null},{passive:true});
+ rail.addEventListener("scrollend",()=>{pending=null;sync()});
+ prev.onclick=()=>go(active-1);next.onclick=()=>go(active+1);
+ rail.addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();
+  go(e.key==="Home"?0:e.key==="End"?cards.length-1:active+(e.key==="ArrowLeft"?-1:1));
+ });
+ // Mouse drag complements native touch and trackpad scrolling.
+ let drag=null;
+ rail.addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="mouse"||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,moved:false};pending=null;
+ });
+ rail.addEventListener("pointermove",e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const delta=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(delta)<5)return;
+  if(!drag.moved){drag.moved=true;rail.setPointerCapture(e.pointerId);rail.classList.add("dragging")}
+  rail.scrollLeft=drag.left-delta;
+ });
+ function finishDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const moved=drag.moved;drag=null;rail.classList.remove("dragging");
+  if(moved){pending=null;const box=rail.getBoundingClientRect();const i=cards.reduce((best,c,j)=>Math.abs(c.getBoundingClientRect().left-box.left)<Math.abs(cards[best].getBoundingClientRect().left-box.left)?j:best,0);go(i)}
+ }
+ rail.addEventListener("pointerup",finishDrag);rail.addEventListener("pointercancel",finishDrag);
+ select(0);return root;
+}
 function openDossier(kind,dossier,villaName){
  if(!dossierDialog)return;dossierContent.replaceChildren();
+ dossierDialog.dataset.kind=kind;
+ const header=dom("header","dossier-modal-header");
  const eyebrow=dom("p","dossier-kicker",villaName+" · Architectural study");
- dossierContent.append(eyebrow,dom("h2","dossier-modal-title",kind==="plan"?"Floor plans":kind==="materials"?"Material study":"Design intent"));
+ const title=dom("h2","dossier-modal-title",kind==="plan"?"Floor plans":kind==="materials"?"Material study":"Design intent");
+ title.id="dossierTitle";header.append(eyebrow,title);dossierContent.append(header);
+ dossierDialog.setAttribute("aria-labelledby","dossierTitle");
  if(kind==="plan"){
-  const controls=dom("div","dossier-levels"),drawing=dom("div","dossier-plan-large");
-  const show=(i)=>{const f=dossier.plans[i];drawing.replaceChildren(makePlanSvg(f,villaName),dom("p","dossier-caption",f.note));Array.from(controls.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))};
-  dossier.plans.forEach((f,i)=>{const btn=dom("button","",f.name);btn.type="button";btn.onclick=()=>show(i);controls.append(btn)});
-  dossierContent.append(controls,drawing);show(0);
+  dossierContent.append(makePlanPanel(dossier,villaName));
  }else if(kind==="materials"){
-  dossierContent.append(dom("p","dossier-modal-copy","Proposed exterior and interior finishes for this architectural visualisation."),makeMaterialList(dossier));
+  dossierContent.append(makeMaterialSlider(dossier));
  }else{
-  dossierContent.append(dom("h3","dossier-style",dossier.style),dom("p","dossier-modal-copy",dossier.description));
-  const dl=dom("dl","dossier-details");for(const [label,value] of [["Architectural form",dossier.form],["Interior direction",dossier.interior],["Landscape",dossier.landscape]])dl.append(dom("dt","",label),dom("dd","",value));dossierContent.append(dl)
+  const body=dom("section","dossier-design-body");
+  body.append(dom("h3","dossier-style",dossier.style),dom("p","dossier-modal-copy",dossier.description));
+  const dl=dom("dl","dossier-details");for(const [label,value] of [["Architectural form",dossier.form],["Interior direction",dossier.interior],["Landscape",dossier.landscape]])dl.append(dom("dt","",label),dom("dd","",value));body.append(dl);dossierContent.append(body);
  }
  if(!dossierDialog.open)dossierDialog.showModal();
- document.getElementById("closeDossier").focus();
+ dossierContent.scrollTop=0;
+ document.getElementById("closeDossier").focus({preventScroll:true});
 }
 function makeDossierTile(kind,dossier,villaName){
  const cell=dom("button","pov-dossier-tile dossier-"+kind);cell.type="button";cell.dataset.cell=kind==="plan"?"p":kind==="materials"?"m":"i";cell.setAttribute("aria-label",kind==="plan"?"Explore floor plans":kind==="materials"?"Explore proposed materials":"Explore architectural design");
@@ -106,4 +257,4 @@ function makeDossierTile(kind,dossier,villaName){
  cell.onclick=()=>openDossier(kind,dossier,villaName);return cell;
 }
 document.getElementById("closeDossier").onclick=()=>dossierDialog.close();
-dossierDialog.addEventListener("click",e=>{if(e.target===dossierDialog)dossierDialog.close()});
+
