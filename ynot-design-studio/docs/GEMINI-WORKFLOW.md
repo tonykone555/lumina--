@@ -32,3 +32,6 @@ Give Gemini the contents of `content/schema.mjs`, `content/site.json`, and this 
 
 Template is deliberately not a hosted Gemini API integration: it is an editable local config, Zod contract and reusable prompt. A future server-side generator may pass this contract as structured output, validate before accepting, and save validated JSON only. No Gemini key is needed to preview/build.
 
+
+### Film collections
+Set optional `project.film` to an approved local video asset with a poster. Optional `archiveFilms` and `furniture` hold independent editorial video collections; each has title, description, notice, items and optional link. Each item must have a title, description and video Media asset. Use `filmLabels` for localised playback controls. Video is muted, plays only when requested or sufficiently visible, stops when out of view, and respects reduced motion. For a client, never reuse the sample YNOT furniture or study films unless authorised: use client-approved original media, accurately label visualisations and avoid claiming completed works.

@@ -36,7 +36,7 @@
   "motion": {
     "enabled": true,
     "revealMs": 2300,
-    "heroIntervalMs": 6500,
+    "heroIntervalMs": 9000,
     "heroTransitionMs": 1750,
     "hoverZoom": true,
     "pageFadeMs": 850,
@@ -56,6 +56,10 @@
       {
         "label": "Hospitality",
         "href": "/collections/hospitality"
+      },
+      {
+        "label": "Furniture",
+        "href": "/furniture"
       },
       {
         "label": "Studio",
@@ -94,29 +98,29 @@
     "height": "viewport",
     "slides": [
       {
-        "src": "/architecture/hero-motion.mp4",
+        "src": "/films/casa-marea.mp4",
         "kind": "video",
         "poster": "/architecture/interior-02.webp",
-        "alt": "Silent cinematic movement over an illustrative coastal interior",
-        "caption": "Animated architectural visualisation, not filmed property footage",
-        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project. Silent crop and pan from the original visual.",
+        "alt": "Casa Marea illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center",
+        "caption": "Original architectural motion study"
+      },
+      {
+        "src": "/films/atelier-luz.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-03.webp",
+        "alt": "Atelier Luz illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
       },
       {
-        "src": "/architecture/hotel-forest.webp",
-        "alt": "Illustrative forest retreat with illuminated glass facade and pool",
-        "kind": "image",
-        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-        "focus": "center",
-        "caption": "Hospitality amongst the trees"
-      },
-      {
-        "src": "/architecture/interior-06.webp",
-        "alt": "Minimal interior sheltered by a mature tree",
-        "kind": "image",
-        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-        "focus": "center",
-        "caption": "Light and shadow"
+        "src": "/films/cote-retreat.mp4",
+        "kind": "video",
+        "poster": "/architecture/hotel-coast.webp",
+        "alt": "Côte Retreat illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
       }
     ],
     "cta": {
@@ -266,7 +270,15 @@
           ]
         }
       ],
-      "next": "casa-pinar"
+      "next": "casa-pinar",
+      "film": {
+        "src": "/films/casa-marea.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-02.webp",
+        "alt": "Casa Marea illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "casa-pinar",
@@ -359,7 +371,15 @@
           ]
         }
       ],
-      "next": "casa-alba"
+      "next": "casa-alba",
+      "film": {
+        "src": "/films/casa-pinar.mp4",
+        "kind": "video",
+        "poster": "/architecture/pine-interior-01.webp",
+        "alt": "Casa Pinar illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "casa-alba",
@@ -419,7 +439,15 @@
           ]
         }
       ],
-      "next": "casa-olivar"
+      "next": "casa-olivar",
+      "film": {
+        "src": "/films/casa-alba.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-04.webp",
+        "alt": "Casa Alba illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "casa-olivar",
@@ -479,7 +507,15 @@
           ]
         }
       ],
-      "next": "atelier-luz"
+      "next": "atelier-luz",
+      "film": {
+        "src": "/films/casa-olivar.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-06.webp",
+        "alt": "Casa Olivar illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "atelier-luz",
@@ -539,7 +575,15 @@
           ]
         }
       ],
-      "next": "salon-nogal"
+      "next": "salon-nogal",
+      "film": {
+        "src": "/films/atelier-luz.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-03.webp",
+        "alt": "Atelier Luz illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "salon-nogal",
@@ -599,7 +643,15 @@
           ]
         }
       ],
-      "next": "salon-arena"
+      "next": "salon-arena",
+      "film": {
+        "src": "/films/salon-nogal.mp4",
+        "kind": "video",
+        "poster": "/architecture/pine-interior-02.webp",
+        "alt": "Salón Nogal illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "salon-arena",
@@ -659,7 +711,15 @@
           ]
         }
       ],
-      "next": "estudio-bosque"
+      "next": "estudio-bosque",
+      "film": {
+        "src": "/films/salon-arena.mp4",
+        "kind": "video",
+        "poster": "/architecture/interior-05.webp",
+        "alt": "Salón Arena illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "estudio-bosque",
@@ -719,7 +779,15 @@
           ]
         }
       ],
-      "next": "cote-retreat"
+      "next": "cote-retreat",
+      "film": {
+        "src": "/films/estudio-bosque.mp4",
+        "kind": "video",
+        "poster": "/architecture/pine-interior-03.webp",
+        "alt": "Estudio Bosque illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "cote-retreat",
@@ -796,7 +864,15 @@
           ]
         }
       ],
-      "next": "bosque-retreat"
+      "next": "bosque-retreat",
+      "film": {
+        "src": "/films/cote-retreat.mp4",
+        "kind": "video",
+        "poster": "/architecture/hotel-coast.webp",
+        "alt": "Côte Retreat illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "bosque-retreat",
@@ -873,7 +949,15 @@
           ]
         }
       ],
-      "next": "horizonte"
+      "next": "horizonte",
+      "film": {
+        "src": "/films/bosque-retreat.mp4",
+        "kind": "video",
+        "poster": "/architecture/hotel-forest.webp",
+        "alt": "Bosque Retreat illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "horizonte",
@@ -933,7 +1017,15 @@
           ]
         }
       ],
-      "next": "arboleda"
+      "next": "arboleda",
+      "film": {
+        "src": "/films/horizonte.mp4",
+        "kind": "video",
+        "poster": "/architecture/masterplan.webp",
+        "alt": "Horizonte illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     },
     {
       "slug": "arboleda",
@@ -993,7 +1085,15 @@
           ]
         }
       ],
-      "next": "casa-marea"
+      "next": "casa-marea",
+      "film": {
+        "src": "/films/arboleda.mp4",
+        "kind": "video",
+        "poster": "/architecture/pine-masterplan.webp",
+        "alt": "Arboleda illustrated architecture in motion",
+        "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+        "focus": "center"
+      }
     }
   ],
   "journal": {
@@ -1080,5 +1180,151 @@
     "back": "Back to projects",
     "exploreProject": "Explore project",
     "imagePreviews": "Image previews"
+  },
+  "filmLabels": {
+    "play": "Play film",
+    "pause": "Pause film",
+    "fullscreen": "Full screen",
+    "heading": "In motion",
+    "projectNote": "Motion study from original architectural visualisations.",
+    "error": "Film unavailable"
+  },
+  "archiveFilms": {
+    "eyebrow": "Spatial studies",
+    "title": "Architecture in motion",
+    "description": "Explore selected sequences from our earlier spatial visualisations and camera studies.",
+    "notice": "Illustrative visualisation experiments; not recordings of completed properties or client commissions.",
+    "items": [
+      {
+        "title": "Villa walkthrough",
+        "description": "A contemporary living space and its relationship with the garden.",
+        "media": {
+          "src": "/films/villa-walkthrough.mp4",
+          "kind": "video",
+          "poster": "/films/villa-walkthrough.webp",
+          "alt": "Villa walkthrough in motion",
+          "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Hospitality walkthrough",
+        "description": "A short sequence exploring an open coastal lounge.",
+        "media": {
+          "src": "/films/suite-walkthrough.mp4",
+          "kind": "video",
+          "poster": "/films/suite-walkthrough.webp",
+          "alt": "Hospitality walkthrough in motion",
+          "credit": "Excerpt from the previously generated and user-authorized St Johns suite visualisation. No real project attribution.",
+          "focus": "center"
+        }
+      }
+    ]
+  },
+  "furniture": {
+    "eyebrow": "The art of living",
+    "title": "Furniture",
+    "description": "A moving collection of sculptural forms, tactile materials and everyday objects, from the YNOT Studio catalogue.",
+    "notice": "These product films are AI visualisations. Verify the original product specifications before purchase.",
+    "linkLabel": "Explore the furniture collection",
+    "linkHref": "/furniture",
+    "items": [
+      {
+        "title": "Alba bouclé armchair",
+        "description": "Seating",
+        "media": {
+          "src": "/films/alba-boucle.mp4",
+          "kind": "video",
+          "poster": "/films/alba-boucle.webp",
+          "alt": "Alba bouclé armchair in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Orange sculptural armchair",
+        "description": "Seating",
+        "media": {
+          "src": "/films/orange-suede.mp4",
+          "kind": "video",
+          "poster": "/films/orange-suede.webp",
+          "alt": "Orange sculptural armchair in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Wesley ceramic side table",
+        "description": "Tables",
+        "media": {
+          "src": "/films/wesley-ceramic.mp4",
+          "kind": "video",
+          "poster": "/films/wesley-ceramic.webp",
+          "alt": "Wesley ceramic side table in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Avourio oak sideboard",
+        "description": "Storage",
+        "media": {
+          "src": "/films/avourio-sideboard.mp4",
+          "kind": "video",
+          "poster": "/films/avourio-sideboard.webp",
+          "alt": "Avourio oak sideboard in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Mora sofa",
+        "description": "Seating",
+        "media": {
+          "src": "/films/mora-sofa.mp4",
+          "kind": "video",
+          "poster": "/films/mora-sofa.webp",
+          "alt": "Mora sofa in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Amelia bouclé bed",
+        "description": "Bedroom",
+        "media": {
+          "src": "/films/amelia-bed.mp4",
+          "kind": "video",
+          "poster": "/films/amelia-bed.webp",
+          "alt": "Amelia bouclé bed in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Neptune outdoor dining",
+        "description": "Outdoor",
+        "media": {
+          "src": "/films/neptune-dining.mp4",
+          "kind": "video",
+          "poster": "/films/neptune-dining.webp",
+          "alt": "Neptune outdoor dining in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Alina floor lamp",
+        "description": "Lighting",
+        "media": {
+          "src": "/films/alina-floor-lamp.mp4",
+          "kind": "video",
+          "poster": "/films/alina-floor-lamp.webp",
+          "alt": "Alina floor lamp in motion",
+          "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+          "focus": "center"
+        }
+      }
+    ]
   }
 }

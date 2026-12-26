@@ -10,7 +10,7 @@ export function Header({brand,nav,skip,styleMode="transparent"}:{brand:Site["bra
  useEffect(()=>{
   let frame=0;setOnMedia(null);
   const update=()=>{setScrolled(window.scrollY>72);const y=Math.min(34,(header.current?.getBoundingClientRect().height||64)/2);
-   const covered=[...document.querySelectorAll(".hero,.card-media,.gallery-tile,.journal-rail article,.next-project")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
+   const covered=[...document.querySelectorAll(".hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
    setOnMedia(covered);
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};
@@ -27,3 +27,4 @@ export function Header({brand,nav,skip,styleMode="transparent"}:{brand:Site["bra
   <button className="menu-toggle" ref={trigger} aria-expanded={open} aria-controls="studio-menu" onClick={()=>{setOpen(!open);setDropdown(null)}}>{open?nav.closeLabel:nav.menuLabel}</button>
  </nav>{open&&<div id="studio-menu" className="menu-panel" ref={overlay}><div className="menu-links">{nav.links.map(l=><div key={l.href}><Link onClick={()=>setOpen(false)} href={l.href}>{l.label}</Link>{l.children&&<div className="menu-subitems">{l.children.map(c=><Link onClick={()=>setOpen(false)} key={c.href} href={c.href}>{c.label}</Link>)}</div>}</div>)}</div><p>{brand.descriptor}</p></div>}</header></>
 }
+
