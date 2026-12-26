@@ -1700,3 +1700,15 @@ html[data-studio-transition] .route-enter{animation:none}
  .curated-home .home-chapter:first-of-type .chapter-heading{padding-top:68px}
 }
 @media(prefers-reduced-motion:reduce){.curated-home .chapter-indicator span{animation:none;filter:none;transform:none}}
+
+/* Full-bleed villa tour in the immersive homepage chapter. Keep normal
+   vertical scrolling until the visitor chooses to interact with the sphere. */
+.home-panorama{position:relative;isolation:isolate;width:100%;height:clamp(460px,58vw,800px);background:#201c16;margin:0 0 4px;overflow:hidden}
+.home-panorama iframe{display:block;width:100%;height:100%;border:0;background:#201c16;pointer-events:none}
+.home-panorama[data-active=true] iframe{pointer-events:auto}
+.home-panorama-actions{position:absolute;z-index:4;right:clamp(12px,2.4vw,36px);top:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px)}
+.home-panorama-actions a,.home-panorama-actions button,.home-panorama-activation button{font:inherit;font-size:11px;line-height:1.2;font-weight:400;color:#fff;text-transform:uppercase;letter-spacing:.085em;text-decoration:none;padding:12px 15px;min-height:44px;background:#1a18166b;border:1px solid #fff9;border-radius:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.home-panorama-activation{position:absolute;z-index:3;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;pointer-events:none;background:linear-gradient(0deg,#0002,#0000 40%,#0001 100%)}
+.home-panorama-activation button{pointer-events:auto;background:#faf8f0;color:#171410;border-color:#faf8f0;font-size:12px;padding:15px 20px;letter-spacing:.12em}
+.home-panorama-activation span{font-size:10px;letter-spacing:.075em;color:#fff;text-shadow:0 1px 5px #000;pointer-events:none}
+@media(max-width:767px){.home-panorama{height:clamp(440px,72svh,650px)}.home-panorama-actions a,.home-panorama-actions button{font-size:10px;padding:10px}.home-panorama-actions{top:12px;right:12px}}

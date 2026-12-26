@@ -104,7 +104,7 @@ function renderMosaic(photos){
 function updatePhoto(index,instant=false){
  if(!selected)return;
  const photos=getPhotos(selected);photoIndex=(index+photos.length)%photos.length;const photo=photos[photoIndex],token=++photoLoadToken;
- const panorama=$('#openPanorama');panorama.hidden=currentArea.id!=='coastal'||selected.id!=='01';panorama.href='panorama.html?room='+(photoIndex===1?'kitchen':'living');
+ const panorama=$('#openPanorama');panorama.hidden=currentArea.id!=='coastal'||selected.id!=='01';panorama.href='panorama.html?room='+(['living','kitchen','bedroom','bathroom','dining','terrace'][photoIndex]||'living');
  $('#detailRoom').textContent=photo.room;$('#detailDescription').textContent=photo.copy;renderMosaic(photos);
  resetPov();
  const next=new Image();let displayed=false;next.onload=()=>{if(displayed||token!==photoLoadToken)return;displayed=true;img.src=photo.src;img.alt=selected.name+' — '+photo.room+' (illustrative image)';if(!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.42},{opacity:1}],{duration:420,easing:'ease-out'});};

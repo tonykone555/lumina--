@@ -1,8 +1,14 @@
 // Original conceptual panoramas, stored locally; reusable room manifest.
 const rooms=[
  {id:"living",name:"Living room",image:"assets/panorama-oliva-living.webp",door:{to:"kitchen",yaw:2.72,pitch:0}},
- {id:"kitchen",name:"Kitchen",image:"assets/panorama-oliva-kitchen.webp",door:{to:"living",yaw:2.35,pitch:0}}
+ {id:"kitchen",name:"Kitchen",image:"assets/panorama-oliva-kitchen.webp",door:{to:"living",yaw:2.35,pitch:0}},
+ {id:"bedroom",name:"Bedroom",image:"assets/panorama-oliva-bedroom.webp",door:{to:"bathroom",yaw:1.75,pitch:0}},
+ {id:"bathroom",name:"Bathroom",image:"assets/panorama-oliva-bathroom.webp",door:{to:"bedroom",yaw:2.58,pitch:0}},
+ {id:"dining",name:"Dining room",image:"assets/panorama-oliva-dining.webp",door:{to:"terrace",yaw:2.36,pitch:0}},
+ {id:"terrace",name:"Terrace",image:"assets/panorama-oliva-terrace.webp",door:{to:"dining",yaw:2.48,pitch:0}}
 ];
+const query=new URLSearchParams(location.search);
+if(query.get("embed")==="1")document.body.classList.add("embedded");
 const canvas=document.getElementById("pano"),fallback=document.getElementById("fallback"),nav=document.getElementById("room-nav"),door=document.getElementById("door"),loading=document.getElementById("loading"),hint=document.getElementById("hint");
 const PI=Math.PI,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),wrap=n=>((n+PI)%(2*PI)+2*PI)%(2*PI)-PI;
 let yaw=0,pitch=0,fov=64,index=0,token=0,gl=null,program=null,texture=null,uniforms={},frame=0,active=false,loaded=false;
@@ -62,8 +68,9 @@ async function openRoom(i){
   index=i;yaw=pitch=0;fov=64;loaded=true;document.getElementById("room-name").textContent=rooms[i].name;
   document.getElementById("door-text").textContent=rooms.find(r=>r.id===rooms[i].door.to).name;
   [...nav.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
+  const selectedTab=nav.children[i];if(selectedTab){const pos=selectedTab.offsetLeft;nav.scrollTo({left:Math.max(0,pos-(nav.clientWidth-selectedTab.offsetWidth)/2),behavior:"instant"})}
   document.getElementById("tour").dataset.room=rooms[i].id;loading.hidden=true;hint.textContent=active?"Drag to look around · Pinch to zoom":"Panorama preview · Drag sideways to explore";
-  requestDraw();rooms.filter((_,k)=>k!==i).forEach(room=>readImage(room).catch(()=>{}));
+  requestDraw();const next=rooms.find(room=>room.id===rooms[i].door.to);if(next)readImage(next).catch(()=>{});
  }catch(e){if(id===token){loading.textContent="Room image unavailable. Choose a room to retry.";hint.textContent="Choose a room below."}}
 }
 rooms.forEach((room,i)=>{const b=document.createElement("button");b.type="button";b.textContent=room.name;b.setAttribute("aria-pressed","false");b.onclick=()=>openRoom(i);nav.append(b)});
@@ -87,4 +94,5 @@ for(const surface of [canvas,fallback]){
 active=init();canvas.hidden=!active;fallback.hidden=active;if(!active)fallback.tabIndex=0;
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();active=false;canvas.hidden=true;fallback.hidden=false;fallback.tabIndex=0;openRoom(index)});
 addEventListener("resize",requestDraw);if(window.visualViewport)visualViewport.addEventListener("resize",requestDraw);
-const initial=rooms.findIndex(r=>r.id===new URLSearchParams(location.search).get("room"));openRoom(initial>=0?initial:0);
+if(query.get("embed")==="1"){addEventListener("keydown",e=>{if(e.key==="Escape")parent.postMessage({type:"ynot-panorama-exit"},location.origin)})}
+const initial=rooms.findIndex(r=>r.id===query.get("room"));openRoom(initial>=0?initial:0);

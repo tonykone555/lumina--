@@ -7,3 +7,14 @@ header{position:absolute;inset:max(18px,env(safe-area-inset-top)) max(20px,env(s
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#171410c0;pointer-events:none;z-index:4;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 @media(min-width:850px){.tour-bottom{display:flex;align-items:center;justify-content:space-between;padding-inline:32px}.controls{margin-left:auto}#room-nav{position:absolute;left:50%;transform:translateX(-50%)}}
 @media(max-height:480px){#room-heading{top:60px}h1{font-size:28px}.tour-bottom{gap:4px}#hint{display:none}}
+/* Six-room rail, kept on one horizontal row, including on narrow screens. */
+#room-nav{position:relative;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px 1px}
+#room-nav::-webkit-scrollbar{display:none}
+#room-nav button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:center}
+@media(min-width:850px){.tour-bottom{display:grid;grid-template-columns:1fr auto;justify-items:start;gap:8px 18px}.tour-bottom #hint{grid-column:1/-1;justify-self:center}#room-nav{position:relative;left:auto;transform:none;min-width:0;justify-self:center}.controls{margin:0;align-self:center}}
+@media(max-width:849px){#room-nav{width:max-content;max-width:100%;justify-content:flex-start}.tour-bottom{gap:7px}}
+body.embedded header{display:none}
+body.embedded #room-heading{top:clamp(23px,6vw,52px)}
+body.embedded h1{font-size:clamp(28px,5vw,68px)}
+body.embedded .tour-bottom{bottom:12px}
+@media(max-width:500px){body.embedded #room-heading{top:55px;left:15px}body.embedded .tour-bottom{padding-inline:10px}}

@@ -9,16 +9,18 @@ import {MediaView} from "./MediaView";
 import {FilmPlayer} from "./FilmPlayer";
 import {HomeMaterials} from "./HomeEditorial";
 import {ChapterNavigation} from "./ChapterNavigation";
+import {HomePanorama} from "./HomePanorama";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 export function HomeChapters({chapters}:{chapters:Chapter[]}){
  return <div id="work" className="curated-home">
  <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
- {chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
+ {chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const panorama=chapter.links?.find(l=>l.href==="/interactive-villas/panorama.html");return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   <div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
    <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>
    {chapter.links?.length?<nav tabIndex={0} className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}</div>
   </div>
+  {panorama&&<HomePanorama href={panorama.href} label={panorama.label}/>}
   {chapter.layout==="materials"&&site.homeEditorial?<HomeMaterials content={site.homeEditorial.materials} embedded/>:
   <div className={"chapter-tiles chapter-layout-"+chapter.layout+(palette?" chapter-with-palette":"")+(chapter.layout==="film"&&chapter.tiles?.some(t=>!t.media)?" chapter-film-with-note":"")}>
    {chapter.tiles?.map((tile,i)=><Reveal key={tile.title} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className={"chapter-tile "+(tile.media?"chapter-picture":"chapter-text-tile chapter-tile-"+(tile.tone??"light"))+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])}>
