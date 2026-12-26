@@ -28,15 +28,18 @@
     "projectPreview": "mosaic",
     "galleryNavigation": "thumbnails",
     "headerStyle": "transparent",
-    "categoryHeading": "interlude"
+    "categoryHeading": "interlude",
+    "titleCase": "uppercase"
   },
   "motion": {
     "enabled": true,
-    "revealMs": 720,
+    "revealMs": 850,
     "heroIntervalMs": 6500,
     "heroTransitionMs": 950,
     "hoverZoom": true,
-    "pageFadeMs": 450
+    "pageFadeMs": 450,
+    "staggerMs": 95,
+    "revealStyle": "cinematic"
   },
   "nav": {
     "links": [

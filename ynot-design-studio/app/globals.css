@@ -220,3 +220,45 @@
  .hero-controls .image-thumbnail-list{max-width:67vw}
  .gallery-toolbar{padding-inline:10px}
 }
+
+
+/* Confident editorial capitals and cinematic scroll entrances. */
+[data-title-case="uppercase"] :is(h1,h2,h3,.gallery-grid figcaption){text-transform:uppercase;overflow-wrap:break-word}
+[data-title-case="uppercase"] :is(h1,h2){letter-spacing:-.045em;text-wrap:balance}
+[data-title-case="uppercase"][data-presentation="cinematic"][data-category-heading="interlude"] .category-copy h2{letter-spacing:-.055em;font-size:calc(clamp(60px,9.8vw,150px)*var(--heading-scale))}
+[data-title-case="uppercase"] .project-hero-copy h1{overflow-wrap:anywhere}
+[data-title-case="uppercase"] .project-card .card-caption h3{line-height:1.04}
+[data-title-case="uppercase"] .hero-copy h1{line-height:.98}
+[data-presentation="cinematic"] .index-heading{padding-inline:clamp(18px,4vw,var(--gutter))}
+[data-presentation="cinematic"] .index-heading h1,[data-presentation="cinematic"] .index-heading .index-description{margin-inline:0}
+.project-summary .reveal>p:last-child{font-size:12px;color:var(--muted);margin-top:12px}
+.reveal{--reveal-delay:0ms;transition:opacity var(--reveal-ms) cubic-bezier(.22,.7,.25,1),transform var(--reveal-ms) cubic-bezier(.22,.7,.25,1);transition-delay:var(--reveal-delay)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]{opacity:1;transform:none;transition:none}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>.chapter-text>*{--item-delay:0ms;transition:opacity var(--reveal-ms) cubic-bezier(.22,.7,.25,1),transform var(--reveal-ms) cubic-bezier(.22,.7,.25,1);transition-delay:calc(var(--reveal-delay) + var(--item-delay))}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>:nth-child(2){--item-delay:var(--stagger-ms)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>:nth-child(3){--item-delay:calc(var(--stagger-ms)*2)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>:nth-child(n+4){--item-delay:calc(var(--stagger-ms)*3)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>.chapter-text{opacity:1!important;transform:none!important;transition:none}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>.chapter-text>*{--item-delay:var(--stagger-ms)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"]>.chapter-text>:nth-child(2){--item-delay:calc(var(--stagger-ms)*2)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>.chapter-text>*{opacity:0;transform:translateY(25px)}
+[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="visible"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="visible"]>.chapter-text>*{opacity:1;transform:translateY(0)}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"]){transition:opacity var(--reveal-ms) cubic-bezier(.2,.8,.2,1),transform var(--reveal-ms) cubic-bezier(.2,.8,.2,1),clip-path var(--reveal-ms) cubic-bezier(.2,.8,.2,1);transition-delay:var(--reveal-delay)}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"])[data-reveal="waiting"]{opacity:0;transform:translateY(22px);clip-path:inset(5% 0 0)}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"])[data-reveal="visible"]{opacity:1;transform:none;clip-path:inset(0)}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"]) :is(.card-caption,figcaption){transition:opacity var(--reveal-ms) ease,transform var(--reveal-ms) cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--reveal-delay) + var(--stagger-ms))}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"])[data-reveal="waiting"] :is(.card-caption,figcaption){opacity:0;transform:translateY(16px)}
+[data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"])[data-reveal="visible"] :is(.card-caption,figcaption){opacity:1;transform:none}
+.reveal:focus-within,.reveal[data-reveal-kind="text"]:focus-within>*,.reveal[data-reveal-kind="text"]:focus-within>.chapter-text>*,.reveal:focus-within :is(.card-caption,figcaption){opacity:1!important;transform:none!important;clip-path:none!important;transition-delay:0ms!important}
+[data-motion="off"] .reveal,[data-motion="off"] .reveal[data-reveal-kind="text"]>*,[data-motion="off"] .reveal[data-reveal-kind="text"]>.chapter-text>*,[data-motion="off"] .reveal :is(.card-caption,figcaption){opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
+@media(max-width:767px){
+ [data-title-case="uppercase"][data-presentation="cinematic"][data-category-heading="interlude"] .category-copy h2{font-size:calc(clamp(46px,12.4vw,82px)*var(--heading-scale));letter-spacing:-.055em}
+ [data-title-case="uppercase"] .project-card .card-caption h3{font-size:calc(clamp(24px,6.6vw,36px)*var(--heading-scale))}
+ [data-title-case="uppercase"] .gallery-grid figcaption{font-size:calc(clamp(17px,5vw,25px)*var(--heading-scale))}
+ [data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>.chapter-text>*{transform:translateY(18px)}
+ [data-reveal-style="cinematic"] .reveal:is([data-reveal-kind="media"],[data-reveal-kind="card"])[data-reveal="waiting"]{transform:translateY(14px);clip-path:inset(3% 0 0)}
+}
+@media(prefers-reduced-motion:reduce){.reveal,.reveal[data-reveal-kind="text"]>*,.reveal[data-reveal-kind="text"]>.chapter-text>*,.reveal :is(.card-caption,figcaption){opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}}
+
+/* Establish the offscreen start pose immediately; only entrances animate. */
+.reveal[data-reveal="waiting"],[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>*,[data-reveal-style="cinematic"] .reveal[data-reveal-kind="text"][data-reveal="waiting"]>.chapter-text>*,[data-reveal-style="cinematic"] .reveal[data-reveal="waiting"] :is(.card-caption,figcaption){transition:none!important}
