@@ -1624,3 +1624,19 @@ html[data-studio-transition] .route-enter{animation:none}
 }
 .home-material-card{cursor:grab;user-select:none}
 .home-material-rail.dragging .home-material-card{cursor:grabbing}
+
+/* iOS WKWebView can mispaint native sticky video layers while they scroll.
+   The opening is now an explicitly viewport-pinned film with an in-flow
+   runway. At the final frame it attaches to the bottom of its section, so
+   the next page content is revealed only after the walkthrough is complete. */
+.route-enter:has(> .scroll-walkthrough){animation:none}
+.scroll-walkthrough{position:relative;clip-path:none;isolation:auto;overflow:visible;height:calc(var(--walkthrough-viewport,100svh) + var(--walkthrough-runway,calc((var(--walkthrough-screens) - 1)*100svh)))}
+@media(max-width:767px){.scroll-walkthrough{height:calc(var(--walkthrough-viewport,100svh) + var(--walkthrough-runway,calc((var(--walkthrough-mobile-screens) - 1)*100svh)))}}
+.walkthrough-stage.hero{position:absolute;top:0;left:0;right:0;bottom:auto;height:var(--walkthrough-viewport,100svh);width:100%;min-height:0;max-height:none;z-index:10;overflow:hidden;background:#151919}
+.scroll-walkthrough[data-walkthrough-phase="pinned"] .walkthrough-stage.hero{position:fixed;top:0;bottom:auto;left:0;right:0}
+.scroll-walkthrough[data-walkthrough-phase="released"] .walkthrough-stage.hero{position:absolute;top:auto;bottom:0}
+.scroll-walkthrough.walkthrough-static,.scroll-walkthrough[data-walkthrough-phase="static"]{height:var(--walkthrough-viewport,100svh)}
+.scroll-walkthrough.walkthrough-static .walkthrough-stage.hero,.scroll-walkthrough[data-walkthrough-phase="static"] .walkthrough-stage.hero{position:absolute;top:0;bottom:auto}
+.walkthrough-media{position:absolute;inset:0;overflow:hidden}
+.walkthrough-media video,.walkthrough-media img{position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;object-fit:cover;transform:none;backface-visibility:visible}
+@media(prefers-reduced-motion:reduce){.scroll-walkthrough{height:var(--walkthrough-viewport,100svh)}.scroll-walkthrough .walkthrough-stage.hero{position:absolute;top:0;bottom:auto}}
