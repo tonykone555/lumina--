@@ -4,8 +4,12 @@ const MAX_MAP_ZOOM=6;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=n=>n.toFixed(3);
 const portrait=()=>innerWidth<=800&&innerHeight>innerWidth;
 const pad=n=>String(n).padStart(2,'0');
+function getDossier(v){return architectureDossiers[currentArea.id+'-'+v.id]}
 function getPhotos(v){
- return galleryRooms.map((room,i)=>({room,copy:roomDetails[currentArea.id+'-'+v.id]?.[i]||v.description,src:i===0?currentArea.interiorPrefix+v.id+'.webp':currentArea.galleryPrefix+v.id+'-'+pad(i+1)+'.webp'}));
+ const rooms=galleryRooms.map((room,i)=>({room,copy:roomDetails[currentArea.id+'-'+v.id]?.[i]||v.description,src:i===0?currentArea.interiorPrefix+v.id+'.webp':currentArea.galleryPrefix+v.id+'-'+pad(i+1)+'.webp'}));
+ const dossier=getDossier(v);
+ if(dossier)rooms.push({room:"Aerial exterior detail",copy:dossier.description,src:dossier.exterior});
+ return rooms;
 }
 function makeHotspots(){
  hotspots.replaceChildren();
@@ -76,19 +80,26 @@ function focusSelected(){
 }
 function updateDetail(){
  const v=selected;
- $('#detailType').textContent=v.position;$('#detailName').textContent=v.name;
+ $('#detailType').textContent=getDossier(v)?.style||v.position;$('#detailName').textContent=v.name;
  $('#povArea').textContent=currentArea.name;$('#detailRoom').textContent=galleryRooms[0];$('#detailDescription').textContent=v.description;
 }
 function setPov(){img.style.objectPosition=povX+'% '+povY+'%';img.style.transform='scale('+povZoom+')';img.style.transformOrigin=povX+'% '+povY+'%';}
 function resetPov(){povX=povY=50;povZoom=1.03;setPov()}
 function renderMosaic(photos){
- const mosaic=$('#gallerySteps');mosaic.replaceChildren(...photos.flatMap((photo,i)=>{
+ const mosaic=$('#gallerySteps'),dossier=getDossier(selected),cells=["a","b","c","d","e","f"];
+ const photoTiles=photos.flatMap((photo,i)=>{
   if(i===photoIndex)return [];
   const tile=document.createElement('button');tile.className='pov-mosaic-tile';tile.setAttribute('aria-label','View '+photo.room);
   const image=document.createElement('img');image.src=photo.src;image.alt=selected.name+' — '+photo.room+' (illustrative view)';image.loading='lazy';image.decoding='async';
   const label=document.createElement('span');label.textContent=photo.room;
   tile.append(image,label);tile.onclick=()=>{updatePhoto(i);interior.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};return [tile];
- }));
+ });
+ photoTiles.forEach((tile,i)=>tile.dataset.cell=cells[i]);
+ mosaic.classList.toggle('pov-dossier-grid',!!dossier);
+ if(dossier){
+  const [a,b,c,d,e,f]=photoTiles;
+  mosaic.replaceChildren(a,b,makeDossierTile('plan',dossier,selected.name),c,d,makeDossierTile('materials',dossier,selected.name),e,makeDossierTile('design',dossier,selected.name),f);
+ }else mosaic.replaceChildren(...photoTiles);
 }
 function updatePhoto(index,instant=false){
  if(!selected)return;
@@ -124,7 +135,7 @@ function switchVilla(delta){if(selected){const i=villas.findIndex(v=>v.id===sele
 $('#areaButtons').replaceChildren(...areas.map(a=>{const b=document.createElement('button');b.className='area-button';b.dataset.id=a.id;b.textContent=a.name;b.onclick=()=>loadArea(a.id);return b}));
 $('#zoomIn').onclick=()=>centerZoom(1.35);$('#zoomOut').onclick=()=>centerZoom(1/1.35);$('#resetMap').onclick=()=>resetMap();$('#returnMap').onclick=()=>resetMap();$('#resetPOV').onclick=resetPov;
 $('#prevAngle').onclick=()=>switchAngle(-1);$('#nextAngle').onclick=()=>switchAngle(1);
-addEventListener('keydown',e=>{if(app.classList.contains('editorial-mode'))return;if(e.key==='Escape')resetMap();if(e.key==='ArrowRight'){if(mode==='pov')updatePhoto(photoIndex+1);else switchAngle(1)}if(e.key==='ArrowLeft'){if(mode==='pov')updatePhoto(photoIndex-1);else switchAngle(-1)}});
+addEventListener('keydown',e=>{if(dossierDialog.open||app.classList.contains('editorial-mode'))return;if(e.key==='Escape')resetMap();if(e.key==='ArrowRight'){if(mode==='pov')updatePhoto(photoIndex+1);else switchAngle(1)}if(e.key==='ArrowLeft'){if(mode==='pov')updatePhoto(photoIndex-1);else switchAngle(-1)}});
 map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect();zoomAt(z*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top,false)},{passive:false});
 // A tap on open landscape rotates the illustrated map. A horizontal drag
 // at overview scale rotates, while zoomed gestures pan without changing view.

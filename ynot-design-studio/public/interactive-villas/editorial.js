@@ -4,8 +4,8 @@ function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.cla
 function makeResidence(a,v,i){
  const row=el('article','editorial-project reveal-on-scroll');row.classList.toggle('reverse',i%2===1);
  const figure=el('button','editorial-figure');figure.setAttribute('aria-label','View '+v.name);const photo=el('img');photo.src=a.interiorPrefix+v.id+'.webp';photo.loading='lazy';photo.alt=v.name+' concept interior';figure.append(photo);figure.onclick=()=>openEditorialVilla(a.id,v.id);
- const text=el('div','editorial-project-copy');text.append(el('span','project-location',a.name+' · '+v.position),el('h3','',v.name),el('p','',v.description));
- const specs=el('div','editorial-specs');for(const [value,title] of [[v.beds,'Bedrooms'],[v.area+' m²','Interior'],[v.land+' m²','Plot']]){const item=el('div');item.append(el('strong','',value),el('span','',title));specs.append(item)}text.append(specs);
+ const text=el('div','editorial-project-copy'),dossier=architectureDossiers[a.id+'-'+v.id];text.append(el('span','project-location',a.name+' · '+(dossier?.style||v.position)),el('h3','',v.name),el('p','',dossier?.description||v.description));
+ if(dossier){const features=el('p','editorial-specs',dossier.form+' · '+dossier.materials.slice(0,3).map(m=>m.name).join(' · '));text.append(features)}
  const action=el('button','editorial-link','Discover residence');action.onclick=()=>openEditorialVilla(a.id,v.id);text.append(action);row.append(figure,text);return row;
 }
 for(const a of areas){const group=el('div','residence-group');group.append(el('h3','group-title reveal-on-scroll',a.name));a.villas.forEach((v,i)=>group.append(makeResidence(a,v,i)));$('#residenceCollection').append(group)}
@@ -28,4 +28,4 @@ $('#returnMap').onclick=exitVilla;
 editorial.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>{const target=$('#'+b.dataset.scroll);editorial.querySelectorAll('.editorial-tab').forEach(t=>t.classList.toggle('active',t.dataset.scroll===b.dataset.scroll));editorialScroll.scrollTo({top:target.offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
 $('.brand-word').onclick=e=>{e.preventDefault();editorialScroll.scrollTo({top:0,behavior:'smooth'})};
 editorial.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{closeEditorial(false);loadArea(b.dataset.area)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!editorial.hidden)closeEditorial();else if(editorialReturn&&mode==='pov'){e.stopImmediatePropagation();exitVilla()}}},true);
+addEventListener('keydown',e=>{if(dossierDialog.open)return;if(e.key==='Escape'){if(!editorial.hidden)closeEditorial();else if(editorialReturn&&mode==='pov'){e.stopImmediatePropagation();exitVilla()}}},true);

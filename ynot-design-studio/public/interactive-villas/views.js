@@ -9,8 +9,8 @@ function mappedView(src,w,h,pw,ph,entries,xOffset=0){
  }
  return {src,w,h,geometry};
 }
-function desktopAngle(area,n,entries){return mappedView('assets/'+area+'-angle-'+n+'.webp',1672,941,1000,563,entries)}
-function mobileAngle(area,n,entries){const w=n===4?558:557,x=(n-2)*557;return mappedView('assets/'+area+'-angle-'+n+'-mobile.webp',w,941,1000*w/1672,563,entries,1000*x/1672)}
+function desktopAngle(area,n,entries){return mappedView('assets/signature-'+area+'-angle-'+n+'.webp',1672,941,1000,563,entries)}
+function mobileAngle(area,n,entries){const w=n===4?558:557,x=(n-2)*557;return mappedView('assets/signature-'+area+'-angle-'+n+'-mobile.webp',w,941,1000*w/1672,563,entries,1000*x/1672)}
 const cm2=mobileAngle('coastal',2,[
  ['01',[103,152],[[38,160],[50,132],[98,120],[149,137],[153,187],[170,204],[163,219],[78,222],[36,197]]],
  ['02',[239,155],[[178,149],[204,132],[278,125],[283,177],[298,191],[288,204],[215,211],[178,185]]],

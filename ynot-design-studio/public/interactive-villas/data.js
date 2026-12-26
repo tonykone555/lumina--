@@ -31,8 +31,8 @@ const pineMobileGeometry={
 };
 const galleryRooms=['Living room','Kitchen','Primary bedroom','Bathroom','Outdoor dining','Pool terrace'];
 const areas=[
- {id:'coastal',name:'Coastal Terraces',desktop:{src:'assets/masterplan.webp',w:1672,h:941},mobile:{src:'assets/coastal-mobile.webp',w:992,h:1586},villas:coastVillas,mobileGeometry:coastMobileGeometry,interiorPrefix:'assets/interior-',galleryPrefix:'assets/coastal-'},
- {id:'pines',name:'Pine Ridge',desktop:{src:'assets/pine-masterplan.webp',w:1672,h:941},mobile:{src:'assets/pine-mobile.webp',w:992,h:1586},villas:pineVillas,mobileGeometry:pineMobileGeometry,interiorPrefix:'assets/pine-interior-',galleryPrefix:'assets/pine-'}
+ {id:'coastal',name:'Coastal Terraces',desktop:{src:'assets/signature-masterplan.webp',w:1672,h:941},mobile:{src:'assets/signature-coastal-mobile.webp',w:992,h:1586},villas:coastVillas,mobileGeometry:coastMobileGeometry,interiorPrefix:'assets/interior-',galleryPrefix:'assets/coastal-'},
+ {id:'pines',name:'Pine Ridge',desktop:{src:'assets/signature-pine-masterplan.webp',w:1672,h:941},mobile:{src:'assets/signature-pine-mobile.webp',w:992,h:1586},villas:pineVillas,mobileGeometry:pineMobileGeometry,interiorPrefix:'assets/pine-interior-',galleryPrefix:'assets/pine-'}
 ];
 const roomDetails={
  'coastal-01':['A generous lounge framed by timber beams and full-height glazing, opening directly toward the private pool.','A warm oak kitchen with a natural stone island and woven pendant lights.','Linen, oak and soft coastal light create a restful suite with a direct sea outlook.','A restrained stone bathroom with twin vanities, a separate shower and a sculptural bath.','A shaded timber pergola shelters the dining table, surrounded by olive planting and coastline views.','An inviting private pool terrace with a generous stone deck and open Mediterranean outlook.'],
