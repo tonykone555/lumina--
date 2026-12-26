@@ -906,3 +906,18 @@ html[data-studio-transition] .route-enter{animation:none}
 /* Use the genuine creative-practice illustration in the home introduction,
    rather than borrowing a residential portfolio frame. */
 [data-text-layout="editorial-split"][data-text-surface="overlay-glass"] .studio-intro{background-image:var(--editorial-shade),var(--editorial-image,var(--glass-art,var(--glass-default)))}
+
+
+/* Text reveals are driven by the text's actual position, independently of
+   its parent picture or film. The gentle stagger leaves the layout intact. */
+[data-reveal-style="soft"] [data-text-fade]{
+ transition:opacity var(--reveal-ms) cubic-bezier(.36,.1,.32,1),transform var(--reveal-ms) cubic-bezier(.36,.1,.32,1)!important;
+ transition-delay:var(--text-fade-delay,0ms)!important;
+}
+[data-reveal-style="soft"] [data-text-fade="waiting"]{opacity:0!important;transform:translateY(6px)!important;transition:none!important}
+[data-reveal-style="soft"] [data-text-fade="visible"]{opacity:1!important;transform:none!important}
+[data-reveal-style="soft"] [data-text-fade]:focus-within,[data-reveal-style="soft"] [data-text-fade]:focus{opacity:1!important;transform:none!important;transition:none!important}
+.services>.services-heading h2{text-align:center;padding:0 20px 34px;font-size:clamp(34px,6vw,75px)}
+.contact-heading>p:not(.eyebrow){max-width:60ch;margin-bottom:18px}
+@media(prefers-reduced-motion:reduce){[data-reveal-style="soft"] [data-text-fade]{opacity:1!important;transform:none!important;transition:none!important}}
+[data-motion="off"] [data-text-fade]{opacity:1!important;transform:none!important;transition:none!important}
