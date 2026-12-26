@@ -1662,3 +1662,41 @@ html[data-studio-transition] .route-enter{animation:none}
  .liquid-glass-description p{font-size:15px;line-height:1.63}
  .liquid-glass-links{margin-right:-4px;padding-right:4px}
 }
+
+/* Editorial chapter marker: only the active name, floated at the right edge.
+   A soft glass fade follows the content; navigation opens only on request. */
+.curated-home .chapter-navigation.chapter-navigation-quiet{
+ justify-content:flex-end;align-items:center;height:58px;margin-bottom:-58px;
+ padding-inline:clamp(12px,3vw,48px);background:none;box-shadow:none;
+}
+.curated-home .chapter-indicator{
+ min-width:0;height:56px;max-width:100%;padding:0 12px 0 34px;
+ font-size:clamp(20px,2.7vw,42px);font-weight:300;letter-spacing:.085em;
+ line-height:1.04;text-align:right;justify-items:end;
+}
+.curated-home .chapter-indicator::before{
+ inset:0 -10px 0 0;opacity:.94;
+ background:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 38%,rgba(0,0,0,.40) 100%);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);
+ mask-image:linear-gradient(90deg,transparent,#000 38%);
+}
+.curated-home .chapter-navigation-quiet[data-tone=light] .chapter-indicator::before{
+ background:linear-gradient(90deg,transparent,#ffffff98 38%,#ffffffc0 100%);
+}
+.curated-home .chapter-indicator span{
+ display:block;opacity:.84;white-space:normal;
+ animation:chapter-side-appear .6s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes chapter-side-appear{
+ from{opacity:0;filter:blur(4px);transform:translateX(6px)}
+ to{opacity:.84;filter:blur(0);transform:translateX(0)}
+}
+.curated-home .chapter-picker{left:auto;right:clamp(12px,3vw,48px);transform:none}
+.curated-home .home-chapter:first-of-type .chapter-heading{padding-top:clamp(78px,7vw,104px)}
+@media(max-width:767px){
+ .curated-home .chapter-navigation.chapter-navigation-quiet{height:48px;margin-bottom:-48px;padding-inline:12px}
+ .curated-home .chapter-indicator{height:46px;font-size:clamp(18px,5.2vw,24px);letter-spacing:.06em;padding-left:22px;padding-right:6px;max-width:calc(100vw - 24px)}
+ .curated-home .home-chapter:first-of-type .chapter-heading{padding-top:68px}
+}
+@media(prefers-reduced-motion:reduce){.curated-home .chapter-indicator span{animation:none;filter:none;transform:none}}
