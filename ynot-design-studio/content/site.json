@@ -2637,7 +2637,8 @@
           "tone": "dark",
           "description": "Explore the complete project archive."
         }
-      ]
+      ],
+      "palette": "residences"
     },
     {
       "id": "interiors",
@@ -2712,7 +2713,8 @@
           "tone": "light",
           "description": "Discover real photography and more bathroom films."
         }
-      ]
+      ],
+      "palette": "interiors"
     },
     {
       "id": "furniture",
@@ -2739,6 +2741,13 @@
             "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
             "focus": "center"
           }
+        },
+        {
+          "title": "Objects in motion.",
+          "label": "Furniture & design",
+          "description": "Bring every collection to life through form, texture and detail.",
+          "tone": "dark",
+          "href": "/furniture"
         },
         {
           "title": "Orange sculptural armchair",
@@ -3053,7 +3062,14 @@
           "name": "Native planting",
           "color": "#7d8961"
         }
-      ]
+      ],
+      "textTone": "light",
+      "note": {
+        "eyebrow": "Residential design",
+        "title": "A place to belong.",
+        "description": "Spaces that connect daily life with the surrounding landscape.",
+        "tone": "dark"
+      }
     },
     "interiors": {
       "eyebrow": "A design language",
@@ -3084,7 +3100,14 @@
           "name": "Green marble",
           "color": "#536653"
         }
-      ]
+      ],
+      "textTone": "dark",
+      "note": {
+        "eyebrow": "Interior design",
+        "title": "The details make it.",
+        "description": "A considered edit of objects, finishes and natural light.",
+        "tone": "light"
+      }
     },
     "hospitality": {
       "eyebrow": "A design language",
@@ -3115,7 +3138,14 @@
           "name": "Soft bronze",
           "color": "#a48e67"
         }
-      ]
+      ],
+      "textTone": "dark",
+      "note": {
+        "eyebrow": "Hospitality design",
+        "title": "Make the stay memorable.",
+        "description": "A visual language that evokes a distinct sense of place.",
+        "tone": "light"
+      }
     },
     "projects": {
       "eyebrow": "A design language",
@@ -3146,7 +3176,14 @@
           "name": "Dark bronze",
           "color": "#62584b"
         }
-      ]
+      ],
+      "textTone": "dark",
+      "note": {
+        "eyebrow": "Visual storytelling",
+        "title": "Design with intention.",
+        "description": "A portfolio built around the experience of space.",
+        "tone": "light"
+      }
     },
     "furniture": {
       "eyebrow": "A design language",
@@ -3177,7 +3214,8 @@
           "name": "Brushed brass",
           "color": "#b99b63"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "interior-studies": {
       "eyebrow": "A design language",
@@ -3208,7 +3246,8 @@
           "name": "Clear glass",
           "color": "#a9c5c6"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "films": {
       "eyebrow": "A design language",
@@ -3239,7 +3278,8 @@
           "name": "Brushed steel",
           "color": "#c1c1bc"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "studio": {
       "eyebrow": "A design language",
@@ -3270,7 +3310,8 @@
           "name": "Charcoal stone",
           "color": "#514b48"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "experience": {
       "eyebrow": "A design language",
@@ -3301,7 +3342,8 @@
           "name": "Velvet",
           "color": "#536453"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "chalet-nival": {
       "eyebrow": "Design study",
@@ -3332,7 +3374,8 @@
           "name": "Wool",
           "color": "#d2c2aa"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "avenue-residence": {
       "eyebrow": "Design study",
@@ -3363,7 +3406,8 @@
           "name": "Travertine",
           "color": "#cfc3ac"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "dar-dune": {
       "eyebrow": "Design study",
@@ -3394,7 +3438,8 @@
           "name": "Soft bronze",
           "color": "#a48e67"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "casa-marea": {
       "eyebrow": "Design study",
@@ -3425,7 +3470,8 @@
           "name": "Clear glass",
           "color": "#a9c5c6"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "casa-pinar": {
       "eyebrow": "Design study",
@@ -3456,7 +3502,8 @@
           "name": "Linen",
           "color": "#e9ddd0"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "casa-alba": {
       "eyebrow": "Design study",
@@ -3487,7 +3534,8 @@
           "name": "Natural linen",
           "color": "#e0d1b8"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "casa-olivar": {
       "eyebrow": "Design study",
@@ -3518,7 +3566,8 @@
           "name": "Bronze",
           "color": "#80705a"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "atelier-luz": {
       "eyebrow": "Design study",
@@ -3549,7 +3598,8 @@
           "name": "Calacatta marble",
           "color": "#e0ded7"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "salon-nogal": {
       "eyebrow": "Design study",
@@ -3580,7 +3630,8 @@
           "name": "Brushed brass",
           "color": "#b99b63"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "salon-arena": {
       "eyebrow": "Design study",
@@ -3611,7 +3662,8 @@
           "name": "Natural linen",
           "color": "#e0d1b8"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "estudio-bosque": {
       "eyebrow": "Design study",
@@ -3642,7 +3694,8 @@
           "name": "Wool",
           "color": "#d2c2aa"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "cote-retreat": {
       "eyebrow": "Design study",
@@ -3673,7 +3726,8 @@
           "name": "Natural linen",
           "color": "#e0d1b8"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "bosque-retreat": {
       "eyebrow": "Design study",
@@ -3704,7 +3758,8 @@
           "name": "Rattan",
           "color": "#b69a72"
         }
-      ]
+      ],
+      "textTone": "dark"
     },
     "horizonte": {
       "eyebrow": "Design study",
@@ -3735,7 +3790,8 @@
           "name": "Soft bronze",
           "color": "#a48e67"
         }
-      ]
+      ],
+      "textTone": "light"
     },
     "arboleda": {
       "eyebrow": "Design study",
@@ -3766,7 +3822,8 @@
           "name": "Rough lime plaster",
           "color": "#d7c6a9"
         }
-      ]
+      ],
+      "textTone": "dark"
     }
   },
   "homeFilmInterludes": [

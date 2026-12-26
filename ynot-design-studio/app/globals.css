@@ -1562,3 +1562,46 @@ html[data-studio-transition] .route-enter{animation:none}
 /* Keep the long opening headline readable on small screens. */
 .scroll-walkthrough .hero-copy h1{font-size:clamp(44px,6.6vw,108px);max-width:1000px;letter-spacing:.065em;overflow-wrap:normal}
 @media(max-width:767px){.scroll-walkthrough .hero-copy h1{font-size:clamp(32px,8.35vw,62px);letter-spacing:.035em}}
+
+/* Monochrome editorial typography: colour belongs to the dedicated swatches,
+   reference photography and motion, never the main text backgrounds. */
+.home-introduction,.curated-home .home-chapter.chapter-tone-light,.curated-home .chapter-text-tile.chapter-tile-light{background:#fff;color:#111}
+.curated-home .chapter-text-tile.chapter-tile-dark{background:#080808;color:#fff}
+.curated-home #materials .home-material-library{background:#fff;color:#111}
+.curated-home .chapter-palette-tile{background:#fff;min-width:0;min-height:0}
+.curated-home .chapter-palette-tile .material-editorial-palette{height:100%;min-height:0}
+.curated-home .chapter-layout-mosaic.chapter-with-palette{grid-template-areas:"a a a a a a a b b b b b" "c c c c c c d d d e e e"}
+.curated-home .chapter-layout-interior.chapter-with-palette{grid-template-areas:"a a a a a a a b b b b b" "a a a a a a a d d d d d" "c c c c c c e e e f f f"}
+.curated-home .chapter-layout-interior.chapter-with-palette .chapter-palette-tile{grid-area:f}
+.curated-home .chapter-layout-mosaic.chapter-with-palette .chapter-palette-tile{grid-area:e}
+.curated-home .chapter-with-palette .chapter-text-link{padding:clamp(12px,2.1vw,30px);gap:10px}
+.curated-home .chapter-with-palette .chapter-text-link h3{font-size:clamp(21px,2.7vw,39px);line-height:1.12}
+.curated-home .chapter-film-with-note{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"a b c d";grid-template-rows:minmax(0,1fr);aspect-ratio:36/16}
+.curated-home .chapter-film-with-note .chapter-text-link{padding:clamp(14px,2.3vw,34px)}
+.curated-home .chapter-film-with-note .chapter-text-link h3{font-size:clamp(22px,3vw,43px)}
+.curated-home .chapter-film-with-note .chapter-picture-caption h3{font-size:clamp(18px,2.3vw,33px)}
+.collection-editorial-grid>.collection-project-paired:nth-child(n){grid-column:span 4;height:clamp(300px,38vw,610px)}
+.collection-editorial-note{grid-column:span 2;display:grid;align-items:center;min-height:0;background:#fff;color:#111}
+.collection-editorial-note.note-dark{background:#080808;color:#fff}
+.collection-note-copy{padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:100%}
+.collection-note-copy .eyebrow{font-size:10px;letter-spacing:.13em;color:inherit;opacity:.8;margin:0}
+.collection-note-copy h2{font:300 clamp(23px,3vw,44px)/1.13 var(--heading);letter-spacing:.06em;text-transform:uppercase;text-wrap:balance;color:inherit;margin:0}
+.collection-note-copy>p:not(.eyebrow){font-size:clamp(13px,1.15vw,17px);line-height:1.6;color:inherit;max-width:32ch;margin:0}
+@media(max-width:767px){
+ .curated-home .chapter-layout-mosaic.chapter-with-palette{grid-template-rows:repeat(3,24vw) repeat(2,26vw) minmax(180px,auto);grid-template-areas:"a a a a" "a a a a" "a a a a" "b b c c" "b b c c" "d d e e"}
+ .curated-home .chapter-layout-interior.chapter-with-palette{grid-template-rows:repeat(3,21vw) repeat(2,25vw) repeat(3,21vw) minmax(190px,auto);grid-template-areas:"a a a a" "a a a a" "a a a a" "b b d d" "b b d d" "c c c c" "c c c c" "c c c c" "e e f f"}
+ .curated-home .chapter-with-palette .chapter-text-link{padding:13px;gap:8px}
+ .curated-home .chapter-with-palette .chapter-text-link h3{font-size:clamp(19px,5.4vw,27px);line-height:1.13}
+ .curated-home .chapter-with-palette .chapter-text-link>p:last-child{font-size:12px;line-height:1.45}
+ .curated-home .chapter-palette-tile .material-editorial-swatch{padding:12px}
+ .curated-home .chapter-film-with-note{display:flex;aspect-ratio:auto}
+ .curated-home .chapter-film-with-note .chapter-text-tile{flex-basis:57vw;aspect-ratio:9/16}
+ .curated-home .chapter-film-with-note .chapter-text-link h3{font-size:clamp(23px,7vw,33px)}
+ .collection-editorial-grid>.collection-project-paired:nth-child(n){grid-column:span 1;height:clamp(190px,62vw,320px)}
+ .collection-editorial-grid>.collection-project-paired:nth-child(n) .card-caption h3{font-size:clamp(17px,5vw,25px)!important}
+ .collection-editorial-note{grid-column:span 1;min-height:clamp(190px,62vw,320px)}
+ .collection-note-copy{padding:15px;gap:9px}
+ .collection-note-copy h2{font-size:clamp(18px,5.4vw,27px);letter-spacing:.035em}
+ .collection-note-copy>p:not(.eyebrow){font-size:12px;line-height:1.45}
+ .collection-note-copy .eyebrow{font-size:9px}
+}

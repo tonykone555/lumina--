@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {CollectionHero,type CollectionOpening} from "./CollectionHero";
 import {Fragment,type CSSProperties} from "react";
-import {EditorialTiles,EditorialBand,type EditorialPalette} from "./MaterialEditorial";
+import {EditorialTiles,EditorialBand,EditorialNote,type EditorialPalette} from "./MaterialEditorial";
 import {CinematicLink} from "./CinematicLink";
 import {site,type Category,type Project,type Site,type Chapter,type Media} from "../content/config";
 import {FilmPlayer} from "./FilmPlayer";
@@ -53,7 +53,7 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
 }
 export function ProjectIndex({title,description,projects,labels,motion,opening,editorial}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"];opening?:CollectionOpening;editorial?:EditorialPalette}){
  const lead=projects[0],intro=opening??(lead?{title,description,eyebrow:labels.allProjects,media:lead.cover}:undefined);
- return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className={"collection-project-grid"+(editorial?" collection-editorial-grid":"")}>{projects.map((p,i)=><Fragment key={p.slug}><Reveal enabled={motion.enabled} kind="card" className={"collection-project-tile collection-project-slot-"+(i%5+1)+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>{editorial&&i===Math.min(1,projects.length-1)&&<EditorialTiles entry={editorial}/>}</Fragment>)}</div></section></div>
+ return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className={"collection-project-grid"+(editorial?" collection-editorial-grid":"")}>{projects.map((p,i)=><Fragment key={p.slug}><Reveal enabled={motion.enabled} kind="card" className={"collection-project-tile collection-project-slot-"+(i%5+1)+(editorial?.note&&i===Math.min(4,projects.length-1)?" collection-project-paired":"")+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>{editorial&&i===Math.min(1,projects.length-1)&&<EditorialTiles entry={editorial}/>} {editorial?.note&&i===Math.min(4,projects.length-1)&&<EditorialNote entry={editorial}/>}</Fragment>)}</div></section></div>
 }
 export function EditorialInterlude({entry,motion}:{entry:Site["interludes"][number];motion:Site["motion"]}){
  return <section className={"editorial-interlude editorial-interlude-"+entry.tone} aria-label={entry.title}><Reveal enabled={motion.enabled} kind="text" className="interlude-split"><p className="eyebrow">{entry.eyebrow}</p><h2>{entry.title}</h2><p>{entry.body}</p></Reveal></section>
