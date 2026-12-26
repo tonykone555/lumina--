@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CollectionHero,type CollectionOpening} from "./CollectionHero";
 import type {CSSProperties} from "react";
 import {CinematicLink} from "./CinematicLink";
 import {site,type Category,type Project,type Site,type Chapter,type Media} from "../content/config";
@@ -49,8 +50,9 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
  <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal>{featured&&<Reveal enabled={motion.enabled} kind="media"><ProjectCard project={featured} labels={labels} large featured moving/></Reveal>}</div>
  <div className="category-grid">{remaining.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels}/></Reveal>)}</div></section>
 }
-export function ProjectIndex({title,description,projects,labels,motion}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"]}){
- return <section className="section index-section"><Reveal enabled={motion.enabled} kind="text" className="index-heading"><p className="eyebrow">{labels.allProjects}</p><h1>{title}</h1><p className="index-description">{description}</p></Reveal><div className="index-grid">{projects.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels} large moving={i%2===0}/></Reveal>)}</div></section>
+export function ProjectIndex({title,description,projects,labels,motion,opening}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"];opening?:CollectionOpening}){
+ const lead=projects[0],intro=opening??(lead?{title,description,eyebrow:labels.allProjects,media:lead.cover}:undefined);
+ return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className="collection-project-grid">{projects.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className={"collection-project-tile "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>)}</div></section></div>
 }
 export function EditorialInterlude({entry,motion}:{entry:Site["interludes"][number];motion:Site["motion"]}){
  return <section className={"editorial-interlude editorial-interlude-"+entry.tone} aria-label={entry.title}><Reveal enabled={motion.enabled} kind="text" className="interlude-split"><p className="eyebrow">{entry.eyebrow}</p><h2>{entry.title}</h2><p>{entry.body}</p></Reveal></section>

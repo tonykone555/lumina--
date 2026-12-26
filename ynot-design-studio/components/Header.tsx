@@ -7,11 +7,11 @@ import {CinematicLink} from "./CinematicLink";
 export function Header({brand,nav,skip,styleMode="transparent",previews={},defaultPreview}:{brand:Site["brand"];nav:Site["nav"];skip:string;styleMode?:Site["theme"]["headerStyle"];previews?:Record<string,Media>;defaultPreview?:Media}){
  const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
  const path=usePathname(),trigger=useRef<HTMLButtonElement>(null),overlay=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null);
- const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact";
+ const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies";
  useEffect(()=>{
   let frame=0;setOnMedia(null);
   const update=()=>{setScrolled(window.scrollY>72);const y=Math.min(34,(header.current?.getBoundingClientRect().height||64)/2);
-   const covered=[...document.querySelectorAll(".hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
+   const covered=[...document.querySelectorAll(".collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
    const light=[...document.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y});setLightSurface(light);
    setOnMedia(covered);
   };

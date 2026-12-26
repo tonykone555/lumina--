@@ -2863,5 +2863,167 @@
         }
       ]
     }
-  ]
+  ],
+  "collectionOpenings": {
+    "residences": {
+      "title": "Houses & villas",
+      "eyebrow": "Architecture & landscape",
+      "description": "A home begins with its surroundings. From Mediterranean terraces to alpine retreats, our residential studies explore how shelter, light and the landscape can shape everyday living.",
+      "media": {
+        "src": "/architecture/alpine-wide.webp",
+        "kind": "image",
+        "alt": "Double height alpine living room and mountain glazing",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Double height alpine living room and mountain glazing"
+      },
+      "links": [
+        {
+          "label": "Selected residences",
+          "href": "#collection-work"
+        },
+        {
+          "label": "Interactive villas",
+          "href": "/interactive-villas/index.html"
+        }
+      ]
+    },
+    "interiors": {
+      "title": "Interiors",
+      "eyebrow": "The art of inhabiting",
+      "description": "We explore how material, light and proportion change the feeling of a room. From urban apartments to coastal retreats, each interior study considers the details that make a space inviting, personal and enduring.",
+      "media": {
+        "src": "/architecture/urban-wide.webp",
+        "kind": "image",
+        "alt": "Travertine kitchen and dining with city views",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Travertine kitchen and dining"
+      },
+      "links": [
+        {
+          "label": "Interior projects",
+          "href": "#collection-work"
+        },
+        {
+          "label": "Photography & films",
+          "href": "/interior-studies"
+        }
+      ]
+    },
+    "hospitality": {
+      "title": "Hospitality & destinations",
+      "eyebrow": "Architecture for gathering",
+      "description": "Places for arrival, retreat and connection. These studies explore how local materials, landscape and atmosphere can create a sense of belonging, from intimate lounges to expansive destinations.",
+      "media": {
+        "src": "/architecture/desert-wide.webp",
+        "kind": "image",
+        "alt": "Shaded desert hotel guest lounge",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Shaded desert hotel guest lounge"
+      },
+      "links": [
+        {
+          "label": "Selected destinations",
+          "href": "#collection-work"
+        },
+        {
+          "label": "Architecture in motion",
+          "href": "/films"
+        }
+      ]
+    },
+    "projects": {
+      "title": "Selected projects",
+      "eyebrow": "The design archive",
+      "description": "A collection of architectural and interior design studies, spanning residences, hospitality and everyday objects. Discover distinct approaches to material, context and the way spaces are experienced.",
+      "media": {
+        "src": "/architecture/urban-detail-4.webp",
+        "kind": "image",
+        "alt": "Urban rooftop terrace overlooking the city at dusk",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Urban rooftop terrace overlooking the city at dusk"
+      },
+      "links": [
+        {
+          "label": "Explore projects",
+          "href": "#collection-work"
+        },
+        {
+          "label": "The studio",
+          "href": "/studio"
+        }
+      ]
+    },
+    "furniture": {
+      "title": "Furniture",
+      "eyebrow": "The art of living",
+      "description": "Sculptural forms, tactile finishes and quiet details. A collection of moving product studies exploring how individual objects can transform the rhythm, comfort and character of a space.",
+      "media": {
+        "src": "/architecture/urban-detail-3.webp",
+        "kind": "image",
+        "alt": "Bronze lamp and olive velvet interior detail",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Bronze lamp and olive velvet interior detail"
+      },
+      "links": [
+        {
+          "label": "Furniture films",
+          "href": "#furniture"
+        },
+        {
+          "label": "Material library",
+          "href": "/#materials"
+        }
+      ]
+    },
+    "interior-studies": {
+      "title": "Interior studies",
+      "eyebrow": "Photography & motion",
+      "description": "A closer look at material, craft, light and everyday rituals. Digital bathroom motion studies sit alongside credited independent interior photography, offering different perspectives on spatial design.",
+      "media": {
+        "src": "/references/debartolo-living.webp",
+        "kind": "image",
+        "alt": "Photographed contemporary living and dining room",
+        "credit": "Photograph by Franco Debartolo, Unsplash License. Original source: https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8. Independent photographic reference, not a YNOT commission.",
+        "focus": "center"
+      },
+      "links": [
+        {
+          "label": "Bathroom films",
+          "href": "#bathroom-studies"
+        },
+        {
+          "label": "Interior photography",
+          "href": "#interior-references"
+        }
+      ],
+      "imageCredit": "Independent photograph · Franco Debartolo"
+    },
+    "films": {
+      "title": "Architecture in motion",
+      "eyebrow": "Spatial films",
+      "description": "Moving perspectives give a sense of atmosphere, scale and the relationship between rooms. Explore the architectural visualisations and encounter each space through a different lens.",
+      "media": {
+        "src": "/films/villa-walkthrough-full.webp",
+        "kind": "image",
+        "alt": "Villa walkthrough in motion",
+        "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+        "focus": "center"
+      },
+      "links": [
+        {
+          "label": "Walkthrough films",
+          "href": "#films"
+        },
+        {
+          "label": "Interactive villas",
+          "href": "/interactive-villas/index.html"
+        }
+      ]
+    }
+  }
 }

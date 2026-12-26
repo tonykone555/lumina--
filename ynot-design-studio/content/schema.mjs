@@ -21,6 +21,7 @@ export const TemplateSchema=z.object({
   hero:z.object({eyebrow:nonEmpty,title:nonEmpty,subtitle:nonEmpty,walkthrough:z.object({media,scrollScreens:z.number().min(1.5).max(5),mobileScrollScreens:z.number().min(1.5).max(5),cue:nonEmpty.optional()}).strict().optional(),alignment:z.enum(["left","center","right"]),height:z.enum(["viewport","short"]),slides:z.array(media).min(1).max(8),cta:link,pauseLabel:nonEmpty,playLabel:nonEmpty,previousLabel:nonEmpty,nextLabel:nonEmpty}).strict(),
   intro:z.object({eyebrow:nonEmpty,title:nonEmpty,text:nonEmpty,media:media.optional(),links:z.array(link)}).strict(),
   categories:z.array(category).min(1),projects:z.array(project).min(1),
+  collectionOpenings:z.record(z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,media,imageCredit:nonEmpty.optional(),links:z.array(link).max(4).optional()}).strict()).optional(),
   homeGlassInterludes:z.array(z.object({afterChapter:slug,eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,background:media,links:z.array(link).min(1).max(3)}).strict()).max(4).optional(),
   homeChapters:z.array(z.object({id:slug,title:nonEmpty,description:nonEmpty,tone:z.enum(["light","dark"]),layout:z.enum(["mosaic","interior","film","experience","materials"]),links:z.array(link).optional(),tiles:z.array(z.object({title:nonEmpty,label:nonEmpty,description:nonEmpty.optional(),tone:z.enum(["light","dark"]).optional(),href:safeLink,media:media.optional()}).strict()).min(1).optional()}).strict()).min(1).optional(),
   homeEditorial:z.object({
