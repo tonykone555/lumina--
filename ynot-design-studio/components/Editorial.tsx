@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CinematicLink} from "./CinematicLink";
 import {site,type Category,type Project,type Site,type Chapter,type Media} from "../content/config";
 import {FilmPlayer} from "./FilmPlayer";
 import {MediaView} from "./MediaView";
@@ -8,7 +9,7 @@ import {ExpandableText} from "./ExpandableText";
 
 export function LineLink({href,label}:{href:string;label:string}){return <Link className="line-link" href={href}>{label}</Link>}
 export function StudioIntro({intro,motion}:{intro:Site["intro"];motion:Site["motion"]}){
- return <section id="studio" className="section studio-intro"><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2></Reveal><Reveal className="intro-detail" enabled={motion.enabled} kind="text" delay={motion.staggerMs}><p>{intro.text}</p><div className="intro-links">{intro.links.map(l=><LineLink key={l.href+l.label} {...l}/>)}</div></Reveal></section>
+ return <section id="studio" className="section studio-intro"><div className="intro-glass-grid"><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2></Reveal><Reveal className="intro-detail" enabled={motion.enabled} kind="text" delay={motion.staggerMs}><p>{intro.text}</p><div className="intro-links">{intro.links.map(l=><LineLink key={l.href+l.label} {...l}/>)}</div></Reveal></div></section>
 }
 function previewMedia(project:Project):Media[]{
  const seen=new Set([project.cover.src]);const photos:Media[]=[];
@@ -22,11 +23,11 @@ function previewMedia(project:Project):Media[]{
 export function ProjectCard({project,labels,large=false,featured=false,single=false,moving=false}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean;single?:boolean;moving?:boolean}){
  const previews=!single&&site.theme.projectPreview==="mosaic"?previewMedia(project):[];
  const isMosaic=previews.length>0&&!featured;
- return <article className={"project-card "+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><Link href={"/projects/"+project.slug} aria-label={labels.viewProject+": "+project.title}><div className="card-media">
+ return <article className={"project-card "+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><CinematicLink href={"/projects/"+project.slug} ariaLabel={labels.viewProject+": "+project.title} shared><div className="card-media">
   <div className="preview-main">{moving&&project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="card-film"/>:<MediaView media={project.cover}/>}</div>
   {isMosaic&&<div className="preview-details" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
   {featured&&previews.length>0&&<div className="feature-mini-mosaic" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
-  </div><div className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></div></Link></article>
+  </div><div className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></div></CinematicLink></article>
 }
 export function CategorySection({category,projects,labels,motion,index}:{category:Category;projects:Project[];labels:Site["labels"];motion:Site["motion"];index:number}){
  const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=projects.filter(p=>p.slug!==featured?.slug);
@@ -56,6 +57,6 @@ export function ProjectOverview({project,labels,motion}:{project:Project;labels:
  return <section className="section project-chapter project-overview"><Reveal enabled={motion.enabled} kind="text" className="overview-copy"><p className="eyebrow">{labels.imagePreviews}</p><h2>{project.title}</h2></Reveal><Gallery media={media} layout="mosaic" labels={labels} motion={motion}/></section>
 }
 export function NextProject({project,labels}:{project:Project;labels:Site["labels"]}){
- return <Reveal enabled={site.motion.enabled} kind="media"><Link className="next-project" href={"/projects/"+project.slug}>{project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="next-film"/>:<MediaView media={project.cover}/>}<div className="hero-shade"/><div><p className="eyebrow">{labels.nextProject}</p><h2>{project.title}</h2><span>{project.location}</span></div></Link></Reveal>
+ return <Reveal enabled={site.motion.enabled} kind="media"><CinematicLink className="next-project" href={"/projects/"+project.slug} shared>{project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="next-film"/>:<MediaView media={project.cover}/>}<div className="hero-shade"/><div><p className="eyebrow">{labels.nextProject}</p><h2>{project.title}</h2><span>{project.location}</span></div></CinematicLink></Reveal>
 }
 

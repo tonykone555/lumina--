@@ -9,14 +9,14 @@
     "metaDescription": "An original architectural portfolio and configurable digital experience by YNOT Design Studio."
   },
   "theme": {
-    "background": "#e6e9e9",
-    "ink": "#242727",
+    "background": "#202323",
+    "ink": "#1e2424",
     "muted": "#505858",
-    "surface": "#dde1e1",
+    "surface": "#2c3030",
     "accent": "#475655",
     "heroInk": "#ffffff",
-    "headingFont": "classic",
-    "bodyFont": "humanist",
+    "headingFont": "system",
+    "bodyFont": "system",
     "gutter": 52,
     "sectionSpace": 60,
     "maxWidth": 1800,
@@ -32,8 +32,9 @@
     "titleCase": "uppercase",
     "projectOverview": "mosaic",
     "chapterWriting": "stacked",
-    "textSurface": "glass",
-    "glassBackdrop": "/architecture/interior-02.webp"
+    "textSurface": "overlay-glass",
+    "glassBackdrop": "/architecture/interior-02.webp",
+    "titleTreatment": "spaced"
   },
   "motion": {
     "enabled": true,
@@ -64,16 +65,20 @@
         "href": "/furniture"
       },
       {
+        "label": "Experience",
+        "href": "/experience"
+      },
+      {
         "label": "Studio",
-        "href": "/#studio",
+        "href": "/studio",
         "children": [
           {
-            "label": "Our approach",
-            "href": "/#studio"
+            "label": "Philosophy",
+            "href": "/studio"
           },
           {
-            "label": "Design in detail",
-            "href": "/#journal"
+            "label": "Services",
+            "href": "/studio#services"
           },
           {
             "label": "All projects",
@@ -83,7 +88,7 @@
       },
       {
         "label": "Contact",
-        "href": "/#contact"
+        "href": "/contact"
       }
     ],
     "menuLabel": "Menu",
@@ -145,7 +150,7 @@
       },
       {
         "label": "Our approach",
-        "href": "#studio"
+        "href": "/studio"
       },
       {
         "label": "All projects",
@@ -1155,7 +1160,7 @@
       },
       {
         "label": "The studio",
-        "href": "/#studio"
+        "href": "/studio"
       }
     ],
     "social": [],
@@ -1194,7 +1199,11 @@
           "/furniture"
         ]
       }
-    ]
+    ],
+    "contact": {
+      "label": "Start a project",
+      "href": "/contact"
+    }
   },
   "labels": {
     "allProjects": "All projects",
@@ -1362,5 +1371,189 @@
       }
     ],
     "afterCategory": "interiors"
+  },
+  "studioPages": {
+    "eyebrow": "YNOT / Studio",
+    "title": "Design beyond the frame",
+    "description": "Architectural visual storytelling, interior experiences and digital design for spaces that deserve to be felt.",
+    "hero": {
+      "src": "/films/cote-retreat.mp4",
+      "kind": "video",
+      "poster": "/architecture/hotel-coast.webp",
+      "alt": "Côte Retreat illustrated architecture in motion",
+      "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+      "focus": "center"
+    },
+    "philosophyTitle": "Considered by nature",
+    "philosophy": "We approach space through light, texture and proportion. Our digital studio translates those ideas into considered visual experiences: architectural imagery, motion, and interactive ways to explore a design. The studies in this portfolio are illustrative, allowing us to test different narratives without claiming they are completed commissions.",
+    "servicesTitle": "How we can work together",
+    "services": [
+      {
+        "title": "Architectural storytelling",
+        "description": "Immersive project portfolios, cinematic image sequences and visual narratives for residential, hospitality and design studios.",
+        "media": {
+          "src": "/architecture/hotel-coast.webp",
+          "kind": "image",
+          "alt": "Original coastal architecture visualisation",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Interior visual experiences",
+        "description": "Material studies, curated furniture, responsive galleries and interactive room exploration to help communicate design intent.",
+        "media": {
+          "src": "/architecture/interior-03.webp",
+          "kind": "image",
+          "alt": "Original interior visualisation",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Digital design & interaction",
+        "description": "Configurable websites, design systems and product discovery experiences that bring projects and collections to life.",
+        "media": {
+          "src": "/architecture/pine-masterplan.webp",
+          "kind": "image",
+          "alt": "Original wooded development visualisation",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        }
+      }
+    ],
+    "contactTitle": "Tell us about your next project",
+    "contactDescription": "Build a short design brief with the essentials for a first conversation.",
+    "contactBackground": {
+      "src": "/films/footer-coast.mp4",
+      "poster": "/films/footer-coast.webp",
+      "kind": "video",
+      "alt": "Illustrative sea panorama with green coastline and marina",
+      "credit": "Silent scenic extract of the user-authorized prior coastal visualisation, not a filmed location.",
+      "focus": "center"
+    },
+    "contactLabels": {
+      "name": "Your name",
+      "email": "Your email",
+      "service": "What are you looking for?",
+      "location": "Project location",
+      "details": "A little about your vision",
+      "download": "Download brief",
+      "copy": "Copy brief",
+      "copied": "Brief copied",
+      "draft": "Open email draft",
+      "notice": "This demo prepares your inquiry on your device. It does not send anything until a studio contact address is configured."
+    }
+  },
+  "experience": {
+    "title": "Inside the space",
+    "description": "A closer look at material, light and the way a room feels. Explore wide architectural visualisations and compare selected furniture films.",
+    "gesture": "Drag or swipe to explore the scene",
+    "materialsLabel": "Materials & details",
+    "furnitureLabel": "Furniture in focus",
+    "furnitureNote": "Compare illustrative YNOT product films alongside the room. Selecting a product does not replace furniture inside the original architectural image.",
+    "scenes": [
+      {
+        "title": "Coastal living",
+        "projectSlug": "casa-marea",
+        "media": {
+          "src": "/architecture/interior-02.webp",
+          "kind": "image",
+          "alt": "Coastal living room, timber ceiling, natural stone and garden view",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        },
+        "hotspots": [
+          {
+            "title": "Timber ceiling",
+            "description": "Warm wood and exposed structure give the room a natural rhythm.",
+            "x": 42,
+            "y": 14,
+            "color": "#A98B68"
+          },
+          {
+            "title": "Upholstery",
+            "description": "Soft upholstery and a low seating profile help keep the vista open.",
+            "x": 47,
+            "y": 68,
+            "color": "#C9BCA7"
+          },
+          {
+            "title": "Terrace connection",
+            "description": "Full-height glazing brings outdoor light into the interior.",
+            "x": 80,
+            "y": 43,
+            "color": "#78958E"
+          }
+        ]
+      },
+      {
+        "title": "Woodland retreat",
+        "projectSlug": "casa-pinar",
+        "media": {
+          "src": "/architecture/pine-interior-01.webp",
+          "kind": "image",
+          "alt": "Woodland living space with wide windows and natural finishes",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        },
+        "hotspots": [
+          {
+            "title": "Glazing",
+            "description": "An open view links the interior with the woodland beyond.",
+            "x": 67,
+            "y": 40,
+            "color": "#809B83"
+          },
+          {
+            "title": "Soft seating",
+            "description": "Neutral fabric and a grounded furniture arrangement set a calm tone.",
+            "x": 53,
+            "y": 74,
+            "color": "#C9C4B9"
+          },
+          {
+            "title": "Natural timber",
+            "description": "Timber tones reinforce a quiet connection to the landscape.",
+            "x": 18,
+            "y": 20,
+            "color": "#9D8566"
+          }
+        ]
+      },
+      {
+        "title": "A slower interior",
+        "projectSlug": "atelier-luz",
+        "media": {
+          "src": "/architecture/interior-03.webp",
+          "kind": "image",
+          "alt": "Original FORMA light-filled interior design study",
+          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "focus": "center"
+        },
+        "hotspots": [
+          {
+            "title": "Natural light",
+            "description": "The light shifts across materials and softens the transition between spaces.",
+            "x": 70,
+            "y": 41,
+            "color": "#E3D9C6"
+          },
+          {
+            "title": "Interior finishes",
+            "description": "Restrained natural tones support a considered architectural palette.",
+            "x": 45,
+            "y": 68,
+            "color": "#C4B298"
+          }
+        ]
+      }
+    ],
+    "furnitureItems": [
+      "Alba bouclé armchair",
+      "Orange sculptural armchair",
+      "Wesley ceramic side table",
+      "Mora sofa"
+    ]
   }
 }
