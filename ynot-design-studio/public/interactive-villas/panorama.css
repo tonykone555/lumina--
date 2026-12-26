@@ -28,3 +28,18 @@ html,body{width:100%;max-width:100%;overflow:hidden;overflow:clip}
 #room-nav button{min-width:max-content}
 @media(min-width:850px){.tour-bottom{grid-template-columns:minmax(0,1fr) auto}#room-nav{justify-content:center;justify-content:safe center}}
 @media(max-width:849px){#room-nav{justify-content:flex-start}}
+
+/* Minimal floating room labels and touch-friendly glass controls. */
+#room-nav button,.controls button,.door{
+ border:0;border-radius:999px;background:transparent;box-shadow:none;color:#fff;
+ text-shadow:0 1px 6px #000b;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#room-nav button[aria-pressed=true]{
+ color:#fff;background:#1a17144d;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+#room-nav button:hover,.controls button:hover{background:#1a171437}
+.controls #minus,.controls #plus{background:#1a17143b;border-radius:50%;font-size:19px;line-height:1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.controls #reset{background:transparent}
+.door{background:#1a171450;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.exit{border-radius:999px;padding-inline:12px;background:#1a17142b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#room-nav button:focus-visible,.controls button:focus-visible,.door:focus-visible,.exit:focus-visible{outline:2px solid #fff;outline-offset:-3px}

@@ -1712,3 +1712,14 @@ html[data-studio-transition] .route-enter{animation:none}
 .home-panorama-activation button{pointer-events:auto;background:#faf8f0;color:#171410;border-color:#faf8f0;font-size:12px;padding:15px 20px;letter-spacing:.12em}
 .home-panorama-activation span{font-size:10px;letter-spacing:.075em;color:#fff;text-shadow:0 1px 5px #000;pointer-events:none}
 @media(max-width:767px){.home-panorama{height:clamp(440px,72svh,650px)}.home-panorama-actions a,.home-panorama-actions button{font-size:10px;padding:10px}.home-panorama-actions{top:12px;right:12px}}
+
+/* Quiet, floating controls over the room, not framed square buttons. */
+.home-panorama-actions a,.home-panorama-actions button,.home-panorama-activation button{
+ border:0;border-radius:999px;box-shadow:none;background:#17141038;color:#fff;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:0 1px 5px #0008;
+}
+.home-panorama-activation button{
+ background:#17141054;padding-inline:24px;color:#fff;font-weight:400;
+}
+.home-panorama-actions a:hover,.home-panorama-actions button:hover,.home-panorama-activation button:hover{background:#17141075}
+.home-panorama-actions a:focus-visible,.home-panorama-actions button:focus-visible,.home-panorama-activation button:focus-visible{outline:2px solid #fff;outline-offset:3px}
