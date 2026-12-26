@@ -9,10 +9,14 @@ import {MediaView} from "./MediaView";
 import {FilmPlayer} from "./FilmPlayer";
 import {HomeMaterials} from "./HomeEditorial";
 import {ChapterNavigation} from "./ChapterNavigation";
+import {HomePanorama} from "./HomePanorama";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 export function HomeChapters({chapters}:{chapters:Chapter[]}){
+ const panorama=chapters.flatMap(chapter=>chapter.links??[]).find(link=>link.href==="/interactive-villas/panorama.html");
+ const panoramaAfter=site.homeFilmInterludes?.find(entry=>entry.title.trim().toLowerCase()==="places in motion");
  return <div id="work" className="curated-home">
  <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
+ {panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}
  {chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   <div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
@@ -29,6 +33,6 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
   </div>}
- </section>{site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><HomeFilmInterlude key={entry.title} entry={entry}/>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>})}
+ </section>{site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>})}
  </div>
 }
