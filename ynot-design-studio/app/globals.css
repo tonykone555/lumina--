@@ -1492,3 +1492,73 @@ html[data-studio-transition] .route-enter{animation:none}
 }
 @media(max-width:767px){.curated-home .home-chapter:first-of-type .chapter-heading{padding-top:60px}}
 .home-introduction:has(> .home-introduction-copy:only-child){grid-template-columns:1fr;min-height:0}
+
+/* Editorial material mosaics: one design idea, one tactile visual reference,
+   and a compact colour palette, with independently readable tile content. */
+.material-editorial-band{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%;margin:4px 0;background:#f7f6f2;color:#151515;overflow:hidden}
+.material-editorial-cell{grid-column:span 2;min-width:0;min-height:clamp(230px,24vw,365px);position:relative;overflow:hidden;isolation:isolate;text-align:left}
+.material-editorial-copy-inner{min-height:100%;height:100%;background:var(--editorial-color);color:var(--editorial-ink);padding:clamp(18px,3vw,44px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(9px,1.3vw,20px)}
+.material-editorial-copy-inner .eyebrow{font-size:10px;letter-spacing:.15em;color:inherit;opacity:.8;margin:0}
+.material-editorial-copy-inner h2{font:300 clamp(23px,3vw,46px)/1.12 var(--heading);letter-spacing:.045em;text-transform:uppercase;text-wrap:balance;overflow-wrap:normal;color:inherit;margin:0}
+.material-editorial-copy-inner>p:not(.eyebrow),.material-editorial-copy-inner .expandable-copy{font-size:clamp(13px,1.15vw,17px);line-height:1.55;color:inherit;max-width:37ch;margin:0}
+.material-editorial-copy-inner .expandable-copy p{color:inherit}.material-editorial-copy-inner .expandable-copy button{color:inherit}
+.material-editorial-photo-entry{position:relative;width:100%;height:100%;display:block;min-height:inherit;overflow:hidden;color:#fff}
+.material-editorial-photo-entry .media{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.material-editorial-photo-entry img{object-fit:cover;transition:transform .7s ease}
+.material-editorial-photo-entry:hover img{transform:scale(1.035)}
+.material-editorial-caption{position:absolute;bottom:0;inset-inline:0;padding:16px;background:linear-gradient(0deg,#000a,transparent);font-size:11px;letter-spacing:.085em;text-transform:uppercase;line-height:1.4;color:white}
+.material-editorial-palette{display:grid;grid-auto-rows:minmax(0,1fr);height:100%;min-height:inherit}
+.material-editorial-swatch{display:flex;align-items:flex-end;padding:clamp(9px,1.4vw,20px);position:relative;overflow:hidden}
+.material-editorial-swatch span{font-size:clamp(10px,1vw,14px);line-height:1.2;letter-spacing:.085em;text-transform:uppercase}
+.material-editorial-palette:focus-visible,.material-editorial-photo-entry:focus-visible{outline:2px solid white;outline-offset:-4px}
+.collection-editorial-grid>.collection-project-tile:nth-child(n){grid-column:span 2;height:clamp(300px,38vw,610px)}
+.collection-editorial-grid>.collection-project-slot-1:nth-child(n),.collection-editorial-grid>.collection-project-slot-4:nth-child(n){grid-column:span 4}
+.collection-editorial-grid>.collection-project-slot-5:nth-child(n){grid-column:span 6;height:clamp(320px,47vw,700px)}
+.collection-editorial-grid>.collection-project-tile:nth-child(n) .card-caption h3{font-size:clamp(24px,3.3vw,52px)!important}
+.collection-editorial-grid>.collection-project-slot-2:nth-child(n) .card-caption h3,.collection-editorial-grid>.collection-project-slot-3:nth-child(n) .card-caption h3{font-size:clamp(20px,2.4vw,36px)!important}
+.film-editorial-grid>.material-editorial-band{grid-column:1/-1;margin:0}
+.archive-collection .film-editorial-grid>.film-card{grid-column:1/-1}
+.material-editorial-project{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.66fr);background:transparent;margin:0 0 4px}
+.material-editorial-project .material-editorial-cell{grid-column:span 1;min-height:clamp(270px,28vw,440px)}
+.material-editorial-project .material-editorial-copy-inner>h2{font-size:clamp(26px,3.35vw,52px)}
+.material-editorial-project .material-editorial-copy-inner .expandable-copy{max-width:none}
+.project-chapter:has(.material-editorial-project){padding-inline:0!important;width:100%;max-width:none}
+@media(max-width:767px){
+ .material-editorial-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:3px 0}
+ .material-editorial-cell{grid-column:span 1;min-height:clamp(190px,60vw,310px)}
+ .material-editorial-band>.material-editorial-copy{grid-column:span 2;min-height:160px}
+ .material-editorial-copy-inner{padding:17px;gap:8px}
+ .material-editorial-copy-inner h2{font-size:clamp(17px,5.1vw,27px);line-height:1.16;letter-spacing:.03em}
+ .material-editorial-copy-inner>p:not(.eyebrow),.material-editorial-copy-inner .expandable-copy{font-size:13px;line-height:1.48}
+ .material-editorial-copy-inner .eyebrow{font-size:9px;letter-spacing:.08em}
+ .material-editorial-caption{padding:12px;font-size:9px}
+ .material-editorial-project{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .material-editorial-project .material-editorial-cell{min-height:clamp(190px,64vw,300px)}
+ .material-editorial-project .material-editorial-copy{grid-column:span 2;min-height:175px}
+ .material-editorial-project .material-editorial-copy-inner{padding:24px 20px;gap:12px}
+ .material-editorial-project .material-editorial-copy-inner>h2{font-size:clamp(24px,7vw,34px)}
+ .collection-editorial-grid>.collection-project-tile:nth-child(n){height:clamp(190px,62vw,320px);grid-column:span 1}
+ .collection-editorial-grid>.collection-project-slot-1:nth-child(n),.collection-editorial-grid>.collection-project-slot-5:nth-child(n){grid-column:span 2;height:clamp(310px,92vw,480px)}
+ .collection-editorial-grid>.collection-project-tile:nth-child(n) .card-caption h3{font-size:clamp(17px,5vw,25px)!important}
+ .collection-editorial-grid>.collection-project-slot-1:nth-child(n) .card-caption h3,.collection-editorial-grid>.collection-project-slot-5:nth-child(n) .card-caption h3{font-size:clamp(31px,8.2vw,44px)!important}
+ .collection-editorial-grid>.material-editorial-cell{min-height:clamp(190px,62vw,320px)}
+ .collection-editorial-grid>.material-editorial-copy .material-editorial-copy-inner{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.material-editorial-photo-entry img{transform:none!important;transition:none!important}}
+
+/* Silent moving visual pauses: a single panorama or a complementary
+   landscape/portrait pairing. No controls or loading of offscreen videos. */
+.home-film-interlude{display:grid;grid-template-columns:1fr;gap:4px;width:100%;margin:4px 0;background:#111;overflow:hidden}
+.home-film-interlude.home-film-pair{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.home-film-cell{position:relative;min-width:0;min-height:0;height:clamp(280px,38vw,550px);overflow:hidden;background:#292d28;color:#fff;isolation:isolate}
+.home-film-pair .home-film-cell{height:clamp(320px,47vw,670px)}
+.home-film-cell .film-media{position:absolute;inset:0;height:100%;width:100%;aspect-ratio:auto}
+.home-film-cell video,.home-film-cell img{width:100%;height:100%;object-fit:cover}
+.home-film-caption{position:absolute;bottom:0;inset-inline:0;color:white;background:linear-gradient(0deg,#000a,transparent);padding:clamp(18px,3vw,48px);text-shadow:0 1px 6px #000b}
+.home-film-caption p{font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:8px}
+.home-film-caption h2{font:300 clamp(26px,4vw,60px)/1.08 var(--heading);letter-spacing:.07em;text-transform:uppercase;margin:0 0 12px}
+.home-film-caption small{font-size:10px;line-height:1.4;letter-spacing:.04em;opacity:.85}
+@media(max-width:767px){.home-film-interlude{gap:3px;margin:3px 0}.home-film-cell{height:clamp(250px,57vw,400px)}.home-film-interlude.home-film-pair{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.home-film-pair .home-film-cell{height:clamp(245px,73vw,450px)}.home-film-caption{padding:13px}.home-film-caption h2{font-size:clamp(19px,5.9vw,30px);letter-spacing:.045em}.home-film-caption p,.home-film-caption small{font-size:9px}}
+/* Keep the long opening headline readable on small screens. */
+.scroll-walkthrough .hero-copy h1{font-size:clamp(44px,6.6vw,108px);max-width:1000px;letter-spacing:.065em;overflow-wrap:normal}
+@media(max-width:767px){.scroll-walkthrough .hero-copy h1{font-size:clamp(32px,8.35vw,62px);letter-spacing:.035em}}

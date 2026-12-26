@@ -4,9 +4,9 @@
   "brand": {
     "name": "YNOT Design Studio",
     "wordmark": "YNOT / STUDIO",
-    "descriptor": "Architecture · Interiors · Digital experiences",
+    "descriptor": "Digital design · Visualisation · Interactive experiences",
     "conceptNotice": "Architectural visualisations are illustrative, not photographs of completed buildings.",
-    "metaDescription": "An original architectural portfolio and configurable digital experience by YNOT Design Studio."
+    "metaDescription": "YNOT Design Studio creates premium digital websites, cinematic visualisations and interactive experiences for architecture, interiors, hospitality and furniture brands."
   },
   "theme": {
     "background": "#000000",
@@ -117,9 +117,9 @@
     "ariaLabel": "Primary navigation"
   },
   "hero": {
-    "eyebrow": "A different perspective",
-    "title": "Spaces made\nto be felt.",
-    "subtitle": "Architecture, interiors and the art of living.",
+    "eyebrow": "Digital experiences for design brands",
+    "title": "Design,\nexperienced differently.",
+    "subtitle": "Immersive websites, visual storytelling and interactive experiences for design-led brands.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -171,20 +171,16 @@
     }
   },
   "intro": {
-    "eyebrow": "The studio",
-    "title": "Thoughtful spaces.\nEnduring experiences.",
-    "text": "We explore the relationship between architecture, material and everyday life. Our digital presentations bring design intent into focus, inviting people to discover space at their own pace.",
+    "eyebrow": "A digital design studio",
+    "title": "Your vision.\nMade immersive.",
+    "text": "We help architecture, interior design, hospitality and furniture brands bring their ideas to life online. From premium websites and cinematic visuals to interactive property tours and product experiences, we turn design into something people can explore.",
     "links": [
       {
-        "label": "Selected work",
-        "href": "#work"
+        "label": "Our services",
+        "href": "/studio#services"
       },
       {
-        "label": "Our approach",
-        "href": "/studio"
-      },
-      {
-        "label": "All projects",
+        "label": "Explore the portfolio",
         "href": "/projects"
       }
     ],
@@ -1612,8 +1608,8 @@
   },
   "footer": {
     "eyebrow": "Let’s create something",
-    "title": "The next space starts with a conversation.",
-    "description": "An independent design portfolio for architecture, interiors and hospitality.",
+    "title": "Let’s bring your brand to life.",
+    "description": "Premium digital design, visual storytelling and interactive experiences for architecture, interiors, hospitality and furniture brands.",
     "links": [
       {
         "label": "Selected projects",
@@ -1834,8 +1830,8 @@
   },
   "studioPages": {
     "eyebrow": "YNOT / Studio",
-    "title": "Design beyond the frame",
-    "description": "Architectural visual storytelling, interior experiences and digital design for spaces that deserve to be felt.",
+    "title": "Digital design for design-led brands",
+    "description": "We create bespoke websites, cinematic architectural visualisations and interactive experiences that help design-led businesses present their projects and products online.",
     "hero": {
       "src": "/studio/studio-collaboration.mp4",
       "poster": "/studio/studio-collaboration.webp",
@@ -1844,13 +1840,13 @@
       "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work. Silent lateral-motion edit of the original illustration, not recorded footage.",
       "focus": "center"
     },
-    "philosophyTitle": "Considered by nature",
-    "philosophy": "We approach space through light, texture and proportion. Our digital studio translates those ideas into considered visual experiences: architectural imagery, motion, and interactive ways to explore a design. The studies in this portfolio are illustrative, allowing us to test different narratives without claiming they are completed commissions.",
-    "servicesTitle": "How we can work together",
+    "philosophyTitle": "Your brand, brought to life",
+    "philosophy": "We translate a brand’s visual identity and design intent into a cohesive digital experience. Our portfolio demonstrates possible website layouts, architectural storytelling, material presentations and interactive tools; it is a collection of visual studies, not completed client commissions.",
+    "servicesTitle": "Digital services for your brand",
     "services": [
       {
-        "title": "Architectural storytelling",
-        "description": "Immersive project portfolios, cinematic image sequences and visual narratives for residential, hospitality and design studios.",
+        "title": "Premium websites",
+        "description": "Bespoke, responsive websites with thoughtful art direction, cinematic transitions and galleries that let your projects speak for themselves.",
         "media": {
           "src": "/studio/studio-model.webp",
           "kind": "image",
@@ -1860,8 +1856,8 @@
         }
       },
       {
-        "title": "Interior visual experiences",
-        "description": "Material studies, curated furniture, responsive galleries and interactive room exploration to help communicate design intent.",
+        "title": "Visual storytelling & content",
+        "description": "Architectural visualisations, product films, material moodboards and curated presentations designed around your brand and your own imagery.",
         "media": {
           "src": "/studio/studio-fabrics.webp",
           "kind": "image",
@@ -1871,8 +1867,8 @@
         }
       },
       {
-        "title": "Digital design & interaction",
-        "description": "Configurable websites, design systems and product discovery experiences that bring projects and collections to life.",
+        "title": "Interactive experiences",
+        "description": "Interactive villa masterplans, room exploration, product discovery and configurable digital experiences that give customers new ways to engage.",
         "media": {
           "src": "/studio/studio-digital.webp",
           "kind": "image",
@@ -1882,8 +1878,8 @@
         }
       }
     ],
-    "contactTitle": "Tell us about your next project",
-    "contactDescription": "Build a short design brief with the essentials for a first conversation.",
+    "contactTitle": "Let’s design your digital experience",
+    "contactDescription": "Tell us about your brand, your current website and the experience you want to create.",
     "contactBackground": {
       "src": "/studio/studio-consultation.mp4",
       "poster": "/studio/studio-consultation.webp",
@@ -2598,26 +2594,27 @@
       "tiles": [
         {
           "title": "Casa Marea",
-          "label": "Coastal residences",
+          "label": "Coastal residences · Visual study",
           "href": "/projects/casa-marea",
           "media": {
-            "src": "/architecture/coastal-01-06.webp",
-            "alt": "Turquoise pool and planted terrace",
-            "kind": "image",
-            "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-            "focus": "center",
-            "caption": "Arrival at the water"
+            "src": "/films/casa-marea.mp4",
+            "kind": "video",
+            "poster": "/architecture/interior-02.webp",
+            "alt": "Casa Marea illustrated architecture in motion",
+            "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+            "focus": "center"
           }
         },
         {
           "title": "Chalet Nival",
-          "label": "Alpine architecture",
+          "label": "Alpine architecture · Visual study",
           "href": "/projects/chalet-nival",
           "media": {
-            "src": "/architecture/alpine-cover.webp",
-            "kind": "image",
-            "alt": "Contemporary timber and stone mountain chalet at dusk",
-            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "src": "/films/chalet-nival.mp4",
+            "poster": "/architecture/alpine-cover.webp",
+            "kind": "video",
+            "alt": "Chalet Nival illustrated architecture in motion",
+            "credit": "Original YNOT Design Studio concept visualisations, edited into a silent cinematic lateral-motion film. Not filmed walkthrough footage.",
             "focus": "center"
           }
         },
@@ -3025,5 +3022,803 @@
         }
       ]
     }
-  }
+  },
+  "editorialPalettes": {
+    "residences": {
+      "eyebrow": "A design language",
+      "title": "Shaped by nature.",
+      "description": "Stone, timber and planting connect the built environment to its setting.",
+      "color": "#d6c6ab",
+      "detail": {
+        "label": "A study in natural stone · Caroline Badran",
+        "media": {
+          "src": "/references/torres-stone-detail.webp",
+          "kind": "image",
+          "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/torres-stone-detail"
+      },
+      "swatches": [
+        {
+          "name": "Natural limestone",
+          "color": "#c8b998"
+        },
+        {
+          "name": "Cedar",
+          "color": "#82674b"
+        },
+        {
+          "name": "Native planting",
+          "color": "#7d8961"
+        }
+      ]
+    },
+    "interiors": {
+      "eyebrow": "A design language",
+      "title": "Texture tells a story.",
+      "description": "A considered combination of warm woods, soft fabrics and stone.",
+      "color": "#514a3f",
+      "detail": {
+        "label": "Crafted wood joinery · Caroline Badran",
+        "media": {
+          "src": "/references/nova-cabinet-detail.webp",
+          "kind": "image",
+          "alt": "Photographed timber cabinetry detail, Nova Marcenaria and Jessica De Carli",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/nova-cabinet-detail"
+      },
+      "swatches": [
+        {
+          "name": "Smoked oak",
+          "color": "#705749"
+        },
+        {
+          "name": "Bouclé",
+          "color": "#dad0bf"
+        },
+        {
+          "name": "Green marble",
+          "color": "#536653"
+        }
+      ]
+    },
+    "hospitality": {
+      "eyebrow": "A design language",
+      "title": "A sense of place.",
+      "description": "Earth, light and tactility set the tone for memorable destinations.",
+      "color": "#a96448",
+      "detail": {
+        "label": "Stone and timber vanity · Peter Muniz",
+        "media": {
+          "src": "/references/palm-springs-bath.webp",
+          "kind": "image",
+          "alt": "Photographed Palm Springs remodel bathroom with timber vanity and stone",
+          "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/palm-springs-bath"
+      },
+      "swatches": [
+        {
+          "name": "Terracotta",
+          "color": "#b07a54"
+        },
+        {
+          "name": "Ivory plaster",
+          "color": "#e6decb"
+        },
+        {
+          "name": "Soft bronze",
+          "color": "#a48e67"
+        }
+      ]
+    },
+    "projects": {
+      "eyebrow": "A design language",
+      "title": "Beyond the image.",
+      "description": "Materials, atmosphere and movement make the concept tangible.",
+      "color": "#e2d6c3",
+      "detail": {
+        "label": "Material library",
+        "media": {
+          "src": "/studio/journal-material.webp",
+          "kind": "image",
+          "alt": "Illustrative material library featuring linen, sculptural objects and wood samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Ivory travertine",
+          "color": "#ded4bc"
+        },
+        {
+          "name": "Walnut",
+          "color": "#664b36"
+        },
+        {
+          "name": "Dark bronze",
+          "color": "#62584b"
+        }
+      ]
+    },
+    "furniture": {
+      "eyebrow": "A design language",
+      "title": "Form meets feeling.",
+      "description": "From the curve of timber to the softness of woven upholstery.",
+      "color": "#c5ad90",
+      "detail": {
+        "label": "Furniture craftsmanship",
+        "media": {
+          "src": "/studio/studio-craft.webp",
+          "kind": "image",
+          "alt": "Illustrative close-up of hands shaping a curved timber furniture prototype",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Bouclé",
+          "color": "#dad0bf"
+        },
+        {
+          "name": "Walnut",
+          "color": "#664b36"
+        },
+        {
+          "name": "Brushed brass",
+          "color": "#b99b63"
+        }
+      ]
+    },
+    "interior-studies": {
+      "eyebrow": "A design language",
+      "title": "Details worth noticing.",
+      "description": "Independent photography offers a closer look at material and craftsmanship.",
+      "color": "#aaa49a",
+      "detail": {
+        "label": "A quiet shower space · Peter Muniz",
+        "media": {
+          "src": "/references/palm-springs-shower.webp",
+          "kind": "image",
+          "alt": "Photographed Palm Springs remodel shower with stone finishes",
+          "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-a-walk-in-shower-and-controls-lhIOmjqf728. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/palm-springs-shower"
+      },
+      "swatches": [
+        {
+          "name": "Board-formed concrete",
+          "color": "#a8a39b"
+        },
+        {
+          "name": "Natural oak",
+          "color": "#b3895e"
+        },
+        {
+          "name": "Clear glass",
+          "color": "#a9c5c6"
+        }
+      ]
+    },
+    "films": {
+      "eyebrow": "A design language",
+      "title": "In motion.",
+      "description": "A palette of light, shadow and reflective surfaces.",
+      "color": "#363d3c",
+      "detail": {
+        "label": "Spatial storytelling",
+        "media": {
+          "src": "/studio/journal-gallery.webp",
+          "kind": "image",
+          "alt": "Illustrative view of a person walking through a sunlit contemporary gallery",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Charcoal stone",
+          "color": "#514b48"
+        },
+        {
+          "name": "Clear glass",
+          "color": "#a9c5c6"
+        },
+        {
+          "name": "Brushed steel",
+          "color": "#c1c1bc"
+        }
+      ]
+    },
+    "studio": {
+      "eyebrow": "A design language",
+      "title": "Made to communicate.",
+      "description": "Digital design turns architectural intent into a memorable online experience.",
+      "color": "#ddd2be",
+      "detail": {
+        "label": "From the drawing board",
+        "media": {
+          "src": "/studio/journal-sketch.webp",
+          "kind": "image",
+          "alt": "Illustrative close-up of a hand sketching an architectural layout beside a miniature model",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Lime plaster",
+          "color": "#e1cfb1"
+        },
+        {
+          "name": "Light oak",
+          "color": "#b99568"
+        },
+        {
+          "name": "Charcoal stone",
+          "color": "#514b48"
+        }
+      ]
+    },
+    "experience": {
+      "eyebrow": "A design language",
+      "title": "Explore every detail.",
+      "description": "Show materials and furniture in the context of a space.",
+      "color": "#a9a493",
+      "detail": {
+        "label": "Digital design",
+        "media": {
+          "src": "/studio/studio-digital.webp",
+          "kind": "image",
+          "alt": "Illustrative scene of a digital designer studying an architectural visualisation on a workstation",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Ivory travertine",
+          "color": "#ded4bc"
+        },
+        {
+          "name": "Smoked oak",
+          "color": "#705749"
+        },
+        {
+          "name": "Velvet",
+          "color": "#536453"
+        }
+      ]
+    },
+    "chalet-nival": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#514b48",
+      "detail": {
+        "label": "Timber-lined living space · Caroline Badran",
+        "media": {
+          "src": "/references/comparin-living.webp",
+          "kind": "image",
+          "alt": "Photographed Comparin Movelaria interior in Flores da Cunha, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/comparin-living"
+      },
+      "swatches": [
+        {
+          "name": "Charcoal stone",
+          "color": "#514b48"
+        },
+        {
+          "name": "Cedar",
+          "color": "#82674b"
+        },
+        {
+          "name": "Wool",
+          "color": "#d2c2aa"
+        }
+      ]
+    },
+    "avenue-residence": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#514a3f",
+      "detail": {
+        "label": "Crafted wood joinery · Caroline Badran",
+        "media": {
+          "src": "/references/nova-cabinet-detail.webp",
+          "kind": "image",
+          "alt": "Photographed timber cabinetry detail, Nova Marcenaria and Jessica De Carli",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/nova-cabinet-detail"
+      },
+      "swatches": [
+        {
+          "name": "Smoked oak",
+          "color": "#705749"
+        },
+        {
+          "name": "Velvet",
+          "color": "#536453"
+        },
+        {
+          "name": "Travertine",
+          "color": "#cfc3ac"
+        }
+      ]
+    },
+    "dar-dune": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#a96448",
+      "detail": {
+        "label": "A study in natural stone · Caroline Badran",
+        "media": {
+          "src": "/references/torres-stone-detail.webp",
+          "kind": "image",
+          "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/torres-stone-detail"
+      },
+      "swatches": [
+        {
+          "name": "Terracotta",
+          "color": "#b07a54"
+        },
+        {
+          "name": "Rough lime plaster",
+          "color": "#d7c6a9"
+        },
+        {
+          "name": "Soft bronze",
+          "color": "#a48e67"
+        }
+      ]
+    },
+    "casa-marea": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#d6c6ab",
+      "detail": {
+        "label": "Stone and timber vanity · Peter Muniz",
+        "media": {
+          "src": "/references/palm-springs-bath.webp",
+          "kind": "image",
+          "alt": "Photographed Palm Springs remodel bathroom with timber vanity and stone",
+          "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/palm-springs-bath"
+      },
+      "swatches": [
+        {
+          "name": "Natural limestone",
+          "color": "#c8b998"
+        },
+        {
+          "name": "Light oak",
+          "color": "#b99568"
+        },
+        {
+          "name": "Clear glass",
+          "color": "#a9c5c6"
+        }
+      ]
+    },
+    "casa-pinar": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#657457",
+      "detail": {
+        "label": "Timber-lined living space · Caroline Badran",
+        "media": {
+          "src": "/references/comparin-living.webp",
+          "kind": "image",
+          "alt": "Photographed Comparin Movelaria interior in Flores da Cunha, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/comparin-living"
+      },
+      "swatches": [
+        {
+          "name": "Cedar",
+          "color": "#82674b"
+        },
+        {
+          "name": "Native planting",
+          "color": "#7d8961"
+        },
+        {
+          "name": "Linen",
+          "color": "#e9ddd0"
+        }
+      ]
+    },
+    "casa-alba": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#ded5c4",
+      "detail": {
+        "label": "Modern residential interior · Caroline Badran",
+        "media": {
+          "src": "/references/nova-living.webp",
+          "kind": "image",
+          "alt": "Photographed Nova Marcenaria interior, architect Jessica De Carli, Caxias do Sul, Brazil; warm sectional and stone wall",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-large-sectional-and-stone-accent-wall-hEpRyVdsJ-s. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/nova-living"
+      },
+      "swatches": [
+        {
+          "name": "White render",
+          "color": "#e9e5db"
+        },
+        {
+          "name": "Ivory travertine",
+          "color": "#ded4bc"
+        },
+        {
+          "name": "Natural linen",
+          "color": "#e0d1b8"
+        }
+      ]
+    },
+    "casa-olivar": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#b7a688",
+      "detail": {
+        "label": "A study in natural stone · Caroline Badran",
+        "media": {
+          "src": "/references/torres-stone-detail.webp",
+          "kind": "image",
+          "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/torres-stone-detail"
+      },
+      "swatches": [
+        {
+          "name": "Limestone",
+          "color": "#c8b99c"
+        },
+        {
+          "name": "Native planting",
+          "color": "#7d8961"
+        },
+        {
+          "name": "Bronze",
+          "color": "#80705a"
+        }
+      ]
+    },
+    "atelier-luz": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#e1d7c6",
+      "detail": {
+        "label": "An arched living space · Franco Debartolo",
+        "media": {
+          "src": "/references/debartolo-living.webp",
+          "kind": "image",
+          "alt": "Photographed contemporary living and dining room",
+          "credit": "Photograph by Franco Debartolo, Unsplash License. Original source: https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/debartolo-living"
+      },
+      "swatches": [
+        {
+          "name": "Light oak",
+          "color": "#b99568"
+        },
+        {
+          "name": "Ivory plaster",
+          "color": "#e6decb"
+        },
+        {
+          "name": "Calacatta marble",
+          "color": "#e0ded7"
+        }
+      ]
+    },
+    "salon-nogal": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#77583f",
+      "detail": {
+        "label": "Crafted wood joinery · Caroline Badran",
+        "media": {
+          "src": "/references/nova-cabinet-detail.webp",
+          "kind": "image",
+          "alt": "Photographed timber cabinetry detail, Nova Marcenaria and Jessica De Carli",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/nova-cabinet-detail"
+      },
+      "swatches": [
+        {
+          "name": "Walnut",
+          "color": "#664b36"
+        },
+        {
+          "name": "Bouclé",
+          "color": "#dad0bf"
+        },
+        {
+          "name": "Brushed brass",
+          "color": "#b99b63"
+        }
+      ]
+    },
+    "salon-arena": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#c7a489",
+      "detail": {
+        "label": "Stone and timber vanity · Peter Muniz",
+        "media": {
+          "src": "/references/palm-springs-bath.webp",
+          "kind": "image",
+          "alt": "Photographed Palm Springs remodel bathroom with timber vanity and stone",
+          "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/palm-springs-bath"
+      },
+      "swatches": [
+        {
+          "name": "Clay plaster",
+          "color": "#d0aa8c"
+        },
+        {
+          "name": "Terracotta",
+          "color": "#b07a54"
+        },
+        {
+          "name": "Natural linen",
+          "color": "#e0d1b8"
+        }
+      ]
+    },
+    "estudio-bosque": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#58634e",
+      "detail": {
+        "label": "Timber-lined living space · Caroline Badran",
+        "media": {
+          "src": "/references/comparin-living.webp",
+          "kind": "image",
+          "alt": "Photographed Comparin Movelaria interior in Flores da Cunha, Brazil",
+          "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/comparin-living"
+      },
+      "swatches": [
+        {
+          "name": "Smoked oak",
+          "color": "#705749"
+        },
+        {
+          "name": "Green marble",
+          "color": "#536653"
+        },
+        {
+          "name": "Wool",
+          "color": "#d2c2aa"
+        }
+      ]
+    },
+    "cote-retreat": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#a9c5c6",
+      "detail": {
+        "label": "A quiet shower space · Peter Muniz",
+        "media": {
+          "src": "/references/palm-springs-shower.webp",
+          "kind": "image",
+          "alt": "Photographed Palm Springs remodel shower with stone finishes",
+          "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-a-walk-in-shower-and-controls-lhIOmjqf728. Independent photographic reference, not a YNOT commission.",
+          "focus": "center"
+        },
+        "href": "/interior-studies/palm-springs-shower"
+      },
+      "swatches": [
+        {
+          "name": "Clear glass",
+          "color": "#a9c5c6"
+        },
+        {
+          "name": "Natural stone",
+          "color": "#c2b9a2"
+        },
+        {
+          "name": "Natural linen",
+          "color": "#e0d1b8"
+        }
+      ]
+    },
+    "bosque-retreat": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#655c49",
+      "detail": {
+        "label": "Textile studies",
+        "media": {
+          "src": "/studio/studio-fabrics.webp",
+          "kind": "image",
+          "alt": "Illustrative scene of designers exploring fabric and furniture samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Cedar",
+          "color": "#82674b"
+        },
+        {
+          "name": "Native planting",
+          "color": "#7d8961"
+        },
+        {
+          "name": "Rattan",
+          "color": "#b69a72"
+        }
+      ]
+    },
+    "horizonte": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#c8b99c",
+      "detail": {
+        "label": "Model making",
+        "media": {
+          "src": "/studio/studio-model.webp",
+          "kind": "image",
+          "alt": "Illustrative scene of a designer working on a miniature architectural model",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Limestone",
+          "color": "#c8b99c"
+        },
+        {
+          "name": "Glass",
+          "color": "#b0c5c1"
+        },
+        {
+          "name": "Soft bronze",
+          "color": "#a48e67"
+        }
+      ]
+    },
+    "arboleda": {
+      "eyebrow": "Design study",
+      "title": "Material inspiration",
+      "description": "An indicative palette for this visual design study.",
+      "color": "#788165",
+      "detail": {
+        "label": "Material library",
+        "media": {
+          "src": "/studio/journal-material.webp",
+          "kind": "image",
+          "alt": "Illustrative material library featuring linen, sculptural objects and wood samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        },
+        "href": "/studio"
+      },
+      "swatches": [
+        {
+          "name": "Native planting",
+          "color": "#7d8961"
+        },
+        {
+          "name": "Natural oak",
+          "color": "#b3895e"
+        },
+        {
+          "name": "Rough lime plaster",
+          "color": "#d7c6a9"
+        }
+      ]
+    }
+  },
+  "homeFilmInterludes": [
+    {
+      "afterChapter": "architecture",
+      "title": "Places in motion",
+      "clips": [
+        {
+          "label": "Landscape & architecture",
+          "title": "Places in motion",
+          "credit": "Philippe WEICKMANN · Pexels stock footage",
+          "media": {
+            "src": "/films/stock/mediterranean-villa.mp4",
+            "kind": "video",
+            "poster": "/films/stock/mediterranean-villa.webp",
+            "alt": "Aerial film of Mediterranean villa and olive groves",
+            "focus": "center",
+            "credit": "Philippe WEICKMANN / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/an-aerial-view-of-a-house-with-a-pool-and-olive-trees-17693162/. Independent stock footage; not a YNOT project. Silent edited excerpt."
+          }
+        }
+      ]
+    },
+    {
+      "afterChapter": "materials",
+      "title": "A different perspective",
+      "clips": [
+        {
+          "label": "Natural landscapes",
+          "title": "A different perspective",
+          "credit": "Polina · Pexels stock footage",
+          "media": {
+            "src": "/films/stock/mediterranean-coast.mp4",
+            "kind": "video",
+            "poster": "/films/stock/mediterranean-coast.webp",
+            "alt": "Waves breaking along a rocky Mediterranean coast",
+            "focus": "center",
+            "credit": "Polina / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/drone-footage-of-a-sea-coast-7587022/. Independent stock footage; not a YNOT project. Silent edited excerpt."
+          }
+        },
+        {
+          "label": "Residential architecture",
+          "credit": "just a hobby · Pexels stock footage",
+          "media": {
+            "src": "/films/stock/tropical-villa.mp4",
+            "kind": "video",
+            "poster": "/films/stock/tropical-villa.webp",
+            "alt": "Aerial film of modern curved white homes, pool and tropical greenery",
+            "focus": "center",
+            "credit": "just a hobby / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/modern-architect-home-with-pool-in-lush-landscape-34099167/. Independent stock footage; not a YNOT project. Silent edited excerpt."
+          }
+        }
+      ]
+    }
+  ]
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {CollectionHero,type CollectionOpening} from "./CollectionHero";
-import type {CSSProperties} from "react";
+import {Fragment,type CSSProperties} from "react";
+import {EditorialTiles,EditorialBand,type EditorialPalette} from "./MaterialEditorial";
 import {CinematicLink} from "./CinematicLink";
 import {site,type Category,type Project,type Site,type Chapter,type Media} from "../content/config";
 import {FilmPlayer} from "./FilmPlayer";
@@ -50,17 +51,17 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
  <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal>{featured&&<Reveal enabled={motion.enabled} kind="media"><ProjectCard project={featured} labels={labels} large featured moving/></Reveal>}</div>
  <div className="category-grid">{remaining.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels}/></Reveal>)}</div></section>
 }
-export function ProjectIndex({title,description,projects,labels,motion,opening}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"];opening?:CollectionOpening}){
+export function ProjectIndex({title,description,projects,labels,motion,opening,editorial}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"];opening?:CollectionOpening;editorial?:EditorialPalette}){
  const lead=projects[0],intro=opening??(lead?{title,description,eyebrow:labels.allProjects,media:lead.cover}:undefined);
- return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className="collection-project-grid">{projects.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className={"collection-project-tile "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>)}</div></section></div>
+ return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className={"collection-project-grid"+(editorial?" collection-editorial-grid":"")}>{projects.map((p,i)=><Fragment key={p.slug}><Reveal enabled={motion.enabled} kind="card" className={"collection-project-tile collection-project-slot-"+(i%5+1)+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>{editorial&&i===Math.min(1,projects.length-1)&&<EditorialTiles entry={editorial}/>}</Fragment>)}</div></section></div>
 }
 export function EditorialInterlude({entry,motion}:{entry:Site["interludes"][number];motion:Site["motion"]}){
  return <section className={"editorial-interlude editorial-interlude-"+entry.tone} aria-label={entry.title}><Reveal enabled={motion.enabled} kind="text" className="interlude-split"><p className="eyebrow">{entry.eyebrow}</p><h2>{entry.title}</h2><p>{entry.body}</p></Reveal></section>
 }
-export function ProjectChapter({chapter,labels,motion}:{chapter:Chapter;labels:Site["labels"];motion:Site["motion"]}){
+export function ProjectChapter({chapter,labels,motion,editorial}:{chapter:Chapter;labels:Site["labels"];motion:Site["motion"];editorial?:EditorialPalette}){
  const media=chapter.media[0],background=media.kind==="video"?media.poster:media.src,glass=site.theme.textSurface==="overlay-glass",black=chapter.surface==="black";
  const copy=<Reveal enabled={motion.enabled} kind="text" className={glass?"chapter-glass":""}><p className="eyebrow">{chapter.eyebrow}</p><div className="chapter-text"><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></div></Reveal>;
- return <section className={"section project-chapter text-"+chapter.align+(glass?" narrative-chapter":"")}>{glass?<div className={"chapter-narrative"+(black?" narrative-black":"")} style={black?undefined:{backgroundImage:"url("+background+")"}}>{copy}</div>:copy}<Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation} motion={motion}/></section>
+ return <section className={"section project-chapter text-"+chapter.align+(glass?" narrative-chapter":"")}>{editorial?<EditorialBand entry={editorial} kind="project" copy={<><p className="eyebrow">{chapter.eyebrow}</p><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></>}/>:glass?<div className={"chapter-narrative"+(black?" narrative-black":"")} style={black?undefined:{backgroundImage:"url("+background+")"}}>{copy}</div>:copy}<Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation} motion={motion}/></section>
 }
 export function ProjectOverview({project,labels,motion}:{project:Project;labels:Site["labels"];motion:Site["motion"]}){
  const seen=new Set<string>();const media=[project.cover,...project.chapters.flatMap(c=>c.media)].filter(m=>{if(seen.has(m.src))return false;seen.add(m.src);return true});

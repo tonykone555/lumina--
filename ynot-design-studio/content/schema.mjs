@@ -21,7 +21,9 @@ export const TemplateSchema=z.object({
   hero:z.object({eyebrow:nonEmpty,title:nonEmpty,subtitle:nonEmpty,walkthrough:z.object({media,scrollScreens:z.number().min(1.5).max(5),mobileScrollScreens:z.number().min(1.5).max(5),cue:nonEmpty.optional()}).strict().optional(),alignment:z.enum(["left","center","right"]),height:z.enum(["viewport","short"]),slides:z.array(media).min(1).max(8),cta:link,pauseLabel:nonEmpty,playLabel:nonEmpty,previousLabel:nonEmpty,nextLabel:nonEmpty}).strict(),
   intro:z.object({eyebrow:nonEmpty,title:nonEmpty,text:nonEmpty,media:media.optional(),links:z.array(link)}).strict(),
   categories:z.array(category).min(1),projects:z.array(project).min(1),
+  editorialPalettes:z.record(z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,color:hex,detail:z.object({label:nonEmpty,media,href:safeLink.optional()}).strict(),swatches:z.array(z.object({name:nonEmpty,color:hex}).strict()).min(3).max(4)}).strict()).optional(),
   collectionOpenings:z.record(z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,media,imageCredit:nonEmpty.optional(),links:z.array(link).max(4).optional()}).strict()).optional(),
+  homeFilmInterludes:z.array(z.object({afterChapter:slug,title:nonEmpty,clips:z.array(z.object({label:nonEmpty,title:nonEmpty.optional(),credit:nonEmpty,media}).strict()).min(1).max(2)}).strict()).max(4).optional(),
   homeGlassInterludes:z.array(z.object({afterChapter:slug,eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,background:media,links:z.array(link).min(1).max(3)}).strict()).max(4).optional(),
   homeChapters:z.array(z.object({id:slug,title:nonEmpty,description:nonEmpty,tone:z.enum(["light","dark"]),layout:z.enum(["mosaic","interior","film","experience","materials"]),links:z.array(link).optional(),tiles:z.array(z.object({title:nonEmpty,label:nonEmpty,description:nonEmpty.optional(),tone:z.enum(["light","dark"]).optional(),href:safeLink,media:media.optional()}).strict()).min(1).optional()}).strict()).min(1).optional(),
   homeEditorial:z.object({
@@ -43,6 +45,7 @@ export const TemplateSchema=z.object({
   if(ids.size!==c.projects.length)issue("Duplicate project slug");if(cats.size!==c.categories.length)issue("Duplicate category slug");
   for(const p of c.projects){if(!cats.has(p.category))issue("Unknown category: "+p.category);if(p.next&&(!ids.has(p.next)||p.next===p.slug))issue("Invalid next project: "+p.slug);}
   for(const cat of c.categories){if(!c.projects.some(p=>p.slug===cat.leadProject&&p.category===cat.slug))issue("Invalid lead project: "+cat.slug);}
+  for(const entry of c.homeFilmInterludes??[]){if(!c.homeChapters?.some(ch=>ch.id===entry.afterChapter))issue("Unknown film interlude chapter");if(entry.clips.some(x=>x.media.kind!=="video"))issue("Film interlude requires video");}
   for(const entry of c.homeGlassInterludes??[]){if(!c.homeChapters?.some(ch=>ch.id===entry.afterChapter))issue("Unknown glass interlude chapter");if(entry.background.kind!=="image")issue("Glass interlude needs an image");}
   if(c.homeChapters){if(new Set(c.homeChapters.map(ch=>ch.id)).size!==c.homeChapters.length)issue("Duplicate homepage chapter id");for(const ch of c.homeChapters){if(ch.layout==="materials"&&!c.homeEditorial)issue("Missing material library");if(ch.layout!=="materials"&&!ch.tiles?.length)issue("Missing chapter tiles");}}
   for(const entry of c.interludes){if(!cats.has(entry.afterCategory))issue("Unknown interlude category: "+entry.afterCategory);}

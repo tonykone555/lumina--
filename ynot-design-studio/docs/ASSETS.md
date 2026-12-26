@@ -48,3 +48,14 @@ The eight photographs below appear in the separately labelled Interiors in focus
 
 - `/films/st-johns-bathroom.mp4`: silent HD excerpt from the pre-existing St Johns suite architectural walkthrough visualisation, with WebP poster. Illustrative digital study, not a recording of a verified completed property.
 - `/films/alpine-bathroom-study.mp4`: silent 8-second eased lateral movement from the original studio concept image `/architecture/alpine-detail-2.webp`. Illustrative animated concept, not live footage.
+
+### Independent stock film interludes (2026-12-26)
+These are licensed, independent stock references, never identified as YNOT-built or commissioned properties. Locally trimmed, re-encoded to H.264 with no audio, and paired with generated WebP posters for mobile-friendly playback; the homepage captions credit the creators. Pexels permits website use under its [license](https://www.pexels.com/license/). Do not sell or distribute the footage standalone or imply creator/owner endorsement.
+
+| Local asset | Creator | Source |
+|---|---|---|
+| `public/films/stock/mediterranean-villa.mp4` | Philippe WEICKMANN | [Villa and olive trees](https://www.pexels.com/video/an-aerial-view-of-a-house-with-a-pool-and-olive-trees-17693162/) |
+| `public/films/stock/tropical-villa.mp4` | just a hobby | [Modern architect home](https://www.pexels.com/video/modern-architect-home-with-pool-in-lush-landscape-34099167/) |
+| `public/films/stock/mediterranean-coast.mp4` | Polina | [Mediterranean shore](https://www.pexels.com/video/drone-footage-of-a-sea-coast-7587022/) |
+
+Material editorial palettes use the original studio illustrations and independently licensed references already documented above. Colours are illustrative moodboards rather than verified physical specifications. Each imported reference is credited and links to its internal photo detail where applicable.

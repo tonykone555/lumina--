@@ -1,3 +1,5 @@
+import {editorialInk} from "./MaterialEditorial";
+import {HomeFilmInterlude} from "./HomeFilmInterlude";
 import {Fragment} from "react";
 import {LiquidGlass} from "./LiquidGlass";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import {FilmPlayer} from "./FilmPlayer";
 import {HomeMaterials} from "./HomeEditorial";
 import {ChapterNavigation} from "./ChapterNavigation";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
+const chapterPaletteKey:Record<string,string>={architecture:"residences",interiors:"interiors",furniture:"furniture",materials:"projects","immersive-experiences":"experience"};
 export function HomeChapters({chapters}:{chapters:Chapter[]}){
  return <div id="work" className="curated-home">
  <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
@@ -23,9 +26,9 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
     {tile.media?<Link className="chapter-picture-link" href={tile.href} aria-label={tile.title}>
       {tile.media.kind==="video"?<FilmPlayer media={tile.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={tile.media}/>}
       <div className="chapter-picture-caption"><p>{tile.label}</p><h3>{tile.title}</h3></div>
-     </Link>:<Link className="chapter-text-link" href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
+     </Link>:<Link className="chapter-text-link" href={tile.href} style={site.editorialPalettes?.[chapterPaletteKey[chapter.id]]?{backgroundColor:site.editorialPalettes[chapterPaletteKey[chapter.id]].color,color:editorialInk(site.editorialPalettes[chapterPaletteKey[chapter.id]].color)}:undefined}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
    </Reveal>)}
   </div>}
- </section>{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>)}
+ </section>{site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><HomeFilmInterlude key={entry.title} entry={entry}/>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>)}
  </div>
 }
