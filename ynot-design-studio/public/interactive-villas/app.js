@@ -1,5 +1,6 @@
-const $=s=>document.querySelector(s),app=$('#app'),map=$('#mapView'),world=$('#world'),hotspots=$('#hotspots'),detail=$('#detail'),interior=$('#interiorView'),img=$('#interiorImage'),aerial=$('#aerial');
-let currentArea=areas[0],villas=[],IW=1672,IH=941,layout='',selected=null,mode='map',baseW=0,baseH=0,z=1,x=0,y=0,povX=50,povY=50,suppressUntil=0,openingTimer=null,photoIndex=0,photoLoadToken=0,angleIndex=0,angleToken=0;
+const $=s=>document.querySelector(s),app=$('#app'),map=$('#mapView'),world=$('#world'),hotspots=$('#hotspots'),detail=$('#detail'),interior=$('#interiorView'),povStage=$('#povStage'),img=$('#interiorImage'),aerial=$('#aerial');
+let currentArea=areas[0],villas=[],IW=1672,IH=941,layout='',selected=null,mode='map',baseW=0,baseH=0,z=1,x=0,y=0,povX=50,povY=50,povZoom=1.03,suppressUntil=0,openingTimer=null,photoIndex=0,photoLoadToken=0,angleIndex=0,requestedAngle=null,angleToken=0;
+const MAX_MAP_ZOOM=6;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=n=>n.toFixed(3);
 const portrait=()=>innerWidth<=800&&innerHeight>innerWidth;
 const pad=n=>String(n).padStart(2,'0');
@@ -33,7 +34,7 @@ function applyLayout(animate=false){
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.animate([{opacity:.18},{opacity:1}],{duration:540,easing:'ease-out'});
 }
 function loadArea(id){
- currentArea=areas.find(a=>a.id===id)||areas[0];angleIndex=0;angleToken++;
+ currentArea=areas.find(a=>a.id===id)||areas[0];angleIndex=0;requestedAngle=null;angleToken++;
  resetMap(false);applyLayout();
  document.querySelectorAll('.area-button').forEach(b=>{b.classList.toggle('active',b.dataset.id===currentArea.id);b.setAttribute('aria-pressed',String(b.dataset.id===currentArea.id))});
  $('#hint').textContent=currentArea.name+'. Select a residence to explore its interior.';
@@ -41,9 +42,9 @@ function loadArea(id){
 }
 function preloadAngle(index){const view=angleViews[currentArea.id]?.[index-1];if(view){const n=new Image();n.src=(portrait()&&view.mobile?view.mobile:view.desktop).src}}
 function switchAngle(delta){
- if(mode!=='map')return; const target=(angleIndex+delta+4)%4,token=++angleToken,view=target?angleViews[currentArea.id]?.[target-1]:{desktop:currentArea.desktop,mobile:currentArea.mobile};
+ if(mode!=='map')return; const target=((requestedAngle??angleIndex)+delta+4)%4,token=++angleToken,view=target?angleViews[currentArea.id]?.[target-1]:{desktop:currentArea.desktop,mobile:currentArea.mobile};requestedAngle=target;
  if(!view)return;const a=portrait()&&view.mobile?view.mobile:view.desktop;
- clearTimeout(openingTimer);const next=new Image();let done=false;next.onload=()=>{if(done||token!==angleToken)return;done=true;angleIndex=target;resetMap(false);applyLayout(true);$('#hint').textContent=currentArea.name+', aerial perspective '+(target+1)+' of 4.';preloadAngle((target+1)%4)};next.onerror=()=>{$('#hint').textContent='Aerial perspective could not be loaded.'};next.src=a.src;if(next.complete&&next.naturalWidth)next.onload();
+ clearTimeout(openingTimer);const next=new Image();let done=false;next.onload=()=>{if(done||token!==angleToken)return;done=true;angleIndex=target;requestedAngle=null;resetMap(false);applyLayout(true);$('#hint').textContent=currentArea.name+', aerial perspective '+(target+1)+' of 4.';preloadAngle((target+1)%4)};next.onerror=()=>{if(token===angleToken){requestedAngle=null;$('#hint').textContent='Aerial perspective could not be loaded.'}};next.src=a.src;if(next.complete&&next.naturalWidth)next.onload();
 }
 function limits(px,py,scale){
  const w=map.clientWidth,h=map.clientHeight,sw=baseW*scale,sh=baseH*scale;
@@ -52,7 +53,7 @@ function limits(px,py,scale){
 function transform(animate=true,constrain=true){
  if(constrain){const b=limits(x,y,z);x=b.x;y=b.y}
  world.classList.toggle('instant',!animate);world.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+z+')';world.style.setProperty('--inverse',1/z);
- $('#zoomOut').disabled=z<=1.01;$('#zoomIn').disabled=z>=4.5;
+ $('#zoomOut').disabled=z<=1.01;$('#zoomIn').disabled=z>=MAX_MAP_ZOOM;
 }
 function fit(){
  const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
@@ -61,7 +62,7 @@ function fit(){
  z=1;x=(w-baseW)/2;y=(h-baseH)/2;transform(false);
 }
 function zoomAt(newZ,px,py,animate=true){
- const old=z;newZ=clamp(newZ,1,4.5);if(old===newZ)return;
+ const old=z;newZ=clamp(newZ,1,MAX_MAP_ZOOM);if(old===newZ)return;
  x=px-(px-x)*(newZ/old);y=py-(py-y)*(newZ/old);z=newZ;transform(animate,true);
 }
 function centerZoom(delta){zoomAt(z*delta,map.clientWidth/2,map.clientHeight/2)}
@@ -75,31 +76,39 @@ function focusSelected(){
 }
 function updateDetail(){
  const v=selected;
- $('#detailIndex').textContent='RESIDENCE '+v.id;$('#detailType').textContent=v.position;$('#detailName').textContent=v.name;$('#detailRoom').textContent=galleryRooms[0];$('#detailDescription').textContent=v.description;
- $('#specs').innerHTML=[['Bedrooms',v.beds],['Bathrooms',v.baths],['Interior',v.area+' m²'],['Plot',v.land+' m²']].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
- $('#detailCounter').textContent=pad(villas.findIndex(o=>o.id===v.id)+1)+' / '+pad(villas.length);
- $('#povArea').textContent=currentArea.name;$('#povTitle').textContent=v.name;
+ $('#detailType').textContent=v.position;$('#detailName').textContent=v.name;
+ $('#povArea').textContent=currentArea.name;$('#detailRoom').textContent=galleryRooms[0];$('#detailDescription').textContent=v.description;
 }
-function setPov(){img.style.objectPosition=povX+'% '+povY+'%'}
+function setPov(){img.style.objectPosition=povX+'% '+povY+'%';img.style.transform='scale('+povZoom+')';img.style.transformOrigin=povX+'% '+povY+'%';}
+function resetPov(){povX=povY=50;povZoom=1.03;setPov()}
+function renderMosaic(photos){
+ const mosaic=$('#gallerySteps');mosaic.replaceChildren(...photos.flatMap((photo,i)=>{
+  if(i===photoIndex)return [];
+  const tile=document.createElement('button');tile.className='pov-mosaic-tile';tile.setAttribute('aria-label','View '+photo.room);
+  const image=document.createElement('img');image.src=photo.src;image.alt=selected.name+' — '+photo.room+' (illustrative view)';image.loading='lazy';image.decoding='async';
+  const label=document.createElement('span');label.textContent=photo.room;
+  tile.append(image,label);tile.onclick=()=>{updatePhoto(i);interior.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};return [tile];
+ }));
+}
 function updatePhoto(index,instant=false){
  if(!selected)return;
  const photos=getPhotos(selected);photoIndex=(index+photos.length)%photos.length;const photo=photos[photoIndex],token=++photoLoadToken;
- $('#roomName').textContent=photo.room;$('#detailRoom').textContent=photo.room;$('#detailDescription').textContent=photo.copy;$('#photoCounter').textContent=pad(photoIndex+1)+' / '+pad(photos.length);
- $('#gallerySteps').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===photoIndex);b.setAttribute('aria-current',i===photoIndex?'true':'false')});
- povX=povY=50;setPov();
- const next=new Image();let displayed=false;next.onload=()=>{if(displayed||token!==photoLoadToken)return;displayed=true;img.src=photo.src;img.alt=selected.name+' — '+photo.room+' (concept image)';if(!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.42},{opacity:1}],{duration:280,easing:'ease-out'});};
- next.onerror=()=>{if(token===photoLoadToken){$('#hint').textContent='This photo could not be loaded.'}};next.src=photo.src;
+ $('#detailRoom').textContent=photo.room;$('#detailDescription').textContent=photo.copy;renderMosaic(photos);
+ resetPov();
+ const next=new Image();let displayed=false;next.onload=()=>{if(displayed||token!==photoLoadToken)return;displayed=true;img.src=photo.src;img.alt=selected.name+' — '+photo.room+' (illustrative image)';if(!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.42},{opacity:1}],{duration:420,easing:'ease-out'});};
+ next.onerror=()=>{if(token===photoLoadToken){$('#hint').textContent='This view could not be loaded.'}};next.src=photo.src;
  if(next.complete&&next.naturalWidth)next.onload();
  for(const off of [-1,1]){const n=new Image();n.src=photos[(photoIndex+off+photos.length)%photos.length].src;}
- $('#hint').textContent=selected.name+', '+photo.room+', photograph '+(photoIndex+1)+' of '+photos.length+'.';
+ $('#hint').textContent=selected.name+', '+photo.room+'.';
 }
 function openInterior(){
- if(!selected)return;clearTimeout(openingTimer);angleToken++;const backLabel=typeof editorialReturn!=='undefined'&&editorialReturn?'Back to collection':'Back to area';$('#returnMap').textContent=backLabel;$('#closeDetail').setAttribute('aria-label',backLabel);mode='pov';app.classList.add('interior-mode');map.hidden=true;interior.hidden=false;detail.hidden=false;
- updateDetail();$('#gallerySteps').replaceChildren(...galleryRooms.map((room,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Photo '+(i+1)+': '+room);b.onclick=()=>updatePhoto(i);return b}));
- updatePhoto(0,true);
+ if(!selected)return;clearTimeout(openingTimer);angleToken++;requestedAngle=null;
+ const backLabel=typeof editorialReturn!=='undefined'&&editorialReturn?'Back to collection':'Back to area';
+ $('#returnMap').textContent=backLabel;mode='pov';app.classList.add('interior-mode');map.hidden=true;interior.hidden=false;detail.hidden=false;
+ interior.scrollTop=0;updateDetail();updatePhoto(0,true);
 }
 function selectVilla(id){
- const v=villas.find(o=>o.id===id);if(!v)return;angleToken++;selected=v;
+ const v=villas.find(o=>o.id===id);if(!v)return;angleToken++;requestedAngle=null;selected=v;
  if(mode==='pov'){openInterior();return}
  clearTimeout(openingTimer);document.querySelectorAll('.house,.house-tag').forEach(e=>{e.classList.toggle('selected',e.dataset.id===id);if(e.classList.contains('house'))e.setAttribute('aria-pressed',String(e.dataset.id===id))});
  const pre=new Image();pre.src=getPhotos(v)[0].src;focusSelected();$('#hint').textContent='Opening '+v.name+'…';
@@ -113,31 +122,80 @@ function resetMap(animate=true){
 }
 function switchVilla(delta){if(selected){const i=villas.findIndex(v=>v.id===selected.id);selectVilla(villas[(i+delta+villas.length)%villas.length].id)}}
 $('#areaButtons').replaceChildren(...areas.map(a=>{const b=document.createElement('button');b.className='area-button';b.dataset.id=a.id;b.textContent=a.name;b.onclick=()=>loadArea(a.id);return b}));
-$('#zoomIn').onclick=()=>centerZoom(1.35);$('#zoomOut').onclick=()=>centerZoom(1/1.35);$('#resetMap').onclick=()=>resetMap();$('#returnMap').onclick=()=>resetMap();$('#closeDetail').onclick=()=>resetMap();$('#resetPOV').onclick=()=>{povX=povY=50;setPov()};
-$('#prevAngle').onclick=()=>switchAngle(-1);$('#nextAngle').onclick=()=>switchAngle(1);$('#prevVilla').onclick=()=>switchVilla(-1);$('#nextVilla').onclick=()=>switchVilla(1);$('#prevImage').onclick=()=>updatePhoto(photoIndex-1);$('#nextImage').onclick=()=>updatePhoto(photoIndex+1);
+$('#zoomIn').onclick=()=>centerZoom(1.35);$('#zoomOut').onclick=()=>centerZoom(1/1.35);$('#resetMap').onclick=()=>resetMap();$('#returnMap').onclick=()=>resetMap();$('#resetPOV').onclick=resetPov;
+$('#prevAngle').onclick=()=>switchAngle(-1);$('#nextAngle').onclick=()=>switchAngle(1);
 addEventListener('keydown',e=>{if(app.classList.contains('editorial-mode'))return;if(e.key==='Escape')resetMap();if(e.key==='ArrowRight'){if(mode==='pov')updatePhoto(photoIndex+1);else switchAngle(1)}if(e.key==='ArrowLeft'){if(mode==='pov')updatePhoto(photoIndex-1);else switchAngle(-1)}});
 map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect();zoomAt(z*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top,false)},{passive:false});
-let pointers=new Map(),initial=null,moved=false,prevCenter=null,prevDistance=0;
+// A tap on open landscape rotates the illustrated map. A horizontal drag
+// at overview scale rotates, while zoomed gestures pan without changing view.
+let pointers=new Map(),initial=null,moved=false,prevCenter=null,prevDistance=0,gesture=null;
 function point(e){return{x:e.clientX,y:e.clientY}}
-function pinch(){const [a,b]=[...pointers.values()];return{center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},d:Math.hypot(a.x-b.x,a.y-b.y)}}
+function pinch(list=pointers){const [a,b]=[...list.values()];return{center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},d:Math.hypot(a.x-b.x,a.y-b.y)}}
+function capture(el,id){try{el.setPointerCapture(id)}catch{}}
 map.addEventListener('pointerdown',e=>{
  if(e.button!==0&&e.pointerType==='mouse')return;
+ if(pointers.size===0)suppressUntil=0; // A deliberate new tap is not the drag's synthetic click.
  pointers.set(e.pointerId,point(e));
- if(pointers.size===1){initial={p:point(e),x,y};moved=false}
- if(pointers.size===2){const p=pinch();prevCenter=p.center;prevDistance=p.d;moved=true;map.classList.add('dragging')}
+ if(pointers.size===1){initial={p:point(e),x,y,zoom:z};moved=false;gesture=null}
+ if(pointers.size===2){const p=pinch();prevCenter=p.center;prevDistance=p.d;moved=true;gesture='pinch';for(const id of pointers.keys())capture(map,id);map.classList.add('dragging')}
 });
 map.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;const p=point(e);pointers.set(e.pointerId,p);
- if(pointers.size===2){const q=pinch();if(prevDistance>0){const old=z;z=clamp(z*q.d/prevDistance,1,4.5);x=q.center.x-(prevCenter.x-x)*z/old;y=q.center.y-(prevCenter.y-y)*z/old;transform(false,true)}prevCenter=q.center;prevDistance=q.d;moved=true;return}
- if(!initial)return;const dx=p.x-initial.p.x,dy=p.y-initial.p.y;if(Math.hypot(dx,dy)>6)moved=true;
- if(moved){try{map.setPointerCapture(e.pointerId)}catch{}map.classList.add('dragging');x=initial.x+dx;y=initial.y+dy;transform(false,true)}
+ if(pointers.size>=2){const q=pinch();if(prevDistance>0){const old=z;z=clamp(z*q.d/prevDistance,1,MAX_MAP_ZOOM);x=q.center.x-(prevCenter.x-x)*z/old;y=q.center.y-(prevCenter.y-y)*z/old;transform(false,true)}prevCenter=q.center;prevDistance=q.d;moved=true;return}
+ if(!initial)return;const dx=p.x-initial.p.x,dy=p.y-initial.p.y;
+ if(!moved&&Math.hypot(dx,dy)>8){
+  moved=true;capture(map,e.pointerId);map.classList.add('dragging');
+  gesture=initial.zoom<=1.02&&Math.abs(dx)>Math.abs(dy)*1.25?'angle':'pan';
+  if(gesture==='pan'&&z<=1.02){zoomAt(1.22,initial.p.x,initial.p.y,false);initial.x=x;initial.y=y}
+ }
+ if(moved&&gesture==='pan'){x=initial.x+dx;y=initial.y+dy;transform(false,true)}
+ if(gesture==='angle')map.dataset.gesture='rotate';
 });
-function pointerEnd(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(moved)suppressUntil=performance.now()+170;if(pointers.size===1){const p=[...pointers.values()][0];initial={p,x,y}}else if(pointers.size===0){initial=null;moved=false;prevDistance=0;map.classList.remove('dragging')}}
+function pointerEnd(e){
+ if(!pointers.has(e.pointerId))return;const end=point(e);pointers.delete(e.pointerId);
+ if(moved)suppressUntil=performance.now()+240;
+ if(pointers.size===1){const p=[...pointers.values()][0];initial={p,x,y,zoom:z};gesture='pan';prevDistance=0}
+ else if(pointers.size===0){
+  if(e.type==='pointerup'&&gesture==='angle'&&initial){const dx=end.x-initial.p.x,dy=end.y-initial.p.y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.1)switchAngle(dx<0?1:-1)}
+  initial=null;moved=false;gesture=null;prevDistance=0;delete map.dataset.gesture;map.classList.remove('dragging')
+ }
+}
 map.addEventListener('pointerup',pointerEnd);map.addEventListener('pointercancel',pointerEnd);
-let povDrag=null;
-interior.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('.gallery-controls'))return;povDrag={x:e.clientX,y:e.clientY,px:povX,py:povY,touch:e.pointerType!=='mouse'};interior.setPointerCapture(e.pointerId);interior.classList.add('dragging')});
-interior.addEventListener('pointermove',e=>{if(!povDrag||povDrag.touch)return;povX=clamp(povDrag.px-(e.clientX-povDrag.x)/innerWidth*135,0,100);povY=clamp(povDrag.py-(e.clientY-povDrag.y)/innerHeight*100,0,100);setPov()});
-function stopPov(e){if(povDrag?.touch&&e.type==='pointerup'){const dx=e.clientX-povDrag.x,dy=e.clientY-povDrag.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)updatePhoto(photoIndex+(dx<0?1:-1))}povDrag=null;interior.classList.remove('dragging')}
-interior.addEventListener('pointerup',stopPov);interior.addEventListener('pointercancel',stopPov);
+map.addEventListener('click',e=>{
+ if(mode!=='map'||performance.now()<=suppressUntil||e.target.closest('.house,.house-tag'))return;
+ const r=map.getBoundingClientRect();switchAngle(e.clientX-r.left<r.width/2?-1:1);
+});
+// The interior is an image-led portfolio. Slow horizontal/desktop drag pans
+// the main image, a quick swipe or tap changes view, and vertical scrolling
+// on a phone still reaches the photo mosaic underneath.
+let povPointers=new Map(),povDrag=null,povDistance=0,povPinched=false;
+povStage.addEventListener('pointerdown',e=>{
+ if(mode!=='pov'||e.target.closest('button,a')||(e.pointerType==='mouse'&&e.button!==0))return;
+ povPointers.set(e.pointerId,point(e));
+ if(povPointers.size===1){povDrag={x:e.clientX,y:e.clientY,px:povX,py:povY,time:performance.now(),touch:e.pointerType!=='mouse',moved:false};povPinched=false}
+ if(povPointers.size===2){povDistance=pinch(povPointers).d;povPinched=true;for(const id of povPointers.keys())capture(povStage,id);povStage.classList.add('dragging')}
+});
+povStage.addEventListener('pointermove',e=>{
+ if(!povPointers.has(e.pointerId)||!povDrag)return;povPointers.set(e.pointerId,point(e));
+ if(povPointers.size>=2){const q=pinch(povPointers);if(povDistance>0)povZoom=clamp(povZoom*q.d/povDistance,1.03,3);povDistance=q.d;setPov();return}
+ const dx=e.clientX-povDrag.x,dy=e.clientY-povDrag.y;
+ if(!povDrag.moved&&Math.hypot(dx,dy)>7){povDrag.moved=true;capture(povStage,e.pointerId);povStage.classList.add('dragging');if(povZoom<=1.04)povZoom=1.14}
+ if(!povDrag.moved)return;
+ povX=clamp(povDrag.px-dx/Math.max(1,povStage.clientWidth)*140,0,100);
+ povY=clamp(povDrag.py-dy/Math.max(1,povStage.clientHeight)*120,0,100);setPov();
+});
+function stopPov(e){
+ if(!povPointers.has(e.pointerId))return;povPointers.delete(e.pointerId);
+ if(povPointers.size===1){const p=[...povPointers.values()][0];povDrag={x:p.x,y:p.y,px:povX,py:povY,time:performance.now(),touch:true,moved:true};povDistance=0;return}
+ if(povPointers.size===0){
+  const drag=povDrag;povDrag=null;povStage.classList.remove('dragging');povDistance=0;
+  if(e.type!=='pointerup'||!drag||povPinched)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,elapsed=performance.now()-drag.time;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.3&&elapsed<520&&povZoom<=1.16)updatePhoto(photoIndex+(dx<0?1:-1));
+  else if(!drag.moved&&Math.hypot(dx,dy)<8){const r=povStage.getBoundingClientRect();updatePhoto(photoIndex+(e.clientX-r.left<r.width/2?-1:1))}
+ }
+}
+povStage.addEventListener('pointerup',stopPov);povStage.addEventListener('pointercancel',stopPov);
+povStage.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();povZoom=clamp(povZoom*Math.exp(-e.deltaY*.002),1.03,3);setPov()},{passive:false});
 loadArea('coastal');addEventListener('resize',()=>{const should=portrait()&&currentAngle().mobile?'mobile':'desktop';if(should!==layout)applyLayout();else if(mode==='map')fit()});
 aerial.addEventListener('load',()=>{if(mode==='map'&&!selected)fit()});

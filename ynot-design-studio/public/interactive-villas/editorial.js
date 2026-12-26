@@ -22,9 +22,9 @@ function showEditorial(restore=false){angleToken++;resetMap(false);editorial.hid
 function closeEditorial(restoreMap=true){editorial.hidden=true;app.classList.remove('editorial-mode');openMenuButton.setAttribute('aria-expanded','false');if(restoreMap){editorialReturn=false;requestAnimationFrame(()=>{fit();openMenuButton.focus({preventScroll:true})})}}
 openMenuButton.onclick=()=>{editorialReturn=false;showEditorial()};
 $('#closeMenu').onclick=()=>closeEditorial();
-function openEditorialVilla(area,id){collectionScroll=editorialScroll.scrollTop;closeEditorial(false);loadArea(area);editorialReturn=true;selected=villas.find(v=>v.id===id);openInterior();$('#returnMap').textContent='Back to collection';$('#closeDetail').setAttribute('aria-label','Back to collection')}
+function openEditorialVilla(area,id){collectionScroll=editorialScroll.scrollTop;closeEditorial(false);loadArea(area);editorialReturn=true;selected=villas.find(v=>v.id===id);openInterior();$('#returnMap').textContent='Back to collection'}
 function exitVilla(){if(editorialReturn){editorialReturn=false;showEditorial(true)}else resetMap()}
-$('#returnMap').onclick=exitVilla;$('#closeDetail').onclick=exitVilla;
+$('#returnMap').onclick=exitVilla;
 editorial.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>{const target=$('#'+b.dataset.scroll);editorial.querySelectorAll('.editorial-tab').forEach(t=>t.classList.toggle('active',t.dataset.scroll===b.dataset.scroll));editorialScroll.scrollTo({top:target.offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
 $('.brand-word').onclick=e=>{e.preventDefault();editorialScroll.scrollTo({top:0,behavior:'smooth'})};
 editorial.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{closeEditorial(false);loadArea(b.dataset.area)});

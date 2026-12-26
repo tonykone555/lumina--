@@ -239,3 +239,51 @@ button:disabled{opacity:.35;cursor:not-allowed}
  .house-tag{font-size:clamp(11px,3.3vw,16px);letter-spacing:.045em}
  .detail{background:linear-gradient(180deg,#000b,#000f)}
 }
+
+/* Natural gesture navigation, without numbered angle controls or arrows. */
+#mapView[data-gesture="rotate"]{cursor:ew-resize}
+.angle-button span{display:none}
+.angle-button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#angleCounter.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;clip:rect(0,0,0,0)!important;overflow:hidden!important}
+/* Residence: one full-bleed lead photograph with editorial text, followed by
+   an image-led mosaic of the other views. This is a scrollable surface. */
+#interiorView.interior{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;cursor:default;user-select:auto;background:#000;overscroll-behavior-y:contain;scrollbar-width:none}
+#interiorView::-webkit-scrollbar{display:none}
+.pov-stage{position:relative;width:100%;height:88dvh;min-height:450px;isolation:isolate;overflow:hidden;touch-action:pan-y;cursor:grab}
+.pov-stage.dragging{cursor:grabbing}
+.pov-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;transition:object-position .18s ease,transform .18s ease,transform-origin .18s ease}
+.pov-stage.dragging>img{transition:none}
+.pov-stage .pov-overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0004 0%,transparent 23%,transparent 45%,#0007 76%,#000b 100%);z-index:1}
+.pov-stage .pov-actions{z-index:5;top:max(22px,env(safe-area-inset-top));left:max(28px,env(safe-area-inset-left));display:flex;gap:22px;align-items:center}
+.pov-stage .pov-actions button{border:0;color:#fff;text-shadow:0 1px 5px #000b;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.pov-stage #resetPOV{display:block}
+.interior-mode .pov-stage .detail{position:absolute;inset:auto 0 0;width:100%;max-width:none;min-height:0;max-height:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(20px,7vw,100px);align-items:end;padding:clamp(24px,6vw,88px);z-index:3;overflow:visible;background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 6px #000b;pointer-events:none;animation:appear .55s ease}
+.pov-stage .detail-title{min-width:0}
+.pov-stage .detail-title .overline{font-size:clamp(10px,1vw,14px);letter-spacing:.2em;color:white;text-transform:uppercase}
+.pov-stage .detail-title h2{display:block;font:300 clamp(38px,6.1vw,94px)/1.07 var(--serif);letter-spacing:.085em;text-transform:uppercase;margin:12px 0 0;overflow-wrap:break-word}
+.pov-stage .detail-copy{display:block;padding:0;min-width:0;max-width:48ch;color:white}
+.pov-stage .detail-copy .overline{display:block;color:white;font-size:11px;letter-spacing:.15em;margin:0 0 8px}
+.pov-stage .detail-copy h3{font-size:clamp(21px,2.4vw,36px);font-weight:300;letter-spacing:.06em;text-transform:uppercase;margin:0 0 9px}
+.pov-stage .detail-copy p:not(.demo-note){display:block;color:#fff;font-size:clamp(14px,1.25vw,18px);line-height:1.55;margin:0 0 8px;max-width:44ch}
+.pov-stage .detail-copy .demo-note{color:#fffd;font-size:10px;letter-spacing:.1em;margin:0}
+.pov-gallery{padding:3px 0 0;background:#000}
+#gallerySteps.pov-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));aspect-ratio:1/1;gap:3px;margin:0;align-items:stretch;grid-template-areas:"a a b b" "a a b b" "c c c d" "c c c e"}
+#gallerySteps.pov-mosaic .pov-mosaic-tile{position:relative;width:100%;height:100%;min-width:0;min-height:0;padding:0;overflow:hidden;background:#050505;color:#fff;text-align:left;cursor:pointer}
+#gallerySteps.pov-mosaic .pov-mosaic-tile:nth-child(1){grid-area:a}#gallerySteps.pov-mosaic .pov-mosaic-tile:nth-child(2){grid-area:b}#gallerySteps.pov-mosaic .pov-mosaic-tile:nth-child(3){grid-area:c}#gallerySteps.pov-mosaic .pov-mosaic-tile:nth-child(4){grid-area:d}#gallerySteps.pov-mosaic .pov-mosaic-tile:nth-child(5){grid-area:e}
+#gallerySteps.pov-mosaic .pov-mosaic-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;transition:transform .7s ease}
+#gallerySteps.pov-mosaic .pov-mosaic-tile:hover img{transform:scale(1.035)}
+#gallerySteps.pov-mosaic .pov-mosaic-tile::after{content:"";position:absolute;inset:0;width:100%;height:100%;top:0;background:linear-gradient(0deg,#0009,transparent 58%);box-shadow:none;pointer-events:none}
+#gallerySteps.pov-mosaic .pov-mosaic-tile span{position:absolute;z-index:2;inset:auto 0 0;padding:clamp(12px,2.4vw,38px);font-size:clamp(15px,2.4vw,34px);line-height:1.15;letter-spacing:.075em;font-weight:300;text-transform:uppercase;color:#fff;text-shadow:0 1px 4px #000a}
+@media(max-width:800px){
+ .pov-stage{height:88dvh;min-height:480px}
+ .pov-stage .pov-actions{top:max(13px,env(safe-area-inset-top));left:18px;gap:18px}
+ .pov-stage .pov-actions button{font-size:10px}
+ .interior-mode .pov-stage .detail{grid-template-columns:1fr;gap:15px;padding:24px 20px 34px}
+ .pov-stage .detail-title h2{font-size:clamp(33px,10vw,59px);margin-top:8px;line-height:1.08}
+ .pov-stage .detail-copy h3{font-size:clamp(20px,5.5vw,30px)}
+ .pov-stage .detail-copy p:not(.demo-note){display:block;font-size:14px;line-height:1.45}
+ .pov-stage .detail-copy .overline{display:block;font-size:10px}
+ #gallerySteps.pov-mosaic{aspect-ratio:4/9;grid-template-rows:repeat(9,minmax(0,1fr));grid-template-areas:"a a a a" "a a a a" "a a a a" "b b c c" "b b c c" "d d c c" "d d c c" "e e e e" "e e e e"}
+ #gallerySteps.pov-mosaic .pov-mosaic-tile span{font-size:clamp(14px,4vw,24px);padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.pov-stage>img,#gallerySteps.pov-mosaic img{transition:none!important}}
