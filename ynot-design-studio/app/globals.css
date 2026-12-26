@@ -1418,3 +1418,77 @@ html[data-studio-transition] .route-enter{animation:none}
 .collection-title-block h1{font-size:clamp(38px,5.1vw,80px)}
 .collection-image-credit{font-size:10px;letter-spacing:.1em;color:#fffd;text-transform:uppercase;text-shadow:0 1px 5px #0008}
 @media(max-width:767px){.collection-title-block h1{font-size:clamp(33px,10vw,62px)}}
+
+/* Homepage: an editorial opening, quiet chapter titles, and contrasting
+   image scales. All photographs remain edge-to-edge within the mosaic. */
+.home-introduction{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);background:#f7f6f2;color:#151515;isolation:isolate;overflow:hidden;min-height:clamp(360px,35vw,550px)}
+.home-introduction-copy{display:grid;align-content:center;padding:clamp(32px,5.5vw,85px) clamp(24px,6vw,95px)}
+.home-introduction-copy .eyebrow{letter-spacing:.2em;color:#68635e;margin-bottom:clamp(18px,2.4vw,36px)}
+.home-introduction-copy h2{font:300 clamp(32px,4.35vw,66px)/1.13 var(--heading);letter-spacing:.075em;text-transform:uppercase;white-space:pre-line;text-wrap:balance;margin:0 0 24px}
+.home-introduction-body{font-size:clamp(14px,1.25vw,18px);line-height:1.75;color:#52504d;max-width:49ch;margin-bottom:24px}
+.home-introduction-image{min-height:100%;position:relative;overflow:hidden;background:#d1c5b5}
+.home-introduction-image .media{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.home-introduction-image img{object-fit:cover;object-position:center}
+.home-introduction-links{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.home-introduction-links::-webkit-scrollbar{display:none}
+.home-introduction-links a{flex:none;display:grid;place-items:center;min-height:44px;padding:10px 15px;border-radius:999px;border:1px solid #2226;color:#181818;font-size:10px;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;transition:background .3s,color .3s}
+.home-introduction-links a:hover,.home-introduction-links a:focus-visible{background:#151515;color:white}
+.scroll-walkthrough .hero-copy h1{font-size:clamp(52px,8.5vw,132px);line-height:.98;letter-spacing:.085em;text-wrap:balance}
+.scroll-walkthrough .hero-copy>p:not(.eyebrow){font-size:clamp(15px,1.6vw,22px);max-width:32ch}
+.walkthrough-stage .hero-shade{background:linear-gradient(180deg,#0005 0%,transparent 29%,transparent 40%,#0004 66%,#0009 100%)}
+.walkthrough-navigation .line-link{display:inline-flex;align-items:center;min-height:44px;border:1px solid #ffffff85;background:#ffffff0b;padding:10px 17px;border-radius:999px;text-decoration:none;letter-spacing:.11em}
+.walkthrough-navigation .line-link::after{display:none}
+.curated-home .chapter-heading{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end;gap:clamp(20px,4vw,70px);padding:clamp(38px,5.1vw,76px) clamp(20px,5vw,80px) clamp(24px,3vw,44px)}
+.curated-home .chapter-heading h2{font-size:clamp(38px,6.1vw,90px);line-height:1.04;letter-spacing:.075em;text-wrap:balance}
+.curated-home .chapter-heading-detail{min-width:0;display:grid;align-content:end;gap:13px}
+.curated-home .chapter-description p{max-width:42ch;font-size:clamp(14px,1.25vw,18px);line-height:1.64;opacity:.73}
+.curated-home .chapter-links{margin:0}
+.curated-home .chapter-tiles{gap:4px}
+.curated-home .chapter-layout-mosaic{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"a a a a a a a b b b b b" "c c c c c c c d d d d d";aspect-ratio:12/7.6}
+.curated-home .chapter-layout-interior{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"a a a a a a a b b b b b" "a a a a a a a d d d d d" "c c c c c c c e e e e e";aspect-ratio:12/9.3}
+.curated-home .chapter-layout-experience{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.62fr) minmax(0,1fr);grid-template-areas:"a a a a a a a a a a a a" "b b b b b b b c c c c c";aspect-ratio:12/8.1}
+.curated-home .chapter-layout-film{aspect-ratio:27/16}
+.curated-home .chapter-layout-film .chapter-picture-link>.film-media video{object-fit:cover}
+.curated-home .chapter-text-link{padding:clamp(18px,3.8vw,60px);gap:clamp(9px,1.5vw,24px)}
+.curated-home .chapter-text-link h3{font-size:clamp(24px,3.4vw,54px);max-width:14ch;line-height:1.12}
+.curated-home .chapter-text-link>p:last-child{max-width:34ch;line-height:1.6}
+.curated-home .chapter-picture-caption{padding:clamp(15px,2.8vw,42px);background:linear-gradient(0deg,#080705a6,transparent);text-shadow:0 1px 9px #000b}
+.curated-home .chapter-layout-interior .chapter-tile:first-child h3{font-size:clamp(30px,5vw,74px)}
+.curated-home .chapter-layout-mosaic .chapter-tile:nth-child(3) h3{font-size:clamp(22px,3.3vw,45px)}
+@media(max-width:767px){
+ .home-introduction{grid-template-columns:minmax(0,1fr);min-height:0}
+ .home-introduction-copy{padding:44px 21px 31px}
+ .home-introduction-copy h2{font-size:clamp(28px,8vw,49px);letter-spacing:.06em;margin-bottom:17px}
+ .home-introduction-copy .eyebrow{margin-bottom:16px}
+ .home-introduction-body{margin-bottom:14px;line-height:1.65}
+ .home-introduction-image{min-height:0;aspect-ratio:1.6}
+ .scroll-walkthrough .hero-copy h1{font-size:clamp(42px,11vw,72px);letter-spacing:.065em}
+ .scroll-walkthrough .hero-copy>p:not(.eyebrow){font-size:15px}
+ .curated-home .chapter-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:34px 18px 22px}
+ .curated-home .chapter-heading h2{font-size:clamp(29px,9vw,54px);letter-spacing:.052em}
+ .curated-home .chapter-heading-detail{gap:13px}
+ .curated-home .chapter-description p{font-size:14px;line-height:1.5}
+ .curated-home .chapter-tiles{gap:3px;grid-template-columns:repeat(4,minmax(0,1fr));aspect-ratio:auto}
+ .curated-home .chapter-layout-mosaic{grid-template-rows:repeat(3,24vw) 26vw 26vw minmax(135px,auto);grid-template-areas:"a a a a" "a a a a" "a a a a" "b b c c" "b b c c" "d d d d"}
+ .curated-home .chapter-layout-interior{grid-template-rows:repeat(3,21vw) repeat(2,25vw) repeat(3,21vw) minmax(135px,auto);grid-template-areas:"a a a a" "a a a a" "a a a a" "b b d d" "b b d d" "c c c c" "c c c c" "c c c c" "e e e e"}
+ .curated-home .chapter-layout-experience{grid-template-rows:repeat(3,24vw) 40vw 40vw;grid-template-areas:"a a a a" "a a a a" "a a a a" "b b c c" "b b c c"}
+ .curated-home .chapter-layout-film{aspect-ratio:auto}
+ .curated-home .chapter-layout-film .chapter-tile{flex:0 0 70vw;aspect-ratio:9/16}
+ .curated-home .chapter-text-link{padding:19px;gap:9px}
+ .curated-home .chapter-text-link h3{font-size:clamp(23px,6vw,34px);max-width:none}
+ .curated-home .chapter-picture-caption{padding:14px}
+ .curated-home .chapter-layout-interior .chapter-tile:first-child h3{font-size:clamp(30px,8vw,51px)}
+ .curated-home .chapter-layout-mosaic .chapter-tile:nth-child(3) h3{font-size:clamp(17px,5vw,27px)}
+ .curated-home .chapter-layout-experience .chapter-text-link{padding:12px}
+ .curated-home .chapter-layout-experience .chapter-text-link h3{font-size:clamp(20px,5.4vw,30px)}
+}
+/* Keep the discreet chapter label floating over the page, rather than taking
+   up a separate strip, and allow long headings to fit alongside their copy. */
+.curated-home .chapter-navigation.chapter-navigation-quiet{margin-bottom:-36px}
+.curated-home .home-chapter:first-of-type .chapter-heading{padding-top:clamp(64px,6.2vw,96px)}
+@media(min-width:768px){
+ .curated-home .chapter-heading h2{font-size:clamp(34px,4.6vw,72px);letter-spacing:.065em}
+ .home-introduction-copy h2{font-size:clamp(30px,3.5vw,55px)}
+}
+@media(max-width:767px){.curated-home .home-chapter:first-of-type .chapter-heading{padding-top:60px}}
+.home-introduction:has(> .home-introduction-copy:only-child){grid-template-columns:1fr;min-height:0}

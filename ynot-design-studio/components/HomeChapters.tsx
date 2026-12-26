@@ -13,8 +13,9 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
  <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
  {chapters.map(chapter=><Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   <div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
-   <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2><p>{chapter.description}</p></Reveal>
-   {chapter.links?.length?<nav tabIndex={0} className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}
+   <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
+   <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>
+   {chapter.links?.length?<nav tabIndex={0} className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}</div>
   </div>
   {chapter.layout==="materials"&&site.homeEditorial?<HomeMaterials content={site.homeEditorial.materials} embedded/>:
   <div className={"chapter-tiles chapter-layout-"+chapter.layout}>
