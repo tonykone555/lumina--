@@ -50,7 +50,8 @@
     "slideDurationMs": 1400,
     "pageFadeMs": 850,
     "staggerMs": 180,
-    "revealStyle": "soft"
+    "revealStyle": "soft",
+    "slideMode": "continuous"
   },
   "nav": {
     "links": [
@@ -191,7 +192,11 @@
       "description": "Contemporary spaces in conversation with the landscape.",
       "layout": "puzzle",
       "puzzleStyle": "square",
-      "leadProject": "chalet-nival"
+      "leadProject": "chalet-nival",
+      "puzzleNote": {
+        "eyebrow": "Living spaces",
+        "title": "Quiet by design."
+      }
     },
     {
       "slug": "interiors",
@@ -200,7 +205,11 @@
       "description": "Material, light and atmosphere, considered down to the detail.",
       "layout": "puzzle",
       "puzzleStyle": "wide",
-      "leadProject": "avenue-residence"
+      "leadProject": "avenue-residence",
+      "puzzleNote": {
+        "eyebrow": "Material & light",
+        "title": "Beauty in the smallest detail."
+      }
     },
     {
       "slug": "hospitality",

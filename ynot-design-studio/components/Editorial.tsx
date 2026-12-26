@@ -39,7 +39,8 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
    <div className="category-lead" style={site.theme.textLayout==="editorial-split"&&editorialImage?{"--editorial-image":"url("+(editorialImage.kind==="video"?editorialImage.poster:editorialImage.src)+")"} as CSSProperties:undefined}><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal></div>
    {Array.from({length:Math.ceil(ordered.length/5)},(_,group)=>{
     const batch=ordered.slice(group*5,group*5+5);
-    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")+(batch.length===5?" puzzle-"+(category.puzzleStyle??(["square","wide","portrait"] as const)[(index+group)%3]):"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}</div>
+    const note=batch.length===5&&group===0?category.puzzleNote:undefined;
+    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")+(batch.length===5?" puzzle-"+(category.puzzleStyle??(["square","wide","portrait"] as const)[(index+group)%3]):"")+(note?" puzzle-note-enabled":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}{note&&<Reveal enabled={motion.enabled} kind="text" className="puzzle-note"><p className="eyebrow">{note.eyebrow}</p><p className="puzzle-note-title">{note.title}</p></Reveal>}</div>
    })}
   </section>
  }

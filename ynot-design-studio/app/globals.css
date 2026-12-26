@@ -921,3 +921,39 @@ html[data-studio-transition] .route-enter{animation:none}
 .contact-heading>p:not(.eyebrow){max-width:60ch;margin-bottom:18px}
 @media(prefers-reduced-motion:reduce){[data-reveal-style="soft"] [data-text-fade]{opacity:1!important;transform:none!important;transition:none!important}}
 [data-motion="off"] [data-text-fade]{opacity:1!important;transform:none!important;transition:none!important}
+
+/* A pure-black editorial square sits within selected project mosaics,
+   reflowing all five clickable project cards instead of replacing any. */
+.project-puzzle.puzzle-count-5.puzzle-note-enabled{
+ grid-template-areas:"a a b b" "a a e e" "f f c d" "f f c d";
+}
+.project-puzzle.puzzle-count-5.puzzle-wide.puzzle-note-enabled{
+ grid-template-areas:"a a f f" "a a f f" "b b b c" "d d e c";
+}
+.project-puzzle>.puzzle-note{
+ grid-area:f;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ padding:clamp(25px,5vw,85px);min-width:0;min-height:0;gap:clamp(14px,2.4vw,36px);overflow:hidden;
+}
+.puzzle-note .eyebrow{font-size:clamp(10px,1vw,14px);color:#c7c7c7;text-transform:uppercase;letter-spacing:.2em;line-height:1.3}
+.puzzle-note .puzzle-note-title{font-family:var(--heading);font-size:clamp(32px,4.2vw,74px);font-weight:300;letter-spacing:.085em;text-transform:uppercase;line-height:1.13;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+@media(max-width:767px){
+ .project-puzzle.puzzle-count-5.puzzle-note-enabled{height:auto;aspect-ratio:4/9;grid-template-rows:repeat(9,minmax(0,1fr));grid-template-areas:"a a a a" "a a a a" "a a a a" "b b f f" "b b f f" "c c d d" "c c d d" "e e e e" "e e e e"}
+ .project-puzzle.puzzle-count-5.puzzle-wide.puzzle-note-enabled{grid-template-areas:"a a a a" "a a a a" "a a a a" "b b b b" "b b b b" "f f c c" "f f c c" "d d e e" "d d e e"}
+ .project-puzzle>.puzzle-note{padding:clamp(13px,4vw,26px);gap:10px}
+ .puzzle-note .eyebrow{font-size:9px;letter-spacing:.14em}
+ .puzzle-note .puzzle-note-title{font-size:clamp(17px,4.65vw,36px);letter-spacing:.06em;line-height:1.18}
+}
+
+/* Continuous gallery motion without visible playback chrome. The pause
+   control stays accessible to keyboard users and is shown only on keyboard focus. */
+.slide-controls{position:relative}
+.slide-controls .stealth-toggle{
+ position:absolute;width:1px;height:1px;margin:-1px;padding:0!important;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap;border:0!important;opacity:0;
+}
+.slide-controls .stealth-toggle:focus-visible{
+ position:relative;width:auto;height:auto;margin:0 auto 0 0;padding:8px 0!important;
+ clip-path:none;opacity:1;overflow:visible;
+}
+.journal-slide-controls.stealth-controls{height:0;padding:0;margin:0}
+.journal-slide-controls.stealth-controls:focus-within{height:auto;padding:8px 20px}
