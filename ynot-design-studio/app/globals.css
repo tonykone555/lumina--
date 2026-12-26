@@ -1299,3 +1299,69 @@ html[data-studio-transition] .route-enter{animation:none}
 /* Avoid splitting long editorial words at intermediate desktop widths. */
 .liquid-glass-title h2{font-size:clamp(30px,3.55vw,51px);letter-spacing:.065em;overflow-wrap:normal;word-break:normal}
 @media(max-width:767px){.liquid-glass-title h2{font-size:clamp(27px,9vw,45px)}}
+
+/* A whisper of section navigation, rather than a second header. Only the
+   current chapter floats over the page; the complete index is one tap away. */
+.chapter-navigation.chapter-navigation-quiet{
+ display:flex;align-items:center;justify-content:center;height:36px;width:100%;
+ top:var(--chapter-header-height,79px);background:transparent;box-shadow:none;pointer-events:none;
+}
+.chapter-indicator{position:relative;display:grid;place-items:center;pointer-events:auto;
+ min-width:138px;max-width:calc(100vw - 34px);height:36px;padding:0 24px;
+ color:#fff;background:transparent;border:0;border-radius:0;text-shadow:0 1px 5px #000b;font-size:10px;font-weight:400;
+ line-height:1.1;letter-spacing:.18em;text-transform:uppercase;isolation:isolate;
+}
+.chapter-indicator::before{content:"";position:absolute;inset:2px 0;z-index:-1;
+ background:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.32) 25%,rgba(0,0,0,.32) 75%,transparent 100%);
+ -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+ mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
+ opacity:.85;transition:opacity .28s ease;
+}
+.chapter-indicator span{opacity:.92;animation:chapter-indicator-fade .45s ease both;white-space:nowrap}
+.chapter-indicator:hover::before,.chapter-indicator[aria-expanded=true]::before{opacity:1}
+.chapter-navigation-quiet[data-tone=light] .chapter-indicator{color:#222;text-shadow:0 1px 6px #fff}
+.chapter-navigation-quiet[data-tone=light] .chapter-indicator::before{background:linear-gradient(90deg,transparent,#f7f6f2bb 25%,#f7f6f2bb 75%,transparent)}
+.chapter-picker{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);width:min(252px,calc(100vw - 34px));display:grid;gap:0;pointer-events:auto;padding:7px;
+ background:#161616e8;color:#fff;box-shadow:0 9px 26px #0003;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ border:1px solid #fff3;border-radius:6px;animation:chapter-indicator-fade .22s ease both}
+.chapter-picker[hidden]{display:none}
+.chapter-picker a{display:block;padding:13px 15px;min-height:44px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#dedede;transition:background .22s}
+.chapter-picker a[aria-current=location]{background:#ffffff1a;color:#fff}
+.chapter-picker a:hover,.chapter-picker a:focus-visible{background:#ffffff26;color:#fff}
+@keyframes chapter-indicator-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:767px){
+ .chapter-navigation.chapter-navigation-quiet{top:var(--chapter-header-height,66px);height:36px}
+ .chapter-indicator{font-size:10px;letter-spacing:.14em;height:36px;min-width:132px}
+}
+@media(prefers-reduced-motion:reduce){.chapter-indicator span,.chapter-picker{animation:none}.chapter-indicator::before{transition:none}}
+
+/* Section actions are a single swipeable row of light, rounded controls.
+   No stacked square buttons, arrows or visible scrollbar. */
+.curated-home .chapter-heading{grid-template-columns:minmax(0,1fr);gap:20px}
+.chapter-links,.liquid-glass-links,.home-material-library .material-toolbar nav{
+ display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;
+ min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+ padding-block:4px;
+}
+.chapter-links::-webkit-scrollbar,.liquid-glass-links::-webkit-scrollbar,.home-material-library .material-toolbar nav::-webkit-scrollbar{display:none}
+.chapter-links a,.liquid-glass-link,.home-material-library .material-toolbar nav button{
+ flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ border-radius:999px;padding:12px 19px;font-size:10px;line-height:1.15;letter-spacing:.105em;
+}
+.chapter-links a{border:1px solid currentColor}
+.chapter-tone-light .chapter-links a{border-color:#17171755;background:#17171705}
+.chapter-tone-dark .chapter-links a{border-color:#ffffff64;background:#ffffff0b}
+.home-material-library .material-toolbar nav button{border-color:#17171746}
+.liquid-glass-links{gap:7px;max-width:100%;align-items:center}
+.liquid-glass-link{min-height:44px;padding-inline:14px;box-shadow:inset 0 1px 2px #ffffff5c,0 3px 8px #0001}
+.liquid-glass-link:hover,.liquid-glass-link:focus-visible{transform:none}
+.chapter-indicator{height:44px}.chapter-indicator::before{inset:7px 0}
+@media(max-width:767px){
+ .curated-home .chapter-heading{display:block}
+ .chapter-links{margin-top:16px}
+ .chapter-links a,.liquid-glass-link,.home-material-library .material-toolbar nav button{padding:10px 15px;min-height:44px;font-size:10px;letter-spacing:.085em}
+ .liquid-glass-links{margin-right:-8px;padding-right:8px}
+ .chapter-indicator{height:44px}
+}
