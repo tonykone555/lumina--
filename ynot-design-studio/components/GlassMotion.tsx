@@ -17,7 +17,7 @@ export function GlassMotion({enabled,motionEnabled}:{enabled:boolean;motionEnabl
   const findImage=(el:HTMLElement)=>{
    const parent=el.closest(".category,.project-chapter,.film-collection,.journal,.index-section");
    if(parent)return safeImage(parent.querySelector("video[poster],img[src]"));
-   if(el.matches(".studio-intro,.breadcrumb,.project-summary"))return safeImage(document.querySelector(".hero-slide.active video[poster],.hero-slide.active img,.project-hero video[poster],.project-hero img"));
+   if(el.matches(".studio-intro,.breadcrumb,.project-summary"))return safeImage(document.querySelector(".walkthrough-stage video[poster],.walkthrough-stage img,.hero-slide.active video[poster],.hero-slide.active img,.project-hero video[poster],.project-hero img"));
    return null;
   };
   surfaces.forEach(el=>{el.dataset.glass="true";const image=findImage(el);if(image)el.style.setProperty("--glass-art","url("+image+")")});

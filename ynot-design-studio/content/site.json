@@ -137,7 +137,20 @@
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
     "previousLabel": "Previous image",
-    "nextLabel": "Next image"
+    "nextLabel": "Next image",
+    "walkthrough": {
+      "media": {
+        "src": "/films/hero-walkthrough.mp4",
+        "poster": "/films/hero-walkthrough.webp",
+        "kind": "video",
+        "alt": "Illustrative first-person coastal terrace and living space walkthrough",
+        "credit": "Curated silent excerpt of the previously generated, user-authorized coastal suite walkthrough visualisation. Not filmed property footage. Encoded with frequent keyframes for scroll scrubbing.",
+        "focus": "center"
+      },
+      "scrollScreens": 2.65,
+      "mobileScrollScreens": 2.85,
+      "cue": "Scroll to walk through"
+    }
   },
   "intro": {
     "eyebrow": "The studio",
