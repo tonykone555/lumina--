@@ -8,13 +8,15 @@ export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["he
  const config=hero.walkthrough!;
  const section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null);
  const runway=useRef<{width:number;length:number;ratio:number}|null>(null);
+ const intro=useRef({taken:false,base:0,done:false});
+ const introSeconds=config.autoplayIntroSeconds??0;
  const [failed,setFailed]=useState(false),[compactFailure,setCompactFailure]=useState(false),[reduced,setReduced]=useState(false);
  const hidden=failed||reduced||!motion.enabled,compact=compactFailure||reduced||!motion.enabled;
  useLayoutEffect(()=>{
   const root=section.current,screen=stage.current,v=video.current;if(!root||!screen)return;
   const preference=matchMedia("(prefers-reduced-motion: reduce)");
   const onPreference=()=>setReduced(preference.matches);onPreference();preference.addEventListener("change",onPreference);
-  let frame=0,active=true,releaseTimer=0,releaseDeadline=0;
+  let frame=0,active=true,releaseTimer=0,releaseDeadline=0,playPending=false,playBlocked=false;
   const clearRelease=()=>{window.clearTimeout(releaseTimer);releaseTimer=0;releaseDeadline=0};
   const dimensions=()=>{
    // Use actual browser viewport pixels rather than relying on sticky + svh
@@ -42,13 +44,32 @@ export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["he
    let phase=distance===0?"static":bounds.top>0?"before":p<1?"pinned":"released";
    let target=0;
    const hasPlayableFrame=!!v&&!failed&&distance>0&&v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0;
-   if(hasPlayableFrame&&v){
-    target=p*Math.max(0,v.duration-1/24);
+   const introLimit=hasPlayableFrame&&v?Math.min(introSeconds,v.duration*.42):introSeconds;
+   // One video plays naturally at the top. On the first scroll, freeze at
+   // the exact visible frame and scrub the remaining timeline from there.
+   if(introSeconds>0&&!intro.current.taken&&(p>.001||phase==="released")){
+    intro.current.taken=true;
+    intro.current.base=hasPlayableFrame&&v?Math.min(v.currentTime,Math.max(0,v.duration-1/24)):0;
+    v?.pause();
+   }
+   const playingOpening=introSeconds>0&&!intro.current.taken&&!intro.current.done&&p<=.001&&phase==="pinned";
+   if(playingOpening&&v&&hasPlayableFrame){
+    if(v.currentTime>=introLimit||v.ended){intro.current.done=true;intro.current.base=v.currentTime;v.pause()}
+    else if(document.hidden){v.pause()}
+    else {startOpening();if(!v.paused)schedule()}
+   }else if(hasPlayableFrame&&v&&(introSeconds===0||intro.current.taken)){
+    const end=Math.max(0,v.duration-1/24),base=Math.min(intro.current.base,end);
+    target=base+p*(end-base);
     if((bounds.bottom>0||p===1)&&!v.seeking&&Math.abs(v.currentTime-target)>.025){
      try{v.currentTime=target}catch{/* The poster provides a safe fallback. */}
     }
    }
-   if(phase==="released"&&v&&!failed&&distance>0){
+   const zoomProgress=introSeconds>0&&v&&hasPlayableFrame?Math.min(1,v.currentTime/Math.max(.5,introLimit)):0;
+   const zoom=widthIsMobile()?104+6*zoomProgress:100+5*zoomProgress;
+   root.style.setProperty("--walkthrough-media-size",introSeconds&&!preference.matches&&motion.enabled?zoom.toFixed(2)+"%":"100%");
+   root.dataset.walkthroughPlayback=distance===0?"static":introSeconds>0&&!intro.current.taken?(intro.current.done?"opening-hold":"opening"):"scroll";
+
+   if(phase==="released"&&v&&!failed&&distance>0&&bounds.bottom>-height*.5){
     // If a fast swipe reaches the exit before the last video frame decodes,
     // keep the film covering the viewport briefly. No scroll interception.
     const waiting=!hasPlayableFrame||v.seeking||Math.abs(v.currentTime-target)>.07;
@@ -60,19 +81,25 @@ export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["he
    root.dataset.walkthroughPhase=phase;
    root.dataset.walkthroughExiting=phase==="released"?"true":"false";
   };
+  function widthIsMobile(){return window.innerWidth<=767}
   function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
   const ready=()=>schedule();
-  const prime=()=>{if(!v||preference.matches||!motion.enabled||failed||document.hidden)return;v.muted=true;v.play().then(()=>{v.pause();schedule()}).catch(()=>schedule())};
-  const unlock=()=>{if(v&&v.readyState<2)prime()};
+  function startOpening(){
+   if(!v||playPending||playBlocked||!v.paused||intro.current.taken||intro.current.done||preference.matches||!motion.enabled||failed||document.hidden||root.getBoundingClientRect().top>1)return;
+   playPending=true;v.muted=true;
+   v.play().then(()=>{playPending=false;if(!active||intro.current.taken||intro.current.done||document.hidden)v.pause();else schedule()}).catch(()=>{playPending=false;playBlocked=true;schedule()});
+  }
+  const prime=()=>{if(!v||preference.matches||!motion.enabled||failed||document.hidden)return;if(introSeconds>0){startOpening();return}v.muted=true;v.play().then(()=>{v.pause();schedule()}).catch(()=>schedule())};
+  const unlock=()=>{if(introSeconds>0){playBlocked=false;startOpening()}else if(v&&v.readyState<2)prime()};
   root.addEventListener("touchstart",unlock,{passive:true});
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);window.visualViewport?.addEventListener("resize",schedule);window.visualViewport?.addEventListener("scroll",schedule);
-  v?.addEventListener("loadedmetadata",ready);v?.addEventListener("loadeddata",ready);v?.addEventListener("seeked",ready);
+  v?.addEventListener("loadedmetadata",ready);v?.addEventListener("loadeddata",ready);v?.addEventListener("seeked",ready);v?.addEventListener("timeupdate",ready);v?.addEventListener("play",ready);
   document.addEventListener("visibilitychange",schedule);preference.addEventListener("change",schedule);
   sync();if(!preference.matches&&motion.enabled&&!failed)prime();
-  return()=>{active=false;cancelAnimationFrame(frame);clearRelease();root.removeEventListener("touchstart",unlock);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("scroll",schedule);v?.removeEventListener("loadedmetadata",ready);v?.removeEventListener("loadeddata",ready);v?.removeEventListener("seeked",ready);document.removeEventListener("visibilitychange",schedule);preference.removeEventListener("change",onPreference);preference.removeEventListener("change",schedule);v?.pause()};
- },[motion.enabled,failed,reduced,compact,config.media.src,config.mobileScrollScreens,config.scrollScreens]);
+  return()=>{active=false;cancelAnimationFrame(frame);clearRelease();root.removeEventListener("touchstart",unlock);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("scroll",schedule);v?.removeEventListener("loadedmetadata",ready);v?.removeEventListener("loadeddata",ready);v?.removeEventListener("seeked",ready);v?.removeEventListener("timeupdate",ready);v?.removeEventListener("play",ready);document.removeEventListener("visibilitychange",schedule);preference.removeEventListener("change",onPreference);preference.removeEventListener("change",schedule);v?.pause()};
+ },[motion.enabled,failed,reduced,compact,config.media.src,config.mobileScrollScreens,config.scrollScreens,introSeconds]);
  const scrollStyle={"--walkthrough-screens":config.scrollScreens,"--walkthrough-mobile-screens":config.mobileScrollScreens} as CSSProperties;
- return <section ref={section} style={scrollStyle} className={"scroll-walkthrough"+(compact?" walkthrough-static":"")+(showCopy?"":" walkthrough-visual-only")} aria-label={config.media.alt} data-walkthrough-progress="0" data-walkthrough-copy-hidden="false" data-walkthrough-exiting="false" data-walkthrough-phase="before">
+ return <section ref={section} style={scrollStyle} className={"scroll-walkthrough"+(compact?" walkthrough-static":"")+(showCopy?"":" walkthrough-visual-only")+(introSeconds>0?" walkthrough-with-opening":"")} aria-label={config.media.alt} data-walkthrough-progress="0" data-walkthrough-copy-hidden="false" data-walkthrough-exiting="false" data-walkthrough-phase="before" data-walkthrough-playback={introSeconds>0?"opening":"scroll"}>
   <div ref={stage} className={"hero walkthrough-stage align-"+hero.alignment}>
    <div className="walkthrough-media">
     {hidden?<img src={config.media.poster} alt={config.media.alt} fetchPriority="high"/>:<video ref={video} src={config.media.src} poster={config.media.poster} muted playsInline preload="auto" aria-label={config.media.alt} disablePictureInPicture onError={()=>{setCompactFailure((section.current?.getBoundingClientRect().top??0)>=-1&&window.scrollY<=1);setFailed(true)}}/>}

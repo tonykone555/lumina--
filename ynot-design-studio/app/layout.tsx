@@ -1,4 +1,4 @@
-import type {Metadata} from "next";
+import type {Metadata,Viewport} from "next";
 import type {CSSProperties,ReactNode} from "react";
 import "./globals.css";
 import {site,type Site} from "../content/config";
@@ -7,6 +7,7 @@ import {GlassMotion} from "../components/GlassMotion";
 import {ImageMotion} from "../components/ImageMotion";
 import {Header} from "../components/Header";
 import {Footer} from "../components/Footer";
+export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover"};
 export const metadata:Metadata={title:{default:site.brand.name,template:"%s | "+site.brand.name},description:site.brand.metaDescription};
 export default function RootLayout({children}:{children:ReactNode}){
  const t=site.theme,m=site.motion;

@@ -167,7 +167,8 @@
         "focus": "center"
       },
       "scrollScreens": 2.65,
-      "mobileScrollScreens": 2.15
+      "mobileScrollScreens": 2.15,
+      "autoplayIntroSeconds": 2.5
     }
   },
   "intro": {
