@@ -1296,3 +1296,6 @@ html[data-studio-transition] .route-enter{animation:none}
  .liquid-glass-scene img{object-position:center}
 }
 @media(prefers-reduced-motion:reduce){.liquid-glass-link{transition:none}.liquid-glass-link:hover,.liquid-glass-link:focus-visible{transform:none}}
+/* Avoid splitting long editorial words at intermediate desktop widths. */
+.liquid-glass-title h2{font-size:clamp(30px,3.55vw,51px);letter-spacing:.065em;overflow-wrap:normal;word-break:normal}
+@media(max-width:767px){.liquid-glass-title h2{font-size:clamp(27px,9vw,45px)}}
