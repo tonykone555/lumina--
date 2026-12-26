@@ -34,7 +34,9 @@
     "chapterWriting": "stacked",
     "textSurface": "overlay-glass",
     "glassBackdrop": "/architecture/interior-02.webp",
-    "titleTreatment": "spaced"
+    "titleTreatment": "spaced",
+    "showCollectionLink": false,
+    "linkUnderline": false
   },
   "motion": {
     "enabled": true,
@@ -140,16 +142,15 @@
     "nextLabel": "Next image",
     "walkthrough": {
       "media": {
-        "src": "/films/hero-walkthrough.mp4",
-        "poster": "/films/hero-walkthrough.webp",
+        "src": "/films/hero-walkthrough-hd.mp4",
+        "poster": "/films/hero-walkthrough-hd.webp",
         "kind": "video",
         "alt": "Illustrative first-person coastal terrace and living space walkthrough",
         "credit": "Curated silent excerpt of the previously generated, user-authorized coastal suite walkthrough visualisation. Not filmed property footage. Encoded with frequent keyframes for scroll scrubbing.",
         "focus": "center"
       },
       "scrollScreens": 2.65,
-      "mobileScrollScreens": 2.85,
-      "cue": "Scroll to walk through"
+      "mobileScrollScreens": 2.85
     }
   },
   "intro": {

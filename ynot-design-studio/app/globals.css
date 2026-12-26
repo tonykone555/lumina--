@@ -737,3 +737,6 @@ html[data-studio-transition] .route-enter{animation:none}
 .walkthrough-static.scroll-walkthrough{height:100svh}
 @media(max-width:767px){.scroll-walkthrough{height:calc(var(--walkthrough-mobile-screens)*100svh)}.walkthrough-media video,.walkthrough-media img{object-position:55% center}.walkthrough-inner.hero-inner{padding-bottom:clamp(115px,18svh,155px)}.walkthrough-navigation{bottom:28px;inset-inline:22px;gap:12px}.walkthrough-cue{font-size:9px;letter-spacing:.12em}.walkthrough-navigation .line-link{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.scroll-walkthrough{height:100svh}.walkthrough-stage .hero-copy{opacity:1}.walkthrough-cue{display:none}}
+[data-link-underline="off"] :is(a,.line-link,.experience-dismiss,.slide-controls button){text-decoration:none!important}
+[data-link-underline="off"] .line-link{border-bottom:0!important;padding-bottom:0}
+[data-link-underline="off"] :is(.desktop-nav a,.desktop-nav a.current,.desktop-nav a:hover,.menu-links a){border-bottom-color:transparent!important}

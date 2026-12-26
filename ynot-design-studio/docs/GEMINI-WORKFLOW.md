@@ -45,3 +45,5 @@ The `overlay-glass` theme directly layers translucent panels over actual images/
 Use `titleTreatment: "spaced"` with the system heading font for restrained lightweight uppercase typography and generous tracking; the wordmark keeps its own identity.
 
 Optional `hero.walkthrough` switches the homepage opening to a sticky, scroll-controlled video. Configure an authorised silent MP4/poster, desktop and mobile screen lengths and cue text. Use frequent video keyframes (roughly every third of a second) for responsive seeking; scrolling forward and backward maps directly to the clip timeline. Reduced-motion mode shows the poster and keeps normal navigation.
+
+Set `showCollectionLink: false` to remove View all from home category headers; category pages remain accessible from navigation. `linkUnderline: false` keeps editorial links unadorned. Omit the optional walkthrough cue to show only the subtle timeline progress line.

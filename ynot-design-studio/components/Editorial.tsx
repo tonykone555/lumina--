@@ -34,7 +34,7 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
  if(category.layout==="puzzle"){
   const ordered=featured?[featured,...remaining]:remaining;
   return <section className="section category category-puzzle" id={category.slug}>
-   <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p><LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/></Reveal></div>
+   <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal></div>
    {Array.from({length:Math.ceil(ordered.length/4)},(_,group)=>{
     const batch=ordered.slice(group*4,group*4+4);
     return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}</div>
@@ -42,7 +42,7 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
   </section>
  }
  return <section className={"section category category-"+category.layout+" "+(index%2?"alternate":"")} id={category.slug}>
- <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p><LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/></Reveal>{featured&&<Reveal enabled={motion.enabled} kind="media"><ProjectCard project={featured} labels={labels} large featured moving/></Reveal>}</div>
+ <div className="category-lead"><Reveal enabled={motion.enabled} kind="text" className="category-copy"><p className="eyebrow">{category.eyebrow}</p><h2>{category.title}</h2><p>{category.description}</p>{site.theme.showCollectionLink&&<LineLink href={"/collections/"+category.slug} label={labels.viewCollection}/>}</Reveal>{featured&&<Reveal enabled={motion.enabled} kind="media"><ProjectCard project={featured} labels={labels} large featured moving/></Reveal>}</div>
  <div className="category-grid">{remaining.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels}/></Reveal>)}</div></section>
 }
 export function ProjectIndex({title,description,projects,labels,motion}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"]}){

@@ -47,7 +47,7 @@ export function ScrollWalkthroughHero({hero,motion}:{hero:Site["hero"];motion:Si
     {hidden?<img src={config.media.poster} alt={config.media.alt} fetchPriority="high"/>:<video ref={video} src={config.media.src} poster={config.media.poster} muted playsInline preload="auto" aria-label={config.media.alt} disablePictureInPicture onError={()=>setFailed(true)}/>}
    </div><div className="hero-shade"/>
    <div className="hero-inner walkthrough-inner"><div className="hero-copy"><p className="eyebrow">{hero.eyebrow}</p><h1>{hero.title}</h1><p>{hero.subtitle}</p></div></div>
-   <div className="walkthrough-navigation"><Link className="line-link" href={hero.cta.href}>{hero.cta.label}</Link>{!hidden&&<div className="walkthrough-cue"><span>{config.cue}</span><div className="walkthrough-track" aria-hidden="true"><i/></div></div>}</div>
+   <div className="walkthrough-navigation"><Link className="line-link" href={hero.cta.href}>{hero.cta.label}</Link>{!hidden&&<div className="walkthrough-cue">{config.cue&&<span>{config.cue}</span>}<div className="walkthrough-track" aria-hidden="true"><i/></div></div>}</div>
   </div>
  </section>
 }
