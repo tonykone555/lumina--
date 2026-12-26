@@ -177,7 +177,7 @@
     "links": [
       {
         "label": "Our services",
-        "href": "/studio#services"
+        "href": "#what-we-do"
       },
       {
         "label": "Explore the portfolio",
@@ -3828,6 +3828,61 @@
         }
       ],
       "textTone": "dark"
+    }
+  },
+  "homeServices": {
+    "eyebrow": "For architecture, interiors, hospitality & design-led brands",
+    "title": "What we do for you.",
+    "description": "Everything you’ve explored on this site demonstrates what we can create around your own brand. YNOT Studio turns your projects, products and ideas into digital experiences that people can see, explore and remember.",
+    "services": [
+      {
+        "title": "Website design & development",
+        "description": "We design and build bespoke, responsive websites, portfolios, project pages and landing pages. Your visual identity, your content and a seamless mobile-first experience."
+      },
+      {
+        "title": "Immersive & interactive design",
+        "description": "Interactive property masterplans, 360° room tours, clickable floor plans, material libraries and virtual experiences. Give visitors a way to explore rather than simply look."
+      },
+      {
+        "title": "Cinematic video & motion",
+        "description": "Architectural walkthroughs, short films, product showcases and social video. We turn your existing photography, renders and visual references into engaging motion content."
+      },
+      {
+        "title": "Visual & digital content creation",
+        "description": "Original concept visuals, product imagery, brand storytelling, moodboards and campaign assets, tailored to your aesthetic and audience. We can work from your real photography or create clearly illustrative concepts."
+      },
+      {
+        "title": "Interactive product experiences",
+        "description": "Image-led catalogues, material and finish exploration, digital showrooms and product discovery. Make it easier for your customers to understand, compare and engage with what you offer."
+      },
+      {
+        "title": "Ongoing digital production",
+        "description": "Keep your website and content evolving: new project pages, collections, visual updates and fresh video assets, produced around your brand’s needs."
+      }
+    ],
+    "processTitle": "How we work with you",
+    "steps": [
+      {
+        "title": "Share your vision",
+        "description": "Send your brand direction, photography, plans, renders or product catalogue. We agree on what should be accurate and what can be conceptual."
+      },
+      {
+        "title": "Design & produce",
+        "description": "We develop the visual direction, build the website and create the content and interactive experiences around your brief."
+      },
+      {
+        "title": "Review & launch",
+        "description": "You review the experience and assets. We refine them, prepare the website for launch and can support future updates."
+      }
+    ],
+    "closing": "One studio for the website, the visuals and the experience that connects them.",
+    "cta": {
+      "label": "Start your project brief",
+      "href": "/contact"
+    },
+    "secondary": {
+      "label": "More about YNOT Studio",
+      "href": "/studio#services"
     }
   },
   "homeFilmInterludes": [

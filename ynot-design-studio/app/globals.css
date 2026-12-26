@@ -1765,3 +1765,42 @@ html[data-studio-transition] .route-enter{animation:none}
 .home-material-library .home-material-card[aria-pressed=true]{border:0}
 .home-material-library{padding-bottom:0}
 .material-editorial-palette{gap:0}
+
+/* The portfolio demonstrates the craft; the final black chapter explains
+   the actual offer in clear, typographic, editable service rows. */
+.home-services-offer{background:#080808;color:#f8f8f8;padding:clamp(72px,8vw,130px) clamp(20px,7vw,110px) clamp(74px,8vw,130px);scroll-margin-top:70px;width:100%;isolation:isolate}
+.home-services-heading{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr);align-items:end;column-gap:clamp(30px,7vw,110px);row-gap:16px;margin-bottom:clamp(40px,6vw,84px)}
+.home-services-heading>.eyebrow{grid-column:1/-1;color:#b9b9b9;font-size:11px;letter-spacing:.13em}
+.home-services-heading h2{font-size:clamp(44px,7vw,108px);line-height:.98;font-weight:300;letter-spacing:.045em;text-transform:uppercase;max-width:12ch;text-wrap:balance}
+.home-services-heading>p:last-child{font-size:clamp(16px,1.5vw,22px);line-height:1.55;max-width:45ch;color:#dbdbdb}
+.home-services-list,.home-services-process ol{list-style:none;padding:0;margin:0}
+.home-services-list li{border-top:1px solid #ffffff25}
+.home-services-list li:last-child{border-bottom:1px solid #ffffff25}
+.home-service-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:clamp(20px,7vw,105px);padding:clamp(23px,3vw,42px) 0}
+.home-service-row h3{font-size:clamp(23px,3.05vw,47px);font-weight:300;line-height:1.12;letter-spacing:.045em;text-transform:uppercase;max-width:20ch}
+.home-service-row p{font-size:clamp(14px,1.3vw,18px);line-height:1.65;color:#d4d4d4;max-width:59ch}
+.home-services-process{padding:clamp(48px,6vw,88px) 0 0}
+.home-services-process h2{font-size:clamp(28px,4.2vw,62px);font-weight:300;letter-spacing:.06em;text-transform:uppercase}
+.home-services-process ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,70px);margin-top:clamp(24px,3.5vw,48px)}
+.home-services-process li h3{font-size:clamp(17px,1.75vw,26px);font-weight:400;letter-spacing:.055em;text-transform:uppercase;margin-bottom:10px}
+.home-services-process li p{font-size:clamp(14px,1.15vw,17px);line-height:1.65;color:#d4d4d4;max-width:38ch}
+.home-services-closing{margin-top:clamp(48px,6vw,90px);padding-top:clamp(30px,4vw,65px);border-top:1px solid #ffffff25;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end;gap:24px}
+.home-services-closing>p{font-size:clamp(25px,3vw,45px);line-height:1.2;font-weight:300;letter-spacing:.025em;max-width:27ch}
+.home-services-closing nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
+.home-services-closing nav a{min-height:44px;display:inline-flex;align-items:center;color:#bbb;text-decoration:none;text-transform:uppercase;font-size:12px;letter-spacing:.11em}
+.home-services-closing nav a.home-services-primary{font-weight:600;color:#fff}
+.home-services-closing nav a:hover,.home-services-closing nav a:focus-visible{color:#fff}
+@media(max-width:767px){
+ .home-services-offer{padding:56px 20px 58px}
+ .home-services-heading{grid-template-columns:minmax(0,1fr);row-gap:14px;margin-bottom:32px}
+ .home-services-heading h2{font-size:clamp(41px,12vw,70px);max-width:11ch}
+ .home-services-heading>p:last-child{font-size:16px}
+ .home-service-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:24px 0}
+ .home-service-row h3{font-size:clamp(22px,6.3vw,30px);max-width:none}
+ .home-service-row p{font-size:14px;line-height:1.62}
+ .home-services-process{padding-top:42px}
+ .home-services-process ol{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:22px}
+ .home-services-process li h3{margin-bottom:6px}
+ .home-services-closing{grid-template-columns:1fr;margin-top:36px;padding-top:30px;gap:12px}
+ .home-services-closing nav{gap:4px 18px}
+}

@@ -1,0 +1,17 @@
+import Link from "next/link";
+import {site,type Site} from "../content/config";
+import {Reveal} from "./Motion";
+
+export function HomeServices({content}:{content:NonNullable<Site["homeServices"]>}){
+ return <section id="what-we-do" className="home-services-offer" aria-labelledby="home-services-title" data-header-tone="dark">
+  <Reveal kind="text" enabled={site.motion.enabled} className="home-services-heading">
+   <p className="eyebrow">{content.eyebrow}</p>
+   <h2 id="home-services-title">{content.title}</h2><p>{content.description}</p>
+  </Reveal>
+  <ul className="home-services-list">
+   {content.services.map((service,i)=><li key={service.title}><Reveal kind="text" enabled={site.motion.enabled} delay={(i%3)*55} className="home-service-row"><h3>{service.title}</h3><p>{service.description}</p></Reveal></li>)}
+  </ul>
+  <div className="home-services-process"><Reveal kind="text" enabled={site.motion.enabled}><h2>{content.processTitle}</h2></Reveal><ol>{content.steps.map(step=><li key={step.title}><Reveal kind="text" enabled={site.motion.enabled}><h3>{step.title}</h3><p>{step.description}</p></Reveal></li>)}</ol></div>
+  <Reveal kind="text" enabled={site.motion.enabled} className="home-services-closing"><p>{content.closing}</p><nav aria-label="Work with YNOT Studio"><Link href={content.cta.href} className="home-services-primary">{content.cta.label}</Link>{content.secondary&&<Link href={content.secondary.href}>{content.secondary.label}</Link>}</nav></Reveal>
+ </section>
+}
