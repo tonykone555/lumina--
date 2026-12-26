@@ -18,3 +18,13 @@ body.embedded #room-heading{top:clamp(23px,6vw,52px)}
 body.embedded h1{font-size:clamp(28px,5vw,68px)}
 body.embedded .tour-bottom{bottom:12px}
 @media(max-width:500px){body.embedded #room-heading{top:55px;left:15px}body.embedded .tour-bottom{padding-inline:10px}}
+
+/* Prevent the room strip's intrinsic width from enlarging the iframe
+   layout viewport or moving the actual spherical canvas when tabs focus. */
+html,body{width:100%;max-width:100%;overflow:hidden;overflow:clip}
+#tour{width:100%;max-width:100%;overflow:hidden;overflow:clip}
+.tour-bottom{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+#room-nav{width:100%;max-width:100%;min-width:0;justify-self:stretch}
+#room-nav button{min-width:max-content}
+@media(min-width:850px){.tour-bottom{grid-template-columns:minmax(0,1fr) auto}#room-nav{justify-content:center;justify-content:safe center}}
+@media(max-width:849px){#room-nav{justify-content:flex-start}}
