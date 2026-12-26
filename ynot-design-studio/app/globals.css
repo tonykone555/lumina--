@@ -902,3 +902,7 @@ html[data-studio-transition] .route-enter{animation:none}
  .interlude-split h2{font-size:clamp(33px,8.5vw,47px)}
  [data-text-layout="editorial-split"] .chapter-narrative.narrative-black{min-height:260px;padding-block:40px}
 }
+
+/* Use the genuine creative-practice illustration in the home introduction,
+   rather than borrowing a residential portfolio frame. */
+[data-text-layout="editorial-split"][data-text-surface="overlay-glass"] .studio-intro{background-image:var(--editorial-shade),var(--editorial-image,var(--glass-art,var(--glass-default)))}

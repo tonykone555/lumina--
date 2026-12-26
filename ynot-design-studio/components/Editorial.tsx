@@ -10,7 +10,7 @@ import {ExpandableText} from "./ExpandableText";
 
 export function LineLink({href,label}:{href:string;label:string}){return <Link className="line-link" href={href}>{label}</Link>}
 export function StudioIntro({intro,motion}:{intro:Site["intro"];motion:Site["motion"]}){
- return <section id="studio" className="section studio-intro"><div className="intro-glass-grid"><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2></Reveal><Reveal className="intro-detail" enabled={motion.enabled} kind="text" delay={motion.staggerMs}><p>{intro.text}</p><div className="intro-links">{intro.links.map(l=><LineLink key={l.href+l.label} {...l}/>)}</div></Reveal></div></section>
+ return <section id="studio" className="section studio-intro" style={intro.media?{"--editorial-image":"url("+(intro.media.kind==="video"?intro.media.poster:intro.media.src)+")"} as CSSProperties:undefined}><div className="intro-glass-grid"><Reveal enabled={motion.enabled} kind="text"><p className="eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2></Reveal><Reveal className="intro-detail" enabled={motion.enabled} kind="text" delay={motion.staggerMs}><p>{intro.text}</p><div className="intro-links">{intro.links.map(l=><LineLink key={l.href+l.label} {...l}/>)}</div></Reveal></div></section>
 }
 function previewMedia(project:Project):Media[]{
  const seen=new Set([project.cover.src]);const photos:Media[]=[];

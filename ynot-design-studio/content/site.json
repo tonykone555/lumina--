@@ -174,7 +174,14 @@
         "label": "All projects",
         "href": "/projects"
       }
-    ]
+    ],
+    "media": {
+      "src": "/studio/studio-craft.webp",
+      "kind": "image",
+      "alt": "Illustrative close-up of hands shaping a curved timber furniture prototype",
+      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+      "focus": "center"
+    }
   },
   "categories": [
     {
@@ -1469,43 +1476,37 @@
     "title": "Design in detail",
     "items": [
       {
-        "title": "The coastal study",
-        "description": "A study of views, shading and landscape.",
+        "title": "From the drawing board",
+        "description": "Ideas take shape through drawing, scale and careful observation.",
         "media": {
-          "src": "/architecture/masterplan.webp",
-          "alt": "Aerial visualisation of coastal residences",
+          "src": "/studio/journal-sketch.webp",
           "kind": "image",
-          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-          "focus": "center",
-          "caption": "Illustrative site plan"
-        },
-        "href": "/projects/casa-marea"
+          "alt": "Illustrative close-up of a hand sketching an architectural layout beside a miniature model",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        }
       },
       {
-        "title": "Material & light",
-        "description": "A digital study of the quiet interior.",
+        "title": "Materials in conversation",
+        "description": "A dialogue between stone, fabric, timber and objects.",
         "media": {
-          "src": "/architecture/interior-06.webp",
-          "alt": "Minimal interior sheltered by a mature tree",
+          "src": "/studio/journal-material.webp",
           "kind": "image",
-          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-          "focus": "center",
-          "caption": "Light and shadow"
-        },
-        "href": "/projects/atelier-luz"
+          "alt": "Illustrative material library featuring linen, sculptural objects and wood samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        }
       },
       {
-        "title": "Woodland living",
-        "description": "Exploring the transition from inside to outside.",
+        "title": "Space in motion",
+        "description": "The human scale of a space becomes visible through light and movement.",
         "media": {
-          "src": "/architecture/pine-masterplan.webp",
-          "alt": "Aerial visualisation of wooded residences",
+          "src": "/studio/journal-gallery.webp",
           "kind": "image",
-          "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-          "focus": "center",
-          "caption": "Illustrative site plan"
-        },
-        "href": "/projects/casa-pinar"
+          "alt": "Illustrative view of a person walking through a sunlit contemporary gallery",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        }
       }
     ]
   },
@@ -1736,11 +1737,11 @@
     "title": "Design beyond the frame",
     "description": "Architectural visual storytelling, interior experiences and digital design for spaces that deserve to be felt.",
     "hero": {
-      "src": "/films/cote-retreat.mp4",
+      "src": "/studio/studio-collaboration.mp4",
+      "poster": "/studio/studio-collaboration.webp",
       "kind": "video",
-      "poster": "/architecture/hotel-coast.webp",
-      "alt": "Côte Retreat illustrated architecture in motion",
-      "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+      "alt": "Illustrative scene of design professionals discussing plans and architectural models in a sunlit atelier",
+      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work. Silent lateral-motion edit of the original illustration, not recorded footage.",
       "focus": "center"
     },
     "philosophyTitle": "Considered by nature",
@@ -1751,10 +1752,10 @@
         "title": "Architectural storytelling",
         "description": "Immersive project portfolios, cinematic image sequences and visual narratives for residential, hospitality and design studios.",
         "media": {
-          "src": "/architecture/hotel-coast.webp",
+          "src": "/studio/studio-model.webp",
           "kind": "image",
-          "alt": "Original coastal architecture visualisation",
-          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "alt": "Illustrative scene of a designer working on a miniature architectural model",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
           "focus": "center"
         }
       },
@@ -1762,10 +1763,10 @@
         "title": "Interior visual experiences",
         "description": "Material studies, curated furniture, responsive galleries and interactive room exploration to help communicate design intent.",
         "media": {
-          "src": "/architecture/interior-03.webp",
+          "src": "/studio/studio-fabrics.webp",
           "kind": "image",
-          "alt": "Original interior visualisation",
-          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "alt": "Illustrative scene of designers exploring fabric and furniture samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
           "focus": "center"
         }
       },
@@ -1773,10 +1774,10 @@
         "title": "Digital design & interaction",
         "description": "Configurable websites, design systems and product discovery experiences that bring projects and collections to life.",
         "media": {
-          "src": "/architecture/pine-masterplan.webp",
+          "src": "/studio/studio-digital.webp",
           "kind": "image",
-          "alt": "Original wooded development visualisation",
-          "credit": "Original FORMA v3 illustrative architectural visualisation for YNOT.",
+          "alt": "Illustrative scene of a digital designer studying an architectural visualisation on a workstation",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
           "focus": "center"
         }
       }
@@ -1784,11 +1785,11 @@
     "contactTitle": "Tell us about your next project",
     "contactDescription": "Build a short design brief with the essentials for a first conversation.",
     "contactBackground": {
-      "src": "/films/footer-coast.mp4",
-      "poster": "/films/footer-coast.webp",
+      "src": "/studio/studio-consultation.mp4",
+      "poster": "/studio/studio-consultation.webp",
       "kind": "video",
-      "alt": "Illustrative sea panorama with green coastline and marina",
-      "credit": "Silent scenic extract of the user-authorized prior coastal visualisation, not a filmed location.",
+      "alt": "Illustrative design consultation with plans, material swatches and an architectural model",
+      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work. Silent lateral-motion edit of the original illustration, not recorded footage.",
       "focus": "center"
     },
     "contactLabels": {
@@ -1802,6 +1803,13 @@
       "copied": "Brief copied",
       "draft": "Open email draft",
       "notice": "This demo prepares your inquiry on your device. It does not send anything until a studio contact address is configured."
+    },
+    "philosophyMedia": {
+      "src": "/studio/studio-materials.webp",
+      "kind": "image",
+      "alt": "Illustrative material study with hands arranging stone, timber and woven fabrics",
+      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+      "focus": "center"
     }
   },
   "experience": {

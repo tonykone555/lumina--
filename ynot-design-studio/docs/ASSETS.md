@@ -14,3 +14,8 @@ The scroll-controlled hero is a silent, continuous terrace-to-lounge excerpt of 
 
 ## Three original portfolio expansions
 Chalet Nival (alpine residence), Avenue Residence (Rome-inspired urban penthouse), and Dar Dune (desert hospitality) are newly generated original concept studies for YNOT. Each includes its own cover, full-resolution companion scene, four distinct detail views, and a silent motion film cut from approved imagery. None represents a completed commission or an identified property.
+
+
+## Original studio and design-process imagery
+
+The `public/studio/` collection is original generated illustrative imagery created specifically for YNOT Design Studio. It portrays fictional design professionals and environments and is not documentary photography of YNOT employees, clients or commissioned projects. The Studio and Contact hero MP4s are silent looping lateral crops of their corresponding original generated stills; they are not recordings of people. The Journal contact sheet was generated as four distinct editorial frames and cropped individually. The source credits are stored on each media item in `content/site.json`.
