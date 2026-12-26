@@ -2020,13 +2020,15 @@
       "afterCategory": "residences",
       "eyebrow": "A sense of place",
       "title": "Space changes the way we live.",
-      "body": "Architecture is both a frame for everyday life and a dialogue with its surroundings. We explore how proportion, landscape and light shape an experience."
+      "body": "Architecture is both a frame for everyday life and a dialogue with its surroundings. We explore how proportion, landscape and light shape an experience.",
+      "tone": "dark"
     },
     {
       "afterCategory": "interiors",
       "eyebrow": "Material & atmosphere",
       "title": "Beauty lies in the detail.",
-      "body": "Light, texture and natural materials create a quieter rhythm. Our visual studies invite you to slow down and consider the way each element connects."
+      "body": "Light, texture and natural materials create a quieter rhythm. Our visual studies invite you to slow down and consider the way each element connects.",
+      "tone": "light"
     }
   ],
   "villaCommunity": {

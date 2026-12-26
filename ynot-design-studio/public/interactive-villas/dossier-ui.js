@@ -156,10 +156,8 @@ function makeMaterialSlider(dossier,{inline=false,initial=0}={}){
  rail.setAttribute("role","region");
  const navigation=dom("div","dossier-material-navigation");
  const thumbStrip=dom("div","dossier-material-thumbs");
- const prev=dossierButton("Previous material","‹"),next=dossierButton("Next material","›");
  const status=dom("span","dossier-material-status");status.setAttribute("aria-live","polite");status.setAttribute("aria-atomic","true");
- const arrows=dom("div","dossier-material-arrows");arrows.append(prev,next);
- navigation.append(thumbStrip);if(!inline)navigation.append(arrows);root.append(rail,navigation,status);
+ navigation.append(thumbStrip);root.append(rail,navigation,status);
  const cards=[],thumbs=[];
  let active=0,raf=0,pending=null;
  dossier.materials.forEach((m,i)=>{
@@ -176,7 +174,6 @@ function makeMaterialSlider(dossier,{inline=false,initial=0}={}){
  function select(i){
   active=i;thumbs.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   cards.forEach((c,j)=>c.classList.toggle("active",j===i));
-  prev.disabled=i===0;next.disabled=i===cards.length-1;
   status.textContent=dossier.materials[i].name+" · "+dossier.materials[i].use;
  }
  function go(i){
@@ -201,7 +198,6 @@ function makeMaterialSlider(dossier,{inline=false,initial=0}={}){
  rail.addEventListener("touchstart",()=>{pending=null},{passive:true});
  rail.addEventListener("wheel",()=>{pending=null},{passive:true});
  rail.addEventListener("scrollend",()=>{pending=null;sync()});
- prev.onclick=()=>go(active-1);next.onclick=()=>go(active+1);
  rail.addEventListener("keydown",e=>{
   if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();
   go(e.key==="Home"?0:e.key==="End"?cards.length-1:active+(e.key==="ArrowLeft"?-1:1));
