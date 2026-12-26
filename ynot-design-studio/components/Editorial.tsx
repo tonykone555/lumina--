@@ -1,12 +1,11 @@
 import Link from "next/link";
-import {Icon} from "./Icon";
 import {site,type Category,type Project,type Site,type Chapter,type Media} from "../content/config";
 import {MediaView} from "./MediaView";
 import {Reveal} from "./Motion";
 import {Gallery} from "./Gallery";
 import {ExpandableText} from "./ExpandableText";
 
-export function LineLink({href,label}:{href:string;label:string}){return <Link className="line-link" href={href}>{label}<Icon name="up-right"/></Link>}
+export function LineLink({href,label}:{href:string;label:string}){return <Link className="line-link" href={href}>{label}</Link>}
 export function StudioIntro({intro,motion}:{intro:Site["intro"];motion:Site["motion"]}){
  return <section id="studio" className="section studio-intro"><Reveal enabled={motion.enabled}><p className="eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2></Reveal><Reveal className="intro-detail" enabled={motion.enabled}><p>{intro.text}</p><div className="intro-links">{intro.links.map(l=><LineLink key={l.href+l.label} {...l}/>)}</div></Reveal></section>
 }
@@ -26,7 +25,7 @@ export function ProjectCard({project,labels,large=false,featured=false}:{project
   <div className="preview-main"><MediaView media={project.cover}/></div>
   {isMosaic&&<div className="preview-details" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
   {featured&&previews.length>0&&<div className="feature-mini-mosaic" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
-  <div className="card-open" aria-hidden="true"><Icon name="up-right"/></div></div><div className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></div></Link></article>
+  </div><div className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></div></Link></article>
 }
 export function CategorySection({category,projects,labels,motion,index}:{category:Category;projects:Project[];labels:Site["labels"];motion:Site["motion"];index:number}){
  const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=projects.filter(p=>p.slug!==featured?.slug);
@@ -41,5 +40,5 @@ export function ProjectChapter({chapter,labels,motion}:{chapter:Chapter;labels:S
  return <section className={"section project-chapter text-"+chapter.align}><Reveal enabled={motion.enabled}><p className="eyebrow">{chapter.eyebrow}</p><div className="chapter-text"><h2>{chapter.title}</h2><ExpandableText body={chapter.body} extra={chapter.expandedBody} more={labels.readMore} less={labels.readLess}/></div></Reveal><Reveal enabled={motion.enabled}><Gallery media={chapter.media} layout={chapter.layout} labels={labels} navigation={site.theme.galleryNavigation}/></Reveal></section>
 }
 export function NextProject({project,labels}:{project:Project;labels:Site["labels"]}){
- return <Link className="next-project" href={"/projects/"+project.slug}><MediaView media={project.cover}/><div className="hero-shade"/><div><p className="eyebrow">{labels.nextProject}</p><h2>{project.title}</h2><span>{project.location} <Icon name="up-right"/></span></div></Link>
+ return <Link className="next-project" href={"/projects/"+project.slug}><MediaView media={project.cover}/><div className="hero-shade"/><div><p className="eyebrow">{labels.nextProject}</p><h2>{project.title}</h2><span>{project.location}</span></div></Link>
 }
