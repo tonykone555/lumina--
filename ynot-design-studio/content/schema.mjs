@@ -8,10 +8,10 @@ const media = z.object({src:internalMedia,alt:nonEmpty,caption:nonEmpty.optional
 const link = z.object({label:nonEmpty,href:safeLink}).strict();
 const navLink=link.extend({children:z.array(link).min(1).optional()}).strict();
 const chapter=z.object({eyebrow:nonEmpty,title:nonEmpty,body:nonEmpty,expandedBody:nonEmpty.optional(),surface:z.enum(["photo","black"]).default("photo"),layout:z.enum(["wide","pair","trio","offset","slide","mosaic"]),align:z.enum(["left","center","right"]),media:z.array(media).min(1).max(12)}).strict();
-const project=z.object({slug,title:nonEmpty,location:nonEmpty,category:slug,summary:nonEmpty,cover:media,previewMedia:z.array(media).max(2).optional(),film:media.optional(),heroTitle:nonEmpty.optional(),year:nonEmpty.optional(),chapters:z.array(chapter).min(1),next:slug.optional()}).strict();
+const project=z.object({slug,title:nonEmpty,location:nonEmpty,category:slug,summary:nonEmpty,cover:media,homeCover:media.optional(),previewMedia:z.array(media).max(2).optional(),film:media.optional(),heroTitle:nonEmpty.optional(),year:nonEmpty.optional(),chapters:z.array(chapter).min(1),next:slug.optional()}).strict();
 const filmItem=z.object({title:nonEmpty,description:nonEmpty,media,afterCategory:slug.optional()}).strict();
 const filmCollection=z.object({title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,notice:nonEmpty,afterCategory:slug.optional(),items:z.array(filmItem).min(1),linkLabel:nonEmpty.optional(),linkHref:safeLink.optional()}).strict();
-const category=z.object({slug,title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,layout:z.enum(["editorial","equal","masonry","puzzle"]),puzzleStyle:z.enum(["square","wide","portrait"]).optional(),puzzleNote:z.object({eyebrow:nonEmpty,title:nonEmpty}).strict().optional(),leadProject:slug}).strict();
+const category=z.object({slug,title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,layout:z.enum(["editorial","equal","masonry","puzzle"]),puzzleStyle:z.enum(["square","wide","portrait"]).optional(),puzzleNote:z.object({eyebrow:nonEmpty,title:nonEmpty}).strict().optional(),puzzleAccent:z.object({title:nonEmpty,eyebrow:nonEmpty,href:safeLink,media}).strict().optional(),leadProject:slug}).strict();
 export const TemplateSchema=z.object({
   version:z.literal(1),locale:z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/),
   brand:z.object({name:nonEmpty,wordmark:nonEmpty,descriptor:nonEmpty,conceptNotice:nonEmpty,metaDescription:nonEmpty}).strict(),

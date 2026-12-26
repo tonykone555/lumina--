@@ -426,3 +426,41 @@ button:disabled{opacity:.35;cursor:not-allowed}
  .dossier-material-arrows .dossier-square{width:44px;height:44px}
 }
 .dossier-material-rail:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:0}
+
+/* Materials can be explored at the mosaic level, without a modal or a tap.
+   An optional square-edged Full view control opens the current finish. */
+#gallerySteps.pov-dossier-grid .dossier-materials-inline{display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;align-items:stretch;gap:12px;padding:clamp(16px,2.1vw,36px);cursor:default}
+.dossier-material-inline-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;min-width:0}
+.dossier-material-inline-copy{min-width:0;display:grid;gap:7px}
+#gallerySteps .dossier-material-inline-copy .dossier-tile-title{font-size:clamp(23px,3.2vw,50px)}
+.dossier-material-expand{flex:none;padding:9px 10px;border:1px solid #fff4;border-radius:0;color:#e5e5e5;background:#0e0e0e;font-size:10px;letter-spacing:.1em;text-transform:uppercase;min-height:44px}
+.dossier-material-expand:hover{color:#000;background:#fff}
+.material-viewer-inline{min-height:0;min-width:0;gap:8px;height:100%}
+.material-viewer-inline .dossier-material-rail{touch-action:pan-y;flex:1;min-height:0}
+.material-viewer-inline .dossier-material-navigation{display:block;min-width:0}
+.material-viewer-inline .dossier-material-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.material-viewer-inline .dossier-material-thumb{display:grid;place-items:center;min-height:32px;height:clamp(36px,3.6vw,52px);padding:3px;grid-template-rows:none;background:transparent}
+.material-viewer-inline .dossier-material-thumb[aria-pressed=true]{border:2px solid #fff}
+.material-viewer-inline .dossier-thumb-sample{width:100%;height:100%;border:0}
+.material-viewer-inline .dossier-material-caption{padding:clamp(12px,2vw,28px)}
+.material-viewer-inline .dossier-material-caption h3{font-size:clamp(18px,3vw,42px);line-height:1.04;overflow-wrap:anywhere}
+.material-viewer-inline .dossier-material-caption .dossier-kicker{font-size:clamp(9px,.8vw,11px);margin-bottom:5px}
+@media(max-width:800px){
+ #gallerySteps.pov-dossier-grid .dossier-materials-inline{padding:14px;gap:8px}
+ .dossier-material-inline-copy{gap:4px}
+ #gallerySteps .dossier-material-inline-copy .dossier-tile-title{font-size:clamp(24px,6.6vw,36px)}
+ .dossier-material-expand{font-size:9px;padding:7px;min-height:36px}
+ .material-viewer-inline .dossier-material-thumb{height:34px}
+ .material-viewer-inline .dossier-material-caption h3{font-size:clamp(20px,5.8vw,31px)}
+}
+/* The old gallery progress-line rules must not affect controls nested in the
+   material cell. Fill its full grid width, and keep each finish swatch solid. */
+#gallerySteps.pov-dossier-grid .dossier-materials-inline{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch}
+#gallerySteps .dossier-materials-inline button::after{display:none}
+#gallerySteps .dossier-materials-inline .dossier-material-expand{height:auto;min-height:44px;padding:8px 11px;flex:none}
+#gallerySteps .dossier-materials-inline .dossier-material-thumb{position:relative;padding:0;min-height:36px;height:clamp(36px,3.8vw,52px);flex:none}
+#gallerySteps .dossier-materials-inline .dossier-thumb-sample{position:absolute;inset:3px;width:auto;height:auto}
+@media(max-width:800px){
+ #gallerySteps .dossier-materials-inline .dossier-material-expand{min-height:36px;padding:7px 10px}
+ #gallerySteps .dossier-materials-inline .dossier-material-thumb{height:36px}
+}

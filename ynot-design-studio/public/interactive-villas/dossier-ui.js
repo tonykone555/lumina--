@@ -149,8 +149,8 @@ function materialTexture(name){
  if(/clay|terracotta|ceramic/.test(n))return "clay";
  return "stone";
 }
-function makeMaterialSlider(dossier){
- const root=dom("section","dossier-material-viewer");
+function makeMaterialSlider(dossier,{inline=false,initial=0}={}){
+ const root=dom("section","dossier-material-viewer"+(inline?" material-viewer-inline":""));
  const rail=dom("div","dossier-material-rail");
  rail.tabIndex=0;rail.setAttribute("aria-label","Proposed materials. Swipe left or right to explore.");
  rail.setAttribute("role","region");
@@ -159,7 +159,7 @@ function makeMaterialSlider(dossier){
  const prev=dossierButton("Previous material","‹"),next=dossierButton("Next material","›");
  const status=dom("span","dossier-material-status");status.setAttribute("aria-live","polite");status.setAttribute("aria-atomic","true");
  const arrows=dom("div","dossier-material-arrows");arrows.append(prev,next);
- navigation.append(thumbStrip,arrows); root.append(rail,navigation,status);
+ navigation.append(thumbStrip);if(!inline)navigation.append(arrows);root.append(rail,navigation,status);
  const cards=[],thumbs=[];
  let active=0,raf=0,pending=null;
  dossier.materials.forEach((m,i)=>{
@@ -170,7 +170,7 @@ function makeMaterialSlider(dossier){
   card.append(swatch,caption);rail.append(card);cards.push(card);
   const thumb=dossierButton("Show "+m.name,"","dossier-material-thumb");
   const sample=dom("span","dossier-thumb-sample");sample.style.backgroundColor=m.color;sample.setAttribute("aria-hidden","true");
-  thumb.append(sample,dom("span","",m.name));
+  thumb.append(sample);if(!inline)thumb.append(dom("span","",m.name));
   thumb.onclick=()=>go(i);thumbStrip.append(thumb);thumbs.push(thumb);
  });
  function select(i){
@@ -209,13 +209,13 @@ function makeMaterialSlider(dossier){
  // Mouse drag complements native touch and trackpad scrolling.
  let drag=null;
  rail.addEventListener("pointerdown",e=>{
-  if(e.pointerType!=="mouse"||e.button!==0)return;
-  drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,moved:false};pending=null;
+  if((!inline&&e.pointerType!=="mouse")||e.button!==0||!e.isPrimary)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,moved:false};pending=null;
  });
  rail.addEventListener("pointermove",e=>{
   if(!drag||drag.id!==e.pointerId)return;
   const delta=e.clientX-drag.x;
-  if(!drag.moved&&Math.abs(delta)<5)return;
+  if(!drag.moved&&(Math.abs(delta)<6||Math.abs(delta)<Math.abs(e.clientY-drag.y)))return;
   if(!drag.moved){drag.moved=true;rail.setPointerCapture(e.pointerId);rail.classList.add("dragging")}
   rail.scrollLeft=drag.left-delta;
  });
@@ -225,9 +225,11 @@ function makeMaterialSlider(dossier){
   if(moved){pending=null;const box=rail.getBoundingClientRect();const i=cards.reduce((best,c,j)=>Math.abs(c.getBoundingClientRect().left-box.left)<Math.abs(cards[best].getBoundingClientRect().left-box.left)?j:best,0);go(i)}
  }
  rail.addEventListener("pointerup",finishDrag);rail.addEventListener("pointercancel",finishDrag);
- select(0);return root;
+ select(initial);root.activeMaterial=()=>active;
+ if(initial)requestAnimationFrame(()=>{if(root.isConnected)go(initial)});
+ return root;
 }
-function openDossier(kind,dossier,villaName){
+function openDossier(kind,dossier,villaName,initialMaterial=0){
  if(!dossierDialog)return;dossierContent.replaceChildren();
  dossierDialog.dataset.kind=kind;
  const header=dom("header","dossier-modal-header");
@@ -238,7 +240,7 @@ function openDossier(kind,dossier,villaName){
  if(kind==="plan"){
   dossierContent.append(makePlanPanel(dossier,villaName));
  }else if(kind==="materials"){
-  dossierContent.append(makeMaterialSlider(dossier));
+  dossierContent.append(makeMaterialSlider(dossier,{initial:initialMaterial}));
  }else{
   const body=dom("section","dossier-design-body");
   body.append(dom("h3","dossier-style",dossier.style),dom("p","dossier-modal-copy",dossier.description));
@@ -249,10 +251,21 @@ function openDossier(kind,dossier,villaName){
  document.getElementById("closeDossier").focus({preventScroll:true});
 }
 function makeDossierTile(kind,dossier,villaName){
+ if(kind==="materials"){
+  const cell=dom("section","pov-dossier-tile dossier-materials dossier-materials-inline");
+  cell.dataset.cell="m";cell.setAttribute("aria-label","Proposed villa materials");
+  const heading=dom("header","dossier-material-inline-header");
+  const copy=dom("div","dossier-material-inline-copy");
+  copy.append(dom("span","dossier-kicker","Proposed finishes"),dom("strong","dossier-tile-title","Materials"));
+  const slider=makeMaterialSlider(dossier,{inline:true});
+  const expand=dossierButton("Open full-screen material study","Full view","dossier-material-expand");
+  expand.onclick=()=>openDossier("materials",dossier,villaName,slider.activeMaterial());
+  heading.append(copy,expand);cell.append(heading,slider);return cell;
+ }
  const cell=dom("button","pov-dossier-tile dossier-"+kind);cell.type="button";cell.dataset.cell=kind==="plan"?"p":kind==="materials"?"m":"i";cell.setAttribute("aria-label",kind==="plan"?"Explore floor plans":kind==="materials"?"Explore proposed materials":"Explore architectural design");
  cell.append(dom("span","dossier-kicker",kind==="plan"?"Design layout":kind==="materials"?"Proposed finishes":"Architectural character"),dom("strong","dossier-tile-title",kind==="plan"?"Floor plan":kind==="materials"?"Materials":dossier.style));
  if(kind==="plan")cell.append(makePlanSvg(dossier.plans[0],villaName),dom("small","dossier-caption","Conceptual · Not to scale"));
- if(kind==="materials")cell.append(makeMaterialList(dossier,5));
+
  if(kind==="design")cell.append(dom("p","dossier-tile-copy",dossier.form),dom("p","dossier-tile-copy",dossier.landscape));
  cell.onclick=()=>openDossier(kind,dossier,villaName);return cell;
 }

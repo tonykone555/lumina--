@@ -21,11 +21,11 @@ function previewMedia(project:Project):Media[]{
  }
  return photos;
 }
-export function ProjectCard({project,labels,large=false,featured=false,single=false,moving=false}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean;single?:boolean;moving?:boolean}){
+export function ProjectCard({project,labels,large=false,featured=false,single=false,moving=false,coverOverride}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean;single?:boolean;moving?:boolean;coverOverride?:Media}){
  const previews=!single&&site.theme.projectPreview==="mosaic"?previewMedia(project):[];
  const isMosaic=previews.length>0&&!featured;
  return <article className={"project-card "+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><CinematicLink href={"/projects/"+project.slug} ariaLabel={labels.viewProject+": "+project.title} shared><div className="card-media">
-  <div className="preview-main">{moving&&project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="card-film"/>:<MediaView media={project.cover}/>}</div>
+  <div className="preview-main">{moving&&project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="card-film"/>:<MediaView media={coverOverride??project.cover}/>}</div>
   {isMosaic&&<div className="preview-details" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
   {featured&&previews.length>0&&<div className="feature-mini-mosaic" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
   </div><Reveal kind="text" enabled={site.motion.enabled} className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></Reveal></CinematicLink></article>
@@ -40,7 +40,8 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
    {Array.from({length:Math.ceil(ordered.length/5)},(_,group)=>{
     const batch=ordered.slice(group*5,group*5+5);
     const note=batch.length===5&&group===0?category.puzzleNote:undefined;
-    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")+(batch.length===5?" puzzle-"+(category.puzzleStyle??(["square","wide","portrait"] as const)[(index+group)%3]):"")+(note?" puzzle-note-enabled":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single={i!==0} moving={i===0}/></Reveal>)}{note&&<Reveal enabled={motion.enabled} kind="text" className="puzzle-note"><p className="eyebrow">{note.eyebrow}</p><p className="puzzle-note-title">{note.title}</p></Reveal>}</div>
+    const accent=note?category.puzzleAccent:undefined;
+    return <div key={group} className={"project-puzzle puzzle-count-"+batch.length+(index%2?" mirrored":"")+(batch.length===5?" puzzle-"+(category.puzzleStyle??(["square","wide","portrait"] as const)[(index+group)%3]):"")+(note?" puzzle-note-enabled":"")+(batch.length===5?" balanced-puzzle":"")+(accent?" puzzle-accent-enabled":"")}>{batch.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" className="puzzle-tile" delay={i*motion.staggerMs}><ProjectCard project={p} labels={labels} featured={i===0} single moving={i===0} coverOverride={p.homeCover}/></Reveal>)}{note&&<Reveal enabled={motion.enabled} kind="text" className="puzzle-note"><p className="eyebrow">{note.eyebrow}</p><p className="puzzle-note-title">{note.title}</p></Reveal>}{accent&&<Reveal enabled={motion.enabled} kind="card" className="puzzle-accent"><CinematicLink className="puzzle-accent-link" href={accent.href} ariaLabel={accent.title}><MediaView media={accent.media}/><div className="puzzle-accent-copy"><p className="eyebrow">{accent.eyebrow}</p><h3>{accent.title}</h3></div></CinematicLink></Reveal>}</div>
    })}
   </section>
  }

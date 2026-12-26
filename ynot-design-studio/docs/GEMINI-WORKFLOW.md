@@ -24,8 +24,8 @@ Give Gemini the contents of `content/schema.mjs`, `content/site.json`, and this 
 - nav: ordered links, optional nested dropdown links and labels.
 - hero: media array, alignment, height, copy, navigation/slide controls.
 - intro: studio narrative and links.
-- categories: ordered collections, lead project and grid composition. Select `layout: "puzzle"` for a 4×4 asymmetric composition, with responsive groups of four project cards.
-- projects: ordered project objects, slug, title, location, cover, optional previewMedia, chapters, text alignment/layout/media, optional expandedBody, next.
+- categories: ordered collections, lead project and grid composition. Select `layout: "puzzle"` for a responsive asymmetric editorial composition in groups of up to five projects. For a five-project group, `puzzleStyle` selects square, wide or portrait rhythm; an optional `puzzleNote` introduces a square black editorial tile. With a note, optional `puzzleAccent` adds a separately labelled, linked design-process image (title, eyebrow, href and authorised Media). Use the accent for studio/material process imagery rather than presenting it as a different project.
+- projects: ordered project objects, slug, title, location, cover, optional `homeCover` (an alternate authorised detail image from that same project for home only), optional previewMedia, chapters, text alignment/layout/media, optional expandedBody, next.
 - journal: optional editorial media carousel, each item with optional destination.
 - footer: brand-specific narrative, verified contact link (optional), social/navigation links and legal note.
 - labels: shared UI strings including project and gallery actions.

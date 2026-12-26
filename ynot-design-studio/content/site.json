@@ -213,6 +213,18 @@
       "puzzleNote": {
         "eyebrow": "Material & light",
         "title": "Beauty in the smallest detail."
+      },
+      "puzzleAccent": {
+        "title": "The art of material",
+        "eyebrow": "Inside the studio",
+        "href": "/studio",
+        "media": {
+          "src": "/studio/studio-fabrics.webp",
+          "kind": "image",
+          "alt": "Illustrative design consultation with people reviewing textile samples",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "focus": "center"
+        }
       }
     },
     {
@@ -654,6 +666,14 @@
         "alt": "Casa Marea illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/coastal-01-06.webp",
+        "alt": "Turquoise pool and planted terrace",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Arrival at the water"
       }
     },
     {
@@ -756,6 +776,14 @@
         "alt": "Casa Pinar illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/pine-01-05.webp",
+        "alt": "Dining veranda among pine trees",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Terrace"
       }
     },
     {
@@ -894,6 +922,14 @@
         "alt": "Casa Olivar illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/coastal-01-04.webp",
+        "alt": "Material and landscape visual",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Material study"
       }
     },
     {
@@ -1032,6 +1068,14 @@
         "alt": "Salón Nogal illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/pine-01-04.webp",
+        "alt": "Natural stone bathroom",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Bath"
       }
     },
     {
@@ -1170,6 +1214,14 @@
         "alt": "Estudio Bosque illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/pine-01-03.webp",
+        "alt": "Spatial atmosphere visual",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Atmosphere study"
       }
     },
     {
@@ -1411,6 +1463,14 @@
         "alt": "Horizonte illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/coastal-01-05.webp",
+        "alt": "Material and landscape visual",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Material study"
       }
     },
     {
@@ -1480,6 +1540,14 @@
         "alt": "Arboleda illustrated architecture in motion",
         "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
         "focus": "center"
+      },
+      "homeCover": {
+        "src": "/architecture/pine-01-06.webp",
+        "alt": "Spatial atmosphere visual",
+        "kind": "image",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
+        "focus": "center",
+        "caption": "Atmosphere study"
       }
     }
   ],

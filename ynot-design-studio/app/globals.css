@@ -961,3 +961,59 @@ html[data-studio-transition] .route-enter{animation:none}
 /* The extra project experience remains accessible through the full menu on
    tablet widths, without squeezing the transparent header. */
 @media (min-width:768px) and (max-width:1100px){.header .desktop-nav{display:none}}
+
+/* Architectural portfolio rhythm: one unbroken feature, supporting crops,
+   and editorial interruptions. Every project remains an independent link. */
+.project-puzzle.puzzle-count-5.balanced-puzzle{
+ grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));
+ aspect-ratio:6/4;height:auto;gap:var(--media-gap);
+ grid-template-areas:"a a a a b b" "a a a a b b" "c c c c d d" "c c c c e e";
+}
+.project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-note-enabled{
+ grid-template-areas:"a a a a b b" "a a a a b b" "f f c c d d" "f f e e d d";
+}
+.project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-wide.puzzle-note-enabled{
+ grid-template-areas:"b b a a a a" "b b a a a a" "d d c c f f" "d d e e f f";
+}
+.project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-wide.puzzle-accent-enabled{
+ grid-template-areas:"b b a a a a" "b b a a a a" "d d c c f f" "g g e e f f";
+}
+.project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-portrait{
+ grid-template-areas:"a a a b b b" "a a a b b b" "c c c c d d" "c c c c e e";
+}
+.project-puzzle.balanced-puzzle>.puzzle-accent{grid-area:g;min-width:0;min-height:0;overflow:hidden;background:#111}
+.puzzle-accent-link{height:100%;width:100%;display:block;position:relative;isolation:isolate;overflow:hidden;color:#fff}
+.puzzle-accent-link>img,.puzzle-accent-link>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.puzzle-accent-link:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0009,transparent 65%);pointer-events:none}
+.puzzle-accent-copy{position:absolute;z-index:2;inset:auto 0 0;padding:clamp(12px,1.9vw,28px)}
+.puzzle-accent-copy .eyebrow{font-size:clamp(9px,.8vw,11px);letter-spacing:.13em;color:#fff;margin:0 0 5px}
+.puzzle-accent-copy h3{font:300 clamp(16px,2.1vw,32px)/1.1 var(--heading);letter-spacing:.055em;text-transform:uppercase;margin:0}
+[data-presentation="cinematic"][data-text-surface="overlay-glass"] .project-puzzle.balanced-puzzle .card-caption{right:0!important;padding:clamp(14px,1.9vw,28px)}
+[data-title-treatment="spaced"] .project-puzzle.balanced-puzzle .puzzle-tile:nth-child(1) .card-caption h3{font-size:clamp(32px,4.4vw,70px)}
+[data-title-treatment="spaced"] .project-puzzle.balanced-puzzle .puzzle-tile:nth-child(n+2) .card-caption h3{font-size:clamp(17px,2.1vw,34px);line-height:1.13}
+.project-puzzle.balanced-puzzle .puzzle-note{padding:clamp(22px,3vw,54px);gap:clamp(10px,1.8vw,25px)}
+.project-puzzle.balanced-puzzle .puzzle-note-title{font-size:clamp(25px,3.55vw,53px);letter-spacing:.065em;line-height:1.13}
+@media(max-width:767px){
+ .project-puzzle.puzzle-count-5.balanced-puzzle{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:4/9;grid-template-areas:"a a a a" "a a a a" "a a a a" "b b c c" "b b c c" "d d e e" "d d e e" "d d e e" "d d e e"}
+ .project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-note-enabled{grid-template-areas:"a a a a" "a a a a" "a a a a" "b b f f" "b b f f" "c c d d" "c c d d" "e e e e" "e e e e"}
+ .project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-wide.puzzle-note-enabled{grid-template-areas:"a a a a" "a a a a" "a a a a" "f f b b" "f f b b" "d d c c" "d d c c" "e e e e" "e e e e"}
+ .project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-wide.puzzle-accent-enabled{grid-template-areas:"a a a a" "a a a a" "a a a a" "f f b b" "f f b b" "d d c c" "d d c c" "g g e e" "g g e e"}
+ .project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-portrait{aspect-ratio:4/10;grid-template-rows:repeat(10,minmax(0,1fr));grid-template-areas:"a a a a" "a a a a" "a a a a" "b b b b" "b b b b" "c c c c" "c c c c" "c c c c" "d d e e" "d d e e"}
+ [data-presentation="cinematic"][data-text-surface="overlay-glass"] .project-puzzle.balanced-puzzle .card-caption{padding:12px}
+ [data-title-treatment="spaced"] .project-puzzle.balanced-puzzle .puzzle-tile:nth-child(1) .card-caption h3{font-size:clamp(30px,8.5vw,47px)}
+ [data-title-treatment="spaced"] .project-puzzle.balanced-puzzle .puzzle-tile:nth-child(n+2) .card-caption h3{font-size:clamp(17px,4.6vw,27px)}
+ .project-puzzle.balanced-puzzle .puzzle-note{padding:clamp(12px,3.7vw,22px);gap:10px}
+ .project-puzzle.balanced-puzzle .puzzle-note-title{font-size:clamp(18px,4.7vw,28px)}
+ .puzzle-accent-copy{padding:12px}.puzzle-accent-copy h3{font-size:clamp(16px,4.5vw,24px)}
+}
+.puzzle-accent-link>.media{position:absolute;inset:0;width:100%;height:100%}
+.puzzle-accent-link>.media>img,.puzzle-accent-link>.media>video{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,center)}
+.project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-note-enabled.puzzle-accent-enabled:not(.puzzle-wide){
+ grid-template-areas:"a a a a b b" "a a a a b b" "f f c c d d" "f f e e g g";
+}
+@media(max-width:767px){
+ .project-puzzle.puzzle-count-5.balanced-puzzle.puzzle-note-enabled.puzzle-accent-enabled:not(.puzzle-wide){
+  aspect-ratio:4/9;grid-template-rows:repeat(9,minmax(0,1fr));
+  grid-template-areas:"a a a a" "a a a a" "a a a a" "b b f f" "b b f f" "c c d d" "c c d d" "e e g g" "e e g g";
+ }
+}
