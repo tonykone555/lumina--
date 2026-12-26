@@ -43,3 +43,15 @@ html,body{width:100%;max-width:100%;overflow:hidden;overflow:clip}
 .door{background:#1a171450;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .exit{border-radius:999px;padding-inline:12px;background:#1a17142b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #room-nav button:focus-visible,.controls button:focus-visible,.door:focus-visible,.exit:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+
+/* Text-only panorama controls, highlighted by type rather than circular UI. */
+#room-nav button,.controls button,.door,.controls #minus,.controls #plus,.controls #reset,.exit{
+ border:0;border-radius:0;background:transparent;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;text-shadow:0 1px 5px #000c,0 0 12px #0006;
+}
+#room-nav button{opacity:.68}
+#room-nav button[aria-pressed=true]{background:none;color:#fff;font-weight:600;opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 0 8px #fff5,0 1px 6px #000}
+#room-nav button:hover,.controls button:hover{background:none;opacity:1}
+.controls #minus,.controls #plus{font-size:23px}
+.controls button:disabled{opacity:.35}
+.door-dot{border-radius:50%}
