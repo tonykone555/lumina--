@@ -49,3 +49,7 @@ Optional `hero.walkthrough` switches the homepage opening to a sticky, scroll-co
 Set `showCollectionLink: false` to remove View all from home category headers; category pages remain accessible from navigation. `linkUnderline: false` keeps editorial links unadorned. Omit the optional walkthrough cue to show only the subtle timeline progress line.
 
 Square glass chapter narratives sit in normal document flow over a background from that chapter, so extended project descriptions remain fully readable and galleries are not obstructed. The project-image and film tiles stay edge to edge.
+
+
+### Homepage editorial sections
+Optional `homeEditorial` configures the tactile finish library, independent photo references and bathroom films. Each material includes a name, group, colour, procedural texture preset and proposed uses; those are illustrative design samples, not verified products. A reference image requires its own photographer, original source, licence and approved local media, clearly separated from client work. Bathroom films use local silent media with posters and descriptive titles; distinguish existing footage from animated conceptual studies. Category `puzzleNote` optionally takes tone (white or black), href and action text; a linked white note opens its section or page. The owner can replace or omit these sections when generating a client site.

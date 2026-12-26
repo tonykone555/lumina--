@@ -11,7 +11,7 @@ const chapter=z.object({eyebrow:nonEmpty,title:nonEmpty,body:nonEmpty,expandedBo
 const project=z.object({slug,title:nonEmpty,location:nonEmpty,category:slug,summary:nonEmpty,cover:media,homeCover:media.optional(),previewMedia:z.array(media).max(2).optional(),film:media.optional(),heroTitle:nonEmpty.optional(),year:nonEmpty.optional(),chapters:z.array(chapter).min(1),next:slug.optional()}).strict();
 const filmItem=z.object({title:nonEmpty,description:nonEmpty,media,afterCategory:slug.optional()}).strict();
 const filmCollection=z.object({title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,notice:nonEmpty,afterCategory:slug.optional(),items:z.array(filmItem).min(1),linkLabel:nonEmpty.optional(),linkHref:safeLink.optional()}).strict();
-const category=z.object({slug,title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,layout:z.enum(["editorial","equal","masonry","puzzle"]),puzzleStyle:z.enum(["square","wide","portrait"]).optional(),puzzleNote:z.object({eyebrow:nonEmpty,title:nonEmpty}).strict().optional(),puzzleAccent:z.object({title:nonEmpty,eyebrow:nonEmpty,href:safeLink,media}).strict().optional(),leadProject:slug}).strict();
+const category=z.object({slug,title:nonEmpty,eyebrow:nonEmpty,description:nonEmpty,layout:z.enum(["editorial","equal","masonry","puzzle"]),puzzleStyle:z.enum(["square","wide","portrait"]).optional(),puzzleNote:z.object({eyebrow:nonEmpty,title:nonEmpty,tone:z.enum(["black","white"]).default("black"),href:safeLink.optional(),action:nonEmpty.optional()}).strict().optional(),puzzleAccent:z.object({title:nonEmpty,eyebrow:nonEmpty,href:safeLink,media}).strict().optional(),leadProject:slug}).strict();
 export const TemplateSchema=z.object({
   version:z.literal(1),locale:z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/),
   brand:z.object({name:nonEmpty,wordmark:nonEmpty,descriptor:nonEmpty,conceptNotice:nonEmpty,metaDescription:nonEmpty}).strict(),
@@ -21,6 +21,11 @@ export const TemplateSchema=z.object({
   hero:z.object({eyebrow:nonEmpty,title:nonEmpty,subtitle:nonEmpty,walkthrough:z.object({media,scrollScreens:z.number().min(1.5).max(5),mobileScrollScreens:z.number().min(1.5).max(5),cue:nonEmpty.optional()}).strict().optional(),alignment:z.enum(["left","center","right"]),height:z.enum(["viewport","short"]),slides:z.array(media).min(1).max(8),cta:link,pauseLabel:nonEmpty,playLabel:nonEmpty,previousLabel:nonEmpty,nextLabel:nonEmpty}).strict(),
   intro:z.object({eyebrow:nonEmpty,title:nonEmpty,text:nonEmpty,media:media.optional(),links:z.array(link)}).strict(),
   categories:z.array(category).min(1),projects:z.array(project).min(1),
+  homeEditorial:z.object({
+    materials:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,items:z.array(z.object({name:nonEmpty,group:nonEmpty,color:hex,texture:z.enum(["stone","vein","wood","plaster","ceramic","metal","glass","textile","plant"]),use:nonEmpty}).strict()).min(1)}).strict(),
+    references:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,items:z.array(z.object({title:nonEmpty,photographer:nonEmpty,source:safeLink,license:nonEmpty,media}).strict()).min(3)}).strict().optional(),
+    bathrooms:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,items:z.array(filmItem).min(1).max(4)}).strict().optional()
+  }).strict().optional(),
   villaCommunity:z.object({href:safeLink,preview:media}).strict().optional(),
   interludes:z.array(z.object({afterCategory:slug,eyebrow:nonEmpty,title:nonEmpty,body:nonEmpty}).strict()).default([]),
   studioPages:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,hero:media,philosophyTitle:nonEmpty,philosophy:nonEmpty,philosophyMedia:media.optional(),servicesTitle:nonEmpty,services:z.array(z.object({title:nonEmpty,description:nonEmpty,media}).strict()).min(1),contactTitle:nonEmpty,contactDescription:nonEmpty,contactEmail:z.string().email().optional(),contactBackground:media,contactLabels:z.object({name:nonEmpty,email:nonEmpty,service:nonEmpty,location:nonEmpty,details:nonEmpty,download:nonEmpty,copy:nonEmpty,copied:nonEmpty,draft:nonEmpty,notice:nonEmpty}).strict()}).strict().optional(),

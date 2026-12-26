@@ -199,7 +199,10 @@
       "leadProject": "chalet-nival",
       "puzzleNote": {
         "eyebrow": "Living spaces",
-        "title": "Quiet by design."
+        "title": "Quiet by design.",
+        "tone": "white",
+        "href": "#materials",
+        "action": "Explore the material library"
       }
     },
     {
@@ -212,7 +215,8 @@
       "leadProject": "avenue-residence",
       "puzzleNote": {
         "eyebrow": "Material & light",
-        "title": "Beauty in the smallest detail."
+        "title": "Beauty in the smallest detail.",
+        "tone": "black"
       },
       "puzzleAccent": {
         "title": "The art of material",
@@ -234,7 +238,14 @@
       "description": "Places for connection, retreat and discovery.",
       "layout": "puzzle",
       "puzzleStyle": "portrait",
-      "leadProject": "dar-dune"
+      "leadProject": "dar-dune",
+      "puzzleNote": {
+        "eyebrow": "Space & atmosphere",
+        "title": "A place to slow down.",
+        "tone": "white",
+        "href": "#interior-references",
+        "action": "View photographic references"
+      }
     }
   ],
   "projects": [
@@ -2026,6 +2037,535 @@
       "alt": "Illustrative aerial view of the distinct Coastal Terraces villa designs",
       "credit": "Original user-authorized FORMA v3 interactive masterplan visualisation. Illustrative residences, not an actual development.",
       "focus": "center"
+    }
+  },
+  "homeEditorial": {
+    "materials": {
+      "eyebrow": "Surface studies",
+      "title": "The material library",
+      "description": "Explore finishes across stone, timber, textiles, ceramics, metals and glass. Swipe the library and select a finish to see how it might be used.",
+      "items": [
+        {
+          "name": "Ivory travertine",
+          "group": "Natural stone",
+          "texture": "vein",
+          "color": "#ded4bc",
+          "use": "Design applications: facade detailing."
+        },
+        {
+          "name": "Light oak",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#b99568",
+          "use": "Design applications: joinery."
+        },
+        {
+          "name": "Lime plaster",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#e1cfb1",
+          "use": "Design applications: facade."
+        },
+        {
+          "name": "Dark bronze",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#62584b",
+          "use": "Design applications: window frames."
+        },
+        {
+          "name": "Bouclé",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#dad0bf",
+          "use": "Design applications: seating."
+        },
+        {
+          "name": "Calacatta marble",
+          "group": "Natural stone",
+          "texture": "vein",
+          "color": "#e0ded7",
+          "use": "Design applications: vanities and stone surfaces."
+        },
+        {
+          "name": "Terracotta",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#b07a54",
+          "use": "Design applications: roof tiles."
+        },
+        {
+          "name": "Clear glass",
+          "group": "Glass",
+          "texture": "glass",
+          "color": "#a9c5c6",
+          "use": "Design applications: openings."
+        },
+        {
+          "name": "Cedar",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#82674b",
+          "use": "Design applications: pergola, rainscreen, screen."
+        },
+        {
+          "name": "Natural linen",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#e0d1b8",
+          "use": "Design applications: interior accents."
+        },
+        {
+          "name": "Local limestone",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#c2a984",
+          "use": "Design applications: arches and paving."
+        },
+        {
+          "name": "Oak",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#9b7955",
+          "use": "Design applications: joinery and pergola."
+        },
+        {
+          "name": "Linen",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#e9ddd0",
+          "use": "Design applications: soft furnishings."
+        },
+        {
+          "name": "White render",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#e9e5db",
+          "use": "Design applications: upper volume."
+        },
+        {
+          "name": "Bronze",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#80705a",
+          "use": "Design applications: glazing frames, frames."
+        },
+        {
+          "name": "Smoked oak",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#705749",
+          "use": "Design applications: interior joinery."
+        },
+        {
+          "name": "Charcoal stone",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#514b48",
+          "use": "Design applications: structural facade."
+        },
+        {
+          "name": "Oak screen",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#a77e52",
+          "use": "Design applications: upper volume."
+        },
+        {
+          "name": "Standing seam zinc",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#6b7172",
+          "use": "Design applications: roof."
+        },
+        {
+          "name": "Natural stone",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#c2b9a2",
+          "use": "Design applications: terrace."
+        },
+        {
+          "name": "Wool",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#d2c2aa",
+          "use": "Design applications: soft furnishings, textiles, interior texture."
+        },
+        {
+          "name": "Earth-toned masonry",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#ad775a",
+          "use": "Design applications: facade."
+        },
+        {
+          "name": "Clay tiles",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#b88962",
+          "use": "Design applications: roof."
+        },
+        {
+          "name": "Rough lime plaster",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#d7c6a9",
+          "use": "Design applications: interior."
+        },
+        {
+          "name": "Handmade ceramic",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#bc8567",
+          "use": "Design applications: details."
+        },
+        {
+          "name": "Ivory plaster",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#e6decb",
+          "use": "Design applications: curved facade."
+        },
+        {
+          "name": "Travertine",
+          "group": "Natural stone",
+          "texture": "vein",
+          "color": "#cfc3ac",
+          "use": "Design applications: paving."
+        },
+        {
+          "name": "Soft bronze",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#a48e67",
+          "use": "Design applications: metal details."
+        },
+        {
+          "name": "Board-formed concrete",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#a8a39b",
+          "use": "Design applications: facade."
+        },
+        {
+          "name": "Cedar louvers",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#99744e",
+          "use": "Design applications: privacy screens."
+        },
+        {
+          "name": "Limestone",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#c8b99c",
+          "use": "Design applications: terrace, chimney, plinth."
+        },
+        {
+          "name": "Charred timber",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#343331",
+          "use": "Design applications: facade."
+        },
+        {
+          "name": "Graphite zinc",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#626568",
+          "use": "Design applications: roof."
+        },
+        {
+          "name": "Honey oak",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#aa845c",
+          "use": "Design applications: interior."
+        },
+        {
+          "name": "Terracotta masonry",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#ae7657",
+          "use": "Design applications: facade."
+        },
+        {
+          "name": "Natural limestone",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#c8b998",
+          "use": "Design applications: paving."
+        },
+        {
+          "name": "Clay plaster",
+          "group": "Mineral surfaces",
+          "texture": "plaster",
+          "color": "#d0aa8c",
+          "use": "Design applications: interior."
+        },
+        {
+          "name": "Natural oak",
+          "group": "Timber",
+          "texture": "wood",
+          "color": "#b3895e",
+          "use": "Design applications: structure."
+        },
+        {
+          "name": "Zinc",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#6b7779",
+          "use": "Design applications: roof."
+        },
+        {
+          "name": "Glass",
+          "group": "Glass",
+          "texture": "glass",
+          "color": "#b0c5c1",
+          "use": "Design applications: gabled opening."
+        },
+        {
+          "name": "Native planting",
+          "group": "Landscape",
+          "texture": "plant",
+          "color": "#7d8961",
+          "use": "Design applications: green roof."
+        },
+        {
+          "name": "Green marble",
+          "group": "Natural stone",
+          "texture": "vein",
+          "color": "#536653",
+          "use": "Design applications: feature stone and tables."
+        },
+        {
+          "name": "Amber onyx",
+          "group": "Natural stone",
+          "texture": "vein",
+          "color": "#c09656",
+          "use": "Design applications: translucent feature panels."
+        },
+        {
+          "name": "Black basalt",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#53504b",
+          "use": "Design applications: flooring and tactile cladding."
+        },
+        {
+          "name": "Terrazzo",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#c8bfb1",
+          "use": "Design applications: floors and counters."
+        },
+        {
+          "name": "Walnut",
+          "group": "Natural stone",
+          "texture": "stone",
+          "color": "#664b36",
+          "use": "Design applications: joinery and cabinetry."
+        },
+        {
+          "name": "Brushed brass",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#b99b63",
+          "use": "Design applications: fixtures and hardware."
+        },
+        {
+          "name": "Brushed steel",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#c1c1bc",
+          "use": "Design applications: hardware and frames."
+        },
+        {
+          "name": "Copper",
+          "group": "Metals",
+          "texture": "metal",
+          "color": "#a75f43",
+          "use": "Design applications: decorative metalwork."
+        },
+        {
+          "name": "Fluted glass",
+          "group": "Glass",
+          "texture": "glass",
+          "color": "#94b0aa",
+          "use": "Design applications: screening and cabinet fronts."
+        },
+        {
+          "name": "Porcelain tile",
+          "group": "Ceramics & masonry",
+          "texture": "ceramic",
+          "color": "#c4b8a8",
+          "use": "Design applications: bathrooms and flooring."
+        },
+        {
+          "name": "Leather",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#916743",
+          "use": "Design applications: upholstery and seating."
+        },
+        {
+          "name": "Velvet",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#536453",
+          "use": "Design applications: soft seating."
+        },
+        {
+          "name": "Rattan",
+          "group": "Textiles",
+          "texture": "textile",
+          "color": "#b69a72",
+          "use": "Design applications: woven seating and screens."
+        }
+      ]
+    },
+    "references": {
+      "eyebrow": "From the world of interiors",
+      "title": "Interiors in focus",
+      "description": "Real, independently photographed interiors from around the world, collected as references for craftsmanship, spatial proportion and material choices. Credits and the original source accompany each photograph.",
+      "items": [
+        {
+          "title": "Modern residential interior",
+          "photographer": "Caroline Badran",
+          "source": "https://unsplash.com/photos/modern-living-room-with-large-sectional-and-stone-accent-wall-hEpRyVdsJ-s",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/nova-living.webp",
+            "kind": "image",
+            "alt": "Photographed Nova Marcenaria interior, architect Jessica De Carli, Caxias do Sul, Brazil; warm sectional and stone wall",
+            "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-large-sectional-and-stone-accent-wall-hEpRyVdsJ-s. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Stone and timber vanity",
+          "photographer": "Peter Muniz",
+          "source": "https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/palm-springs-bath.webp",
+            "kind": "image",
+            "alt": "Photographed Palm Springs remodel bathroom with timber vanity and stone",
+            "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Timber-lined living space",
+          "photographer": "Caroline Badran",
+          "source": "https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/comparin-living.webp",
+            "kind": "image",
+            "alt": "Photographed Comparin Movelaria interior in Flores da Cunha, Brazil",
+            "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "A study in natural stone",
+          "photographer": "Caroline Badran",
+          "source": "https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/torres-stone-detail.webp",
+            "kind": "image",
+            "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
+            "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "A quiet shower space",
+          "photographer": "Peter Muniz",
+          "source": "https://unsplash.com/photos/modern-bathroom-with-a-walk-in-shower-and-controls-lhIOmjqf728",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/palm-springs-shower.webp",
+            "kind": "image",
+            "alt": "Photographed Palm Springs remodel shower with stone finishes",
+            "credit": "Photograph by Peter Muniz, Unsplash License. Original source: https://unsplash.com/photos/modern-bathroom-with-a-walk-in-shower-and-controls-lhIOmjqf728. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Sculptural concrete staircase",
+          "photographer": "Leon Jacobs",
+          "source": "https://unsplash.com/photos/modern-curved-staircase-with-a-concrete-pillar-84XbZreMq2c",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/concrete-stairs.webp",
+            "kind": "image",
+            "alt": "Photographed modern curved staircase and concrete pillar",
+            "credit": "Photograph by Leon Jacobs, Unsplash License. Original source: https://unsplash.com/photos/modern-curved-staircase-with-a-concrete-pillar-84XbZreMq2c. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "An arched living space",
+          "photographer": "Franco Debartolo",
+          "source": "https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/debartolo-living.webp",
+            "kind": "image",
+            "alt": "Photographed contemporary living and dining room",
+            "credit": "Photograph by Franco Debartolo, Unsplash License. Original source: https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Crafted wood joinery",
+          "photographer": "Caroline Badran",
+          "source": "https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk",
+          "license": "Unsplash License — https://unsplash.com/license",
+          "media": {
+            "src": "/references/nova-cabinet-detail.webp",
+            "kind": "image",
+            "alt": "Photographed timber cabinetry detail, Nova Marcenaria and Jessica De Carli",
+            "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk. Independent photographic reference, not a YNOT commission.",
+            "focus": "center"
+          }
+        }
+      ]
+    },
+    "bathrooms": {
+      "eyebrow": "Spatial films",
+      "title": "Bathroom rituals",
+      "description": "Two quiet architectural motion studies: the contrast between warm stone and darker slate, and the way light moves across a private retreat.",
+      "items": [
+        {
+          "title": "Warm stone retreat",
+          "description": "An excerpt from an existing architectural walkthrough visualisation.",
+          "media": {
+            "src": "/films/st-johns-bathroom.mp4",
+            "kind": "video",
+            "poster": "/films/st-johns-bathroom.webp",
+            "alt": "Silent conceptual bathroom walkthrough with warm stone, bathtub and timber louvres",
+            "credit": "Existing user-provided YNOT architectural walkthrough visualisation, silent excerpt. Illustrative digital study, not verified footage of a completed property.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Alpine bathroom",
+          "description": "A slow lateral study of slate and timber.",
+          "media": {
+            "src": "/films/alpine-bathroom-study.mp4",
+            "kind": "video",
+            "poster": "/films/alpine-bathroom-study.webp",
+            "alt": "Silent animated concept study of a slate and timber bathroom",
+            "credit": "Original YNOT architectural concept image alpine-detail-2.webp, animated into a silent lateral pan.",
+            "focus": "center"
+          }
+        }
+      ]
     }
   }
 }

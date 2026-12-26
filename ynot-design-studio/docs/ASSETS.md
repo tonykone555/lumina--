@@ -29,3 +29,22 @@ Villa exploration now supports landscape taps and overview swipes to switch matc
 ## Signature architectural redesign and villa dossiers
 
 The Coastal Terraces and Pine Ridge masterplan visualisations were revised using the original aerial references. Ten visibly distinct architectural concepts are represented in matching desktop and mobile overview imagery; alternate perspectives use corresponding reference-edited renders and mobile crops. Each selected villa includes an aerial facade detail from its own revised masterplan, the existing illustrative room views, a proposed materials palette, design narrative and original conceptual zoning diagrams. All ten plans are illustrative and not to scale; no actual site measurements, construction drawings, built properties, or verified material specifications are claimed. Earlier community visuals remain in the repository as original assets.
+
+
+## Independent architectural photography (homepage references)
+
+The eight photographs below appear in the separately labelled Interiors in focus reference gallery. They are real third-party photographs, not completed YNOT commissions. Each individual Unsplash photo page was verified as free under the [Unsplash License](https://unsplash.com/license), allowing commercial reuse; retain attribution and source links. Locally resized/transcoded to WebP. Do not redistribute as a stock-image service or imply endorsement.
+
+- `/references/nova-living.webp` — Caroline Badran, [Modern residential interior](https://unsplash.com/photos/modern-living-room-with-large-sectional-and-stone-accent-wall-hEpRyVdsJ-s). Photographed Nova Marcenaria interior, architect Jessica De Carli, Caxias do Sul, Brazil; warm sectional and stone wall.
+- `/references/palm-springs-bath.webp` — Peter Muniz, [Stone and timber vanity](https://unsplash.com/photos/modern-bathroom-with-wood-vanity-and-stone-tiles-asgkXxIQrPU). Photographed Palm Springs remodel bathroom with timber vanity and stone.
+- `/references/comparin-living.webp` — Caroline Badran, [Timber-lined living space](https://unsplash.com/photos/modern-living-room-with-wooden-paneling-O8zjnsfGAY4). Photographed Comparin Movelaria interior in Flores da Cunha, Brazil.
+- `/references/torres-stone-detail.webp` — Caroline Badran, [A study in natural stone](https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ). Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil.
+- `/references/palm-springs-shower.webp` — Peter Muniz, [A quiet shower space](https://unsplash.com/photos/modern-bathroom-with-a-walk-in-shower-and-controls-lhIOmjqf728). Photographed Palm Springs remodel shower with stone finishes.
+- `/references/concrete-stairs.webp` — Leon Jacobs, [Sculptural concrete staircase](https://unsplash.com/photos/modern-curved-staircase-with-a-concrete-pillar-84XbZreMq2c). Photographed modern curved staircase and concrete pillar.
+- `/references/debartolo-living.webp` — Franco Debartolo, [An arched living space](https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8). Photographed contemporary living and dining room.
+- `/references/nova-cabinet-detail.webp` — Caroline Badran, [Crafted wood joinery](https://unsplash.com/photos/modern-wooden-cabinets-with-an-open-door-and-shelves-o98pufp8Khk). Photographed timber cabinetry detail, Nova Marcenaria and Jessica De Carli.
+
+## Bathroom films
+
+- `/films/st-johns-bathroom.mp4`: silent HD excerpt from the pre-existing St Johns suite architectural walkthrough visualisation, with WebP poster. Illustrative digital study, not a recording of a verified completed property.
+- `/films/alpine-bathroom-study.mp4`: silent 8-second eased lateral movement from the original studio concept image `/architecture/alpine-detail-2.webp`. Illustrative animated concept, not live footage.
