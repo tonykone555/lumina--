@@ -58,3 +58,5 @@ Use `interludes[].tone` (dark or light) to alternate editorial blocks. The mater
 
 ## Curated home
 The optional `homeChapters` manifest defines the ordered sticky section index, titles, headings, editorial tone, internal collection links and selected tiles. Choose fewer representative assets with complementary palettes (cool exteriors, warmer interiors, neutrals and restrained accents). A tile may contain a local image/film or an editorial text link. `materials` layout renders the existing complete material library. Omitting `homeChapters` restores the original category-led homepage. Independent reference photographs open local detail pages in `/interior-studies`; preserve photographer credit and source/permission documentation in the manifest and asset ledger.
+
+Optional `homeGlassInterludes` entries insert a real translucent backdrop-filtered panel after a named homepage chapter, with a local architectural scene, concise editorial copy and up to three internal links. Use sparingly between large photographic chapters.

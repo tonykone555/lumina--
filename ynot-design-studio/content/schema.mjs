@@ -21,6 +21,7 @@ export const TemplateSchema=z.object({
   hero:z.object({eyebrow:nonEmpty,title:nonEmpty,subtitle:nonEmpty,walkthrough:z.object({media,scrollScreens:z.number().min(1.5).max(5),mobileScrollScreens:z.number().min(1.5).max(5),cue:nonEmpty.optional()}).strict().optional(),alignment:z.enum(["left","center","right"]),height:z.enum(["viewport","short"]),slides:z.array(media).min(1).max(8),cta:link,pauseLabel:nonEmpty,playLabel:nonEmpty,previousLabel:nonEmpty,nextLabel:nonEmpty}).strict(),
   intro:z.object({eyebrow:nonEmpty,title:nonEmpty,text:nonEmpty,media:media.optional(),links:z.array(link)}).strict(),
   categories:z.array(category).min(1),projects:z.array(project).min(1),
+  homeGlassInterludes:z.array(z.object({afterChapter:slug,eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,background:media,links:z.array(link).min(1).max(3)}).strict()).max(4).optional(),
   homeChapters:z.array(z.object({id:slug,title:nonEmpty,description:nonEmpty,tone:z.enum(["light","dark"]),layout:z.enum(["mosaic","interior","film","experience","materials"]),links:z.array(link).optional(),tiles:z.array(z.object({title:nonEmpty,label:nonEmpty,description:nonEmpty.optional(),tone:z.enum(["light","dark"]).optional(),href:safeLink,media:media.optional()}).strict()).min(1).optional()}).strict()).min(1).optional(),
   homeEditorial:z.object({
     materials:z.object({eyebrow:nonEmpty,title:nonEmpty,description:nonEmpty,items:z.array(z.object({name:nonEmpty,group:nonEmpty,color:hex,texture:z.enum(["stone","vein","wood","plaster","ceramic","metal","glass","textile","plant"]),use:nonEmpty}).strict()).min(1)}).strict(),
@@ -41,6 +42,7 @@ export const TemplateSchema=z.object({
   if(ids.size!==c.projects.length)issue("Duplicate project slug");if(cats.size!==c.categories.length)issue("Duplicate category slug");
   for(const p of c.projects){if(!cats.has(p.category))issue("Unknown category: "+p.category);if(p.next&&(!ids.has(p.next)||p.next===p.slug))issue("Invalid next project: "+p.slug);}
   for(const cat of c.categories){if(!c.projects.some(p=>p.slug===cat.leadProject&&p.category===cat.slug))issue("Invalid lead project: "+cat.slug);}
+  for(const entry of c.homeGlassInterludes??[]){if(!c.homeChapters?.some(ch=>ch.id===entry.afterChapter))issue("Unknown glass interlude chapter");if(entry.background.kind!=="image")issue("Glass interlude needs an image");}
   if(c.homeChapters){if(new Set(c.homeChapters.map(ch=>ch.id)).size!==c.homeChapters.length)issue("Duplicate homepage chapter id");for(const ch of c.homeChapters){if(ch.layout==="materials"&&!c.homeEditorial)issue("Missing material library");if(ch.layout!=="materials"&&!ch.tiles?.length)issue("Missing chapter tiles");}}
   for(const entry of c.interludes){if(!cats.has(entry.afterCategory))issue("Unknown interlude category: "+entry.afterCategory);}
 });

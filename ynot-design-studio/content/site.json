@@ -2833,5 +2833,35 @@
         }
       ]
     }
+  ],
+  "homeGlassInterludes": [
+    {
+      "afterChapter": "interiors",
+      "eyebrow": "The YNOT approach",
+      "title": "Space, felt differently.",
+      "description": "A dialogue between the places we inhabit and the materials, light and objects that bring them to life.",
+      "background": {
+        "src": "/architecture/urban-wide.webp",
+        "kind": "image",
+        "alt": "Travertine kitchen and dining with city views",
+        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "focus": "center",
+        "caption": "Travertine kitchen and dining"
+      },
+      "links": [
+        {
+          "label": "The studio",
+          "href": "/studio"
+        },
+        {
+          "label": "Material library",
+          "href": "#materials"
+        },
+        {
+          "label": "Step inside",
+          "href": "/experience"
+        }
+      ]
+    }
   ]
 }

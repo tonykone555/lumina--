@@ -1,3 +1,5 @@
+import {Fragment} from "react";
+import {LiquidGlass} from "./LiquidGlass";
 import Link from "next/link";
 import {site,type Site} from "../content/config";
 import {Reveal} from "./Motion";
@@ -9,7 +11,7 @@ type Chapter=NonNullable<Site["homeChapters"]>[number];
 export function HomeChapters({chapters}:{chapters:Chapter[]}){
  return <div id="work" className="curated-home">
  <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
- {chapters.map(chapter=><section key={chapter.id} id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
+ {chapters.map(chapter=><Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   <div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2><p>{chapter.description}</p></Reveal>
    {chapter.links?.length?<nav className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}
@@ -23,6 +25,6 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
      </Link>:<Link className="chapter-text-link" href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
    </Reveal>)}
   </div>}
- </section>)}
+ </section>{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>)}
  </div>
 }
