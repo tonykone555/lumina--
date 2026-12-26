@@ -2645,8 +2645,7 @@
           "tone": "light",
           "href": "#home-panorama"
         }
-      ],
-      "palette": "residences"
+      ]
     },
     {
       "id": "interiors",
@@ -2728,8 +2727,7 @@
           "tone": "dark",
           "href": "/collections/interiors"
         }
-      ],
-      "palette": "interiors"
+      ]
     },
     {
       "id": "furniture",

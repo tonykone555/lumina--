@@ -1911,3 +1911,33 @@ html[data-studio-transition] .route-enter{animation:none}
  .curated-home .chapter-text-link>p:last-child{font-size:12px;line-height:1.45}
 }
 @media(prefers-reduced-motion:reduce){.curated-home .chapter-indicator{transition:none}}
+
+/* Homepage: palette tiles intentionally omitted. Retain the black/white
+   editorial pairing and fill the resulting mosaic cells with photography. */
+#architecture .chapter-tiles[data-tile-count="5"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(420px,46vw,760px) clamp(200px,21vw,340px) clamp(200px,21vw,340px);
+ grid-template-areas:"a a a a a a a a a a a a" "b b b b b c c c c c c c" "b b b b b d d d e e e e";aspect-ratio:auto;
+}
+#architecture .chapter-tiles[data-tile-count="5"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(34px,5.1vw,74px)}
+#architecture .chapter-tiles[data-tile-count="5"] .chapter-text-link h3{font-size:clamp(19px,2.45vw,38px)}
+#interiors .chapter-tiles[data-tile-count="6"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(180px,20vw,320px) clamp(180px,20vw,320px) repeat(2,clamp(170px,17vw,280px));
+ grid-template-areas:"a a a a a a a b b b b b" "a a a a a a a d d d d d" "c c c c c c c e e e e e" "c c c c c c c f f f f f";aspect-ratio:auto;
+}
+#interiors .chapter-tiles[data-tile-count="6"] .chapter-tile:nth-child(6){grid-area:f}
+#interiors .chapter-tiles[data-tile-count="6"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(30px,4.5vw,64px)}
+#interiors .chapter-tiles[data-tile-count="6"] .chapter-text-link h3{font-size:clamp(19px,2.45vw,38px)}
+@media(max-width:767px){
+ #architecture .chapter-tiles[data-tile-count="5"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(310px,95vw,500px) 25vw 25vw minmax(176px,auto);
+  grid-template-areas:"a a a a" "b b c c" "b b c c" "d d e e";
+ }
+ #architecture .chapter-tiles[data-tile-count="5"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(30px,8.2vw,54px)}
+ #interiors .chapter-tiles[data-tile-count="6"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(290px,78vw,480px) 25vw 25vw clamp(265px,68vw,450px) minmax(182px,auto);
+  grid-template-areas:"a a a a" "b b d d" "b b d d" "c c c c" "e e f f";
+ }
+ #interiors .chapter-tiles[data-tile-count="6"] .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(27px,7vw,48px)}
+ #architecture .chapter-tiles[data-tile-count="5"] .chapter-text-link,#interiors .chapter-tiles[data-tile-count="6"] .chapter-text-link{padding:14px;gap:7px}
+ #architecture .chapter-tiles[data-tile-count="5"] .chapter-text-link h3,#interiors .chapter-tiles[data-tile-count="6"] .chapter-text-link h3{font-size:clamp(18px,5.2vw,27px);line-height:1.13}
+}
