@@ -1,7 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "ynot-batch": false
+      "ynot-batch": false,
+      "ynot-design-studio*": false
     }
   },
   "crons": [
