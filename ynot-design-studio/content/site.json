@@ -2737,6 +2737,10 @@
       "layout": "mosaic",
       "links": [
         {
+          "label": "Mirror TV",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu"
+        },
+        {
           "label": "Bluetooth LED mirror",
           "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy"
         },
@@ -2750,6 +2754,19 @@
         }
       ],
       "tiles": [
+        {
+          "title": "Mirror TV in motion",
+          "label": "Connected interiors · Video",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
+          "media": {
+            "src": "/films/smart-mirror-tv.mp4",
+            "poster": "/films/smart-mirror-tv.webp",
+            "kind": "video",
+            "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
+            "credit": "Video supplied by the user for publication in the YNOT Design Studio showcase; converted to a silent web film. Related catalogue link, not an assertion that the clip depicts that exact SKU.",
+            "focus": "center"
+          }
+        },
         {
           "title": "Bluetooth LED mirror",
           "label": "Illuminated bathroom mirror",

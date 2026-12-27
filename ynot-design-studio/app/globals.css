@@ -1962,3 +1962,22 @@ html[data-studio-transition] .route-enter{animation:none}
  #smart-mirrors .chapter-picture-caption h3{font-size:clamp(15px,4.4vw,23px)}
  #smart-mirrors .chapter-text-link h3{font-size:clamp(21px,6.1vw,33px)}
 }
+
+/* The supplied landscape film occupies an uncropped, edge-to-edge feature
+   above the catalogue study. Product references retain the puzzle below. */
+#smart-mirrors .chapter-tiles[data-tile-count="5"]{
+ grid-template-rows:auto repeat(2,clamp(210px,22vw,350px));
+ grid-template-areas:"a a a a a a a a a a a a" "b b b b b b c c c d d d" "b b b b b b e e e e e e";
+}
+#smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:first-child{aspect-ratio:16/9}
+#smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:first-child .film-media video,
+#smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:first-child .film-media img{object-fit:contain;background:#111}
+#smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:nth-child(5){grid-area:e}
+#smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:nth-child(2) .chapter-picture-caption h3{font-size:clamp(25px,3.8vw,58px)}
+@media(max-width:767px){
+ #smart-mirrors .chapter-tiles[data-tile-count="5"]{
+  grid-template-rows:auto clamp(290px,95vw,450px) 50vw minmax(160px,auto);
+  grid-template-areas:"a a a a" "b b b b" "c c d d" "e e e e";
+ }
+ #smart-mirrors .chapter-tiles[data-tile-count="5"] .chapter-tile:nth-child(2) .chapter-picture-caption h3{font-size:clamp(27px,7vw,46px)}
+}
