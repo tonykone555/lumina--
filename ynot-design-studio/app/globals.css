@@ -2235,3 +2235,11 @@ html[data-studio-transition] .route-enter{animation:none}
  .curated-home .chapter-after-opening .chapter-text-link h3{font-size:clamp(20px,5.6vw,30px)}
  .curated-home .chapter-after-opening .chapter-text-link>p:last-child{font-size:14px}
 }
+
+/* Captions in compact panels must wrap, including long architectural terms. */
+.curated-home .chapter-after-opening .chapter-tile:nth-child(n) .chapter-picture-caption h3{font-size:clamp(23px,3vw,44px);overflow-wrap:anywhere;max-width:100%}
+@media(max-width:767px){
+ .curated-home .chapter-after-opening .chapter-tile:nth-child(n) .chapter-picture-caption h3{font-size:clamp(18px,5vw,25px);overflow-wrap:anywhere}
+ .curated-home .home-chapter-opening .collection-hero-links{gap:4px}
+ .curated-home .home-chapter-opening .collection-hero-links a{font-size:11px;padding-inline:8px;letter-spacing:.08em}
+}
