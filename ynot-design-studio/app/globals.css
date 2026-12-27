@@ -2098,3 +2098,80 @@ html[data-studio-transition] .route-enter{animation:none}
 .home-services-highlight-list li[data-highlighted="true"]{background:#fff;color:#111;box-shadow:0 6px 22px #ffffff12}
 .home-services-highlight-list li[data-highlighted="true"] .home-service-row p{color:#333}
 @media(prefers-reduced-motion:reduce){.home-services-highlight-list li,.home-services-highlight-list .home-service-row,.home-services-highlight-list .home-service-row p{transition:none}}
+
+/* Full-view editorial pages. Keep the home mosaics unchanged. */
+.collection-page .collection-hero{min-height:100vh;min-height:100svh}
+.collection-page .collection-hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,rgba(0,0,0,.18) 45%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.88))}
+.collection-page .collection-hero-editorial{padding-bottom:max(clamp(36px,6vw,88px),env(safe-area-inset-bottom))}
+.collection-page .collection-intro-block p{font-size:clamp(17px,1.55vw,23px);line-height:1.55;margin:0;color:#fff}
+.collection-page .collection-hero-links a{font-size:12px}
+.collection-editorial-reading{background:#fff;color:#111;min-height:64svh;display:grid;align-content:center;padding:clamp(48px,8vw,130px) clamp(22px,6.5vw,110px)}
+.collection-reading-inner{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:clamp(20px,5vw,88px);max-width:1600px;width:100%;margin-inline:auto}
+.collection-reading-inner .eyebrow{grid-column:1/-1;color:#555;font-size:12px;letter-spacing:.13em;margin:0}
+.collection-reading-inner h2{color:#111;font-size:clamp(37px,5.6vw,88px);font-weight:300;line-height:1.05;letter-spacing:.045em;text-transform:uppercase;text-wrap:balance;margin:0}
+.collection-reading-inner>p:last-child{font-size:clamp(17px,1.55vw,23px);line-height:1.65;color:#222;max-width:49ch;margin:0}
+.collection-page .collection-project-grid .card-caption p{font-size:clamp(13px,1vw,17px)}
+.collection-page .material-editorial-copy-inner>p:not(.eyebrow),.collection-page .collection-editorial-note p:not(.eyebrow){font-size:clamp(16px,1.3vw,20px);line-height:1.6}
+[data-text-layout="editorial-split"][data-text-surface="overlay-glass"] .project-summary{min-height:65svh;background-image:linear-gradient(0deg,#0009,#0009),var(--glass-art,var(--glass-default))}
+[data-text-layout="editorial-split"] .project-summary .summary-description{font-size:clamp(18px,1.6vw,23px);line-height:1.65}
+[data-text-layout="editorial-split"] .narrative-chapter .chapter-text .expandable-copy{font-size:clamp(17px,1.4vw,21px);line-height:1.65}
+[data-text-layout="editorial-split"] .chapter-narrative:not(.narrative-black){min-height:65svh}
+.material-editorial-project .material-editorial-copy-inner .expandable-copy{font-size:clamp(16px,1.3vw,20px);line-height:1.6}
+/* Product catalogue: generous full-width images and dedicated readable copy. */
+.mirror-editorial-page .mirror-catalogue-heading{min-height:45svh;align-content:center;align-items:center}
+.mirror-editorial-page .mirror-catalogue-heading>div:nth-child(2) p{font-size:clamp(17px,1.5vw,22px);line-height:1.65}
+.mirror-editorial-product{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);min-height:100svh;align-items:stretch;background:#fff;color:#111;border-top:2px solid #111;scroll-margin-top:70px}
+.mirror-editorial-product:nth-child(even){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);background:#101010;color:white}
+.mirror-editorial-media{min-width:0;min-height:100%;position:relative;display:grid;align-items:center;background:#fff}
+.mirror-editorial-media>a{display:block;width:100%;height:100%;min-height:54svh}
+.mirror-editorial-media .media{height:100%;width:100%;min-height:54svh;aspect-ratio:auto;position:relative}
+.mirror-editorial-media .media img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.mirror-editorial-product:first-child .mirror-editorial-media .media img{object-fit:cover}
+.mirror-editorial-product:nth-child(even) .mirror-editorial-media{order:2}
+.mirror-editorial-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(15px,2vw,28px);padding:clamp(32px,5vw,85px);min-width:0}
+.mirror-editorial-copy .eyebrow{font-size:12px;letter-spacing:.13em;opacity:.8;margin:0;color:inherit}
+.mirror-editorial-copy h2{font-size:clamp(31px,4.2vw,65px);font-weight:300;text-transform:uppercase;letter-spacing:.045em;line-height:1.07;margin:0;color:inherit}
+.mirror-editorial-copy>p:not(.eyebrow){font-size:clamp(17px,1.35vw,22px);line-height:1.65;max-width:48ch;color:inherit;margin:0}
+.mirror-editorial-features{width:100%;list-style:none;padding:0;margin:0;display:grid;gap:0}
+.mirror-editorial-features li{border-top:1px solid currentColor;padding:12px 0;font-size:clamp(15px,1.18vw,18px)}
+.mirror-editorial-links{display:flex;flex-wrap:wrap;gap:14px 22px}
+.mirror-editorial-links a{font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.mirror-editorial-links a:hover,.mirror-editorial-links a:focus-visible{opacity:.7}
+.mirror-editorial-gallery{grid-column:1/-1;order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:2px;background:#fff}
+.mirror-editorial-gallery .media{width:100%;aspect-ratio:16/10;overflow:hidden}
+.mirror-editorial-gallery .media img{width:100%;height:100%;object-fit:cover}
+/* Furniture films retain silent autoplay, now paired with individual editorial descriptions. */
+.collection-page .furniture-editorial-products .film-collection-grid{display:grid;grid-template-columns:1fr}
+.collection-page .furniture-editorial-products .film-card{grid-column:1/-1!important;height:auto!important;min-height:0}
+.collection-page .furniture-editorial-products .film-card article{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;min-height:90svh;overflow:hidden;background:#fff;color:#111}
+.collection-page .furniture-editorial-products .film-card:nth-of-type(even) article{background:#101010;color:white}
+.collection-page .furniture-editorial-products .film-card:nth-of-type(even) .film-media{order:2}
+.collection-page .furniture-editorial-products .film-card .film-media{width:100%;height:100%;min-height:62svh;aspect-ratio:auto!important;background:#101010}
+.collection-page .furniture-editorial-products .film-card .film-media video,.collection-page .furniture-editorial-products .film-card .film-media img{object-fit:cover}
+[data-text-surface] .collection-page .furniture-editorial-products .film-card-caption{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;inset:auto!important;padding:clamp(32px,6vw,100px);background:none;color:inherit;pointer-events:auto;text-shadow:none;gap:18px}
+[data-text-surface] .collection-page .furniture-editorial-products .film-card-caption h3{font-size:clamp(32px,4vw,64px);font-weight:300;letter-spacing:.04em;line-height:1.1;color:inherit}
+[data-text-surface] .collection-page .furniture-editorial-products .film-card-caption p{font-size:15px;line-height:1.55;letter-spacing:.08em;color:inherit}
+[data-text-surface] .collection-page .furniture-editorial-products .film-card-caption .furniture-product-detail{font-size:clamp(17px,1.45vw,22px);line-height:1.65;letter-spacing:normal;max-width:45ch}
+.collection-page .furniture-editorial-products .material-editorial-band{grid-column:1/-1}
+@media(max-width:767px){
+ .collection-page .collection-hero-editorial{gap:20px;padding:96px 22px max(35px,env(safe-area-inset-bottom))}
+ .collection-page .collection-intro-block p{font-size:17px;line-height:1.55}
+ .collection-page .collection-title-block h1{font-size:clamp(36px,9vw,54px);overflow-wrap:normal;word-break:normal}
+ .collection-reading-inner{grid-template-columns:1fr;gap:20px}
+ .collection-editorial-reading{min-height:60svh;padding:50px 23px}
+ .collection-reading-inner h2{font-size:clamp(32px,9vw,49px)}
+ .collection-reading-inner>p:last-child{font-size:18px}
+ .collection-page .collection-editorial-grid>.material-editorial-copy,.collection-page .collection-editorial-note{grid-column:span 2;min-height:0}
+ .collection-page .collection-editorial-grid>.material-editorial-copy .material-editorial-copy-inner{padding:27px 22px}
+ .collection-page .material-editorial-copy-inner>p:not(.eyebrow),.collection-page .collection-editorial-note p:not(.eyebrow){font-size:17px}
+ .mirror-editorial-page .mirror-catalogue-heading{min-height:0;padding:40px 22px 48px;gap:25px}
+ .mirror-editorial-product,.mirror-editorial-product:nth-child(even){grid-template-columns:1fr;min-height:0}
+ .mirror-editorial-product:nth-child(even) .mirror-editorial-media{order:0}
+ .mirror-editorial-media>a,.mirror-editorial-media .media{min-height:54svh}
+ .mirror-editorial-copy{padding:38px 23px 42px;gap:18px}
+ .mirror-editorial-gallery .media{aspect-ratio:4/3}
+ .collection-page .furniture-editorial-products .film-card article{display:flex;flex-direction:column;min-height:0}
+ .collection-page .furniture-editorial-products .film-card:nth-of-type(even) .film-media{order:0}
+ .collection-page .furniture-editorial-products .film-card .film-media{min-height:65svh;aspect-ratio:4/5!important}
+ [data-text-surface] .collection-page .furniture-editorial-products .film-card-caption{padding:36px 23px 44px}
+}

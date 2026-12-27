@@ -1756,7 +1756,8 @@
           "alt": "Alba bouclé armchair in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A soft, sculptural silhouette with tactile bouclé-inspired upholstery. The compact form and enveloping visual character make it a natural focus for a reading corner or intimate lounge."
       },
       {
         "title": "Orange sculptural armchair",
@@ -1768,7 +1769,8 @@
           "alt": "Orange sculptural armchair in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "Bold colour meets a rounded, expressive silhouette. The orange upholstery brings warmth and personality to restrained interiors, especially against neutral stone, timber or plaster."
       },
       {
         "title": "Wesley ceramic side table",
@@ -1780,7 +1782,8 @@
           "alt": "Wesley ceramic side table in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A sculptural accent table with a ceramic finish and warm tones. Its compact proportions make it an expressive companion to lounge seating or an understated focal point beside a bed."
       },
       {
         "title": "Avourio oak sideboard",
@@ -1792,7 +1795,8 @@
           "alt": "Avourio oak sideboard in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A clean-lined storage piece with the visual warmth of oak. The low profile lends itself to living and dining spaces, where functional storage can contribute to the composition of a room."
       },
       {
         "title": "Mora sofa",
@@ -1804,7 +1808,8 @@
           "alt": "Mora sofa in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A generously shaped sofa with a relaxed, contemporary presence. The visual study explores how a central seating piece can anchor a living area and invite conversation."
       },
       {
         "title": "Amelia bouclé bed",
@@ -1816,7 +1821,8 @@
           "alt": "Amelia bouclé bed in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A softly upholstered bed with a tactile bouclé look. The gentle silhouette creates a calm bedroom focal point and pairs naturally with muted textiles and warm lighting."
       },
       {
         "title": "Neptune outdoor dining",
@@ -1828,7 +1834,8 @@
           "alt": "Neptune outdoor dining in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "An outdoor dining composition that brings the character of an interior dining space onto a terrace. A visual reference for relaxed gatherings and the relationship between furniture and landscape."
       },
       {
         "title": "Alina floor lamp",
@@ -1840,7 +1847,8 @@
           "alt": "Alina floor lamp in motion",
           "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
           "focus": "center"
-        }
+        },
+        "detail": "A sculptural floor lamp that adds a vertical accent to an interior. Its form and warm visual presence can bring a sense of balance to a seating area or quiet reading space."
       }
     ],
     "afterCategory": "interiors"
@@ -2998,7 +3006,11 @@
           "label": "Interactive villas",
           "href": "/interactive-villas/index.html"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "Homes worth exploring",
+        "body": "We translate residential concepts into experiences that reveal how a home feels before the first visit. Full-screen imagery, moving perspectives and interactive room views bring together the architecture, its surroundings and the finer details of everyday life."
+      }
     },
     "interiors": {
       "title": "Interiors",
@@ -3021,7 +3033,11 @@
           "label": "Photography & films",
           "href": "/interior-studies"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "Every room has a story",
+        "body": "From the warmth of timber to the way daylight falls across stone, we build visual narratives around what makes a space distinctive. Through editorial websites, cinematic interior films and interactive views, your audience can discover the atmosphere and detail that still photographs alone cannot convey."
+      }
     },
     "hospitality": {
       "title": "Hospitality & destinations",
@@ -3044,7 +3060,11 @@
           "label": "Architecture in motion",
           "href": "/films"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "A sense of arrival",
+        "body": "A destination begins long before a guest arrives. We create digital experiences that communicate the personality of a hotel, restaurant or retreat, from its arrival sequence and shared spaces to private rooms, gardens and the surrounding landscape."
+      }
     },
     "projects": {
       "title": "Selected projects",
@@ -3067,7 +3087,11 @@
           "label": "The studio",
           "href": "/studio"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "A collection of perspectives",
+        "body": "Explore our architectural and interior visual studies as examples of how design can be communicated online. Each project brings photographs or visualisations, moving imagery, material choices and thoughtful written context together in a distinctive, immersive presentation."
+      }
     },
     "furniture": {
       "title": "Furniture",
@@ -3090,7 +3114,11 @@
           "label": "Material library",
           "href": "/#materials"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "Objects that shape a space",
+        "body": "Every object has a presence of its own. We use cinematic product visualisations and carefully considered digital layouts to explore form, texture and proportion, helping furniture brands communicate the character of their collections beyond a conventional catalogue."
+      }
     },
     "interior-studies": {
       "title": "Interior studies",
@@ -3113,7 +3141,11 @@
           "href": "#interior-references"
         }
       ],
-      "imageCredit": "Independent photograph · Franco Debartolo"
+      "imageCredit": "Independent photograph · Franco Debartolo",
+      "editorial": {
+        "title": "Look closer",
+        "body": "Discover bathroom motion studies and independently credited interior photographs. These references explore the relationship between finishes, light, spatial composition and daily rituals, and demonstrate how editorial content can bring a design concept to life."
+      }
     },
     "films": {
       "title": "Architecture in motion",
@@ -3135,7 +3167,11 @@
           "label": "Interactive villas",
           "href": "/interactive-villas/index.html"
         }
-      ]
+      ],
+      "editorial": {
+        "title": "Beyond a still image",
+        "body": "A cinematic perspective helps people imagine moving through a space, from the first arrival to the details within a room. We create visual sequences that show rhythm, atmosphere and scale, designed to complement a website or an interactive presentation."
+      }
     }
   },
   "editorialPalettes": {
@@ -4047,7 +4083,7 @@
     "items": [
       {
         "title": "YNOT Mirror TV 22″",
-        "description": "22-inch touchscreen with smart Android TV, Full HD, Wi-Fi, Bluetooth and remote control.",
+        "description": "A discreet 22-inch Full HD mirror television that integrates an entertainment display into a bathroom mirror. The touchscreen and Android smart TV interface let you interact directly with the display, while Wi-Fi, Bluetooth and a remote provide other ways to control it. An understated option for contemporary bathrooms, spa suites and compact spaces.",
         "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p",
         "media": {
           "src": "/catalogue/mirrors/soulaca-22-4.webp",
@@ -4064,11 +4100,17 @@
             "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sd4c4ffaa269d482d803223b356b0f294A.webp. Manufacturer/model attribution retained.",
             "focus": "center"
           }
+        ],
+        "features": [
+          "22-inch Full HD display",
+          "Touchscreen and Android smart TV",
+          "Wi-Fi and Bluetooth",
+          "Remote control included"
         ]
       },
       {
         "title": "YNOT Mirror TV 32″",
-        "description": "32-inch wall-mounted smart Google TV with Full HD and remote-control operation.",
+        "description": "A larger 32-inch wall-mounted mirror television designed to combine a reflective surface and a smart entertainment display. Full HD Google TV and remote-control operation make it suited to a more spacious bathroom or hospitality setting where viewing from a distance is important. A considered way to integrate technology without a conventional television dominating the interior.",
         "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
         "media": {
           "src": "/catalogue/mirrors/sylvox.webp",
@@ -4080,7 +4122,13 @@
         "sourceLink": {
           "label": "Original product specifications",
           "href": "https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage"
-        }
+        },
+        "features": [
+          "32-inch Full HD display",
+          "Google TV smart interface",
+          "Wall-mounted mirror design",
+          "Remote-control operation"
+        ]
       }
     ]
   },
