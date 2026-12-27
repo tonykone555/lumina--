@@ -2371,3 +2371,6 @@ html[data-studio-transition] .route-enter{animation:none}
  .villa-configurator[data-mobile-options="open"] .configurator-quote-bar{position:fixed;left:0;right:0;bottom:0;z-index:12;min-height:102px}
  .villa-configurator[data-mobile-options="open"] .configurator-options.config-mobile-open{bottom:calc(102px + env(safe-area-inset-bottom))}
 }
+
+/* Catalogue models are recognisable from their real product photographs. */
+.config-option-swatch.config-product-option{background-size:contain;background-position:center;background-repeat:no-repeat;border:1px solid #e8e5e0}
