@@ -18,7 +18,7 @@ export function ChapterNavigation({chapters}:{chapters:Item[]}){
    node.dataset.tone=light?"light":"dark";
    // Chapter titles are useful over the gallery but compete with the same
    // title in a heading and with the captions of standalone film/tour tiles.
-   const quiet=[...document.querySelectorAll<HTMLElement>(".chapter-heading,.home-film-interlude,.home-panorama,.liquid-glass-interlude,.scroll-statement")].some(el=>{const r=el.getBoundingClientRect();return r.top<=y+18&&r.bottom>y-18});
+   const quiet=[...document.querySelectorAll<HTMLElement>(".chapter-heading,.home-chapter-opening,.home-chapter-reading,.home-film-interlude,.home-panorama,.liquid-glass-interlude,.scroll-statement")].some(el=>{const r=el.getBoundingClientRect();return r.top<=y+18&&r.bottom>y-18});
    node.dataset.quiet=quiet?"true":"false";
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};

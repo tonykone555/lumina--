@@ -2603,7 +2603,7 @@
     {
       "id": "architecture",
       "title": "Architecture",
-      "description": "Distinctive residences and destinations shaped by landscape, material and light.",
+      "description": "From coastal residences to alpine retreats, explore how landscape, light and materials shape the character of a place.",
       "tone": "light",
       "layout": "mosaic",
       "links": [
@@ -2669,12 +2669,17 @@
           "tone": "light",
           "href": "#home-panorama"
         }
-      ]
+      ],
+      "opening": {
+        "eyebrow": "Architecture & landscape",
+        "readingTitle": "Homes worth exploring",
+        "readingBody": "We bring architecture to life through cinematic films, editorial websites and interactive property experiences. From the first glimpse of a residence to the finer details of its landscape and materials, each digital presentation is designed to help people imagine being there."
+      }
     },
     {
       "id": "interiors",
       "title": "Interiors",
-      "description": "An exploration of atmosphere, natural finishes and detail through projects, photography and motion.",
+      "description": "Discover spaces through the interplay of natural finishes, light and atmosphere, from urban residences to intimate bathroom studies.",
       "tone": "dark",
       "layout": "interior",
       "links": [
@@ -2751,7 +2756,12 @@
           "tone": "dark",
           "href": "/collections/interiors"
         }
-      ]
+      ],
+      "opening": {
+        "eyebrow": "The art of inhabiting",
+        "readingTitle": "Every room has a story",
+        "readingBody": "Light, materials and proportion create the atmosphere of a room. Through full-screen imagery, moving perspectives and considered writing, we help design brands share the feeling of their spaces and the details that make them distinctive."
+      }
     },
     {
       "id": "smart-mirrors",

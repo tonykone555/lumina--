@@ -2184,3 +2184,54 @@ html[data-studio-transition] .route-enter{animation:none}
  .collection-page .furniture-editorial-products .film-card .film-media video,.collection-page .furniture-editorial-products .film-card .film-media img{position:absolute;inset:0;object-fit:cover}
 }
 .project-hero{height:100svh;min-height:100svh;max-height:none}
+
+/* Homepage editorial rhythm: a full-view opening, a clean reading panel,
+   then a compact mosaic. The walkthrough's scroll mechanics stay independent. */
+.curated-home .home-chapter-opening{min-height:100vh;min-height:100svh;width:100%;margin:0;color:#fff}
+.curated-home .home-chapter-opening .collection-hero-shade{background:linear-gradient(180deg,#0005 0%,transparent 28%,#0002 46%,#000b 77%,#000e 100%)}
+.curated-home .home-chapter-opening .collection-hero-editorial{padding-bottom:max(clamp(36px,6vw,88px),env(safe-area-inset-bottom))}
+.curated-home .home-chapter-opening .collection-title-block h2{font:300 clamp(38px,5.1vw,80px)/1.04 var(--heading);letter-spacing:.065em;text-transform:uppercase;text-wrap:balance;color:#fff;margin:0;text-shadow:0 2px 20px #0007}
+.curated-home .home-chapter-opening .collection-intro-block p{color:#fff;font-size:clamp(17px,1.55vw,23px);line-height:1.55;margin:0;max-width:48ch}
+.curated-home .home-chapter-opening .collection-hero-links{margin:0;padding:4px 0}
+.curated-home .home-chapter-opening .collection-hero-links a{font-size:12px}
+.curated-home .home-chapter-reading{min-height:62svh;background:#fff;color:#111}
+.curated-home .home-chapter-reading .collection-reading-inner h3{color:#111;font-size:clamp(37px,5.6vw,88px);font-weight:300;line-height:1.05;letter-spacing:.045em;text-transform:uppercase;text-wrap:balance;margin:0}
+.curated-home .home-reading-detail{display:grid;align-content:center;gap:22px;max-width:48ch}
+.curated-home .home-reading-detail p{font-size:clamp(17px,1.55vw,23px);line-height:1.65;color:#222;margin:0}
+.curated-home .home-reading-detail a{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#444;min-height:44px;display:inline-flex;align-items:center;width:max-content;max-width:100%}
+.curated-home .home-reading-detail a:hover,.curated-home .home-reading-detail a:focus-visible{color:#111}
+.curated-home .home-chapter:not(#architecture):not(#interiors) .chapter-heading{padding-block:clamp(42px,5.8vw,95px);align-items:center}
+.curated-home .chapter-heading .chapter-description p{font-size:clamp(17px,1.4vw,21px);line-height:1.6;opacity:.9}
+.curated-home .chapter-heading .chapter-links a{font-size:12px}
+#architecture .chapter-after-opening[data-tile-count="4"]{
+ grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(340px,42vw,650px) minmax(240px,25vw);
+ grid-template-areas:"a a b b" "c c d d";aspect-ratio:auto;gap:2px
+}
+#interiors .chapter-after-opening[data-tile-count="5"]{
+ grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(320px,34vw,520px) clamp(340px,49vw,720px) minmax(240px,25vw);
+ grid-template-areas:"a a c c" "b b b b" "d d e e";aspect-ratio:auto;gap:2px
+}
+.curated-home .chapter-after-opening .chapter-text-link h3{font-size:clamp(24px,3vw,46px);line-height:1.15}
+.curated-home .chapter-after-opening .chapter-text-link>p:last-child{font-size:clamp(15px,1.3vw,19px);line-height:1.55}
+.curated-home .chapter-after-opening .chapter-picture-caption h3{font-size:clamp(23px,3vw,44px)}
+.curated-home .chapter-after-opening .chapter-tile{min-width:0;overflow:hidden}
+@media(max-width:767px){
+ .curated-home .home-chapter-opening .collection-hero-editorial{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:96px 22px max(35px,env(safe-area-inset-bottom))}
+ .curated-home .home-chapter-opening .collection-title-block h2{font-size:clamp(35px,9vw,54px);letter-spacing:.055em}
+ .curated-home .home-chapter-opening .collection-intro-block p{font-size:17px;line-height:1.55}
+ .curated-home .home-chapter-reading{min-height:56svh;padding:50px 23px}
+ .curated-home .home-chapter-reading .collection-reading-inner h3{font-size:clamp(32px,9vw,49px)}
+ .curated-home .home-reading-detail p{font-size:18px}
+ .curated-home .home-chapter:not(#architecture):not(#interiors) .chapter-heading{padding:42px 23px}
+ .curated-home .chapter-heading .chapter-description p{font-size:17px}
+ #architecture .chapter-after-opening[data-tile-count="4"]{
+  grid-template-rows:clamp(220px,62vw,340px) minmax(175px,auto);grid-template-areas:"a a b b" "c c d d"
+ }
+ #interiors .chapter-after-opening[data-tile-count="5"]{
+  grid-template-rows:clamp(205px,60vw,320px) clamp(270px,75vw,480px) minmax(175px,auto);grid-template-areas:"a a c c" "b b b b" "d d e e"
+ }
+ .curated-home .chapter-after-opening .chapter-picture-caption h3{font-size:clamp(18px,5vw,25px)}
+ .curated-home .chapter-after-opening .chapter-text-link{padding:18px 14px;gap:10px}
+ .curated-home .chapter-after-opening .chapter-text-link h3{font-size:clamp(20px,5.6vw,30px)}
+ .curated-home .chapter-after-opening .chapter-text-link>p:last-child{font-size:14px}
+}
