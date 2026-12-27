@@ -2913,8 +2913,8 @@
           "href": "/interactive-villas/index.html"
         },
         {
-          "label": "Design configurator",
-          "href": "/configurator"
+          "label": "Design your space",
+          "href": "/#home-configurator"
         },
         {
           "label": "Villa Oliva 360°",
@@ -2956,9 +2956,9 @@
           }
         },
         {
-          "title": "Configure your space",
+          "title": "Design your space",
           "label": "Interactive interior design",
-          "href": "/configurator",
+          "href": "/#home-configurator",
           "media": {
             "src": "/configurator/villa-base.webp",
             "kind": "image",
@@ -4172,17 +4172,17 @@
   "configurator": {
     "title": "Villa interior",
     "eyebrow": "YNOT / Design configurator",
-    "description": "Explore furniture, lighting and materials using the small markers or the category menu. Add or remove accent pieces, compare YNOT catalogue models and build an indicative estimate.",
+    "description": "Explore 45 different YNOT catalogue models, nine per furniture category, and nine wall materials. Tap a small marker or select a category to change the shape, style and finish of your room.",
     "media": {
       "src": "/configurator/villa-base.webp",
       "kind": "image",
-      "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
+      "alt": "Original concept of a Mediterranean villa living room with selectable sofa, coffee table, pendant light, optional floor lamp and side table",
       "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
       "focus": "center"
     },
     "priceDate": "27 December 2026",
     "currency": "EUR",
-    "notice": "Original concept visualisation. The Joe, Kessler, Lenox and optional accent pieces use catalogue photo references; shape, finish, scale and dimensions are illustrative, not certified product renders. Other choices are similar-style references. Reference prices were checked on 27 December 2026 and can change. Wall allowances are illustrative only; installation, delivery, taxes and site measurements are not quoted.",
+    "notice": "Original fictional villa with AI-generated, catalogue-inspired furniture cutouts. Shape, finish, scale and dimensions are illustrative; consult original product photos and exact specifications. Reference prices checked 27 December 2026 are snapshots and may change. The two example wall allowances are illustrative; other wall finishes need a quote. Delivery, installation, taxes and site measurements are not included.",
     "groups": [
       {
         "id": "wall",
@@ -4195,17 +4195,67 @@
           {
             "id": "stone",
             "label": "Natural travertine",
-            "description": "Quiet natural stone with a warm horizontal grain.",
+            "description": "Warm honed stone with horizontal grain.",
             "swatch": "#b79876",
+            "textureIndex": 0,
             "allowanceCents": 150000
           },
           {
             "id": "walnut",
             "label": "Fluted walnut",
-            "description": "Vertical walnut panelling with rich natural texture.",
+            "description": "Vertical timber ribbing in a rich walnut finish.",
             "swatch": "#65432d",
-            "image": "/configurator/villa-wall.webp",
+            "textureIndex": 1,
             "allowanceCents": 210000
+          },
+          {
+            "id": "limewash",
+            "label": "White limewash",
+            "description": "Soft chalky mineral texture.",
+            "swatch": "#e5dac9",
+            "textureIndex": 2
+          },
+          {
+            "id": "microcement",
+            "label": "Sand microcement",
+            "description": "Fine matte seamless mineral surface.",
+            "swatch": "#c7b39a",
+            "textureIndex": 3
+          },
+          {
+            "id": "marble",
+            "label": "Calacatta marble",
+            "description": "Light marble with warm fine veining.",
+            "swatch": "#e9dbc7",
+            "textureIndex": 4
+          },
+          {
+            "id": "limestone",
+            "label": "Grey limestone",
+            "description": "Moody honed natural stone.",
+            "swatch": "#777165",
+            "textureIndex": 5
+          },
+          {
+            "id": "oak",
+            "label": "Natural oak",
+            "description": "Light oak with continuous vertical boards.",
+            "swatch": "#bea17d",
+            "textureIndex": 6
+          },
+          {
+            "id": "zellige",
+            "label": "Terracotta zellige",
+            "description": "Glazed handmade clay tile.",
+            "swatch": "#ab6c48",
+            "textureIndex": 7
+          },
+          {
+            "id": "olive-plaster",
+            "label": "Olive mineral plaster",
+            "description": "Earthy green mineral plaster.",
+            "swatch": "#726d4c",
+            "textureIndex": 8
           }
         ]
       },
@@ -4220,8 +4270,25 @@
           {
             "id": "ivory",
             "label": "Morsbach · Curved ivory",
-            "description": "Soft, sculptural seating in a neutral texture.",
+            "description": "Curved low-profile boucle seating on timber plinth.",
             "swatch": "#d6c6ab",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                10,
+                153,
+                398,
+                162
+              ],
+              "frame": {
+                "x": 15.26,
+                "y": 54.2,
+                "w": 41.48,
+                "h": 30
+              }
+            },
             "product": {
               "title": "Morsbach Sculptural Curved Sofa – Off White",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2FwbC0QVMeZ0YzbQJGDyDdK",
@@ -4232,10 +4299,26 @@
           },
           {
             "id": "olive",
-            "label": "Alana · Curved olive",
-            "description": "A rich, earthy green for a warmer, expressive room.",
+            "label": "Alana · Rolled-arm velvet",
+            "description": "Traditional rolled arms in olive velvet.",
             "swatch": "#4a502a",
-            "image": "/configurator/villa-sofa.webp",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                426,
+                126,
+                400,
+                208
+              ],
+              "frame": {
+                "x": 19.77,
+                "y": 54.2,
+                "w": 32.47,
+                "h": 30
+              }
+            },
             "product": {
               "title": "Alana Olive Green Velvet Sofa",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F65hJEUlpzXVQyG4yFlIb6c",
@@ -4247,16 +4330,211 @@
           {
             "id": "joe-chaise",
             "label": "Joe · Grey chaise",
-            "description": "A three-seat modular sofa with a left chaise, separate cushions and slim legs.",
+            "description": "Grey modular left chaise and slim legs.",
             "swatch": "#77736e",
-            "image": "/configurator/scene-sofa-joe.webp",
-            "clip": "polygon(12.2% 63%,17.5% 61%,17.5% 57.4%,19.1% 55.8%,30% 54.8%,31.3% 55.4%,39% 54.8%,43% 55.4%,51.8% 54.3%,53.2% 55.8%,53.5% 60.5%,57.4% 60.7%,59.2% 61.2%,60% 62.7%,60% 71.8%,47% 76.3%,47% 84.9%,38.2% 91.4%,15% 92%,12% 85.5%)",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                840,
+                126,
+                406,
+                200
+              ],
+              "frame": {
+                "x": 18.86,
+                "y": 54.2,
+                "w": 34.27,
+                "h": 30
+              }
+            },
             "product": {
               "title": "Bedspoke Joe Corner Modular Sofa – Grey Bouclé",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1ki63ugRLiztXCCxFJIGoH",
               "priceCents": 500367,
               "image": "/configurator/product-sofa-joe.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0830/4417/2118/files/joe-corner-sofa-baloo-ash-grey-boucle_9148020654422_1.png"
+            }
+          },
+          {
+            "id": "alba",
+            "label": "Alba · Four-seater",
+            "description": "Low rounded chocolate four-seater.",
+            "swatch": "#694537",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                9,
+                563,
+                405,
+                142
+              ],
+              "frame": {
+                "x": 14.5,
+                "y": 57.41,
+                "w": 43,
+                "h": 26.79
+              }
+            },
+            "product": {
+              "title": "Sofa Alba (4-seater)",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3cGbm08NliutRZ4LxldSK6",
+              "priceCents": 355463,
+              "image": "/configurator/ref-sofa-alba.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ23WES57331-197106_d6d781c7156cbd895a7697fe21787d92_dtl_1.jpg"
+            }
+          },
+          {
+            "id": "pebble",
+            "label": "Pebble · Cloud modules",
+            "description": "Asymmetric cloud-like cushions on an organic upholstered base.",
+            "swatch": "#e6d9cd",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                431,
+                507,
+                389,
+                221
+              ],
+              "frame": {
+                "x": 21.14,
+                "y": 54.2,
+                "w": 29.72,
+                "h": 30
+              }
+            },
+            "product": {
+              "title": "Pebble Sofa Modular Cloud Velvet Lounge with Curved Forms and Flexible Layouts",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F5QUBfFRlPmgD9TTumJwBK7",
+              "priceCents": 413136,
+              "image": "/configurator/ref-sofa-pebble.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0609/3094/9367/files/pebble-sofa-modular-cloud-velvet-lounge-with-curved-forms-and-flexible-layouts-d-0794.webp"
+            }
+          },
+          {
+            "id": "lupine",
+            "label": "Lupine · Corner sofa",
+            "description": "Ribbed olive corner sectional with deep chaise.",
+            "swatch": "#55552c",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                848,
+                525,
+                387,
+                195
+              ],
+              "frame": {
+                "x": 19.25,
+                "y": 54.2,
+                "w": 33.51,
+                "h": 30
+              }
+            },
+            "product": {
+              "title": "Lupine Corner Sofa 3 seats",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4jP6g7K0GtjvZx25XgHMWH",
+              "priceCents": 217868,
+              "image": "/configurator/ref-sofa-lupine.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0781/8425/1702/files/Micadoni-MIC_LC_101_F1_LUPINE6-1.jpg"
+            }
+          },
+          {
+            "id": "tribeca",
+            "label": "Tribeca · Corner sofa",
+            "description": "Cream sectional with right-side chaise.",
+            "swatch": "#ded1c1",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                18,
+                946,
+                398,
+                160
+              ],
+              "frame": {
+                "x": 15,
+                "y": 54.2,
+                "w": 42,
+                "h": 30
+              }
+            },
+            "product": {
+              "title": "Corner Sofa Tribeca (3-seater)",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6p6PX9PsEr8aSDvHvSJV8L",
+              "priceCents": 447666,
+              "image": "/configurator/ref-sofa-tribeca.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ24WES16819-215578_8f7eeb2c195d886ca7c83b6f6698322a_dtl_1.jpg"
+            }
+          },
+          {
+            "id": "lennon",
+            "label": "Lennon · Corduroy modules",
+            "description": "Low, straight modular sofa with squared arms.",
+            "swatch": "#c8b7a3",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                431,
+                965,
+                394,
+                143
+              ],
+              "frame": {
+                "x": 16,
+                "y": 58.4,
+                "w": 40,
+                "h": 25.8
+              }
+            },
+            "product": {
+              "title": "Corduroy Modular Sofa Lennon (3-seater)",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F5RodgwqdrM6SS10N7M5GEh",
+              "priceCents": 348371,
+              "image": "/configurator/ref-sofa-lennon.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ21WES44781-168177_91548a8f6d2f34eb3a2647f238f5787d_dtl_1.jpg"
+            }
+          },
+          {
+            "id": "hunter",
+            "label": "Hunter · Leather",
+            "description": "Cognac leather three-seater with tailored cushions.",
+            "swatch": "#a15e39",
+            "sprite": {
+              "src": "/configurator/atlas-sofa.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                847,
+                943,
+                393,
+                181
+              ],
+              "frame": {
+                "x": 17.67,
+                "y": 54.2,
+                "w": 36.66,
+                "h": 30
+              }
+            },
+            "product": {
+              "title": "Leather Sofa Hunter (3-seater)",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F159xGJ0tvBCBYsw1HRRNr0",
+              "priceCents": 241983,
+              "image": "/configurator/ref-sofa-hunter.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ18JIL60403-125748_4ea1b09f01a67ed2ce4a10a9e41faaa6_dtl_1.jpg"
             }
           }
         ]
@@ -4271,9 +4549,26 @@
         "options": [
           {
             "id": "limestone",
-            "label": "Marisa · Stone block",
-            "description": "A monolithic, pale stone finish.",
+            "label": "Marisa · Travertine slab",
+            "description": "Rectangular travertine slab on sculptural stone supports.",
             "swatch": "#c5ac8b",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                25,
+                113,
+                374,
+                203
+              ],
+              "frame": {
+                "x": 51.59,
+                "y": 65.6,
+                "w": 22.81,
+                "h": 22
+              }
+            },
             "product": {
               "title": "Travertine Coffee Table Marisa",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F32ipGNugtJrMRFLIapcsMG",
@@ -4285,9 +4580,25 @@
           {
             "id": "walnut",
             "label": "Sidney · Rectangular walnut",
-            "description": "A grounded dark timber finish with natural grain.",
+            "description": "Slim walnut top and tapered legs.",
             "swatch": "#684328",
-            "image": "/configurator/villa-table.webp",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                436,
+                119,
+                383,
+                219
+              ],
+              "frame": {
+                "x": 52.17,
+                "y": 65.6,
+                "w": 21.65,
+                "h": 22
+              }
+            },
             "product": {
               "title": "Sidney Rectangular Cocktail Table – Solid Walnut Wood",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2EgKqHVf4dgEsotpalcveS",
@@ -4299,30 +4610,211 @@
           {
             "id": "kessler-round",
             "label": "Kessler · Round oak",
-            "description": "A circular timber top and open sculptural legs replace the solid stone block.",
+            "description": "Round light oak top and open sculptural base.",
             "swatch": "#b18b5c",
-            "image": "/configurator/scene-table-kessler.webp",
-            "clip": "polygon(46.1% 74.9%,53.0% 72.2%,53.0% 71.5%,53.7% 70.0%,57.6% 68.6%,63.5% 68.0%,69.8% 68.0%,74.8% 69.1%,77.2% 70.6%,79.0% 71.2%,79.5% 78.9%,86.4% 83.1%,86.0% 89.2%,71.0% 92.4%,46.1% 88.6%)",
-            "variants": [
-              {
-                "when": {
-                  "sofa": "joe-chaise"
-                },
-                "image": "/configurator/scene-table-joe.webp"
-              },
-              {
-                "when": {
-                  "sofa": "olive"
-                },
-                "image": "/configurator/scene-table-olive.webp"
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                859,
+                109,
+                365,
+                233
+              ],
+              "frame": {
+                "x": 53.3,
+                "y": 65.6,
+                "w": 19.4,
+                "h": 22
               }
-            ],
+            },
             "product": {
               "title": "Kessler Round Sculptural Wood Coffee Table Light Oak",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4oxyfG2X4dQMQe3p41AW9I",
               "priceCents": 39143,
               "image": "/configurator/product-table-kessler.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0767/5553/4012/files/a0d22fcb-5fc6-4592-ae45-7ac6c6b4c13c.jpg"
+            }
+          },
+          {
+            "id": "tanidore",
+            "label": "Tanidore · Round timber",
+            "description": "Round stone-toned top on angled timber legs.",
+            "swatch": "#856140",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                18,
+                484,
+                385,
+                302
+              ],
+              "frame": {
+                "x": 55.11,
+                "y": 65.6,
+                "w": 15.78,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Tanidore - Round Cocktail Table - Warm Brown",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4RHJcOS7xZQToFM3Buw9Xv",
+              "priceCents": 85243,
+              "image": "/configurator/ref-table-tanidore.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0767/5553/4012/files/f519aa3b-7f35-4d5a-bd07-46ce753cc8f1.jpg"
+            }
+          },
+          {
+            "id": "virden",
+            "label": "Virden · Round cocktail",
+            "description": "Fluted drum base, pale marble-look top and brass trim.",
+            "swatch": "#79604a",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                442,
+                510,
+                362,
+                250
+              ],
+              "frame": {
+                "x": 54.04,
+                "y": 65.6,
+                "w": 17.93,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Virden Round Cocktail Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F39jw7yxGmTEOq7SW7oaP5y",
+              "priceCents": 61839,
+              "image": "/configurator/ref-table-virden.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0605/3734/0035/files/Virden_Round_Cocktail_Table.png"
+            }
+          },
+          {
+            "id": "rustic",
+            "label": "Tribesigns · Two-tier timber",
+            "description": "Rectangular rustic timber with an open lower shelf.",
+            "swatch": "#967654",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                839,
+                506,
+                404,
+                240
+              ],
+              "frame": {
+                "x": 52.58,
+                "y": 65.6,
+                "w": 20.84,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Tribesigns Table basse rustique à 2 niveaux de 120 cm et espace de rangement",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F7GHWbh4lJSMMY1MTFClB6i",
+              "priceCents": 20875,
+              "image": "/configurator/ref-table-rustic.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0663/6208/1452/files/120_cm_Rustikaler_2_st_ckiger_Couchtisch_Stauraum-1.jpg"
+            }
+          },
+          {
+            "id": "zeline",
+            "label": "Zeline · Asymmetric concrete",
+            "description": "Organic pale concrete top on a cylindrical plinth.",
+            "swatch": "#ddd5c5",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                16,
+                945,
+                388,
+                207
+              ],
+              "frame": {
+                "x": 51.4,
+                "y": 65.6,
+                "w": 23.21,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Table basse ovale en béton brossé blanc écru plateau asymétrique ZELINE",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F34IlLtaxceeDlyLxVUZ9HG",
+              "priceCents": 22050,
+              "image": "/configurator/ref-table-zeline.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0855/7694/1895/files/table-basse-ovale-en-beton-brosse-blanc-plateau-asymetrique-zeline-4826013.jpg"
+            }
+          },
+          {
+            "id": "glass-prism",
+            "label": "Prismatic · Glass and oak",
+            "description": "Clear glass top and intersecting timber legs.",
+            "swatch": "#8d7053",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                432,
+                947,
+                385,
+                217
+              ],
+              "frame": {
+                "x": 52.02,
+                "y": 65.6,
+                "w": 21.97,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Round Glass Coffee Table with Solid Wood Prismatic Legs",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1b9e9V3FSFn4SU1UmtHLuC",
+              "priceCents": 42137,
+              "image": "/configurator/ref-table-glass-prism.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0671/6506/1172/files/Modern_Round_Glass_Coffee_Table.jpg"
+            }
+          },
+          {
+            "id": "oval-metal",
+            "label": "Tribesigns · Oval metal frame",
+            "description": "Oval wood top with sculptural black metal frame.",
+            "swatch": "#a2845a",
+            "sprite": {
+              "src": "/configurator/atlas-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                850,
+                913,
+                379,
+                264
+              ],
+              "frame": {
+                "x": 54.11,
+                "y": 65.6,
+                "w": 17.78,
+                "h": 22
+              }
+            },
+            "product": {
+              "title": "Tribesigns Table basse ronde, Table basse ovale en bois et metal noir",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F5pMdsULP1PPmQV2PDK0mbL",
+              "priceCents": 16438,
+              "image": "/configurator/ref-table-oval-metal.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0663/6208/1452/files/81vAiwIl-xL._AC_SL1500_8d7cd694-b393-4f6e-8535-6e6c84cfb31f.jpg"
             }
           }
         ]
@@ -4337,9 +4829,26 @@
         "options": [
           {
             "id": "opal",
-            "label": "Opal · Sculptural disc",
-            "description": "A softly glowing, sculptural pendant.",
+            "label": "Opal · Glass pendant",
+            "description": "Soft opal glass pendant with a warm glow.",
             "swatch": "#e4d7b6",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                131,
+                13,
+                157,
+                376
+              ],
+              "frame": {
+                "x": 51.77,
+                "y": -0.4,
+                "w": 8.46,
+                "h": 36
+              }
+            },
             "product": {
               "title": "Contemporary Opal Glass Pendant Lamp",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4MrrS7OKHOM2Y58mRUDQpn",
@@ -4351,9 +4860,25 @@
           {
             "id": "smoke",
             "label": "Rakel · Smoked bronze",
-            "description": "Reflective smoked glass with a warm bronze character.",
+            "description": "Smoked glass on an antique bronze suspension.",
             "swatch": "#72513b",
-            "image": "/configurator/villa-light.webp",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                527,
+                12,
+                202,
+                381
+              ],
+              "frame": {
+                "x": 50.48,
+                "y": -0.4,
+                "w": 11.04,
+                "h": 37
+              }
+            },
             "product": {
               "title": "Rakel Antique Bronze + Smoked Glass Hanging Lamp",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1WDZTmmqgDt9MXb9s9Yqm9",
@@ -4365,26 +4890,212 @@
           {
             "id": "lenox-globe",
             "label": "Lenox · Brass globe",
-            "description": "A spherical opal shade inside a brushed brass arch, replacing the disc silhouette.",
+            "description": "Opal globe framed by a brass arch.",
             "swatch": "#b89558",
-            "image": "/configurator/scene-light-lenox.webp",
-            "clip": "polygon(55.7% 0%,56.4% 0%,56.5% 21.9%,57.6% 24.0%,61.3% 25.6%,64.3% 28.1%,65.9% 30%,66% 32.6%,64.4% 34.8%,61.9% 36.3%,60.0% 41.4%,57.7% 43.1%,53.6% 43.1%,51.0% 41.0%,49.7% 36.2%,47.5% 33.6%,47.1% 31.0%,48.2% 28.4%,51.1% 25.6%,55.7% 23.8%)",
-            "variants": [
-              {
-                "when": {
-                  "wall": "walnut"
-                },
-                "image": "/configurator/scene-light-walnut.webp"
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                935,
+                12,
+                214,
+                377
+              ],
+              "frame": {
+                "x": 49.93,
+                "y": -0.4,
+                "w": 12.14,
+                "h": 38
               }
-            ],
+            },
             "product": {
               "title": "Lenox Linear Ball Pendant Lamp",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1deqhaptdchYUK7zY2qX2j",
               "priceCents": 31307,
               "image": "/configurator/product-light-lenox.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0680/5635/1020/files/Lenox-Linear-Ball-Pendant-Lamp-1.jpg"
+            }
+          },
+          {
+            "id": "rattan",
+            "label": "Bird's nest · Woven shade",
+            "description": "Woven rattan sphere with exposed warm light.",
+            "swatch": "#97774c",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                60,
+                427,
+                299,
+                357
+              ],
+              "frame": {
+                "x": 47.04,
+                "y": -0.4,
+                "w": 17.91,
+                "h": 38
+              }
             },
-            "mask": "linear-gradient(to bottom,#000 0%,#000 45%,transparent 53%)"
+            "product": {
+              "title": "Brown/Ivory Bird's Nest Hanging Light Farmhouse Rattan Single Pendant Lamp over Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F46TdAlSlXrk8H64eULHEoe",
+              "priceCents": 7461,
+              "image": "/configurator/ref-light-rattan.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0525/2507/2548/products/767404_a3d9c43e-989a-4b49-bb2b-e68c30d4027b.jpg"
+            }
+          },
+          {
+            "id": "lava",
+            "label": "Lava · Organic glass",
+            "description": "Sculptural molten-glass form in smoky tones.",
+            "swatch": "#534b43",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                516,
+                428,
+                222,
+                355
+              ],
+              "frame": {
+                "x": 49.49,
+                "y": -0.4,
+                "w": 13.02,
+                "h": 37
+              }
+            },
+            "product": {
+              "title": "Modern Lava Pendant Lamp in 5 Sizes and 8 Colors",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1B94I2NUKxk3xgIe2qncIY",
+              "priceCents": 12438,
+              "image": "/configurator/ref-light-lava.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0554/3198/7273/files/modern-lava-pendant-hanging-lamp-for-elegant-living-spaces-smoky-gray-482.webp"
+            }
+          },
+          {
+            "id": "scandi",
+            "label": "Scandinavian · Layered",
+            "description": "Layered black and cream Scandinavian shade.",
+            "swatch": "#3c3830",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                869,
+                428,
+                344,
+                339
+              ],
+              "frame": {
+                "x": 46.01,
+                "y": -0.4,
+                "w": 19.99,
+                "h": 35
+              }
+            },
+            "product": {
+              "title": "Layered Scandinavian Pendant Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F38BnJHmGjhzwMe9RpVF1DG",
+              "priceCents": 9653,
+              "image": "/configurator/ref-light-scandi.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0720/5686/4812/files/layered-scandinavian-pendant-lamp-black_fc898b8c-c3e1-4f96-8b53-a5a32cf43e65.webp"
+            }
+          },
+          {
+            "id": "verona",
+            "label": "Verona · Pendant",
+            "description": "Rounded segmented cream pendant.",
+            "swatch": "#e6cb99",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                75,
+                846,
+                271,
+                339
+              ],
+              "frame": {
+                "x": 47.45,
+                "y": -0.4,
+                "w": 17.1,
+                "h": 38
+              }
+            },
+            "product": {
+              "title": "Verona Pendant Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2FkmYgoBdgpKFFal1TgUyTX",
+              "priceCents": 28698,
+              "image": "/configurator/ref-light-verona.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0745/2495/0802/files/Verona_Pendant_Lamp_19_d5d0b470-aa15-4136-966b-3f8c1bb9474e.jpg"
+            }
+          },
+          {
+            "id": "marble",
+            "label": "Marble · Vertical",
+            "description": "Slim vertical marble pendant and dark sphere.",
+            "swatch": "#b69d73",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                602,
+                847,
+                50,
+                370
+              ],
+              "frame": {
+                "x": 54.59,
+                "y": -0.4,
+                "w": 2.81,
+                "h": 37
+              }
+            },
+            "product": {
+              "title": "Marble Vertical Pendant Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6VVr9h1LEXZgKIRTEQRucp",
+              "priceCents": 22957,
+              "image": "/configurator/ref-light-marble.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0355/1320/4874/files/Marble_Vertical_Pendant_Lamp-_5.jpg"
+            }
+          },
+          {
+            "id": "liorvane",
+            "label": "Liorvane · Alabaster bar",
+            "description": "Long, luminous alabaster bar on two suspensions.",
+            "swatch": "#e4d4b8",
+            "sprite": {
+              "src": "/configurator/atlas-light.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                852,
+                894,
+                379,
+                255
+              ],
+              "frame": {
+                "x": 44.29,
+                "y": -0.4,
+                "w": 23.42,
+                "h": 28
+              }
+            },
+            "product": {
+              "title": "Liorvane Alabaster Linear Pendant Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6fb3zY83qJj5JilypX0t6v",
+              "priceCents": 216083,
+              "image": "/configurator/ref-light-liorvane.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0680/5635/1020/files/Liorvane-Alabaster-Linear-Pendant-Lamp-90cm.jpg"
+            }
           }
         ]
       },
@@ -4405,10 +5116,25 @@
           {
             "id": "walnut-arc",
             "label": "Walnut · Curved floor lamp",
-            "description": "A curved brass neck, walnut stem and tilted cream fabric shade.",
+            "description": "Curved neck, walnut stem and tilted cream fabric shade.",
             "swatch": "#8a5939",
-            "image": "/configurator/scene-floor-walnut.webp",
-            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%20129%20336%20L%20280%20336%20L%20284%20502%20L%20210%20516%20L%20211%20760%20L%20243%20773%20L%20245%20805%20L%20150%20810%20L%20145%20781%20L%20184%20763%20L%20184%20516%20L%20130%20503%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                139,
+                23,
+                133,
+                377
+              ],
+              "frame": {
+                "x": 6.53,
+                "y": 38.2,
+                "w": 9.33,
+                "h": 47
+              }
+            },
             "product": {
               "title": "Curved Wood Floor Lamp, Walnut Stem, White Fabric Shade, 150 cm",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F7Io7ZpxFXiVowBMhjw1wqi",
@@ -4420,16 +5146,241 @@
           {
             "id": "washi-tripod",
             "label": "Washi · Paper lantern",
-            "description": "An oval paper globe lifted on slender black tripod legs.",
+            "description": "Oval paper globe on slender black tripod legs.",
             "swatch": "#e8ddc8",
-            "image": "/configurator/scene-floor-washi.webp",
-            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%20149%20457%20L%20184%20457%20L%20185%20492%20C%20226%20499%20250%20519%20251%20555%20C%20253%20586%20224%20610%20198%20616%20L%20196%20630%20L%20144%20630%20L%20141%20617%20C%20108%20613%2080%20590%2080%20553%20C%2080%20516%20110%20499%20149%20491%20Z%22%2F%3E%3Cpath%20d%3D%22M%20145%20620%20L%20153%20624%20L%20111%20810%20L%2098%20812%20Z%22%2F%3E%3Cpath%20d%3D%22M%20176%20628%20L%20180%20628%20L%20184%20791%20L%20173%20792%20Z%22%2F%3E%3Cpath%20d%3D%22M%20181%20625%20L%20188%20623%20L%20235%20800%20L%20223%20805%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                527,
+                22,
+                194,
+                384
+              ],
+              "frame": {
+                "x": 5.66,
+                "y": 46.2,
+                "w": 11.09,
+                "h": 39
+              }
+            },
             "product": {
               "title": "Washi Floor Lamp - 120cm",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6bq3ojNbS9VuTc8RhN5Gst",
               "priceCents": 13432,
               "image": "/configurator/product-floor-washi.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0670/0056/6003/files/NDS_Image_Jul_13_2026_08_51_52_PM.png"
+            }
+          },
+          {
+            "id": "industrial",
+            "label": "Industrial · Glass shade",
+            "description": "Industrial upright lamp with clear hanging glass.",
+            "swatch": "#484642",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                994,
+                13,
+                117,
+                389
+              ],
+              "frame": {
+                "x": 7.31,
+                "y": 39.2,
+                "w": 7.79,
+                "h": 46
+              }
+            },
+            "product": {
+              "title": "Industrial Floor Lamp, Modern Standing Lamps with Hanging Clear Glass Shade",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F5zjv8Y8RvfbpkxxRrXVmYb",
+              "priceCents": 9518,
+              "image": "/configurator/ref-floor-lamp-industrial.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0266/8616/0940/products/industrial-floor-lamp-modern-standing-lamps-with-hanging-clear-glass-shade-6382165.jpg"
+            }
+          },
+          {
+            "id": "globe-arc",
+            "label": "Arc · Globe shade",
+            "description": "Tall sweeping arc with brass globe.",
+            "swatch": "#b59e5c",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                99,
+                433,
+                238,
+                377
+              ],
+              "frame": {
+                "x": 2.67,
+                "y": 37.2,
+                "w": 17.05,
+                "h": 48
+              }
+            },
+            "product": {
+              "title": "Over The Couch Arc Floor Lamp with Globe Shade, Matches Your Living Room Decor - Standing Light Tall (4-Colors)",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4QZKETuGuz2Ph1aINNh9sd",
+              "priceCents": 21130,
+              "image": "/configurator/ref-floor-lamp-globe-arc.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0266/8616/0940/products/over-the-couch-arc-floor-lamp-with-globe-shade-matches-your-living-room-decor-standing-light-tall-4-colors-4276463.jpg"
+            }
+          },
+          {
+            "id": "tuby",
+            "label": "Tuby · Cylindrical",
+            "description": "Warm glowing cylindrical ambient lantern.",
+            "swatch": "#ddbf78",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                560,
+                465,
+                135,
+                323
+              ],
+              "frame": {
+                "x": 8.26,
+                "y": 60.2,
+                "w": 5.88,
+                "h": 25
+              }
+            },
+            "product": {
+              "title": "Lámpara de pie cilíndrica Tuby",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F39uBKtKsqfNGIb2tuosbTh",
+              "priceCents": 13521,
+              "image": "/configurator/ref-floor-lamp-tuby.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0043/9304/2018/files/foto_7.jpg"
+            }
+          },
+          {
+            "id": "sharom",
+            "label": "Sharom · Mushroom shade",
+            "description": "Modern mushroom-shaped white shade.",
+            "swatch": "#d8d6d1",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                940,
+                439,
+                210,
+                371
+              ],
+              "frame": {
+                "x": 4.19,
+                "y": 41.2,
+                "w": 14.02,
+                "h": 44
+              }
+            },
+            "product": {
+              "title": "Lámpara de Pie \"SHAROM\" forma seta nórdico moderno metal E27",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2Fh00ozrTZP4ZkujWNlZZPr",
+              "priceCents": 7504,
+              "image": "/configurator/ref-floor-lamp-sharom.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0997/0676/5694/files/9090197f342c4f228fb03558eb26b2ca_5fdcb936-3dff-43b6-bc4d-0ed3d146eace.jpg"
+            }
+          },
+          {
+            "id": "brass-vintage",
+            "label": "Vintage · Brass",
+            "description": "Slim gold brass pole with exposed globe.",
+            "swatch": "#bb955b",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                158,
+                852,
+                96,
+                385
+              ],
+              "frame": {
+                "x": 8.04,
+                "y": 40.2,
+                "w": 6.32,
+                "h": 45
+              }
+            },
+            "product": {
+              "title": "Lampadaire Laiton Doré",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1jFKLC7Annh5cp6LqPr5IB",
+              "priceCents": 7802,
+              "image": "/configurator/ref-floor-lamp-brass-vintage.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/1001/3402/7590/files/Lampadaire_Laiton_Dor.png"
+            }
+          },
+          {
+            "id": "arise",
+            "label": "Arise · Sculptural",
+            "description": "Sculptural red shade on a dark upright stem.",
+            "swatch": "#b15432",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                535,
+                851,
+                186,
+                383
+              ],
+              "frame": {
+                "x": 4.91,
+                "y": 39.2,
+                "w": 12.57,
+                "h": 46
+              }
+            },
+            "product": {
+              "title": "Arise Sculptural Floor Lamp 65in Dimmable",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F50ex7s8hv2GttTnX60M0Cj",
+              "priceCents": 15650,
+              "image": "/configurator/ref-floor-lamp-arise.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0682/7861/6123/files/AAADB8F2-1270-482F-9643-8BC6B9A57E7F.jpg"
+            }
+          },
+          {
+            "id": "lava-floor",
+            "label": "Lava · Sculptural",
+            "description": "Tall tapered brass base and textured glass globe.",
+            "swatch": "#b7a15d",
+            "sprite": {
+              "src": "/configurator/atlas-floor-lamp.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                988,
+                850,
+                102,
+                388
+              ],
+              "frame": {
+                "x": 7.72,
+                "y": 38.2,
+                "w": 6.95,
+                "h": 47
+              }
+            },
+            "product": {
+              "title": "Lava Sculptural Floor Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2FXHtZNRydkPAebqFLmnE0V",
+              "priceCents": 93759,
+              "image": "/configurator/ref-floor-lamp-lava-floor.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/1018/7577/7819/files/lava-sculptural-floor-lamp-stuberlighting_5.jpg"
             }
           }
         ]
@@ -4451,10 +5402,25 @@
           {
             "id": "varuni",
             "label": "Varuni · Sculpted mango",
-            "description": "Round blocks balanced on sculptural wooden spheres.",
+            "description": "Stacked mango wood cylinders on spherical supports.",
             "swatch": "#b89966",
-            "image": "/configurator/scene-accent-varuni.webp",
-            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%201408%20668%20Q%201409%20652%201484%20650%20Q%201561%20652%201564%20668%20L%201564%20738%20Q%201562%20746%201551%20751%20Q%201560%20767%201549%20786%20L%201564%20801%20L%201564%20849%20Q%201545%20865%201485%20864%20Q%201418%20865%201409%20849%20L%201409%20801%20L%201424%20789%20Q%201414%20774%201420%20751%20Q%201407%20746%201408%20738%20Z%22%2F%3E%3Cpath%20d%3D%22M%201404%20841%20Q%201430%20832%201560%20833%20L%201604%20852%20L%201560%20872%20L%201398%20871%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "sprite": {
+              "src": "/configurator/atlas-varuni.webp",
+              "width": 1199,
+              "height": 1312,
+              "box": [
+                181,
+                32,
+                824,
+                1262
+              ],
+              "frame": {
+                "x": 85.14,
+                "y": 68.2,
+                "w": 7.72,
+                "h": 21
+              }
+            },
             "product": {
               "title": "Varuni Mango Wood Side Table",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6Ru118O8i6JcRyWEx96Tju",
@@ -4466,10 +5432,25 @@
           {
             "id": "vela",
             "label": "Vela · Crescent metal",
-            "description": "A thin circular top with an architectural crescent-shaped base.",
+            "description": "Thin circular top and crescent-shaped metal base.",
             "swatch": "#4e4039",
-            "image": "/configurator/scene-accent-vela.webp",
-            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%201387%20662%20Q%201389%20646%201471%20646%20Q%201552%20646%201554%20663%20Q%201540%20675%201530%20676%20L%201531%20833%20L%201458%20864%20L%201418%20837%20L%201421%20677%20Q%201388%20674%201387%20662%20Z%22%2F%3E%3Cpath%20d%3D%22M%201420%20820%20L%201530%20819%20L%201590%20844%20L%201553%20867%20L%201425%20870%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                509,
+                44,
+                237,
+                353
+              ],
+              "frame": {
+                "x": 85.03,
+                "y": 68.2,
+                "w": 7.93,
+                "h": 21
+              }
+            },
             "product": {
               "title": "Vela Metal Side Table - APM031",
               "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F79q6el6AwHLKVXsFmJjAju",
@@ -4477,78 +5458,228 @@
               "image": "/configurator/product-accent-vela.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0301/4583/9188/files/APM031-Kahverengi_79cdfead-2223-402e-ae29-01f3f1b108d1.jpg"
             }
+          },
+          {
+            "id": "jeani",
+            "label": "Jeani · Mango wood",
+            "description": "Round mango wood top with slender legs.",
+            "swatch": "#503929",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                901,
+                39,
+                277,
+                356
+              ],
+              "frame": {
+                "x": 84.4,
+                "y": 68.2,
+                "w": 9.2,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Round Mango Wood Side Table Jeani",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2FhrRkdh4cnB6nAIEZq6NIa",
+              "priceCents": 13046,
+              "image": "/configurator/ref-accent-table-jeani.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ26WES65883-880919_61f4618689055324b28d8a3b8f42c951_dtl_1.jpg"
+            }
+          },
+          {
+            "id": "clover",
+            "label": "Clover · Etched brass",
+            "description": "Organic clover-shaped brass top and iron legs.",
+            "swatch": "#86744a",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                49,
+                453,
+                328,
+                349
+              ],
+              "frame": {
+                "x": 83.45,
+                "y": 68.2,
+                "w": 11.11,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Brass Clover Side Table | Etched Top & Black Iron Legs",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6p5JkfeqqsCHaSm57bVfZq",
+              "priceCents": 13302,
+              "image": "/configurator/ref-accent-table-clover.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/2407/5019/files/301836A1-2568-4260-AD84-D51CE94E7F0B.png"
+            }
+          },
+          {
+            "id": "oval",
+            "label": "Oval · Solid wood",
+            "description": "Oval wood top and matching lower shelf.",
+            "swatch": "#a07e59",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                504,
+                466,
+                247,
+                312
+              ],
+              "frame": {
+                "x": 84.32,
+                "y": 68.2,
+                "w": 9.36,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Solid Wood Oval Side Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F5PnsdPYdBhCl2Q2GfvyB50",
+              "priceCents": 13693,
+              "image": "/configurator/ref-accent-table-oval.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0671/6506/1172/files/handmade_solid_wood_oval_side_table_for_reading_nooks.jpg"
+            }
+          },
+          {
+            "id": "fold",
+            "label": "Fold · C-shaped metal",
+            "description": "Folded green metal C-shaped profile.",
+            "swatch": "#555d42",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                921,
+                445,
+                249,
+                350
+              ],
+              "frame": {
+                "x": 84.8,
+                "y": 68.2,
+                "w": 8.41,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Fold Metal C Side Table - APM002",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1RCLZHvRryidvZ6Ncxe4gl",
+              "priceCents": 20876,
+              "image": "/configurator/ref-accent-table-fold.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0301/4583/9188/files/APM002-Fold-C-sehpa-koyu-yesil_9e298ed8-4631-4bbb-be55-95af101226ac.jpg"
+            }
+          },
+          {
+            "id": "wa",
+            "label": "Wa · Volcanic black",
+            "description": "Black open cylindrical side table.",
+            "swatch": "#262727",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                100,
+                873,
+                236,
+                344
+              ],
+              "frame": {
+                "x": 84.95,
+                "y": 68.2,
+                "w": 8.11,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Wa Side Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3IfXVJqtpHedv7TCAUpPjk",
+              "priceCents": 19441,
+              "image": "/configurator/ref-accent-table-wa.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0254/3963/3488/files/nooma_WaSideTable_VulcanoBlack-1.png"
+            }
+          },
+          {
+            "id": "japan",
+            "label": "Japan · Raw pine",
+            "description": "Rectangular pale pine with lower shelf.",
+            "swatch": "#d9bb8a",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                465,
+                913,
+                323,
+                274
+              ],
+              "frame": {
+                "x": 83.36,
+                "y": 72.2,
+                "w": 11.28,
+                "h": 17
+              }
+            },
+            "product": {
+              "title": "JAPAN SIDE TABLE RAW",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1B0ZFQiFOKoy0NtPwQC6Ky",
+              "priceCents": 13465,
+              "image": "/configurator/ref-accent-table-japan.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0967/0744/5077/files/Karupdesign_Japansidetable_157010004503200_pine_raw_packshot_1_688f68c2-417f-44ad-9839-5c0f7657ef31.png"
+            }
+          },
+          {
+            "id": "round-solid",
+            "label": "Round · Solid walnut/oak/beech",
+            "description": "Round timber top on a tapered pedestal and dark disc base.",
+            "swatch": "#725035",
+            "sprite": {
+              "src": "/configurator/atlas-accent-table.webp",
+              "width": 1254,
+              "height": 1254,
+              "box": [
+                901,
+                867,
+                271,
+                362
+              ],
+              "frame": {
+                "x": 84.58,
+                "y": 68.2,
+                "w": 8.85,
+                "h": 21
+              }
+            },
+            "product": {
+              "title": "Black Walnut, Oak, Beech Solid Wood Round Side Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4ZnDPB0EzDFwbBvz0Asvlf",
+              "priceCents": 13171,
+              "image": "/configurator/ref-accent-table-round-solid.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0668/6215/4045/files/cd9a5fb3662ba90271bd05f087e5984e_2405e7fa-a540-40e6-a053-dfcbea49eb45.png"
+            }
           }
         ]
       }
     ],
-    "baseScenes": [
-      {
-        "when": {
-          "sofa": "joe-chaise",
-          "table": "kessler-round"
-        },
-        "src": "/configurator/scene-table-joe.webp",
-        "covers": [
-          "sofa",
-          "table"
-        ],
-        "clips": {
-          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
-        }
-      },
-      {
-        "when": {
-          "sofa": "olive",
-          "table": "kessler-round"
-        },
-        "src": "/configurator/scene-table-olive.webp",
-        "covers": [
-          "sofa",
-          "table"
-        ],
-        "clips": {
-          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,57.5% 69.8%)"
-        }
-      },
-      {
-        "when": {
-          "table": "kessler-round"
-        },
-        "src": "/configurator/scene-table-kessler.webp",
-        "covers": [
-          "sofa",
-          "table"
-        ],
-        "clips": {
-          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,57.5% 69.8%)"
-        }
-      },
-      {
-        "when": {
-          "sofa": "joe-chaise",
-          "table": "limestone"
-        },
-        "src": "/configurator/scene-sofa-joe.webp",
-        "covers": [
-          "sofa",
-          "table"
-        ],
-        "clips": {
-          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,79% 71.0%,60% 70.0%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
-        }
-      },
-      {
-        "when": {
-          "sofa": "joe-chaise"
-        },
-        "src": "/configurator/scene-sofa-joe.webp",
-        "covers": [
-          "sofa"
-        ],
-        "clips": {
-          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,79% 71.0%,60% 70.0%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
-        }
+    "compositor": {
+      "stoneScene": "/configurator/empty-stone.webp",
+      "walnutScene": "/configurator/empty-walnut.webp",
+      "wallAtlas": {
+        "src": "/configurator/atlas-wall.webp",
+        "width": 1254,
+        "height": 1254
       }
-    ]
+    }
   }
 }

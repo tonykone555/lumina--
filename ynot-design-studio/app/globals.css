@@ -2403,3 +2403,43 @@ html[data-studio-transition] .route-enter{animation:none}
 
 /* Scale photographic masks with the responsive scene, never with native bitmap pixels. */
 .configurator-layer{mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-position:center;-webkit-mask-position:center}
+
+/* Expanded catalogue: independent photorealistic concept layers and compact gallery. */
+.config-product-sprite,.config-sprite-shadow,.configurator-wall-surface{position:absolute;display:block;pointer-events:none;user-select:none;z-index:1;overflow:hidden}
+.config-product-sprite{max-width:none;transform-origin:50% 100%}
+.configurator-wall-surface{inset:0;width:100%;height:100%}
+.config-sprite-shadow{border-radius:50%;background:#34231444;filter:blur(clamp(2px,.55vw,8px));transform:rotate(-5deg);mix-blend-mode:multiply}
+.config-model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:430px;overflow:auto;overscroll-behavior:contain;border:0;padding:2px;align-content:start}
+.config-model-grid .config-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;border:1px solid #e6e3df;background:#faf9f7;padding:5px;text-align:left;min-width:0}
+.config-model-grid .config-option[aria-pressed=true]{border:1px solid #333;box-shadow:0 0 0 1px #333}
+.config-model-grid .config-option-swatch{width:100%;height:auto;aspect-ratio:1;background-size:contain;background-position:center;background-repeat:no-repeat;border:none}
+.config-model-grid .config-option-copy{gap:4px;width:100%;padding:0 2px 3px}
+.config-model-grid .config-option-copy strong{font-size:11px;line-height:1.28;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.config-model-grid .config-option-copy small:not(:last-child){display:none}
+.config-model-grid .config-option-copy small:last-child{font-size:10px;font-weight:400;line-height:1.25}
+.config-model-grid .config-radio{position:absolute;top:7px;right:7px;width:18px;height:18px;background:#fffce6;color:#111;border-color:#aaa;font-size:12px}
+.config-model-grid .config-option[aria-pressed=true] .config-radio{background:#111;color:#fff}
+.configurator-total sup{font-size:.43em;letter-spacing:0;font-weight:400;white-space:nowrap}
+.config-embedded{min-height:0;padding-top:clamp(24px,4vw,70px)}
+.config-embedded .configurator-heading h2{font-weight:300;font-size:clamp(33px,4.4vw,68px);letter-spacing:.055em;text-transform:uppercase;line-height:1.04;color:#111;margin:0}
+.config-embedded .configurator-details{padding:30px clamp(23px,6vw,90px) 42px;gap:8px}
+.config-embedded .configurator-details h2{font-size:clamp(24px,3vw,42px)}
+.config-embedded .configurator-details>p:not(.eyebrow){font-size:14px}
+.config-open-full{display:block;color:#111;text-transform:uppercase;font-size:11px;text-decoration:none;letter-spacing:.08em;margin-top:8px}
+.home-configurator{background:#fff;scroll-margin-top:70px}
+.configurator-loading-preview{padding:clamp(24px,4vw,70px) 0;color:#111}
+.configurator-loading-preview>p,.configurator-loading-preview>span{display:block;margin:10px clamp(20px,4vw,70px);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.configurator-loading-preview>h2{font-size:clamp(33px,4.4vw,68px);font-weight:300;text-transform:uppercase;margin:0 clamp(20px,4vw,70px) 24px}
+.configurator-loading-preview img{display:block;width:100%;aspect-ratio:1672/941;object-fit:cover}
+@media(min-width:901px){
+ .configurator-visual{position:sticky;top:72px;min-height:0!important}
+ .config-model-grid{max-height:min(435px,47svh)}
+}
+@media(max-width:900px){
+ .config-model-grid{max-height:unset;overflow:visible}
+ .config-embedded .configurator-heading h2{font-size:36px}
+ .configurator-options.config-mobile-open .config-model-grid{max-height:none;overflow:visible}
+ .config-model-grid .config-option-copy strong{font-size:12px}
+ .config-model-grid .config-option-copy small:last-child{font-size:10px}
+ .config-embedded .configurator-details>p:not(.eyebrow){font-size:13px}
+}

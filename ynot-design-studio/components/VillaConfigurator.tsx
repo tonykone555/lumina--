@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useId,useRef,useState} from "react";
 import Link from "next/link";
 import type {Site} from "../content/config";
 type Data=NonNullable<Site["configurator"]>;
@@ -7,7 +7,27 @@ type Group=Data["groups"][number];
 const money=(cents:number)=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(cents/100);
 const totalFor=(o:Group["options"][number])=>(o.product?.priceCents??0)+(o.allowanceCents??0);
 const firstSelections=(data:Data)=>Object.fromEntries(data.groups.map(g=>[g.id,g.options[0].id]));
-export function VillaConfigurator({data}:{data:Data}){
+type Option=Group["options"][number];
+function ProductSprite({group,option}:{group:Group;option:Option}){
+ const sprite=option.sprite;const id=useId().replace(/[^a-zA-Z0-9_-]/g,"");
+ if(!sprite)return null;
+ const f=sprite.frame;
+ const shadow=group.id!=="light";
+ return <>
+ {shadow&&<span className="config-sprite-shadow" aria-hidden="true" style={{left:(f.x+f.w*.12)+"%",top:(f.y+f.h-1.6)+"%",width:(f.w*.76)+"%",height:(group.id==="floor-lamp"?1.5:3.3)+"%"}}/>}
+ <svg className="config-product-sprite" data-layer={group.id} data-selection={option.id} aria-hidden="true" style={{left:f.x+"%",top:f.y+"%",width:f.w+"%",height:f.h+"%"}} viewBox={sprite.box.join(" ")} preserveAspectRatio="xMidYMid meet"><defs><filter id={"sprite-alpha-"+id} colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="0 0 .32 .76 1"/></feComponentTransfer></filter></defs><image href={sprite.src} width={sprite.width} height={sprite.height} filter={group.id==="table"&&option.id==="glass-prism"?undefined:"url(#sprite-alpha-"+id+")"}/></svg>
+ </>;
+}
+function CompositeWall({data,option}:{data:Data;option:Option}){
+ const uid=useId().replace(/[^a-zA-Z0-9_-]/g,"");const atlas=data.compositor?.wallAtlas;
+ if(!atlas||option.textureIndex===undefined||option.textureIndex<2)return null;
+ const u=atlas.width/3,v=atlas.height/3,idx=option.textureIndex;
+ return <svg className="configurator-wall-surface" viewBox="0 0 1672 941" aria-hidden="true" preserveAspectRatio="none">
+ <defs><clipPath id={"wall-cut-"+uid}><path clipRule="evenodd" d="M963 172 L1672 101 L1672 673 L963 651 Z M1207 544 L1556 546 L1556 616 L1207 609 Z"/></clipPath><linearGradient id={"wall-shade-"+uid} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#3a2a19" stopOpacity=".19"/><stop offset=".6" stopColor="#49311d" stopOpacity=".08"/><stop offset="1" stopColor="#4a2d15" stopOpacity=".28"/></linearGradient><radialGradient id={"wall-glow-"+uid} cx=".68" cy=".03" r=".40"><stop offset="0" stopColor="#ffdc99" stopOpacity=".43"/><stop offset="1" stopColor="#ffe6bb" stopOpacity="0"/></radialGradient></defs>
+ <g clipPath={"url(#wall-cut-"+uid+")"}><svg x="962" y="100" width="711" height="575" viewBox={[(idx%3)*u+1,Math.floor(idx/3)*v+1,u-2,v-2].join(" ")} preserveAspectRatio="none"><image href={atlas.src} width={atlas.width} height={atlas.height}/></svg><rect x="962" y="100" width="711" height="575" fill={"url(#wall-shade-"+uid+")"}/><rect x="962" y="100" width="711" height="575" fill={"url(#wall-glow-"+uid+")"}/></g>
+ </svg>;
+}
+export function VillaConfigurator({data,embedded=false}:{data:Data;embedded?:boolean}){
  const [chosen,setChosen]=useState<Record<string,string>>(()=>firstSelections(data));
  const [active,setActive]=useState(data.groups.find(g=>g.id==="sofa")?.id??data.groups[0].id);
  const [fit,setFit]=useState(false),[copied,setCopied]=useState(false),[mobileOptions,setMobileOptions]=useState(false),[showMarkers,setShowMarkers]=useState(true);
@@ -21,6 +41,10 @@ export function VillaConfigurator({data}:{data:Data}){
  const productSubtotal=selected.reduce((sum,{option})=>sum+(option.product?.priceCents??0),0);
  const allowances=selected.reduce((sum,{option})=>sum+(option.allowanceCents??0),0);
  const total=productSubtotal+allowances;
+ const wall=selected.find(x=>x.group.id==="wall")?.option;
+ const unpricedFinish=selected.some(({option})=>!option.product&&option.id!=="none"&&option.allowanceCents===undefined);
+ const hasComposite=!!data.compositor;
+ const sceneGroups=[...data.groups].sort((a,b)=>["floor-lamp","sofa","accent-table","table","light"].indexOf(a.id)-["floor-lamp","sofa","accent-table","table","light"].indexOf(b.id));
  const changes=selected.filter(({group,option})=>option.id!==group.options[0].id).length;
  const focusScene=(g:Group,instant=false)=>{
   const el=viewport.current,inner=scene.current;if(!el||!inner)return;
@@ -33,27 +57,31 @@ export function VillaConfigurator({data}:{data:Data}){
   sync();if(typeof ResizeObserver==="undefined")return;const resize=new ResizeObserver(sync);resize.observe(el);return()=>resize.disconnect();
  },[data.groups,fit]);
  useEffect(()=>{
+  if(data.compositor)return;
   const images=data.groups.flatMap(g=>g.options.flatMap(o=>[o.image,...(o.variants??[]).map(v=>v.image)]).filter(Boolean));
   [...images,...(data.baseScenes??[]).map(v=>v.src)].forEach(src=>{if(src){const img=new Image();img.src=src;}});
- },[data.groups,data.baseScenes]);
+ },[data.groups,data.baseScenes,data.compositor]);
  useEffect(()=>{if(window.matchMedia("(max-width: 900px)").matches)setFit(true)},[]);
+ useEffect(()=>{if(!embedded||!mobileOptions)return;const el=viewport.current?.closest(".villa-configurator");if(!el)return;const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)setMobileOptions(false)},{rootMargin:"100px 0px"});observer.observe(el);return()=>observer.disconnect()},[embedded,mobileOptions]);
  const activate=(g:Group)=>{setActive(g.id);focusScene(g);if(window.matchMedia("(max-width: 900px)").matches){setMobileOptions(true);const el=viewport.current;if(el){const top=el.getBoundingClientRect().top+window.scrollY-68;window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}}};
  const select=(g:Group,id:string)=>{setChosen(prev=>({...prev,[g.id]:id}));setCopied(false);};
  const reset=()=>{setChosen(firstSelections(data));setCopied(false);};
- const quoteText=()=>["YNOT Studio — Villa interior configuration","","Design selection (illustrative concept):",...selected.map(({group,option})=>group.label+": "+option.label+(option.product?" — YNOT catalogue reference: "+option.product.title+" ("+money(option.product.priceCents)+")\n"+option.product.href:option.allowanceCents!==undefined?" — Example material allowance "+money(option.allowanceCents):"")),"","Catalogue references: "+money(productSubtotal),"Example finish allowance: "+money(allowances),"Indicative demo total: "+money(total),"",data.notice].join("\n");
+ const quoteText=()=>["YNOT Studio — Villa interior configuration","","Design selection (illustrative concept):",...selected.map(({group,option})=>group.label+": "+option.label+(option.product?" — YNOT catalogue reference: "+option.product.title+" ("+money(option.product.priceCents)+")\n"+option.product.href:option.allowanceCents!==undefined?" — Example material allowance "+money(option.allowanceCents):option.id==="none"?" — Not included":" — Finish quote required")),"","Catalogue references: "+money(productSubtotal),"Example finish allowance: "+(unpricedFinish?"Quote required":money(allowances)),"Indicative demo total: "+money(total)+(unpricedFinish?" (finish quote required)":""),"",data.notice].join("\n");
  const download=()=>{const blob=new Blob([quoteText()],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YNOT-villa-design-brief.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
  const copy=async()=>{try{await navigator.clipboard.writeText(quoteText());setCopied(true)}catch{download()}};
  const openQuote=()=>{setMobileOptions(false);dialog.current?.showModal()};
  const closeQuote=()=>{dialog.current?.close();quoteButton.current?.focus()};
  const contact=()=>{try{sessionStorage.setItem("ynot-configurator-brief",quoteText());}catch{}};
- return <section className="villa-configurator" data-mobile-options={mobileOptions?"open":"closed"} data-header-tone="light" aria-labelledby="configurator-title">
-  <header className="configurator-heading"><div><p>{data.eyebrow}</p><h1 id="configurator-title">{data.title}</h1></div><p>{data.description}</p></header>
+ return <section className={"villa-configurator"+(embedded?" config-embedded":"")} data-mobile-options={mobileOptions?"open":"closed"} data-header-tone="light" aria-labelledby={embedded?"home-configurator-title":"configurator-title"}>
+  <header className="configurator-heading"><div><p>{data.eyebrow}</p>{embedded?<h2 id="home-configurator-title">Design your space</h2>:<h1 id="configurator-title">{data.title}</h1>}</div><p>{data.description}{embedded&&<> <Link className="config-open-full" href="/configurator">Open full configurator ↗</Link></>}</p></header>
   <div className="configurator-workspace">
    <div className="configurator-visual">
     <div className={"configurator-viewport"+(fit?" config-fit":"")} ref={viewport} tabIndex={0} aria-label="Villa design scene. Pan horizontally to see the room on small screens.">
      <div className="configurator-scene" ref={scene}>
-      <img className="configurator-base" src={composed?.src??data.media.src} alt={data.media.alt} draggable={false} fetchPriority="high"/>
-      {data.groups.map(g=>{const o=picked(g);const covered=o.id==="none"||composed?.covers.includes(g.id)||(composed&&(g.id==="wall"||g.id==="light")&&o.id===g.options[0].id);return <img key={g.id} data-layer={g.id} data-selection={o.id} className="configurator-layer" src={imageFor(o)} style={{visibility:covered?"hidden":undefined,clipPath:o.mask?"none":composed?.clips?.[g.id]??o.clip??g.clip,maskImage:o.mask,WebkitMaskImage:o.mask}} alt="" aria-hidden="true" draggable={false}/>})}
+      <img className="configurator-base" src={data.compositor?(wall?.id==="walnut"?data.compositor.walnutScene:data.compositor.stoneScene):(composed?.src??data.media.src)} alt={data.media.alt} draggable={false} fetchPriority={embedded?"auto":"high"}/>
+      {hasComposite?<>{wall&&<CompositeWall data={data} option={wall}/>}
+      {sceneGroups.map(g=><ProductSprite key={g.id} group={g} option={picked(g)}/>)}</>:<>      {data.groups.map(g=>{const o=picked(g);const covered=o.id==="none"||composed?.covers.includes(g.id)||(composed&&(g.id==="wall"||g.id==="light")&&o.id===g.options[0].id);return <img key={g.id} data-layer={g.id} data-selection={o.id} className="configurator-layer" src={imageFor(o)} style={{visibility:covered?"hidden":undefined,clipPath:o.mask?"none":composed?.clips?.[g.id]??o.clip??g.clip,maskImage:o.mask,WebkitMaskImage:o.mask}} alt="" aria-hidden="true" draggable={false}/>})}
+</>}
       {showMarkers&&data.groups.map(g=><button className="config-hotspot" key={g.id} type="button" aria-pressed={g.id===active} aria-label={"Configure "+g.label} title={g.label} style={{left:g.x+"%",top:g.y+"%"}} onClick={()=>activate(g)}><span className="config-hotspot-icon" aria-hidden="true">+</span></button>)}
      </div>
     </div>
@@ -61,20 +89,20 @@ export function VillaConfigurator({data}:{data:Data}){
     <nav className="configurator-groups" aria-label="Design features">{[...data.groups].sort((a,b)=>["sofa","table","wall","light","floor-lamp","accent-table"].indexOf(a.id)-["sofa","table","wall","light","floor-lamp","accent-table"].indexOf(b.id)).map(g=><button type="button" key={g.id} aria-pressed={g.id===active} onClick={()=>activate(g)}><span className="config-group-swatch" style={{background:picked(g).swatch}}/>{g.label}</button>)}</nav>
    </div>
    <aside className={"configurator-options"+(mobileOptions?" config-mobile-open":"")} aria-label="Design options">
-    <div className="config-options-heading"><div><p>Make it yours</p><h2>{group.label}</h2></div><button type="button" className="config-options-close" onClick={()=>setMobileOptions(false)} aria-label="Close design options">Close</button></div>
-    <div className="config-option-list" role="group" aria-label={group.label+" models and finishes"}>{group.options.map(o=><button type="button" key={o.id} aria-pressed={current.id===o.id} onClick={()=>select(group,o.id)} className="config-option">
-     <span className={"config-option-swatch"+(o.product?" config-product-option":"")} style={{backgroundColor:o.product?"#f5f4f1":o.swatch,backgroundImage:o.id==="none"?"none":"url("+ (o.product?.image??o.image??data.media.src)+")",backgroundPosition:o.product?"center":group.preview}}/>
+    <div className="config-options-heading"><div><p>Make it yours · {group.options.filter(o=>o.id!=="none").length} {group.id==="wall"?"finishes":"models"}</p><h2>{group.label}</h2></div><button type="button" className="config-options-close" onClick={()=>setMobileOptions(false)} aria-label="Close design options">Close</button></div>
+    <div className={"config-option-list"+(hasComposite?" config-model-grid":"")} role="group" aria-label={group.label+" models and finishes"}>{group.options.map(o=><button type="button" key={o.id} aria-pressed={current.id===o.id} onClick={()=>select(group,o.id)} className="config-option">
+     <span className={"config-option-swatch"+(o.product?" config-product-option":"")} style={{backgroundColor:o.product?"#f5f4f1":o.swatch,backgroundImage:o.id==="none"?"none":"url("+ (o.textureIndex!==undefined&&data.compositor?data.compositor.wallAtlas.src:o.product?.image??o.image??data.media.src)+")",backgroundPosition:o.textureIndex!==undefined?((o.textureIndex%3)*50)+"% "+Math.floor(o.textureIndex/3)*50+"%":o.product?"center":group.preview,backgroundSize:o.textureIndex!==undefined?"300% 300%":undefined}}/>
      <span className="config-option-copy"><strong>{o.label}</strong><small>{o.description}</small><small>{o.product?money(o.product.priceCents)+" reference":o.allowanceCents!==undefined?money(o.allowanceCents)+" example allowance":o.id==="none"?"Not included":"Quote required"}</small></span><span className="config-radio" aria-hidden="true">{current.id===o.id?"✓":""}</span>
     </button>)}</div>
-    {current.product?<div className="config-reference"><p>Matching catalogue reference</p><a className="config-reference-link" href={current.product.href} target="_blank" rel="noopener noreferrer"><span className="config-reference-photo" style={{background:current.swatch}}><img key={current.product.image} src={current.product.image} alt={"Catalogue photo of "+current.product.title} onError={e=>{e.currentTarget.hidden=true}}/></span><div><strong>{current.product.title}</strong><span>{money(current.product.priceCents)}</span><small>View product on YNOT ↗</small></div></a><p className="config-small">AI concept preview; check exact product dimensions and finish. Catalogue price checked {data.priceDate}; availability and price may change.</p></div>:current.id==="none"?<div className="config-reference"><p>Optional accent</p><strong>Nothing selected</strong><p className="config-small">Choose a model above to add it to your room and estimate.</p></div>:<div className="config-reference"><p>Material finish</p><strong>{current.label}</strong><p className="config-small">Example project allowance only. Confirm surface area, material specification and installation in a real quote.</p></div>}
+    {current.product?<div className="config-reference"><p>Matching catalogue reference</p><a className="config-reference-link" href={current.product.href} target="_blank" rel="noopener noreferrer"><span className="config-reference-photo" style={{background:current.swatch}}><img key={current.product.image} src={current.product.image} alt={"Catalogue photo of "+current.product.title} onError={e=>{e.currentTarget.hidden=true}}/></span><div><strong>{current.product.title}</strong><span>{money(current.product.priceCents)}</span><small>View product on YNOT ↗</small></div></a><p className="config-small">AI concept preview; check exact product dimensions and finish. Catalogue price checked {data.priceDate}; availability and price may change.</p></div>:current.id==="none"?<div className="config-reference"><p>Optional accent</p><strong>Nothing selected</strong><p className="config-small">Choose a model above to add it to your room and estimate.</p></div>:<div className="config-reference"><p>Material finish</p><strong>{current.label}</strong><p className="config-small">{current.allowanceCents!==undefined?"Example project allowance only. Confirm surface area, material specification and installation in a real quote.":"This finish is unpriced and excluded from the estimate. Request a reviewed project quote."}</p></div>}
    </aside>
   </div>
-  <div className="configurator-quote-bar"><div className="configurator-total" aria-live="polite"><small>Indicative demo total · {changes} {changes===1?"change":"changes"}</small><strong>{money(total)}</strong><span>{money(productSubtotal)} catalogue references + {money(allowances)} example finish allowance</span></div><div className="configurator-quote-actions"><button type="button" onClick={reset} className="config-reset">Reset</button><button ref={quoteButton} type="button" className="config-quote-button" onClick={openQuote}>Prepare quote</button></div></div>
-  <div className="configurator-details"><p className="eyebrow">A new way to explore design</p><h2>From visual concept to catalogue.</h2><p>{data.notice}</p><Link href="/#immersive-experiences">Back to Design Studio</Link></div>
+  <div className="configurator-quote-bar"><div className="configurator-total" aria-live="polite"><small>Indicative demo total · {changes} {changes===1?"change":"changes"}</small><strong>{money(total)}{unpricedFinish&&<sup> + finish</sup>}</strong><span>{unpricedFinish?"Finish quote required; not included in total":money(productSubtotal)+" catalogue references + "+money(allowances)+" example finish allowance"}</span></div><div className="configurator-quote-actions"><button type="button" onClick={reset} className="config-reset">Reset</button><button ref={quoteButton} type="button" className="config-quote-button" onClick={openQuote}>Prepare quote</button></div></div>
+  <div className={"configurator-details"+(embedded?" config-embedded-details":"")}><p className="eyebrow">A new way to explore design</p><h2>From visual concept to catalogue.</h2><p>{data.notice}</p>{embedded?<Link href="/configurator">Explore the full configurator</Link>:<Link href="/#immersive-experiences">Back to Design Studio</Link>}</div>
   <dialog ref={dialog} className="configurator-dialog" aria-labelledby="configuration-summary-title" onClose={()=>quoteButton.current?.focus()} onClick={e=>{if(e.target===dialog.current)closeQuote()}}>
    <div className="config-dialog-inner"><header><p>YNOT / Studio</p><button aria-label="Close design quote" type="button" onClick={closeQuote}>Close</button></header><h2 id="configuration-summary-title">Your design brief</h2><p>Review the options you have selected.</p>
-   <div className="config-summary-list">{selected.map(({group,option})=><div key={group.id} className="config-summary-row"><span className="config-group-swatch" style={{background:option.swatch}}/><div><small>{group.label}</small><strong>{option.label}</strong>{option.product?<a href={option.product.href} target="_blank" rel="noopener noreferrer">{option.product.title} ↗</a>:<small>{option.id==="none"?"Not included":"Illustrative finish allowance"}</small>}</div><b>{money(totalFor(option))}</b></div>)}</div>
-   <div className="config-summary-total"><p>Catalogue references <strong>{money(productSubtotal)}</strong></p><p>Example finish allowance <strong>{money(allowances)}</strong></p><p>Indicative demo total <strong>{money(total)}</strong></p></div><p className="config-small">{data.notice}</p><div className="config-dialog-actions"><button type="button" onClick={download}>Download brief</button><button type="button" onClick={()=>void copy()}>{copied?"Copied":"Copy brief"}</button><Link href="/contact?from=configurator" onClick={contact}>Start project enquiry</Link></div><p className="config-small">No enquiry is sent automatically.</p></div>
+   <div className="config-summary-list">{selected.map(({group,option})=><div key={group.id} className="config-summary-row"><span className="config-group-swatch" style={{background:option.swatch}}/><div><small>{group.label}</small><strong>{option.label}</strong>{option.product?<a href={option.product.href} target="_blank" rel="noopener noreferrer">{option.product.title} ↗</a>:<small>{option.id==="none"?"Not included":option.allowanceCents!==undefined?"Illustrative finish allowance":"Finish quote required"}</small>}</div><b>{!option.product&&option.id!=="none"&&option.allowanceCents===undefined?"Quote required":money(totalFor(option))}</b></div>)}</div>
+   <div className="config-summary-total"><p>Catalogue references <strong>{money(productSubtotal)}</strong></p><p>Example finish allowance <strong>{unpricedFinish?"Quote required":money(allowances)}</strong></p><p>Indicative demo total <strong>{money(total)}{unpricedFinish?" + finish":""}</strong></p></div><p className="config-small">{data.notice}</p><div className="config-dialog-actions"><button type="button" onClick={download}>Download brief</button><button type="button" onClick={()=>void copy()}>{copied?"Copied":"Copy brief"}</button><Link href="/contact?from=configurator" onClick={contact}>Start project enquiry</Link></div><p className="config-small">No enquiry is sent automatically.</p></div>
   </dialog>
  </section>
 }
