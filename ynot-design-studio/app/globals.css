@@ -1941,3 +1941,24 @@ html[data-studio-transition] .route-enter{animation:none}
  #architecture .chapter-tiles[data-tile-count="5"] .chapter-text-link,#interiors .chapter-tiles[data-tile-count="6"] .chapter-text-link{padding:14px;gap:7px}
  #architecture .chapter-tiles[data-tile-count="5"] .chapter-text-link h3,#interiors .chapter-tiles[data-tile-count="6"] .chapter-text-link h3{font-size:clamp(18px,5.2vw,27px);line-height:1.13}
 }
+
+/* Catalogue mirror study: one large hero, two square products and a
+   monochrome editorial tile. This small chapter precedes furniture. */
+#smart-mirrors .chapter-tiles{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,clamp(210px,22vw,350px));
+ grid-template-areas:"a a a a a a b b b c c c" "a a a a a a d d d d d d";
+ aspect-ratio:auto;
+}
+#smart-mirrors .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(25px,3.8vw,58px)}
+#smart-mirrors .chapter-text-link h3{font-size:clamp(22px,3vw,44px)}
+#smart-mirrors .chapter-picture-caption h3{font-size:clamp(18px,2.1vw,30px)}
+#smart-mirrors .chapter-picture-link>.media img{object-fit:cover}
+@media(max-width:767px){
+ #smart-mirrors .chapter-tiles{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(290px,95vw,450px) 50vw minmax(160px,auto);
+  grid-template-areas:"a a a a" "b b c c" "d d d d";
+ }
+ #smart-mirrors .chapter-tile:first-child .chapter-picture-caption h3{font-size:clamp(27px,7vw,46px)}
+ #smart-mirrors .chapter-picture-caption h3{font-size:clamp(15px,4.4vw,23px)}
+ #smart-mirrors .chapter-text-link h3{font-size:clamp(21px,6.1vw,33px)}
+}

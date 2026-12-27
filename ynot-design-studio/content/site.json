@@ -2730,6 +2730,72 @@
       ]
     },
     {
+      "id": "smart-mirrors",
+      "title": "Smart mirrors",
+      "description": "Connected bathroom mirrors that bring lighting and everyday technology into considered interiors.",
+      "tone": "light",
+      "layout": "mosaic",
+      "links": [
+        {
+          "label": "Bluetooth LED mirror",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy"
+        },
+        {
+          "label": "Frameless smart mirror",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR"
+        },
+        {
+          "label": "Anti-fog mirror",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Bluetooth LED mirror",
+          "label": "Illuminated bathroom mirror",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy",
+          "media": {
+            "src": "/catalogue/mirrors/bluetooth.webp",
+            "kind": "image",
+            "alt": "800 × 600 mm illuminated bathroom mirror with Bluetooth speaker",
+            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0635/4423/0133/products/SHA5332_img6.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Frameless smart mirror",
+          "label": "Integrated LED & Bluetooth",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR",
+          "media": {
+            "src": "/catalogue/mirrors/frameless.webp",
+            "kind": "image",
+            "alt": "Frameless illuminated smart LED Bluetooth bathroom mirror above a vanity",
+            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0629/4939/2444/files/2_2cd04114-fa39-4e62-8824-c72a0f1cfaa7.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Anti-fog mirror",
+          "label": "Bluetooth & clock",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur",
+          "media": {
+            "src": "/catalogue/mirrors/antifog.webp",
+            "kind": "image",
+            "alt": "50 × 70 cm anti-fog LED bathroom mirror with Bluetooth and clock",
+            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0834/4040/2697/files/ASP0049268UK_bf304782-680d-443a-b329-8dd8251b3851.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Reflection, reimagined.",
+          "label": "Connected interiors",
+          "description": "Technology meets light, form and daily rituals. Explore smart mirror ideas from the YNOT catalogue.",
+          "tone": "dark",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy"
+        }
+      ]
+    },
+    {
       "id": "furniture",
       "title": "Furniture",
       "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
