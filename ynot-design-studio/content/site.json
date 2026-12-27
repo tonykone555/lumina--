@@ -84,6 +84,10 @@
         "href": "/configurator"
       },
       {
+        "label": "Room Designer",
+        "href": "/room-designer"
+      },
+      {
         "label": "Experience",
         "href": "/experience"
       },
@@ -2917,6 +2921,10 @@
           "href": "/#home-configurator"
         },
         {
+          "label": "Design your own room",
+          "href": "/room-designer"
+        },
+        {
           "label": "Villa Oliva 360°",
           "href": "/interactive-villas/panorama.html"
         },
@@ -4015,7 +4023,7 @@
       },
       {
         "title": "Interactive design & product configurators",
-        "description": "Let customers customise furniture, materials, lighting and finishes directly in an immersive scene. Connect options to real catalogue products and indicative quote breakdowns, or build a bespoke product showroom."
+        "description": "Let customers customise furniture, materials, lighting and finishes directly in an immersive scene. Connect options to real catalogue products and indicative quote breakdowns, or build a bespoke product showroom. Add your own room photography to explore alternative furniture shapes with a local-first room design workflow."
       },
       {
         "title": "Ongoing digital production",
