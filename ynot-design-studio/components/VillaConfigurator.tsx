@@ -15,6 +15,7 @@ export function VillaConfigurator({data}:{data:Data}){
  const group=data.groups.find(g=>g.id===active)??data.groups[0];
  const picked=(g:Group)=>g.options.find(o=>o.id===chosen[g.id])??g.options[0];
  const current=picked(group);
+ const composed=data.baseScenes?.find(v=>Object.entries(v.when).every(([key,id])=>chosen[key]===id));
  const imageFor=(o:Group["options"][number])=>o.variants?.find(v=>Object.entries(v.when).every(([key,id])=>chosen[key]===id))?.image??o.image??data.media.src;
  const selected=data.groups.map(g=>({group:g,option:picked(g)}));
  const productSubtotal=selected.reduce((sum,{option})=>sum+(option.product?.priceCents??0),0);
@@ -33,8 +34,8 @@ export function VillaConfigurator({data}:{data:Data}){
  },[data.groups,fit]);
  useEffect(()=>{
   const images=data.groups.flatMap(g=>g.options.flatMap(o=>[o.image,...(o.variants??[]).map(v=>v.image)]).filter(Boolean));
-  images.forEach(src=>{if(src){const img=new Image();img.src=src;}});
- },[data.groups]);
+  [...images,...(data.baseScenes??[]).map(v=>v.src)].forEach(src=>{if(src){const img=new Image();img.src=src;}});
+ },[data.groups,data.baseScenes]);
  useEffect(()=>{if(window.matchMedia("(max-width: 900px)").matches)setFit(true)},[]);
  const activate=(g:Group)=>{setActive(g.id);focusScene(g);if(window.matchMedia("(max-width: 900px)").matches){setMobileOptions(true);const el=viewport.current;if(el){const top=el.getBoundingClientRect().top+window.scrollY-68;window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}}};
  const select=(g:Group,id:string)=>{setChosen(prev=>({...prev,[g.id]:id}));setCopied(false);};
@@ -51,8 +52,8 @@ export function VillaConfigurator({data}:{data:Data}){
    <div className="configurator-visual">
     <div className={"configurator-viewport"+(fit?" config-fit":"")} ref={viewport} tabIndex={0} aria-label="Villa design scene. Pan horizontally to see the room on small screens.">
      <div className="configurator-scene" ref={scene}>
-      <img className="configurator-base" src={data.media.src} alt={data.media.alt} draggable={false} fetchPriority="high"/>
-      {data.groups.map(g=><img key={g.id} data-layer={g.id} data-selection={picked(g).id} className="configurator-layer" src={imageFor(picked(g))} style={{clipPath:picked(g).clip??g.clip}} alt="" aria-hidden="true" draggable={false}/>)}
+      <img className="configurator-base" src={composed?.src??data.media.src} alt={data.media.alt} draggable={false} fetchPriority="high"/>
+      {data.groups.map(g=>{const o=picked(g);const covered=composed?.covers.includes(g.id)||(composed&&(g.id==="wall"||g.id==="light")&&o.id===g.options[0].id);return <img key={g.id} data-layer={g.id} data-selection={o.id} className="configurator-layer" src={imageFor(o)} style={{visibility:covered?"hidden":undefined,clipPath:o.mask?"none":composed?.clips?.[g.id]??o.clip??g.clip,maskImage:o.mask,WebkitMaskImage:o.mask}} alt="" aria-hidden="true" draggable={false}/>})}
       {data.groups.map(g=><button className="config-hotspot" key={g.id} type="button" aria-pressed={g.id===active} aria-label={"Configure "+g.label} style={{left:g.x+"%",top:g.y+"%"}} onClick={()=>activate(g)}><span className="config-hotspot-icon" aria-hidden="true">+</span><span>{g.label}</span></button>)}
      </div>
     </div>

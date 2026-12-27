@@ -4383,9 +4383,79 @@
               "priceCents": 31307,
               "image": "/configurator/product-light-lenox.webp",
               "sourceImage": "https://cdn.shopify.com/s/files/1/0680/5635/1020/files/Lenox-Linear-Ball-Pendant-Lamp-1.jpg"
-            }
+            },
+            "mask": "linear-gradient(to bottom,#000 0%,#000 45%,transparent 53%)"
           }
         ]
+      }
+    ],
+    "baseScenes": [
+      {
+        "when": {
+          "sofa": "joe-chaise",
+          "table": "kessler-round"
+        },
+        "src": "/configurator/scene-table-joe.webp",
+        "covers": [
+          "sofa",
+          "table"
+        ],
+        "clips": {
+          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
+        }
+      },
+      {
+        "when": {
+          "sofa": "olive",
+          "table": "kessler-round"
+        },
+        "src": "/configurator/scene-table-olive.webp",
+        "covers": [
+          "sofa",
+          "table"
+        ],
+        "clips": {
+          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,57.5% 69.8%)"
+        }
+      },
+      {
+        "when": {
+          "table": "kessler-round"
+        },
+        "src": "/configurator/scene-table-kessler.webp",
+        "covers": [
+          "sofa",
+          "table"
+        ],
+        "clips": {
+          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,77.4% 71.2%,76.5% 69.7%,70% 68.5%,64% 68.3%,60% 68.6%,57.5% 69.8%)"
+        }
+      },
+      {
+        "when": {
+          "sofa": "joe-chaise",
+          "table": "limestone"
+        },
+        "src": "/configurator/scene-sofa-joe.webp",
+        "covers": [
+          "sofa",
+          "table"
+        ],
+        "clips": {
+          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,79% 71.0%,60% 70.0%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
+        }
+      },
+      {
+        "when": {
+          "sofa": "joe-chaise"
+        },
+        "src": "/configurator/scene-sofa-joe.webp",
+        "covers": [
+          "sofa"
+        ],
+        "clips": {
+          "wall": "polygon(57.5% 18.1%,100% 10.7%,100% 72.1%,79% 71.0%,60% 70.0%,59.95% 62.5%,58.4% 61.2%,57.5% 60.8%)"
+        }
       }
     ]
   }
