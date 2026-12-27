@@ -2748,17 +2748,13 @@
     {
       "id": "smart-mirrors",
       "title": "YNOT Mirror TV",
-      "description": "A curated collection of integrated touchscreen mirror televisions. A full smart TV built into the reflective surface, not simply an illuminated mirror.",
+      "description": "A range of integrated smart mirror TVs, from compact touchscreen displays to larger remote-controlled models. A real television hidden behind reflective glass.",
       "tone": "light",
       "layout": "mosaic",
       "links": [
         {
-          "label": "Explore touchscreen mirror TVs",
+          "label": "Explore sizes and controls",
           "href": "/smart-mirrors"
-        },
-        {
-          "label": "View 22-inch model",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p"
         }
       ],
       "tiles": [
@@ -2777,32 +2773,32 @@
         },
         {
           "title": "YNOT Mirror TV 22″",
-          "label": "Soulaca touchscreen model",
+          "label": "22-inch · Touchscreen",
           "href": "/smart-mirrors",
           "media": {
             "src": "/catalogue/mirrors/soulaca-22-4.webp",
             "kind": "image",
-            "alt": "Soulaca 22-inch touchscreen mirror television installed on a stone bathroom wall",
+            "alt": "22-inch touchscreen mirror television installed on a stone bathroom wall",
             "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
             "focus": "center"
           }
         },
         {
-          "title": "Designed for the bathroom",
-          "label": "Same 22-inch model · Installed view",
+          "title": "Remote-controlled mirror TV",
+          "label": "32-inch · Wall mounted",
           "href": "/smart-mirrors",
           "media": {
-            "src": "/catalogue/mirrors/soulaca-22-5.webp",
+            "src": "/catalogue/mirrors/sylvox.webp",
             "kind": "image",
-            "alt": "The same Soulaca touchscreen mirror TV mounted near a bathtub",
-            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sd4c4ffaa269d482d803223b356b0f294A.webp. Manufacturer/model attribution retained.",
+            "alt": "32-inch wall-mounted mirror television with screen and reflective finish",
+            "credit": "Existing YNOT catalogue merchant image https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Original manufacturer model Sylvox 32-inch wall-mount mirror TV BT32A1KEGB-EU; original specifications: https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage.",
             "focus": "center"
           }
         },
         {
           "title": "More than a mirror.",
           "label": "Connected interiors",
-          "description": "A touchscreen display with Android TV, streaming, Wi-Fi and Bluetooth. Explore the verified 22-inch model.",
+          "description": "From touchscreen to remote-controlled models, explore different screen sizes and connected features.",
           "tone": "dark",
           "href": "/smart-mirrors"
         }
@@ -3990,7 +3986,8 @@
       "label": "More about YNOT Studio",
       "href": "/studio#services"
     },
-    "statement": "We make the website, the visual content and the immersive experience work as one. Everything is built around your brand, your spaces and the people you want to reach."
+    "statement": "We make the website, the visual content and the immersive experience work as one. Everything is built around your brand, your spaces and the people you want to reach.",
+    "highlightRows": true
   },
   "homeFilmInterludes": [
     {
@@ -4046,16 +4043,16 @@
   ],
   "catalogueShowcase": {
     "title": "YNOT Mirror TV",
-    "description": "Explore touchscreen mirror televisions curated by YNOT. Only models with a confirmed integrated TV and touchscreen are included. Currently featuring one verified model.",
+    "description": "Discover smart mirror televisions in a range of sizes, from touchscreen to remote-controlled models. Explore our 22-inch and 32-inch selections, or ask about additional sizes and configurations. Curated by YNOT from independent manufacturers.",
     "items": [
       {
         "title": "YNOT Mirror TV 22″",
-        "description": "Soulaca 22-inch touchscreen Android 11 mirror TV · 1920 × 1080 · Wi-Fi and Bluetooth",
+        "description": "22-inch touchscreen with smart Android TV, Full HD, Wi-Fi, Bluetooth and remote control.",
         "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p",
         "media": {
           "src": "/catalogue/mirrors/soulaca-22-4.webp",
           "kind": "image",
-          "alt": "Soulaca 22-inch touchscreen mirror television installed on a stone bathroom wall",
+          "alt": "22-inch touchscreen mirror television installed on a stone bathroom wall",
           "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
           "focus": "center"
         },
@@ -4063,18 +4060,27 @@
           {
             "src": "/catalogue/mirrors/soulaca-22-5.webp",
             "kind": "image",
-            "alt": "The same Soulaca touchscreen mirror TV mounted near a bathtub",
+            "alt": "22-inch touchscreen mirror television mounted near a bathtub",
             "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sd4c4ffaa269d482d803223b356b0f294A.webp. Manufacturer/model attribution retained.",
-            "focus": "center"
-          },
-          {
-            "src": "/catalogue/mirrors/soulaca-22-1.webp",
-            "kind": "image",
-            "alt": "Original product imagery showing the 22-inch touchscreen Android mirror television",
-            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/S26240e6f248b4bdcbffb523f83df8d92U.webp. Manufacturer/model attribution retained.",
             "focus": "center"
           }
         ]
+      },
+      {
+        "title": "YNOT Mirror TV 32″",
+        "description": "32-inch wall-mounted smart Google TV with Full HD and remote-control operation.",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
+        "media": {
+          "src": "/catalogue/mirrors/sylvox.webp",
+          "kind": "image",
+          "alt": "32-inch wall-mounted mirror television with screen and reflective finish",
+          "credit": "Existing YNOT catalogue merchant image https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Original manufacturer model Sylvox 32-inch wall-mount mirror TV BT32A1KEGB-EU; original specifications: https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage.",
+          "focus": "center"
+        },
+        "sourceLink": {
+          "label": "Original product specifications",
+          "href": "https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage"
+        }
       }
     ]
   },

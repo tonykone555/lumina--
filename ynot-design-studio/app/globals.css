@@ -2074,3 +2074,27 @@ html[data-studio-transition] .route-enter{animation:none}
 }
 
 .mirror-catalogue-card a>div.mirror-catalogue-photos{padding:0;gap:2px}
+
+/* Mirror TV collection expands to different controls/sizes; labels describe
+   the selection rather than relabelling the original manufacturer's product. */
+.mirror-catalogue-count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mirror-catalogue-count-2 .mirror-catalogue-card a>.media{aspect-ratio:1.55;background:#fff}
+.mirror-catalogue-count-2 .mirror-catalogue-card a>.media>img{object-fit:contain}
+.mirror-catalogue-count-2 .mirror-catalogue-card a>.mirror-catalogue-photos{grid-template-columns:1fr 1fr;grid-template-rows:1fr;aspect-ratio:1.55}
+.mirror-catalogue-count-2 .mirror-catalogue-photos>.media:first-child{grid-row:auto;grid-column:auto}
+.mirror-catalogue-card .mirror-catalogue-original{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#555;padding:0 clamp(16px,2vw,30px) 25px;height:auto}
+#smart-mirrors .chapter-tiles[data-tile-count="4"] .chapter-tile:nth-child(3) .media img{object-fit:contain;background:#fff}
+@media(max-width:767px){
+ .mirror-catalogue-count-2{grid-template-columns:1fr}
+ .mirror-catalogue-count-2 .mirror-catalogue-photos{aspect-ratio:1.4}
+ .mirror-catalogue-count-2 .mirror-catalogue-card a>.mirror-catalogue-photos{aspect-ratio:1.4}
+ .mirror-catalogue-count-2 .mirror-catalogue-card h2{font-size:clamp(23px,6vw,32px)}
+}
+/* As the reader passes each service, a white editorial panel lights up
+   inside the black closing section. Keep every row legible at all times. */
+.home-services-highlight-list li{position:relative;background:#080808;color:#f8f8f8;transition:background-color .42s ease,color .42s ease;isolation:isolate}
+.home-services-highlight-list .home-service-row{padding-inline:clamp(14px,2.4vw,36px);transition:color .42s ease}
+.home-services-highlight-list .home-service-row p{color:#d8d8d8;transition:color .42s ease}
+.home-services-highlight-list li[data-highlighted="true"]{background:#fff;color:#111}
+.home-services-highlight-list li[data-highlighted="true"] .home-service-row p{color:#333}
+@media(prefers-reduced-motion:reduce){.home-services-highlight-list li,.home-services-highlight-list .home-service-row,.home-services-highlight-list .home-service-row p{transition:none}}
