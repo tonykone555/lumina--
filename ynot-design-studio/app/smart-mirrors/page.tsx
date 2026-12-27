@@ -11,8 +11,8 @@ export default function SmartMirrorCatalogue(){
   <Reveal kind="text" enabled={site.motion.enabled}><p>YNOT / Studio catalogue</p><h1 id="mirror-catalogue-title">{catalogue.title}</h1></Reveal>
   <Reveal kind="text" enabled={site.motion.enabled}><p>{catalogue.description}</p></Reveal>
  </div>
- <div className="mirror-catalogue-grid">{catalogue.items.map((item,i)=><Reveal key={item.href} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className="mirror-catalogue-card">
- <Link href={item.href} aria-label={"View "+item.title+" in the YNOT catalogue"}><MediaView media={item.media}/><div><h2>{item.title}</h2><p>{item.description}</p><small>View product on YNOT</small></div></Link>
+ <div className={"mirror-catalogue-grid"+(catalogue.items.length===1?" mirror-catalogue-single":"")}>{catalogue.items.map((item,i)=><Reveal key={item.href} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className="mirror-catalogue-card">
+ <Link href={item.href} aria-label={"View "+item.title+" in the YNOT catalogue"}>{item.gallery?.length?<div className="mirror-catalogue-photos"><MediaView media={item.media}/>{item.gallery.map(media=><MediaView key={media.src} media={media}/>)}</div>:<MediaView media={item.media}/>}<div className="mirror-catalogue-detail"><h2>{item.title}</h2><p>{item.description}</p><small>View product on YNOT</small></div></Link>
  </Reveal>)}</div>
  <div className="mirror-catalogue-back"><Link href="/#smart-mirrors">Return to Design Studio</Link><Link href="https://ynotworld.app/worlds">Explore YNOT</Link></div>
  </section>

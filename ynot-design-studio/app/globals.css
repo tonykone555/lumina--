@@ -2044,3 +2044,33 @@ html[data-studio-transition] .route-enter{animation:none}
  .home-services-statement>.scroll-statement{margin-inline:-20px;width:calc(100% + 40px);padding-bottom:30px}
 }
 @media(prefers-reduced-motion:reduce){.scroll-statement-words [data-statement-word]{color:var(--statement-ink);transition:none}}
+
+/* Mirror TV-only selection: two genuine views of the same confirmed
+   touchscreen model and no LED-only mirrors. */
+#smart-mirrors .chapter-tiles[data-tile-count="4"]{
+ grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto clamp(240px,30vw,440px);
+ grid-template-areas:"a a a a a a a a a a a a" "b b b b b c c c c d d d";aspect-ratio:auto;
+}
+#smart-mirrors .chapter-tiles[data-tile-count="4"] .chapter-tile:first-child{aspect-ratio:16/9}
+#smart-mirrors .chapter-tiles[data-tile-count="4"] .chapter-tile:first-child .film-media video,
+#smart-mirrors .chapter-tiles[data-tile-count="4"] .chapter-tile:first-child .film-media img{object-fit:contain;background:#111}
+.mirror-catalogue-single{grid-template-columns:1fr}
+.mirror-catalogue-single .mirror-catalogue-card a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center}
+.mirror-catalogue-card a>.mirror-catalogue-photos{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:1.5;padding:0;overflow:hidden}
+.mirror-catalogue-photos>.media{min-height:0;height:100%;width:100%;overflow:hidden}
+.mirror-catalogue-photos>.media:first-child{grid-row:span 2}
+.mirror-catalogue-photos>.media:last-child img{object-fit:contain;background:#fff}
+.mirror-catalogue-single .mirror-catalogue-detail{padding:clamp(24px,5vw,78px)!important;gap:18px!important}
+.mirror-catalogue-single h2{font-size:clamp(26px,3vw,49px)}
+.mirror-catalogue-single p{font-size:clamp(14px,1.3vw,19px);line-height:1.6}
+@media(max-width:767px){
+ #smart-mirrors .chapter-tiles[data-tile-count="4"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 57vw minmax(175px,auto);grid-template-areas:"a a a a" "b b c c" "d d d d";
+ }
+ .mirror-catalogue-single .mirror-catalogue-card a{grid-template-columns:1fr}
+ .mirror-catalogue-card a>.mirror-catalogue-photos{grid-template-columns:1fr 1fr;grid-template-rows:1.35fr 1fr;aspect-ratio:1}
+ .mirror-catalogue-photos>.media:first-child{grid-column:span 2;grid-row:auto}
+ .mirror-catalogue-single .mirror-catalogue-detail{padding:22px 18px!important;gap:10px!important}
+}
+
+.mirror-catalogue-card a>div.mirror-catalogue-photos{padding:0;gap:2px}

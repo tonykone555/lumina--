@@ -72,7 +72,7 @@
         "href": "/furniture"
       },
       {
-        "label": "Smart mirrors",
+        "label": "YNOT Mirror TV",
         "href": "/smart-mirrors"
       },
       {
@@ -120,14 +120,14 @@
     "contactLabel": "Get in touch",
     "ariaLabel": "Primary navigation",
     "feature": {
-      "label": "Smart mirrors",
+      "label": "YNOT Mirror TV",
       "href": "/smart-mirrors",
       "media": {
         "src": "/films/smart-mirror-tv.mp4",
         "poster": "/films/smart-mirror-tv.webp",
         "kind": "video",
         "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-        "credit": "Video supplied by the user for publication in the YNOT Design Studio showcase; converted to a silent web film. Related catalogue link, not an assertion that the clip depicts that exact SKU.",
+        "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
         "focus": "center"
       }
     }
@@ -2747,86 +2747,62 @@
     },
     {
       "id": "smart-mirrors",
-      "title": "Smart mirrors",
-      "description": "Connected bathroom mirrors that bring lighting and everyday technology into considered interiors.",
+      "title": "YNOT Mirror TV",
+      "description": "A curated collection of integrated touchscreen mirror televisions. A full smart TV built into the reflective surface, not simply an illuminated mirror.",
       "tone": "light",
       "layout": "mosaic",
       "links": [
         {
-          "label": "Explore the catalogue",
+          "label": "Explore touchscreen mirror TVs",
           "href": "/smart-mirrors"
         },
         {
-          "label": "Mirror TV",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu"
-        },
-        {
-          "label": "Bluetooth LED mirror",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy"
-        },
-        {
-          "label": "Frameless smart mirror",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR"
-        },
-        {
-          "label": "Anti-fog mirror",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur"
+          "label": "View 22-inch model",
+          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p"
         }
       ],
       "tiles": [
         {
           "title": "Mirror TV in motion",
-          "label": "Connected interiors · Video",
+          "label": "Smart mirror television · Product demonstration",
           "href": "/smart-mirrors",
           "media": {
             "src": "/films/smart-mirror-tv.mp4",
             "poster": "/films/smart-mirror-tv.webp",
             "kind": "video",
             "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-            "credit": "Video supplied by the user for publication in the YNOT Design Studio showcase; converted to a silent web film. Related catalogue link, not an assertion that the clip depicts that exact SKU.",
+            "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
             "focus": "center"
           }
         },
         {
-          "title": "Bluetooth LED mirror",
-          "label": "Illuminated bathroom mirror",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy",
+          "title": "YNOT Mirror TV 22″",
+          "label": "Soulaca touchscreen model",
+          "href": "/smart-mirrors",
           "media": {
-            "src": "/catalogue/mirrors/bluetooth.webp",
+            "src": "/catalogue/mirrors/soulaca-22-4.webp",
             "kind": "image",
-            "alt": "800 × 600 mm illuminated bathroom mirror with Bluetooth speaker",
-            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0635/4423/0133/products/SHA5332_img6.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+            "alt": "Soulaca 22-inch touchscreen mirror television installed on a stone bathroom wall",
+            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
             "focus": "center"
           }
         },
         {
-          "title": "Frameless smart mirror",
-          "label": "Integrated LED & Bluetooth",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR",
+          "title": "Designed for the bathroom",
+          "label": "Same 22-inch model · Installed view",
+          "href": "/smart-mirrors",
           "media": {
-            "src": "/catalogue/mirrors/frameless.webp",
+            "src": "/catalogue/mirrors/soulaca-22-5.webp",
             "kind": "image",
-            "alt": "Frameless illuminated smart LED Bluetooth bathroom mirror above a vanity",
-            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0629/4939/2444/files/2_2cd04114-fa39-4e62-8824-c72a0f1cfaa7.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+            "alt": "The same Soulaca touchscreen mirror TV mounted near a bathtub",
+            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sd4c4ffaa269d482d803223b356b0f294A.webp. Manufacturer/model attribution retained.",
             "focus": "center"
           }
         },
         {
-          "title": "Anti-fog mirror",
-          "label": "Bluetooth & clock",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur",
-          "media": {
-            "src": "/catalogue/mirrors/antifog.webp",
-            "kind": "image",
-            "alt": "50 × 70 cm anti-fog LED bathroom mirror with Bluetooth and clock",
-            "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0834/4040/2697/files/ASP0049268UK_bf304782-680d-443a-b329-8dd8251b3851.jpg. Product reference, not a YNOT-designed or commissioned installation.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Reflection, reimagined.",
+          "title": "More than a mirror.",
           "label": "Connected interiors",
-          "description": "Technology meets light, form and daily rituals. Explore smart mirror ideas from the YNOT catalogue.",
+          "description": "A touchscreen display with Android TV, streaming, Wi-Fi and Bluetooth. Explore the verified 22-inch model.",
           "tone": "dark",
           "href": "/smart-mirrors"
         }
@@ -4069,56 +4045,36 @@
     }
   ],
   "catalogueShowcase": {
-    "title": "Smart mirrors",
-    "description": "Explore connected mirrors and smart mirror TVs selected from the YNOT catalogue. Open each product to see its current details and availability.",
+    "title": "YNOT Mirror TV",
+    "description": "Explore touchscreen mirror televisions curated by YNOT. Only models with a confirmed integrated TV and touchscreen are included. Currently featuring one verified model.",
     "items": [
       {
-        "title": "Sylvox 32-inch Smart Mirror TV",
-        "description": "Waterproof · Wall-mounted",
-        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
+        "title": "YNOT Mirror TV 22″",
+        "description": "Soulaca 22-inch touchscreen Android 11 mirror TV · 1920 × 1080 · Wi-Fi and Bluetooth",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p",
         "media": {
-          "src": "/catalogue/mirrors/sylvox.webp",
+          "src": "/catalogue/mirrors/soulaca-22-4.webp",
           "kind": "image",
-          "alt": "Catalogue image of Sylvox 32-inch smart mirror TV",
-          "credit": "Existing YNOT catalogue merchant image, source https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Independent product reference.",
+          "alt": "Soulaca 22-inch touchscreen mirror television installed on a stone bathroom wall",
+          "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
           "focus": "center"
-        }
-      },
-      {
-        "title": "Bluetooth LED mirror",
-        "description": "Illuminated bathroom mirror",
-        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy",
-        "media": {
-          "src": "/catalogue/mirrors/bluetooth.webp",
-          "kind": "image",
-          "alt": "800 × 600 mm illuminated bathroom mirror with Bluetooth speaker",
-          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0635/4423/0133/products/SHA5332_img6.jpg. Product reference, not a YNOT-designed or commissioned installation.",
-          "focus": "center"
-        }
-      },
-      {
-        "title": "Frameless smart mirror",
-        "description": "Integrated LED & Bluetooth",
-        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR",
-        "media": {
-          "src": "/catalogue/mirrors/frameless.webp",
-          "kind": "image",
-          "alt": "Frameless illuminated smart LED Bluetooth bathroom mirror above a vanity",
-          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0629/4939/2444/files/2_2cd04114-fa39-4e62-8824-c72a0f1cfaa7.jpg. Product reference, not a YNOT-designed or commissioned installation.",
-          "focus": "center"
-        }
-      },
-      {
-        "title": "Anti-fog mirror",
-        "description": "Bluetooth & clock",
-        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur",
-        "media": {
-          "src": "/catalogue/mirrors/antifog.webp",
-          "kind": "image",
-          "alt": "50 × 70 cm anti-fog LED bathroom mirror with Bluetooth and clock",
-          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0834/4040/2697/files/ASP0049268UK_bf304782-680d-443a-b329-8dd8251b3851.jpg. Product reference, not a YNOT-designed or commissioned installation.",
-          "focus": "center"
-        }
+        },
+        "gallery": [
+          {
+            "src": "/catalogue/mirrors/soulaca-22-5.webp",
+            "kind": "image",
+            "alt": "The same Soulaca touchscreen mirror TV mounted near a bathtub",
+            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sd4c4ffaa269d482d803223b356b0f294A.webp. Manufacturer/model attribution retained.",
+            "focus": "center"
+          },
+          {
+            "src": "/catalogue/mirrors/soulaca-22-1.webp",
+            "kind": "image",
+            "alt": "Original product imagery showing the 22-inch touchscreen Android mirror television",
+            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/S26240e6f248b4bdcbffb523f83df8d92U.webp. Manufacturer/model attribution retained.",
+            "focus": "center"
+          }
+        ]
       }
     ]
   },
