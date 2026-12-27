@@ -2703,3 +2703,52 @@ body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:f
 /* Preserve content underneath the phone's glass navigation area on home only.
    The native Safari chrome and status bar remain managed by iOS. */
 @media(max-width:900px){html:has(.studio-deck)::after{background:transparent}}
+
+/* Editorial white space: generous internal separators without outer photo
+   gutters. Full-screen films, room tours, and material rails stay edge-to-edge. */
+:root{
+ --studio-air-gap:clamp(16px,1.8vw,30px);
+ --studio-air-band:clamp(32px,3.8vw,68px);
+}
+@media(max-width:767px){
+ :root{--studio-air-gap:14px;--studio-air-band:36px}
+}
+/* Maintain the existing asymmetric mosaics and scrollable film rail. The
+   white belongs to the space between tiles, not to the picture's sides. */
+.studio-deck .home-chapter:not(#materials) .chapter-tiles,
+.curated-home .home-chapter:not(#materials) .chapter-tiles{
+ gap:var(--studio-air-gap);background:#fff;box-sizing:content-box;
+ padding-block:var(--studio-air-band);padding-inline:0;margin-inline:0;
+}
+.studio-deck .home-film-interlude,.curated-home .home-film-interlude{
+ background:#fff;gap:var(--studio-air-gap);margin:0;
+ border-bottom:var(--studio-air-band) solid #fff;
+}
+.collection-page .collection-project-grid{
+ background:#fff;gap:var(--studio-air-gap);
+ padding-block:var(--studio-air-band);padding-inline:0;
+}
+.collection-page .film-collection-embedded .film-collection-grid{
+ background:#fff;gap:var(--studio-air-gap);padding-block:var(--studio-air-band);
+}
+.mirror-editorial-page .mirror-editorial-gallery{
+ gap:var(--studio-air-gap);padding-block:var(--studio-air-band);
+}
+[data-presentation="cinematic"] .project-chapter:is(.narrative-chapter,.project-overview){
+ padding-inline:0;background:#fff;border:0;padding-bottom:0;
+}
+[data-presentation="cinematic"] .project-chapter .gallery-grid{
+ gap:var(--studio-air-gap);background:#fff;box-sizing:content-box;
+ padding-block:var(--studio-air-band);padding-inline:0;margin-inline:0;margin-bottom:0;
+}
+/* Do not double the white band when consecutive gallery mosaics share an edge. */
+[data-presentation="cinematic"] .project-chapter .gallery-grid+.gallery-grid{
+ padding-top:0;
+}
+@media(max-width:767px){
+ .studio-deck .chapter-tiles .chapter-picture-caption h3,
+ .curated-home .chapter-tiles .chapter-picture-caption h3,
+ .collection-page .collection-project-grid .card-caption h3{
+  overflow-wrap:anywhere;max-width:100%;
+ }
+}
