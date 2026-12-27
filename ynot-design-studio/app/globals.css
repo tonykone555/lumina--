@@ -2568,3 +2568,7 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
  .studio-deck .config-embedded[data-mobile-options="open"] .configurator-options.config-mobile-open{bottom:env(safe-area-inset-bottom,0px);max-height:52svh}
 }
 .studio-deck-panel[data-active="false"] .configurator-options.config-mobile-open{visibility:hidden;pointer-events:none}
+
+/* Minimal wordmark-free header; menu keeps the home link available. */
+.header .header-inner{justify-content:flex-end}
+.header .menu-toggle{margin-left:auto}
