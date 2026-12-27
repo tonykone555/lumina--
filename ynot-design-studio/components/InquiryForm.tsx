@@ -1,10 +1,11 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import type {Site} from "../content/config";
 type Studio=NonNullable<Site["studioPages"]>;
 export function InquiryForm({studio}:{studio:Studio}){
  const labels=studio.contactLabels;
  const [name,setName]=useState(""),[email,setEmail]=useState(""),[service,setService]=useState(studio.services[0]?.title??""),[location,setLocation]=useState(""),[details,setDetails]=useState(""),[copied,setCopied]=useState(false);
+ useEffect(()=>{if(new URLSearchParams(location.search).get("from")!=="configurator")return;try{const summary=sessionStorage.getItem("ynot-configurator-brief");if(summary){setDetails(summary);sessionStorage.removeItem("ynot-configurator-brief");const interactive=studio.services.find(s=>s.title==="Interactive experiences");if(interactive)setService(interactive.title);}}catch{}},[studio.services]);
  const brief=()=>["YNOT Design Studio — Project inquiry","",labels.name+": "+name,labels.email+": "+email,labels.service+": "+service,labels.location+": "+location,"",labels.details+":",details].join("\n");
  const download=()=>{const blob=new Blob([brief()],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ynot-design-brief.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
  const copy=async()=>{try{await navigator.clipboard.writeText(brief());setCopied(true)}catch{download()}};

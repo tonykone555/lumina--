@@ -80,6 +80,10 @@
         "href": "/interactive-villas/index.html"
       },
       {
+        "label": "Configurator",
+        "href": "/configurator"
+      },
+      {
         "label": "Experience",
         "href": "/experience"
       },
@@ -1893,7 +1897,7 @@
       },
       {
         "title": "Interactive experiences",
-        "description": "Interactive villa masterplans, room exploration, product discovery and configurable digital experiences that give customers new ways to engage.",
+        "description": "Interactive villa masterplans, 360° room exploration and visual configurators with furniture, finishes, lighting, catalogue links and indicative quote summaries.",
         "media": {
           "src": "/studio/studio-digital.webp",
           "kind": "image",
@@ -2909,6 +2913,10 @@
           "href": "/interactive-villas/index.html"
         },
         {
+          "label": "Design configurator",
+          "href": "/configurator"
+        },
+        {
           "label": "Villa Oliva 360°",
           "href": "/interactive-villas/panorama.html"
         },
@@ -2948,11 +2956,17 @@
           }
         },
         {
-          "title": "Step inside.",
-          "label": "Interactive experience",
-          "href": "/experience",
-          "tone": "light",
-          "description": "Discover panoramic interiors and design details."
+          "title": "Configure your space",
+          "label": "Interactive interior design",
+          "href": "/configurator",
+          "media": {
+            "src": "/configurator/villa-base.webp",
+            "kind": "image",
+            "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
+            "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
+            "focus": "center"
+          },
+          "description": "Select finishes, furniture and lighting."
         },
         {
           "title": "A new perspective.",
@@ -4000,8 +4014,8 @@
         "description": "Original concept visuals, product imagery, brand storytelling, moodboards and campaign assets, tailored to your aesthetic and audience. We can work from your real photography or create clearly illustrative concepts."
       },
       {
-        "title": "Interactive product experiences",
-        "description": "Image-led catalogues, material and finish exploration, digital showrooms and product discovery. Make it easier for your customers to understand, compare and engage with what you offer."
+        "title": "Interactive design & product configurators",
+        "description": "Let customers customise furniture, materials, lighting and finishes directly in an immersive scene. Connect options to real catalogue products and indicative quote breakdowns, or build a bespoke product showroom."
       },
       {
         "title": "Ongoing digital production",
@@ -4154,5 +4168,152 @@
         "Immersive experiences"
       ]
     }
-  ]
+  ],
+  "configurator": {
+    "title": "Villa interior",
+    "eyebrow": "YNOT / Design configurator",
+    "description": "Design a space that feels like yours. Tap the objects in the room to explore materials, furniture and lighting, then compare matching YNOT catalogue products.",
+    "media": {
+      "src": "/configurator/villa-base.webp",
+      "kind": "image",
+      "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
+      "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
+      "focus": "center"
+    },
+    "priceDate": "27 December 2026",
+    "currency": "EUR",
+    "notice": "Original concept visualisation. Catalogue products are similar-style references, not exact renderings. Reference prices were checked on 27 December 2026 and can change. Wall allowances are illustrative only; installation, delivery, taxes and site measurements are not quoted.",
+    "groups": [
+      {
+        "id": "wall",
+        "label": "Feature wall",
+        "x": 82,
+        "y": 42,
+        "clip": "polygon(57.5% 18.1%,100% 10.7%,100% 72.2%,57.5% 70%)",
+        "preview": "83% 44%",
+        "options": [
+          {
+            "id": "stone",
+            "label": "Natural travertine",
+            "description": "Quiet natural stone with a warm horizontal grain.",
+            "swatch": "#b79876",
+            "allowanceCents": 150000
+          },
+          {
+            "id": "walnut",
+            "label": "Fluted walnut",
+            "description": "Vertical walnut panelling with rich natural texture.",
+            "swatch": "#65432d",
+            "image": "/configurator/villa-wall.webp",
+            "allowanceCents": 210000
+          }
+        ]
+      },
+      {
+        "id": "sofa",
+        "label": "Sofa",
+        "x": 35,
+        "y": 67,
+        "clip": "polygon(15.1% 64.8%,16.4% 61%,19.4% 58.2%,26.7% 57.4%,45.4% 57%,53.1% 58.2%,56.8% 60.8%,58% 66.5%,57.8% 72.5%,47% 75.4%,47% 85.4%,14.8% 85.4%)",
+        "preview": "35% 68%",
+        "options": [
+          {
+            "id": "ivory",
+            "label": "Ivory bouclé",
+            "description": "Soft, sculptural seating in a neutral texture.",
+            "swatch": "#d6c6ab",
+            "product": {
+              "title": "Morsbach Sculptural Curved Sofa – Off White",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2FwbC0QVMeZ0YzbQJGDyDdK",
+              "priceCents": 184550,
+              "image": "https://cdn.shopify.com/s/files/1/0819/5594/6830/files/303_0d71734a-ad93-4a92-a10b-fb734200f21d.png"
+            }
+          },
+          {
+            "id": "olive",
+            "label": "Olive velvet",
+            "description": "A rich, earthy green for a warmer, expressive room.",
+            "swatch": "#4a502a",
+            "image": "/configurator/villa-sofa.webp",
+            "product": {
+              "title": "Alana Olive Green Velvet Sofa",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F65hJEUlpzXVQyG4yFlIb6c",
+              "priceCents": 401486,
+              "image": "https://cdn.shopify.com/s/files/1/0604/9556/0794/files/darchico-draft-9089671495770-07-01-20260925.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "label": "Coffee table",
+        "x": 65,
+        "y": 79,
+        "clip": "polygon(46.1% 75.1%,60.0% 70%,79.0% 70.7%,79.0% 80.1%,69.3% 88%,46.1% 85.3%)",
+        "preview": "65% 80%",
+        "options": [
+          {
+            "id": "limestone",
+            "label": "Travertine",
+            "description": "A monolithic, pale stone finish.",
+            "swatch": "#c5ac8b",
+            "product": {
+              "title": "Travertine Coffee Table Marisa",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F32ipGNugtJrMRFLIapcsMG",
+              "priceCents": 104990,
+              "image": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ24WES81554-207597_c1874da28b0ad6a32ed8581b4ff885cb_dtl_1.jpg"
+            }
+          },
+          {
+            "id": "walnut",
+            "label": "Dark walnut",
+            "description": "A grounded dark timber finish with natural grain.",
+            "swatch": "#684328",
+            "image": "/configurator/villa-table.webp",
+            "product": {
+              "title": "Sidney Rectangular Cocktail Table – Solid Walnut Wood",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2EgKqHVf4dgEsotpalcveS",
+              "priceCents": 111234,
+              "image": "https://cdn.shopify.com/s/files/1/0715/0105/4265/files/Sidney_Rectangular_Cocktail_Table_Solid_Walnut_Wood__Mid_Century_Modern_Design_1.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "label": "Pendant light",
+        "x": 56.5,
+        "y": 30,
+        "clip": "polygon(55.8% 0%,56.2% 0%,56.3% 22.4%,58% 24.3%,61.3% 25.6%,64.3% 28.1%,65.6% 30.1%,65.7% 32.2%,64.4% 34.0%,61.5% 35.6%,60.2% 36.5%,60% 37.2%,52.3% 37.2%,51.8% 36.0%,49.2% 35.2%,47.6% 33.2%,47.4% 31%,48.2% 28.4%,51.1% 25.6%,55.8% 23.8%)",
+        "preview": "56% 30%",
+        "options": [
+          {
+            "id": "opal",
+            "label": "Opal glass",
+            "description": "A softly glowing, sculptural pendant.",
+            "swatch": "#e4d7b6",
+            "product": {
+              "title": "Contemporary Opal Glass Pendant Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4MrrS7OKHOM2Y58mRUDQpn",
+              "priceCents": 29481,
+              "image": "https://cdn.shopify.com/s/files/1/0770/1587/5828/files/contemporary-opal-glass-pendant-lamp-hoailamp-modern-alabaster-ceiling-light-minimalist-eatery-front-perspective.jpg"
+            }
+          },
+          {
+            "id": "smoke",
+            "label": "Smoked bronze glass",
+            "description": "Reflective smoked glass with a warm bronze character.",
+            "swatch": "#72513b",
+            "image": "/configurator/villa-light.webp",
+            "product": {
+              "title": "Rakel Antique Bronze + Smoked Glass Hanging Lamp",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F1WDZTmmqgDt9MXb9s9Yqm9",
+              "priceCents": 29873,
+              "image": "https://cdn.shopify.com/s/files/1/0806/3798/5095/files/1618241388-48263700.jpg"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }
