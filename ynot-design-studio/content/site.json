@@ -4172,7 +4172,7 @@
   "configurator": {
     "title": "Villa interior",
     "eyebrow": "YNOT / Design configurator",
-    "description": "Tap an object to change its shape, materials and style, then compare actual YNOT catalogue products and build an indicative estimate.",
+    "description": "Explore furniture, lighting and materials using the small markers or the category menu. Add or remove accent pieces, compare YNOT catalogue models and build an indicative estimate.",
     "media": {
       "src": "/configurator/villa-base.webp",
       "kind": "image",
@@ -4182,13 +4182,13 @@
     },
     "priceDate": "27 December 2026",
     "currency": "EUR",
-    "notice": "Original concept visualisation. The Joe, Kessler and Lenox alternatives are generated from catalogue photo references; shape, finish, scale and dimensions are illustrative, not certified product renders. Other choices are similar-style references. Reference prices were checked on 27 December 2026 and can change. Wall allowances are illustrative only; installation, delivery, taxes and site measurements are not quoted.",
+    "notice": "Original concept visualisation. The Joe, Kessler, Lenox and optional accent pieces use catalogue photo references; shape, finish, scale and dimensions are illustrative, not certified product renders. Other choices are similar-style references. Reference prices were checked on 27 December 2026 and can change. Wall allowances are illustrative only; installation, delivery, taxes and site measurements are not quoted.",
     "groups": [
       {
         "id": "wall",
         "label": "Feature wall",
-        "x": 82,
-        "y": 42,
+        "x": 91,
+        "y": 47.5,
         "clip": "polygon(57.5% 18.1%,100% 10.7%,100% 72.2%,57.5% 70%)",
         "preview": "83% 44%",
         "options": [
@@ -4213,7 +4213,7 @@
         "id": "sofa",
         "label": "Sofa",
         "x": 35,
-        "y": 67,
+        "y": 50.2,
         "clip": "polygon(15.1% 64.8%,16.4% 61%,19.4% 58.2%,26.7% 57.4%,45.4% 57%,53.1% 58.2%,56.8% 60.8%,58% 66.5%,57.8% 72.5%,47% 75.4%,47% 85.4%,14.8% 85.4%)",
         "preview": "35% 68%",
         "options": [
@@ -4265,7 +4265,7 @@
         "id": "table",
         "label": "Coffee table",
         "x": 65,
-        "y": 79,
+        "y": 93,
         "clip": "polygon(46.1% 75.1%,60.0% 70%,79.0% 70.7%,79.0% 80.1%,69.3% 88%,46.1% 85.3%)",
         "preview": "65% 80%",
         "options": [
@@ -4330,7 +4330,7 @@
       {
         "id": "light",
         "label": "Pendant light",
-        "x": 56.5,
+        "x": 44.2,
         "y": 30,
         "clip": "polygon(55.8% 0%,56.2% 0%,56.3% 22.4%,58% 24.3%,61.3% 25.6%,64.3% 28.1%,65.6% 30.1%,65.7% 32.2%,64.4% 34.0%,61.5% 35.6%,60.2% 36.5%,60% 37.2%,52.3% 37.2%,51.8% 36.0%,49.2% 35.2%,47.6% 33.2%,47.4% 31%,48.2% 28.4%,51.1% 25.6%,55.8% 23.8%)",
         "preview": "56% 30%",
@@ -4385,6 +4385,98 @@
               "sourceImage": "https://cdn.shopify.com/s/files/1/0680/5635/1020/files/Lenox-Linear-Ball-Pendant-Lamp-1.jpg"
             },
             "mask": "linear-gradient(to bottom,#000 0%,#000 45%,transparent 53%)"
+          }
+        ]
+      },
+      {
+        "id": "floor-lamp",
+        "label": "Floor lamp",
+        "x": 17.1,
+        "y": 47.5,
+        "clip": "inset(0)",
+        "preview": "11% 61%",
+        "options": [
+          {
+            "id": "none",
+            "label": "None",
+            "description": "Leave this area open.",
+            "swatch": "#e7e5df"
+          },
+          {
+            "id": "walnut-arc",
+            "label": "Walnut · Curved floor lamp",
+            "description": "A curved brass neck, walnut stem and tilted cream fabric shade.",
+            "swatch": "#8a5939",
+            "image": "/configurator/scene-floor-walnut.webp",
+            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%20129%20336%20L%20280%20336%20L%20284%20502%20L%20210%20516%20L%20211%20760%20L%20243%20773%20L%20245%20805%20L%20150%20810%20L%20145%20781%20L%20184%20763%20L%20184%20516%20L%20130%20503%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "product": {
+              "title": "Curved Wood Floor Lamp, Walnut Stem, White Fabric Shade, 150 cm",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F7Io7ZpxFXiVowBMhjw1wqi",
+              "priceCents": 36011,
+              "image": "/configurator/product-floor-walnut.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0594/6926/7077/files/clerachic-curved-wood-floor-lamp-walnut-stem-fabric-shade-16.jpg"
+            }
+          },
+          {
+            "id": "washi-tripod",
+            "label": "Washi · Paper lantern",
+            "description": "An oval paper globe lifted on slender black tripod legs.",
+            "swatch": "#e8ddc8",
+            "image": "/configurator/scene-floor-washi.webp",
+            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%20149%20457%20L%20184%20457%20L%20185%20492%20C%20226%20499%20250%20519%20251%20555%20C%20253%20586%20224%20610%20198%20616%20L%20196%20630%20L%20144%20630%20L%20141%20617%20C%20108%20613%2080%20590%2080%20553%20C%2080%20516%20110%20499%20149%20491%20Z%22%2F%3E%3Cpath%20d%3D%22M%20145%20620%20L%20153%20624%20L%20111%20810%20L%2098%20812%20Z%22%2F%3E%3Cpath%20d%3D%22M%20176%20628%20L%20180%20628%20L%20184%20791%20L%20173%20792%20Z%22%2F%3E%3Cpath%20d%3D%22M%20181%20625%20L%20188%20623%20L%20235%20800%20L%20223%20805%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "product": {
+              "title": "Washi Floor Lamp - 120cm",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6bq3ojNbS9VuTc8RhN5Gst",
+              "priceCents": 13432,
+              "image": "/configurator/product-floor-washi.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0670/0056/6003/files/NDS_Image_Jul_13_2026_08_51_52_PM.png"
+            }
+          }
+        ]
+      },
+      {
+        "id": "accent-table",
+        "label": "Side table",
+        "x": 83.2,
+        "y": 77.1,
+        "clip": "inset(0)",
+        "preview": "88% 81%",
+        "options": [
+          {
+            "id": "none",
+            "label": "None",
+            "description": "Leave this area open.",
+            "swatch": "#e7e5df"
+          },
+          {
+            "id": "varuni",
+            "label": "Varuni · Sculpted mango",
+            "description": "Round blocks balanced on sculptural wooden spheres.",
+            "swatch": "#b89966",
+            "image": "/configurator/scene-accent-varuni.webp",
+            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%201408%20668%20Q%201409%20652%201484%20650%20Q%201561%20652%201564%20668%20L%201564%20738%20Q%201562%20746%201551%20751%20Q%201560%20767%201549%20786%20L%201564%20801%20L%201564%20849%20Q%201545%20865%201485%20864%20Q%201418%20865%201409%20849%20L%201409%20801%20L%201424%20789%20Q%201414%20774%201420%20751%20Q%201407%20746%201408%20738%20Z%22%2F%3E%3Cpath%20d%3D%22M%201404%20841%20Q%201430%20832%201560%20833%20L%201604%20852%20L%201560%20872%20L%201398%20871%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "product": {
+              "title": "Varuni Mango Wood Side Table",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6Ru118O8i6JcRyWEx96Tju",
+              "priceCents": 30009,
+              "image": "/configurator/product-accent-varuni.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/1883/3899/files/Varuni_Mango_Wood_Side_Table_Image_1.jpg"
+            }
+          },
+          {
+            "id": "vela",
+            "label": "Vela · Crescent metal",
+            "description": "A thin circular top with an architectural crescent-shaped base.",
+            "swatch": "#4e4039",
+            "image": "/configurator/scene-accent-vela.webp",
+            "mask": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%3E%3Cpath%20d%3D%22M%201387%20662%20Q%201389%20646%201471%20646%20Q%201552%20646%201554%20663%20Q%201540%20675%201530%20676%20L%201531%20833%20L%201458%20864%20L%201418%20837%20L%201421%20677%20Q%201388%20674%201387%20662%20Z%22%2F%3E%3Cpath%20d%3D%22M%201420%20820%20L%201530%20819%20L%201590%20844%20L%201553%20867%20L%201425%20870%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+            "product": {
+              "title": "Vela Metal Side Table - APM031",
+              "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F79q6el6AwHLKVXsFmJjAju",
+              "priceCents": 15657,
+              "image": "/configurator/product-accent-vela.webp",
+              "sourceImage": "https://cdn.shopify.com/s/files/1/0301/4583/9188/files/APM031-Kahverengi_79cdfead-2223-402e-ae29-01f3f1b108d1.jpg"
+            }
           }
         ]
       }

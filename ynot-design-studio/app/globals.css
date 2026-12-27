@@ -2374,3 +2374,29 @@ html[data-studio-transition] .route-enter{animation:none}
 
 /* Catalogue models are recognisable from their real product photographs. */
 .config-option-swatch.config-product-option{background-size:contain;background-position:center;background-repeat:no-repeat;border:1px solid #e8e5e0}
+
+/* Quiet, offset scene markers. The visible circle is small but the tap area stays generous. */
+.villa-configurator .config-hotspot,.villa-configurator .configurator-viewport.config-fit .config-hotspot{
+ width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;
+ background:transparent!important;border:0;border-radius:0;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;color:#141414;
+}
+.villa-configurator .config-hotspot-icon,.villa-configurator .configurator-viewport.config-fit .config-hotspot-icon{
+ width:23px;height:23px;display:grid;place-items:center;min-width:0;border-radius:50%;
+ border:1px solid #fff9;background:#fff9;box-shadow:0 1px 5px #0002;
+ color:#161616;font-size:19px;font-weight:400;line-height:1;
+}
+.villa-configurator .config-hotspot[aria-pressed=true] .config-hotspot-icon{
+ background:#151515c9;color:#fff;border-color:#fff9
+}
+.villa-configurator .configurator-groups button{min-width:max-content;flex:1}
+.villa-configurator .config-markers-toggle[aria-pressed=true]{color:#111;font-weight:600}
+@media(max-width:900px){
+ .villa-configurator .config-hotspot-icon,.villa-configurator .configurator-viewport.config-fit .config-hotspot-icon{width:20px;height:20px;font-size:17px}
+ .villa-configurator .configurator-groups button{flex:0 0 auto}
+ .villa-configurator .configurator-image-tools{gap:4px;padding-inline:10px}
+ .villa-configurator .configurator-image-tools p{font-size:10px;max-width:90px;line-height:1.15}
+ .villa-configurator .configurator-image-tools button{font-size:10px;letter-spacing:.02em;white-space:nowrap;padding-inline:4px}
+}
+
+.villa-configurator .configurator-viewport.config-fit .config-hotspot>span:last-child{display:grid}
