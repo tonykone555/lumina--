@@ -2092,9 +2092,9 @@ html[data-studio-transition] .route-enter{animation:none}
 }
 /* As the reader passes each service, a white editorial panel lights up
    inside the black closing section. Keep every row legible at all times. */
-.home-services-highlight-list li{position:relative;background:#080808;color:#f8f8f8;transition:background-color .42s ease,color .42s ease;isolation:isolate}
-.home-services-highlight-list .home-service-row{padding-inline:clamp(14px,2.4vw,36px);transition:color .42s ease}
-.home-services-highlight-list .home-service-row p{color:#d8d8d8;transition:color .42s ease}
-.home-services-highlight-list li[data-highlighted="true"]{background:#fff;color:#111}
+.home-services-highlight-list li{position:relative;background:#080808;color:#f8f8f8;transition:box-shadow .3s ease;isolation:isolate}
+.home-services-highlight-list .home-service-row{padding-inline:clamp(14px,2.4vw,36px)}
+.home-services-highlight-list .home-service-row p{color:#d8d8d8}
+.home-services-highlight-list li[data-highlighted="true"]{background:#fff;color:#111;box-shadow:0 6px 22px #ffffff12}
 .home-services-highlight-list li[data-highlighted="true"] .home-service-row p{color:#333}
 @media(prefers-reduced-motion:reduce){.home-services-highlight-list li,.home-services-highlight-list .home-service-row,.home-services-highlight-list .home-service-row p{transition:none}}
