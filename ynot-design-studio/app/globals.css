@@ -2650,3 +2650,21 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 .rd-home-promo img{height:100%;min-height:280px;object-fit:cover}
 @media(max-width:850px){.rd-home-promo{grid-template-columns:1fr}.rd-home-promo img{aspect-ratio:16/10;min-height:0}}
 .rd-inline-error,.rd-inline-notice{margin:0 0 10px;padding:12px;background:#f3f3ef;font-size:12px;line-height:1.55}.rd-inline-error{background:#ffefeb;color:#802010}
+
+/* On phones, keep the room visible during catalogue selection and use a compact
+   swipe rail so each instant swap can be seen without scrolling back. */
+@media(max-width:850px){
+ .rd-workspace{display:flex;flex-direction:column;gap:12px}
+ .rd-editor{display:contents}
+ .rd-editor>.rd-inline-error,.rd-editor>.rd-inline-notice{margin:0}
+ .rd-stage{flex-shrink:0}
+ .rd-stage[data-wide=true]{position:sticky;top:var(--studio-header-height,66px);z-index:12;box-shadow:0 6px 12px #fff3}
+ .rd-stage .rd-marker{z-index:1}
+ .rd-options{min-width:0}
+ .rd-products{grid-auto-flow:column;grid-auto-columns:minmax(106px,31%);grid-template-columns:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;max-height:none;gap:8px;padding-bottom:8px}
+ .rd-products button{scroll-snap-align:start}
+ .rd-products button span{aspect-ratio:1.15}
+ .rd-product-link{padding-block:7px}
+}
+
+.rd-page img{animation:none!important;transform:none!important}
