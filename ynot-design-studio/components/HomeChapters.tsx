@@ -10,6 +10,7 @@ import {FilmPlayer} from "./FilmPlayer";
 import {HomeMaterials} from "./HomeEditorial";
 import {ChapterNavigation} from "./ChapterNavigation";
 import {HomePanorama} from "./HomePanorama";
+import {ScrollStatement} from "./ScrollStatement";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 export function HomeChapters({chapters}:{chapters:Chapter[]}){
  const panorama=chapters.flatMap(chapter=>chapter.links??[]).find(link=>link.href==="/interactive-villas/panorama.html");
@@ -33,6 +34,6 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
   </div>}
- </section>{site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}</Fragment>})}
+ </section>{site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}{site.homeStatements?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><ScrollStatement key={entry.eyebrow} eyebrow={entry.eyebrow} text={entry.text} tone={entry.tone} tags={entry.tags} motionEnabled={site.motion.enabled}/>)}</Fragment>})}
  </div>
 }

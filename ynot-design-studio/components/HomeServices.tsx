@@ -1,13 +1,14 @@
 import Link from "next/link";
 import {site,type Site} from "../content/config";
 import {Reveal} from "./Motion";
+import {ScrollStatement} from "./ScrollStatement";
 
 export function HomeServices({content}:{content:NonNullable<Site["homeServices"]>}){
- return <section id="what-we-do" className="home-services-offer" aria-labelledby="home-services-title" data-header-tone="dark">
-  <Reveal kind="text" enabled={site.motion.enabled} className="home-services-heading">
+ return <section id="what-we-do" className={"home-services-offer"+(content.statement?" home-services-statement":"")} aria-labelledby="home-services-title" data-header-tone="dark">
+  {content.statement?<ScrollStatement eyebrow={content.title} text={content.statement} detail={content.description} headingId="home-services-title" tone="dark" motionEnabled={site.motion.enabled}/>:<Reveal kind="text" enabled={site.motion.enabled} className="home-services-heading">
    <p className="eyebrow">{content.eyebrow}</p>
    <h2 id="home-services-title">{content.title}</h2><p>{content.description}</p>
-  </Reveal>
+  </Reveal>}
   <ul className="home-services-list">
    {content.services.map((service,i)=><li key={service.title}><Reveal kind="text" enabled={site.motion.enabled} delay={(i%3)*55} className="home-service-row"><h3>{service.title}</h3><p>{service.description}</p></Reveal></li>)}
   </ul>

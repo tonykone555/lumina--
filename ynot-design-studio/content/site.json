@@ -4013,7 +4013,8 @@
     "secondary": {
       "label": "More about YNOT Studio",
       "href": "/studio#services"
-    }
+    },
+    "statement": "We make the website, the visual content and the immersive experience work as one. Everything is built around your brand, your spaces and the people you want to reach."
   },
   "homeFilmInterludes": [
     {
@@ -4120,5 +4121,18 @@
         }
       }
     ]
-  }
+  },
+  "homeStatements": [
+    {
+      "afterChapter": "interiors",
+      "eyebrow": "Beyond the gallery",
+      "text": "Your projects deserve more than a gallery. We create websites, cinematic content and interactive experiences that let people step inside your vision.",
+      "tone": "light",
+      "tags": [
+        "Digital design",
+        "Visual storytelling",
+        "Immersive experiences"
+      ]
+    }
+  ]
 }
