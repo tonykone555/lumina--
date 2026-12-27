@@ -1,6 +1,7 @@
 import {MaterialPalette} from "./MaterialEditorial";
 import {HomeFilmInterlude} from "./HomeFilmInterlude";
-import {Fragment} from "react";
+import {Fragment,type ReactNode} from "react";
+import {StudioDeck} from "./StudioDeck";
 import {LiquidGlass} from "./LiquidGlass";
 import Link from "next/link";
 import {site,type Site} from "../content/config";
@@ -32,13 +33,10 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
   </div>
  </>
 }
-export function HomeChapters({chapters}:{chapters:Chapter[]}){
+export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];opening?:ReactNode;closing?:ReactNode}){
  const panorama=chapters.flatMap(chapter=>chapter.links??[]).find(link=>link.href==="/interactive-villas/panorama.html");
  const panoramaAfter=site.homeFilmInterludes?.find(entry=>entry.title.trim().toLowerCase()==="places in motion");
- return <div id="work" className="curated-home">
- <ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>
- {panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}
- {chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const tiles=lead?chapter.tiles?.slice(1):chapter.tiles;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
+ const chapterNodes=chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const tiles=lead?chapter.tiles?.slice(1):chapter.tiles;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   {lead?<ChapterOpening chapter={chapter} lead={lead}/>:<div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
    <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>
@@ -54,6 +52,7 @@ export function HomeChapters({chapters}:{chapters:Chapter[]}){
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
   </div>}
- </section>{chapter.id==="immersive-experiences"&&site.configurator&&<HomeConfigurator data={site.configurator}/>} {site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}{site.homeStatements?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><ScrollStatement key={entry.eyebrow} eyebrow={entry.eyebrow} text={entry.text} tone={entry.tone} tags={entry.tags} motionEnabled={site.motion.enabled}/>)}</Fragment>})}
- </div>
+ </section>{chapter.id==="immersive-experiences"&&site.configurator&&<HomeConfigurator data={site.configurator}/>} {site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}{site.homeStatements?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><ScrollStatement key={entry.eyebrow} eyebrow={entry.eyebrow} text={entry.text} tone={entry.tone} tags={entry.tags} motionEnabled={site.motion.enabled}/>)}</Fragment>});
+ if(site.homeNavigation==="horizontal"&&opening)return <StudioDeck panels={[{id:"opening",title:"YNOT / Studio",content:opening},...chapters.map((chapter,i)=>({id:chapter.id,title:chapter.title,content:<>{i===0&&panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>} {chapterNodes[i]}</>})),...(closing?[{id:"what-we-do",title:"What we do",content:closing}]:[])]}/>;
+ return <div id="work" className="curated-home"><ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>{panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>} {chapterNodes}</div>;
 }

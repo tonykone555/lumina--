@@ -11,7 +11,7 @@ export function ServiceHighlightList({services,motionEnabled=true}:{services:Ser
   const sync=()=>{
    const r=list.getBoundingClientRect(),center=innerHeight*.53;
    let selected:HTMLLIElement|undefined;
-   if(!preference.matches&&r.top<=center&&r.bottom>=center){
+   if(!preference.matches&&r.left<innerWidth*.5&&r.right>innerWidth*.5&&r.top<=center&&r.bottom>=center){
     selected=rows.find(row=>{let b=row.getBoundingClientRect();return b.top<=center&&b.bottom>=center});
    }
    if(selected===last)return;
@@ -20,8 +20,8 @@ export function ServiceHighlightList({services,motionEnabled=true}:{services:Ser
    last=selected;
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};
-  sync();window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);preference.addEventListener("change",schedule);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);preference.removeEventListener("change",schedule);last?.removeAttribute("data-highlighted")};
+  sync();window.addEventListener("scroll",schedule,{passive:true,capture:true});window.addEventListener("resize",schedule);preference.addEventListener("change",schedule);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);preference.removeEventListener("change",schedule);last?.removeAttribute("data-highlighted")};
  },[services,motionEnabled]);
  return <ul ref={ref} className="home-services-list home-services-highlight-list">{services.map(service=><li key={service.title}><div className="home-service-row"><h3>{service.title}</h3><p>{service.description}</p></div></li>)}</ul>
 }

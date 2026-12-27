@@ -11,14 +11,14 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
  const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies";
  useEffect(()=>{
   let frame=0;setOnMedia(null);
-  const update=()=>{setScrolled(window.scrollY>72);const y=Math.min(34,(header.current?.getBoundingClientRect().height||64)/2);
-   const covered=[...document.querySelectorAll(".collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.top<=y&&r.bottom>y});
-   const light=[...document.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y});setLightSurface(light);
+  const update=()=>{const panel=document.querySelector<HTMLElement>("[data-deck-panel][data-active=true]");setScrolled((panel?.scrollTop??window.scrollY)>72);const y=Math.min(34,(header.current?.getBoundingClientRect().height||64)/2);
+   const covered=[...document.querySelectorAll(".collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});
+   const light=[...document.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});setLightSurface(light);
    setOnMedia(covered);
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};
-  update();window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule)}
+  update();window.addEventListener("scroll",schedule,{passive:true,capture:true});window.addEventListener("studio:chapterchange",schedule);window.addEventListener("resize",schedule);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("studio:chapterchange",schedule);window.removeEventListener("resize",schedule)}
  },[path]);
  useEffect(()=>{setOpen(false);setDropdown(null)},[path]);
  useEffect(()=>{if(dropdown===null)return;const dismiss=(e:PointerEvent)=>{if(!header.current?.contains(e.target as Node))setDropdown(null)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setDropdown(null)};document.addEventListener("pointerdown",dismiss);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",dismiss);document.removeEventListener("keydown",key)}},[dropdown]);

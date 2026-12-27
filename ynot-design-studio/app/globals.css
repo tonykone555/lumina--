@@ -2443,3 +2443,40 @@ html[data-studio-transition] .route-enter{animation:none}
  .config-model-grid .config-option-copy small:last-child{font-size:10px}
  .config-embedded .configurator-details>p:not(.eyebrow){font-size:13px}
 }
+
+/* Studio as a horizontal editorial deck; each chapter retains its own vertical page. */
+html:has(.studio-deck),body:has(.studio-deck){height:100%;overflow:hidden;overscroll-behavior:none}
+body:has(.studio-deck) #main{height:100dvh;min-height:0;overflow:hidden}
+.studio-deck{position:relative;width:100%;height:100dvh;background:#111;overflow:hidden!important}
+.studio-deck-track{position:relative;display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scroll-behavior:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.studio-deck-track::-webkit-scrollbar,.studio-deck-panel::-webkit-scrollbar{display:none}
+.studio-deck-panel{position:relative;width:100%;min-width:0;flex:0 0 100%;height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:none;overscroll-behavior-y:contain;scroll-behavior:auto;touch-action:pan-x pan-y;isolation:isolate;background:#fff;padding-bottom:58px}
+.studio-deck-panel[data-deck-panel="opening"]{padding-bottom:0;background:#111}
+.studio-deck-panel[data-deck-panel="what-we-do"]{background:#080808}
+.studio-deck-panel>.home-chapter:first-child>.chapter-heading{padding-top:max(clamp(80px,9vw,140px),calc(env(safe-area-inset-top,0px) + 60px))}
+.studio-deck .scroll-walkthrough{position:relative!important;overflow:visible!important;clip-path:none!important;isolation:auto}
+.studio-deck .scroll-walkthrough[data-walkthrough-phase] .walkthrough-stage.hero{position:sticky!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;width:100%!important;height:var(--walkthrough-viewport,100dvh)!important;min-height:0!important;max-height:none!important}
+.studio-deck .walkthrough-navigation{bottom:max(66px,calc(env(safe-area-inset-bottom,0px) + 52px))}
+.studio-deck .route-enter,.route-enter:has(> .studio-deck){animation:none}
+.deck-control{position:fixed;z-index:25;right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));color:#fff;line-height:1.2;max-width:calc(100vw - 24px)}
+.deck-control-inner{display:flex;align-items:center;justify-content:center;gap:0;min-height:42px;padding:1px 5px;background:#151515a6;border:1px solid #ffffff20;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 15px #0001}
+.deck-control button,.deck-picker button{font:inherit;min-height:40px;border:0;background:none;color:#eee;cursor:pointer;text-transform:uppercase;letter-spacing:.07em;padding:8px 12px;font-size:10px}
+.deck-control button:disabled{opacity:.26;cursor:default}
+.deck-control .deck-current{font-size:12px;color:#fff;min-width:105px;max-width:230px;line-height:1.15;letter-spacing:.09em;border-inline:1px solid #fff3;text-wrap:balance}
+.deck-control .deck-current:hover,.deck-control .deck-current:focus-visible{background:#fff1}
+.deck-picker{position:absolute;right:0;bottom:calc(100% + 6px);display:grid;min-width:210px;max-width:82vw;max-height:70svh;overflow:auto;background:#111e;backdrop-filter:blur(16px);border:1px solid #fff2;padding:6px;box-shadow:0 8px 28px #0003}
+.deck-picker button{text-align:left;min-height:41px;border-bottom:1px solid #fff2;padding:10px 12px;font-size:11px}
+.deck-picker button[aria-current="location"]{background:#fff;color:#111}
+.studio-deck .configurator-quote-bar{bottom:55px}
+.studio-deck .villa-configurator[data-mobile-options="open"] .configurator-quote-bar{bottom:0}
+.studio-deck:has(.villa-configurator[data-mobile-options="open"]) .deck-control,.studio-deck:has(.home-panorama[data-active="true"]) .deck-control,.studio-deck:has(dialog[open]) .deck-control{visibility:hidden;pointer-events:none}
+.studio-deck .home-panorama-actions{padding-bottom:38px}
+@media(max-width:900px){
+ .deck-control{right:10px;bottom:max(8px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 20px)}
+ .deck-control-inner{min-height:40px;gap:0}
+ .deck-control button{padding:7px 10px;min-height:40px;font-size:9px}
+ .deck-control .deck-current{font-size:11px;min-width:92px;max-width:160px}
+ .studio-deck .configurator-quote-bar{bottom:52px}
+ .studio-deck .villa-configurator[data-mobile-options="open"] .configurator-quote-bar{bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.studio-deck-track{scroll-behavior:auto}.deck-control *{transition:none!important}}

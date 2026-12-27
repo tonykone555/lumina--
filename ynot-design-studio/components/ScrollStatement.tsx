@@ -11,7 +11,7 @@ export function ScrollStatement({eyebrow,text,tone="light",tags,headingId,detail
   let frame=0;
   const sync=()=>{
    if(preference.matches){el.dataset.highlight="off";return}
-   const r=el.getBoundingClientRect(),h=window.innerHeight,start=h*.83,end=-Math.min(r.height*.12,h*.12);
+   const r=el.getBoundingClientRect();if(r.right<=0||r.left>=innerWidth)return;const h=window.innerHeight,start=h*.83,end=-Math.min(r.height*.12,h*.12);
    const p=Math.max(0,Math.min(1,(start-r.top)/(start-end)));
    el.dataset.highlight="on";
    words.forEach((word,index)=>{
@@ -20,8 +20,8 @@ export function ScrollStatement({eyebrow,text,tone="light",tags,headingId,detail
    });
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};
-  sync();window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);preference.addEventListener("change",schedule);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);preference.removeEventListener("change",schedule)};
+  sync();window.addEventListener("scroll",schedule,{passive:true,capture:true});window.addEventListener("resize",schedule);preference.addEventListener("change",schedule);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);preference.removeEventListener("change",schedule)};
  },[text,motionEnabled]);
  return <section ref={ref} className={"scroll-statement scroll-statement-"+tone} data-header-tone={tone} aria-label={headingId?undefined:eyebrow} aria-labelledby={headingId}>
   {headingId?<h2 id={headingId} className="scroll-statement-eyebrow">{eyebrow}</h2>:<p className="scroll-statement-eyebrow">{eyebrow}</p>}

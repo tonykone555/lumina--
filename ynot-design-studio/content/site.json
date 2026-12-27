@@ -5681,5 +5681,6 @@
         "height": 1254
       }
     }
-  }
+  },
+  "homeNavigation": "horizontal"
 }

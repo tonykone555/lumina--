@@ -19,7 +19,7 @@ export function Reveal({children,className="",enabled=true,kind="section",delay=
    targets.forEach((target,i)=>{
     target.style.setProperty("--text-fade-delay",Math.min(650,Math.max(0,delay)+i*210)+"ms");
     // Content already on-screen must not flash out after hydration.
-    if(target.getBoundingClientRect().top>=innerHeight*.91){target.dataset.textFade="waiting";observer.observe(target)}
+    if(target.getBoundingClientRect().top>=innerHeight*.91||target.getBoundingClientRect().left>=innerWidth||target.getBoundingClientRect().right<=0){target.dataset.textFade="waiting";observer.observe(target)}
     else target.dataset.textFade="visible";
    });
    const showAll=()=>targets.forEach(target=>reveal(target,true));
@@ -28,7 +28,7 @@ export function Reveal({children,className="",enabled=true,kind="section",delay=
    return()=>{observer.disconnect();el.removeEventListener("focusin",showAll);preference.removeEventListener("change",onPreference);delete el.dataset.reveal;targets.forEach(target=>{delete target.dataset.textFade;target.style.removeProperty("--text-fade-delay")})};
   }
   // Never hide existing content in the visible viewport or behind an anchor.
-  if(preference.matches||el.getBoundingClientRect().top<innerHeight*0.92)return;
+  const r=el.getBoundingClientRect();if(preference.matches||(r.top<innerHeight*.92&&r.left<innerWidth&&r.right>0))return;
   let observer:IntersectionObserver|null=null;
   const show=()=>{el.dataset.reveal="visible";observer?.disconnect()};
   el.dataset.reveal="waiting";
