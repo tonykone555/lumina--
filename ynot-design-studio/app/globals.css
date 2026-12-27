@@ -2027,7 +2027,7 @@ html[data-studio-transition] .route-enter{animation:none}
 .scroll-statement{width:100%;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;gap:clamp(24px,4vw,60px);padding:clamp(90px,9vw,145px) clamp(24px,8vw,130px) clamp(42px,6vw,95px);isolation:isolate;--statement-ink:#111;--statement-dim:#777;background:#fff;color:var(--statement-ink)}
 .scroll-statement-dark{--statement-ink:#f8f8f8;--statement-dim:#858585;background:#080808}
 .scroll-statement-eyebrow{align-self:start;font-size:clamp(10px,1vw,14px);line-height:1.4;letter-spacing:.13em;font-weight:400;text-transform:uppercase;max-width:45ch}
-.scroll-statement-words{font-size:clamp(41px,5.5vw,99px);line-height:1.09;font-weight:300;letter-spacing:-.043em;font-family:var(--body);max-width:23ch;margin:0;text-wrap:pretty;align-self:center;text-transform:none}
+.scroll-statement-words{font-size:clamp(39px,4.2vw,76px);line-height:1.09;font-weight:300;letter-spacing:-.043em;font-family:var(--body);max-width:28ch;margin:0;text-wrap:pretty;align-self:center;text-transform:none}
 .scroll-statement-words [data-statement-word]{--word-highlight:1;color:var(--statement-ink);color:color-mix(in srgb,var(--statement-dim) calc((1 - var(--word-highlight))*100%),var(--statement-ink) calc(var(--word-highlight)*100%));transition:color .12s linear}
 .scroll-statement[data-highlight="off"] .scroll-statement-words [data-statement-word]{color:var(--statement-ink)}
 .scroll-statement-foot{display:flex;flex-direction:column;align-self:end;gap:21px;max-width:66ch}
