@@ -2175,3 +2175,12 @@ html[data-studio-transition] .route-enter{animation:none}
  .collection-page .furniture-editorial-products .film-card .film-media{min-height:65svh;aspect-ratio:4/5!important}
  [data-text-surface] .collection-page .furniture-editorial-products .film-card-caption{padding:36px 23px 44px}
 }
+
+/* Full-height desktop video panels without portrait overflow. */
+@media(min-width:768px){
+ .collection-page .furniture-editorial-products .film-card article{grid-template-columns:minmax(0,min(53%,56.25svh)) minmax(0,1fr);min-height:100svh}
+ .collection-page .furniture-editorial-products .film-card:nth-of-type(even) article{grid-template-columns:minmax(0,1fr) minmax(0,min(53%,56.25svh))}
+ .collection-page .furniture-editorial-products .film-card .film-media{min-height:100svh}
+ .collection-page .furniture-editorial-products .film-card .film-media video,.collection-page .furniture-editorial-products .film-card .film-media img{position:absolute;inset:0;object-fit:cover}
+}
+.project-hero{height:100svh;min-height:100svh;max-height:none}
