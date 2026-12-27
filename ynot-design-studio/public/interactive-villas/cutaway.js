@@ -5,8 +5,45 @@ let level='roof',mode='aerial',selected=null;
 const render=$('#render'),zones=$('#zones'),markers=$('#markers'),planCanvas=$('#planCanvas'),roomNav=$('#roomNav');
 const svg=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;return e};
 function makeInteractive(e,room){e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label','Open '+room.name+' plan');e.setAttribute('aria-pressed',String(selected===room.id));e.addEventListener('click',()=>pick(room.id,true));e.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(room.id,true)}})}
-function pick(id,show=false){selected=id;if(show)mode='plan';refresh()}
-function switchLevel(next){level=next;selected=null;if(next==='roof')mode='aerial';refresh()}
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const scene=$('#scene'),dialog=$('#tourDialog'),frame=$('#tourFrame');
+let transitionId=0,panoSelection=null;
+function animatePlan(){if(reduce.matches)return;planCanvas.classList.remove('plan-enter');void planCanvas.getBoundingClientRect();planCanvas.classList.add('plan-enter')}
+function pick(id,show=false){const changed=mode!=='plan';selected=id;if(show)mode='plan';refresh();if(show&&changed)animatePlan()}
+async function switchLevel(next){
+ if(level===next){if(mode==='plan'&&next==='roof'){mode='aerial';refresh()}return}
+ const old=level,wasAerial=mode==='aerial',previous=render.getAttribute('src'), id=++transitionId;
+ scene.querySelectorAll('.lift-overlay').forEach(el=>el.remove());scene.classList.remove('busy');
+ level=next;selected=null;if(next==='roof')mode='aerial';refresh();
+ if(!wasAerial||mode!=='aerial'||reduce.matches||!scene.animate)return;
+ scene.classList.remove('arriving');scene.querySelectorAll('.lift-overlay').forEach(el=>el.remove());
+ const cover=new Image();cover.src=previous;cover.className='lift-overlay';cover.alt='';cover.setAttribute('aria-hidden','true');scene.append(cover);scene.classList.add('busy');
+ try{await Promise.all([render.decode(),cover.decode()]);if(id!==transitionId)return;
+  // The actual matching image is beneath the lifted silhouette; no geometry mismatch.
+  const lift=(old==='roof'&&next!=='roof')||(old==='upper'&&next==='ground');
+  if(lift)cover.style.clipPath=old==='roof'?'polygon(21% 31%,41% 9%,84% 33%,81% 69%,59% 79%,23% 53%)':'polygon(24% 38%,41% 19%,82% 40%,80% 65%,63% 74%,24% 54%)';
+  await cover.animate(lift?[{transform:'translateY(0)',opacity:1},{transform:'translateY(-13%)',opacity:.88,offset:.46},{transform:'translateY(-38%)',opacity:0}]:[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.035)'}],{duration:lift?2300:1500,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'}).finished;
+ }catch{}finally{cover.remove();if(id===transitionId)scene.classList.remove('busy')}
+}
+function openTour(){
+ if(!selected||level==='roof')return;
+ panoSelection=level+'-'+selected;
+ frame.src='cutaway-tour.html?embed=1&room='+encodeURIComponent(panoSelection);
+ dialog.showModal();document.body.style.overflow='hidden';$('#closeTour').focus();
+}
+function closeTour(){if(dialog.open)dialog.close()}
+$('#walkInside').onclick=openTour;$('#closeTour').onclick=closeTour;
+dialog.addEventListener('close',()=>{document.body.style.overflow='';frame.removeAttribute('src');$('#walkInside').focus()});
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==frame.contentWindow||!dialog.open)return;
+ if(e.data?.type==='ynot-panorama-exit')closeTour();
+ if(e.data?.type==='luma-room'){
+  const id=e.data.room, nextLevel=id?.startsWith('upper-')?'upper':'ground',nextRoom=id?.slice(nextLevel.length+1);
+  if(rooms[nextLevel]?.some(r=>r.id===nextRoom)){level=nextLevel;selected=nextRoom;mode='plan';refresh()}
+ }
+});
+
 function refresh(){
  $$('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));
  $('#aerial').setAttribute('aria-pressed',String(mode==='aerial'));$('#plan').setAttribute('aria-pressed',String(mode==='plan'));
@@ -19,7 +56,7 @@ function refresh(){
  $('#roomLevel').textContent=level==='roof'?'THE RESIDENCE':level.toUpperCase()+' LEVEL';
  $('#roomName').textContent=current?.name||(level==='roof'?'From the outside in':'Explore the '+level+' level');
  $('#roomText').textContent=current?.description||(level==='roof'?'Select Ground or Upper to reveal the furnished cutaway. Each room opens its corresponding floor plan.':'Choose any of the furnished rooms to see its position in the architectural plan.');
- $('#showPlan').textContent=mode==='plan'?'Return to aerial':'Reveal the floor plan';
+ $('#showPlan').textContent=mode==='plan'?'Return to aerial':'Reveal the floor plan';$('#walkInside').hidden=!current;
  if(level==='roof'){
  const house=svg('polygon',{points:'22,31 41,10 83,34 80,68 61,78 23,53','aria-label':'Open the villa cutaway',role:'button',tabindex:'0'});
  house.onclick=()=>switchLevel('ground');house.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();switchLevel('ground')}};
@@ -57,7 +94,7 @@ function refresh(){
 $$('[data-level]').forEach(b=>b.onclick=()=>switchLevel(b.dataset.level));
 $('#enter').onclick=()=>switchLevel('ground');
 $('#aerial').onclick=()=>{mode='aerial';refresh()};
-function togglePlan(){if(level==='roof')level='ground';mode='plan';refresh()}
+function togglePlan(){if(level==='roof')level='ground';mode='plan';refresh();animatePlan()}
 $('#plan').onclick=togglePlan;$('#showPlan').onclick=()=>{if(mode==='plan'){mode='aerial';refresh()}else togglePlan()};
-refresh();
+refresh();if(!reduce.matches)scene.classList.add('arriving');for(const n of ['ground','upper']){const pre=new Image();pre.src='cutaway/'+n+'.webp'}
 })().catch(err=>{document.querySelector('#roomText').textContent='The conceptual floor plan could not be loaded. Please reload to try again.';console.error(err)});
