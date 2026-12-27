@@ -2752,3 +2752,8 @@ body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:f
   overflow-wrap:anywhere;max-width:100%;
  }
 }
+
+/* Casa Luma cutaway: keep all five immersive chapter tiles in an explicit full-width mosaic. */
+#immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(320px,40vw,590px) clamp(220px,27vw,400px);grid-template-areas:"a a a a a a b b b b b b" "c c c c d d d d e e e e";aspect-ratio:auto}
+#immersive-experiences .chapter-tiles[data-tile-count="5"] .chapter-tile:nth-child(5){grid-area:e}
+@media(max-width:800px){#immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(250px,73vw,450px) clamp(280px,80vw,460px) clamp(220px,58vw,350px) minmax(175px,auto);grid-template-areas:"a a a a" "b b b b" "c c c c" "d d e e"}#immersive-experiences .chapter-tiles[data-tile-count="5"] .chapter-text-link h3{font-size:clamp(18px,5.2vw,27px)}}

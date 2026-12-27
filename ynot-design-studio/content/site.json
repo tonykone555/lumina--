@@ -80,6 +80,10 @@
         "href": "/interactive-villas/index.html"
       },
       {
+        "label": "Villa floor plans",
+        "href": "/interactive-villas/cutaway.html"
+      },
+      {
         "label": "Configurator",
         "href": "/configurator"
       },
@@ -2622,6 +2626,10 @@
         {
           "label": "Hospitality",
           "href": "/collections/hospitality"
+        },
+        {
+          "label": "Villa floor plans",
+          "href": "/interactive-villas/cutaway.html"
         }
       ],
       "tiles": [
@@ -2917,6 +2925,10 @@
           "href": "/interactive-villas/index.html"
         },
         {
+          "label": "Villa cutaway & plans",
+          "href": "/interactive-villas/cutaway.html"
+        },
+        {
           "label": "Design your space",
           "href": "/#home-configurator"
         },
@@ -2947,6 +2959,18 @@
             "kind": "image",
             "alt": "Illustrative aerial view of the distinct Coastal Terraces villa designs",
             "credit": "Original user-authorized FORMA v3 interactive masterplan visualisation. Illustrative residences, not an actual development.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Casa Luma",
+          "label": "Interactive cutaway & floor plans",
+          "href": "/interactive-villas/cutaway.html",
+          "media": {
+            "src": "/interactive-villas/cutaway/ground.webp",
+            "kind": "image",
+            "alt": "Original furnished roof-off architectural model of Casa Luma",
+            "credit": "Original YNOT Studio architectural concept model, indicative layout not a construction drawing.",
             "focus": "center"
           }
         },
