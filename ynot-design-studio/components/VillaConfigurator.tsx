@@ -44,7 +44,7 @@ export function VillaConfigurator({data}:{data:Data}){
  const openQuote=()=>{setMobileOptions(false);dialog.current?.showModal()};
  const closeQuote=()=>{dialog.current?.close();quoteButton.current?.focus()};
  const contact=()=>{try{sessionStorage.setItem("ynot-configurator-brief",quoteText());}catch{}};
- return <section className="villa-configurator" data-header-tone="light" aria-labelledby="configurator-title">
+ return <section className="villa-configurator" data-mobile-options={mobileOptions?"open":"closed"} data-header-tone="light" aria-labelledby="configurator-title">
   <header className="configurator-heading"><div><p>{data.eyebrow}</p><h1 id="configurator-title">{data.title}</h1></div><p>{data.description}</p></header>
   <div className="configurator-workspace">
    <div className="configurator-visual">

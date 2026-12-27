@@ -2366,3 +2366,8 @@ html[data-studio-transition] .route-enter{animation:none}
  .configurator-quote-bar{position:sticky;z-index:12}
  .configurator-options.config-mobile-open .config-reference{gap:9px}
 }
+
+@media(max-width:900px){
+ .villa-configurator[data-mobile-options="open"] .configurator-quote-bar{position:fixed;left:0;right:0;bottom:0;z-index:12;min-height:102px}
+ .villa-configurator[data-mobile-options="open"] .configurator-options.config-mobile-open{bottom:calc(102px + env(safe-area-inset-bottom))}
+}
