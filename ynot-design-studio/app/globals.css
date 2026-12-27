@@ -2400,3 +2400,6 @@ html[data-studio-transition] .route-enter{animation:none}
 }
 
 .villa-configurator .configurator-viewport.config-fit .config-hotspot>span:last-child{display:grid}
+
+/* Scale photographic masks with the responsive scene, never with native bitmap pixels. */
+.configurator-layer{mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-position:center;-webkit-mask-position:center}
