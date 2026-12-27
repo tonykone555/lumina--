@@ -2346,3 +2346,23 @@ html[data-studio-transition] .route-enter{animation:none}
 /* Keep the home invitation image-balanced. */
 #immersive-experiences .chapter-tiles[data-tile-count="4"] .chapter-tile:nth-child(3) .chapter-picture-caption h3{font-size:clamp(19px,2.4vw,37px);overflow-wrap:anywhere}
 @media(max-width:767px){#immersive-experiences .chapter-tiles[data-tile-count="4"] .chapter-tile:nth-child(3) .chapter-picture-caption h3{font-size:clamp(18px,5.3vw,28px)}}
+
+.config-options-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.config-options-heading>div>p{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#62615d;margin:0 0 11px}
+.config-options-close{display:none}
+.config-reference-photo{width:76px;height:76px;display:grid;place-items:center;overflow:hidden}
+.config-reference-photo img{width:100%;height:100%;object-fit:contain}
+.config-reference-photo img[hidden]{display:none}
+@media(max-width:900px){
+ .configurator-heading{padding:18px 20px 20px;gap:12px}
+ .configurator-heading>p{font-size:14px;line-height:1.45}
+ .configurator-viewport.config-fit .config-hotspot{width:40px;height:40px;min-height:40px;padding:3px;justify-content:center;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .configurator-viewport.config-fit .config-hotspot>span:last-child{display:none}
+ .configurator-viewport.config-fit .config-hotspot-icon{width:32px;height:32px;font-size:23px}
+ .config-hotspot{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fffef9ee}
+ .config-hotspot[aria-pressed=true]{background:#161616}
+ .configurator-options.config-mobile-open{position:fixed;bottom:calc(102px + env(safe-area-inset-bottom));left:0;right:0;z-index:11;max-height:48svh;overflow:auto;overscroll-behavior:contain;border-top:1px solid #ccc;box-shadow:0 -10px 40px #0004;padding:18px 20px;gap:14px;background:#fff}
+ .configurator-options.config-mobile-open .config-options-close{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:none;border:0;color:#333;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px}
+ .configurator-quote-bar{position:sticky;z-index:12}
+ .configurator-options.config-mobile-open .config-reference{gap:9px}
+}
