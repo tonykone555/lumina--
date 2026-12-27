@@ -2668,3 +2668,38 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 }
 
 .rd-page img{animation:none!important;transform:none!important}
+
+/* Scroll-aware Studio navigation: the fixed header leaves the artwork unobstructed
+   on downward movement, but remains reachable by reversing direction or keyboard. */
+.header{
+ transition:background .3s ease,color .3s ease,box-shadow .3s,transform .33s cubic-bezier(.22,.75,.22,1),opacity .24s ease;
+}
+.header[data-scroll-hidden="true"]:not(.menu-open):not(.dropdown-open):not(:has(:focus-visible)){
+ transform:translate3d(0,calc(-100% - 4px),0);opacity:0;pointer-events:none;
+}
+.header:has(:focus-visible),.header.menu-open,.header.dropdown-open{transform:none;opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.header{transition:none!important}}
+
+/* At the top the chapter rail stays unobtrusive. As you scroll, the content
+   remains visible through the floating, Safari-inspired frosted glass dock. */
+body:has(.header[data-scroll-position="scrolled"]) .deck-control.deck-slider{
+ background:rgba(20,20,20,.54)!important;
+ border:1px solid rgba(255,255,255,.28)!important;
+ box-shadow:0 6px 26px #0003,inset 0 1px 0 #ffffff28!important;
+ -webkit-backdrop-filter:blur(19px) saturate(1.35)!important;
+ backdrop-filter:blur(19px) saturate(1.35)!important;
+ padding:3px;
+}
+body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:not([aria-current="location"]){
+ color:#ffffffdb;text-shadow:0 1px 3px #0009;
+}
+body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab[aria-current="location"]{
+ background:rgba(255,255,255,.15)!important;
+ border-color:#ffffff30;
+ box-shadow:inset 0 1px 0 #ffffff25,0 2px 8px #0002;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:focus-visible{outline-color:#fff}
+/* Preserve content underneath the phone's glass navigation area on home only.
+   The native Safari chrome and status bar remain managed by iOS. */
+@media(max-width:900px){html:has(.studio-deck)::after{background:transparent}}
