@@ -15,7 +15,7 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
   const update=()=>{const panel=document.querySelector<HTMLElement>("[data-deck-panel][data-active=true]");setScrolled((panel?.scrollTop??window.scrollY)>72);measure();const y=Math.min(42,(nav?.getBoundingClientRect().height||64)/2);const scope=panel??document;
    const covered=[...scope.querySelectorAll(".collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage,.chapter-picture,.home-film-interlude,.home-panorama,.liquid-glass-interlude")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});
    const light=[...scope.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});setLightSurface(!covered&&light);
-   if(path==="/"&&panel){const m=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');const color=!covered&&light?"#f8f6f2":"#080808";if(m&&m.content!==color)m.content=color;}
+   
    setOnMedia(covered);
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};

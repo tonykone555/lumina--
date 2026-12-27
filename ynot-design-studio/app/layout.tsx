@@ -8,7 +8,7 @@ import {ImageMotion} from "../components/ImageMotion";
 import {Header} from "../components/Header";
 import {Footer} from "../components/Footer";
 import {LayoutFooter} from "../components/LayoutFooter";
-export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#080808"};
+export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#ffffff"};
 export const metadata:Metadata={title:{default:site.brand.name,template:"%s | "+site.brand.name},description:site.brand.metaDescription};
 export default function RootLayout({children}:{children:ReactNode}){
  const t=site.theme,m=site.motion;
