@@ -7,11 +7,12 @@ const svg=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.ent
 function makeInteractive(e,room){e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label','Open '+room.name+' plan');e.setAttribute('aria-pressed',String(selected===room.id));e.addEventListener('click',()=>pick(room.id,true));e.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(room.id,true)}})}
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const scene=$('#scene'),dialog=$('#tourDialog'),frame=$('#tourFrame');
+const scene=$('#scene'),dialog=$('#tourDialog'),frame=$('#tourFrame'),film=$('#openingFilm');
 let transitionId=0,panoSelection=null;
 function animatePlan(){if(reduce.matches)return;planCanvas.classList.remove('plan-enter');void planCanvas.getBoundingClientRect();planCanvas.classList.add('plan-enter')}
 function pick(id,show=false){const changed=mode!=='plan';selected=id;if(show)mode='plan';refresh();if(show&&changed)animatePlan()}
 async function switchLevel(next){
+ if(mode==='film'){film.pause();mode='aerial';level=next;selected=null;refresh();return}
  if(level===next){if(mode==='plan'&&next==='roof'){mode='aerial';refresh()}return}
  const old=level,wasAerial=mode==='aerial',previous=render.getAttribute('src'), id=++transitionId;
  scene.querySelectorAll('.lift-overlay').forEach(el=>el.remove());scene.classList.remove('busy');
@@ -45,13 +46,14 @@ addEventListener('message',e=>{
 });
 
 function refresh(){
- $$('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));
+ const showingFilm=mode==='film';film.hidden=!showingFilm;scene.classList.toggle('film-mode',showingFilm);if(!showingFilm)film.pause();
+ $$('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(!showingFilm&&b.dataset.level===level)));
  $('#aerial').setAttribute('aria-pressed',String(mode==='aerial'));$('#plan').setAttribute('aria-pressed',String(mode==='plan'));
  $('#scene').hidden=mode==='plan';planCanvas.toggleAttribute('hidden',mode!=='plan');
  const src='cutaway/'+level+'.webp';if(render.getAttribute('src')!==src)render.src=src;
  render.alt=level==='roof'?'Original exterior render of Casa Luma':'Furnished roof-off aerial of '+level+' level';
- $('#levelLabel').textContent=level==='roof'?'EXTERIOR':level.toUpperCase()+' LEVEL';
- $('#enter').hidden=level!=='roof';zones.replaceChildren();markers.replaceChildren();roomNav.replaceChildren();planCanvas.replaceChildren();
+ $('#levelLabel').textContent=showingFilm?'CINEMATIC REVEAL':level==='roof'?'EXTERIOR':level.toUpperCase()+' LEVEL';
+ $('#enter').hidden=level!=='roof'&&!showingFilm;zones.replaceChildren();markers.replaceChildren();roomNav.replaceChildren();planCanvas.replaceChildren();
  let current=(rooms[level]||[]).find(r=>r.id===selected);
  $('#roomLevel').textContent=level==='roof'?'THE RESIDENCE':level.toUpperCase()+' LEVEL';
  $('#roomName').textContent=current?.name||(level==='roof'?'From the outside in':'Explore the '+level+' level');
@@ -92,9 +94,11 @@ function refresh(){
  planCanvas.setAttribute('viewBox','-8 -6 16 13');
 }
 $$('[data-level]').forEach(b=>b.onclick=()=>switchLevel(b.dataset.level));
-$('#enter').onclick=()=>switchLevel('ground');
+$('#enter').onclick=()=>switchLevel('ground');film.onclick=()=>switchLevel('ground');
+async function playFilm(){if(reduce.matches){switchLevel('roof');return}transitionId++;scene.querySelectorAll('.lift-overlay').forEach(el=>el.remove());scene.classList.remove('busy','arriving');level='roof';selected=null;mode='film';refresh();try{film.currentTime=0;await film.play()}catch{if(mode==='film'){mode='aerial';refresh()}}}
+film.addEventListener('ended',()=>{if(mode==='film'){mode='aerial';level='ground';selected=null;refresh()}});film.addEventListener('error',()=>{if(mode==='film'){mode='aerial';refresh()}});$('#replayFilm').onclick=playFilm;
 $('#aerial').onclick=()=>{mode='aerial';refresh()};
 function togglePlan(){if(level==='roof')level='ground';mode='plan';refresh();animatePlan()}
 $('#plan').onclick=togglePlan;$('#showPlan').onclick=()=>{if(mode==='plan'){mode='aerial';refresh()}else togglePlan()};
-refresh();if(!reduce.matches)scene.classList.add('arriving');for(const n of ['ground','upper']){const pre=new Image();pre.src='cutaway/'+n+'.webp'}
+refresh();if(!reduce.matches)playFilm();for(const n of ['ground','upper']){const pre=new Image();pre.src='cutaway/'+n+'.webp'}
 })().catch(err=>{document.querySelector('#roomText').textContent='The conceptual floor plan could not be loaded. Please reload to try again.';console.error(err)});

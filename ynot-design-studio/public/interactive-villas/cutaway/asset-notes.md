@@ -1,0 +1,3 @@
+# Casa Luma concept presentation
+
+The three aerials and twelve spherical room views are original AI-enhanced visualisations referencing the studio's underlying architectural concept model, not photographs of a completed property. Room markers were aligned by visual review of each furnished cutaway; the schematic plan uses the prior study's room geometry. Details, finishes and views are illustrative. The silent nine-second reveal is a layered cinematic motion composite of the three matched aerials, not drone footage. H.264 and VP9 sources provide playback compatibility. All assets are locally hosted.

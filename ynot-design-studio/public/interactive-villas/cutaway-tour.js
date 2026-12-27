@@ -55,7 +55,7 @@ async function openRoom(i){
   const image=await readImage(rooms[i]);if(id!==token)return;
   if(active){gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);}
   else fallback.style.backgroundImage='url("'+rooms[i].image+'")';
-  index=i;yaw=rooms[i].id==='ground-living'?.58:0;pitch=-.10;fov=80;loaded=true;document.getElementById("room-name").textContent=rooms[i].name;
+  index=i;yaw=(['ground-living','ground-kitchen','ground-dining','upper-primary','upper-lounge','upper-terrace'].includes(rooms[i].id)? .65 : 0);pitch=-.10;fov=80;loaded=true;document.getElementById("room-name").textContent=rooms[i].name;
   
   [...nav.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
   const selectedTab=nav.children[i];if(selectedTab){const pos=selectedTab.offsetLeft;nav.scrollTo({left:Math.max(0,pos-(nav.clientWidth-selectedTab.offsetWidth)/2),behavior:"instant"})}
@@ -66,7 +66,7 @@ async function openRoom(i){
 rooms.forEach((room,i)=>{const b=document.createElement("button");b.type="button";b.textContent=room.name;b.setAttribute("aria-pressed","false");b.onclick=()=>openRoom(i);nav.append(b)});
 door.hidden=true;
 function zoom(delta){fov=clamp(fov+delta,32,85);requestDraw()}
-document.getElementById("minus").onclick=()=>zoom(9);document.getElementById("plus").onclick=()=>zoom(-9);document.getElementById("reset").onclick=()=>{yaw=rooms[index].id==='ground-living'?.58:0;pitch=-.10;fov=80;requestDraw()};
+document.getElementById("minus").onclick=()=>zoom(9);document.getElementById("plus").onclick=()=>zoom(-9);document.getElementById("reset").onclick=()=>{yaw=(['ground-living','ground-kitchen','ground-dining','upper-primary','upper-lounge','upper-terrace'].includes(rooms[index].id)? .65 : 0);pitch=-.10;fov=80;requestDraw()};
 const pointers=new Map();let distance=0;
 function dist(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 for(const surface of [canvas,fallback]){
@@ -78,7 +78,7 @@ for(const surface of [canvas,fallback]){
  for(const event of ["pointerup","pointercancel","lostpointercapture"])surface.addEventListener(event,e=>{pointers.delete(e.pointerId);distance=0});
  surface.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY*.04)},{passive:false});
  surface.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","_","Home"].includes(e.key))return;e.preventDefault();
-  if(e.key==="ArrowLeft")yaw=wrap(yaw-.15);if(e.key==="ArrowRight")yaw=wrap(yaw+.15);if(e.key==="ArrowUp")pitch=clamp(pitch+.12,-PI*.43,PI*.43);if(e.key==="ArrowDown")pitch=clamp(pitch-.12,-PI*.43,PI*.43);if(e.key==="+"||e.key==="=")zoom(-5);if(e.key==="-"||e.key==="_")zoom(5);if(e.key==="Home"){yaw=rooms[index].id==='ground-living'?.58:0;pitch=-.10;fov=80}requestDraw();
+  if(e.key==="ArrowLeft")yaw=wrap(yaw-.15);if(e.key==="ArrowRight")yaw=wrap(yaw+.15);if(e.key==="ArrowUp")pitch=clamp(pitch+.12,-PI*.43,PI*.43);if(e.key==="ArrowDown")pitch=clamp(pitch-.12,-PI*.43,PI*.43);if(e.key==="+"||e.key==="=")zoom(-5);if(e.key==="-"||e.key==="_")zoom(5);if(e.key==="Home"){yaw=(['ground-living','ground-kitchen','ground-dining','upper-primary','upper-lounge','upper-terrace'].includes(rooms[index].id)? .65 : 0);pitch=-.10;fov=80}requestDraw();
  });
 }
 active=init();canvas.hidden=!active;fallback.hidden=active;if(!active)fallback.tabIndex=0;
