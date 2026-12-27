@@ -2608,7 +2608,7 @@
       "id": "architecture",
       "title": "Architecture",
       "description": "From coastal residences to alpine retreats, explore how landscape, light and materials shape the character of a place.",
-      "tone": "light",
+      "tone": "dark",
       "layout": "mosaic",
       "links": [
         {
@@ -2750,7 +2750,7 @@
           "title": "The art of detail.",
           "label": "Interior studies",
           "href": "/interior-studies",
-          "tone": "light",
+          "tone": "dark",
           "description": "Discover real photography and more bathroom films."
         },
         {
@@ -2771,7 +2771,7 @@
       "id": "smart-mirrors",
       "title": "YNOT Mirror TV",
       "description": "A range of integrated smart mirror TVs, from compact touchscreen displays to larger remote-controlled models. A real television hidden behind reflective glass.",
-      "tone": "light",
+      "tone": "dark",
       "layout": "mosaic",
       "links": [
         {
@@ -2830,7 +2830,7 @@
       "id": "furniture",
       "title": "Furniture",
       "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
-      "tone": "light",
+      "tone": "dark",
       "layout": "film",
       "links": [
         {
@@ -2905,7 +2905,7 @@
       "id": "immersive-experiences",
       "title": "Immersive experiences",
       "description": "View architecture from a different perspective. Explore villas, spatial films and interactive interiors.",
-      "tone": "light",
+      "tone": "dark",
       "layout": "experience",
       "links": [
         {
@@ -4161,7 +4161,7 @@
       "afterChapter": "interiors",
       "eyebrow": "Beyond the gallery",
       "text": "Your projects deserve more than a gallery. We create websites, cinematic content and interactive experiences that let people step inside your vision.",
-      "tone": "light",
+      "tone": "dark",
       "tags": [
         "Digital design",
         "Visual storytelling",

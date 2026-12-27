@@ -26,7 +26,7 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
     <Reveal kind="text" enabled={site.motion.enabled} className="collection-intro-block"><p>{chapter.description}</p>{chapter.links?.length?<nav className="collection-hero-links" aria-label={chapter.title+" collections"}>{chapter.links.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>:null}</Reveal>
    </div>
   </div>
-  <div className="collection-editorial-reading home-chapter-reading" data-header-tone="light">
+  <div className="collection-editorial-reading home-chapter-reading" data-header-tone={chapter.tone}>
    <Reveal kind="text" enabled={site.motion.enabled} className="collection-reading-inner">
     <p className="eyebrow">{opening.eyebrow}</p><h3>{opening.readingTitle}</h3><div className="home-reading-detail"><p>{opening.readingBody}</p><Link href={lead.href}>Explore {lead.title}</Link></div>
    </Reveal>
