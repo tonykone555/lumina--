@@ -72,6 +72,10 @@
         "href": "/furniture"
       },
       {
+        "label": "Smart mirrors",
+        "href": "/smart-mirrors"
+      },
+      {
         "label": "Interactive Villas",
         "href": "/interactive-villas/index.html"
       },
@@ -114,7 +118,19 @@
     "closeLabel": "Close",
     "homeLabel": "Home",
     "contactLabel": "Get in touch",
-    "ariaLabel": "Primary navigation"
+    "ariaLabel": "Primary navigation",
+    "feature": {
+      "label": "Smart mirrors",
+      "href": "/smart-mirrors",
+      "media": {
+        "src": "/films/smart-mirror-tv.mp4",
+        "poster": "/films/smart-mirror-tv.webp",
+        "kind": "video",
+        "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
+        "credit": "Video supplied by the user for publication in the YNOT Design Studio showcase; converted to a silent web film. Related catalogue link, not an assertion that the clip depicts that exact SKU.",
+        "focus": "center"
+      }
+    }
   },
   "hero": {
     "eyebrow": "Digital experiences for design brands",
@@ -2737,6 +2753,10 @@
       "layout": "mosaic",
       "links": [
         {
+          "label": "Explore the catalogue",
+          "href": "/smart-mirrors"
+        },
+        {
           "label": "Mirror TV",
           "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu"
         },
@@ -2757,7 +2777,7 @@
         {
           "title": "Mirror TV in motion",
           "label": "Connected interiors · Video",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
+          "href": "/smart-mirrors",
           "media": {
             "src": "/films/smart-mirror-tv.mp4",
             "poster": "/films/smart-mirror-tv.webp",
@@ -2808,7 +2828,7 @@
           "label": "Connected interiors",
           "description": "Technology meets light, form and daily rituals. Explore smart mirror ideas from the YNOT catalogue.",
           "tone": "dark",
-          "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy"
+          "href": "/smart-mirrors"
         }
       ]
     },
@@ -4046,5 +4066,59 @@
         }
       ]
     }
-  ]
+  ],
+  "catalogueShowcase": {
+    "title": "Smart mirrors",
+    "description": "Explore connected mirrors and smart mirror TVs selected from the YNOT catalogue. Open each product to see its current details and availability.",
+    "items": [
+      {
+        "title": "Sylvox 32-inch Smart Mirror TV",
+        "description": "Waterproof · Wall-mounted",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
+        "media": {
+          "src": "/catalogue/mirrors/sylvox.webp",
+          "kind": "image",
+          "alt": "Catalogue image of Sylvox 32-inch smart mirror TV",
+          "credit": "Existing YNOT catalogue merchant image, source https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Independent product reference.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Bluetooth LED mirror",
+        "description": "Illuminated bathroom mirror",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F4GqVyyHCNwdsPQkaDyrJBy",
+        "media": {
+          "src": "/catalogue/mirrors/bluetooth.webp",
+          "kind": "image",
+          "alt": "800 × 600 mm illuminated bathroom mirror with Bluetooth speaker",
+          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0635/4423/0133/products/SHA5332_img6.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Frameless smart mirror",
+        "description": "Integrated LED & Bluetooth",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F3y0IPVGKptWWmkB5eek7VR",
+        "media": {
+          "src": "/catalogue/mirrors/frameless.webp",
+          "kind": "image",
+          "alt": "Frameless illuminated smart LED Bluetooth bathroom mirror above a vanity",
+          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0629/4939/2444/files/2_2cd04114-fa39-4e62-8824-c72a0f1cfaa7.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Anti-fog mirror",
+        "description": "Bluetooth & clock",
+        "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F6ADtSHzO8s5RayltSfjJur",
+        "media": {
+          "src": "/catalogue/mirrors/antifog.webp",
+          "kind": "image",
+          "alt": "50 × 70 cm anti-fog LED bathroom mirror with Bluetooth and clock",
+          "credit": "Product imagery from the existing YNOT catalogue; original merchant image: https://cdn.shopify.com/s/files/1/0834/4040/2697/files/ASP0049268UK_bf304782-680d-443a-b329-8dd8251b3851.jpg. Product reference, not a YNOT-designed or commissioned installation.",
+          "focus": "center"
+        }
+      }
+    ]
+  }
 }
