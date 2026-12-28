@@ -7,3 +7,11 @@
 @media(max-width:850px){.ps-intro{grid-template-columns:1fr;gap:16px;margin-bottom:24px}.ps-intro h1{font-size:clamp(34px,8.5vw,54px);max-width:20ch;margin:9px 0 12px}.ps-intro-copy>p:not(.eyebrow){font-size:15px}.ps-intro-copy>.ps-intro-note{font-size:12px!important}.ps-welcome-photo img{height:clamp(160px,48vw,260px)}.ps-grid{grid-template-columns:1fr;gap:30px}.ps-summary{position:relative;top:auto}.ps-summary-image{aspect-ratio:2}.ps-step{min-height:0}.ps-next{display:block}.ps-next nav{margin-top:15px}.ps-workspace{padding:calc(var(--studio-header-height,64px) + 20px) 20px 50px}.ps-form-grid{gap:16px 12px}.ps-service{padding:18px 26px 18px 13px}.ps-service strong{font-size:17px}.ps-reference-info{padding:10px}}
 @media(max-width:375px){.ps-form-grid,.ps-service-grid{grid-template-columns:1fr}.ps-service{min-height:130px}}
 @media(prefers-reduced-motion:reduce){.ps-step{animation:none}.ps-service{transition:none}}
+
+/* Put the selectable inquiry steps first, without a tall introduction. */
+.ps-intro{align-items:center;margin-bottom:32px;gap:clamp(20px,4vw,48px)}
+.ps-intro h1{font-size:clamp(32px,3.8vw,56px);max-width:none;line-height:1.04}
+.ps-welcome-photo img{height:clamp(180px,20vw,270px)}
+.ps-fields>.ps-contact-details-title{margin:28px 0 16px}
+.ps-summary dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ps-summary dd{overflow-wrap:anywhere}
+@media(max-width:850px){.ps-intro{grid-template-columns:minmax(0,1fr) minmax(98px,32%);gap:12px;margin-bottom:16px;align-items:start}.ps-intro h1{font-size:clamp(24px,5.8vw,40px);margin:7px 0 8px;line-height:1.06}.ps-intro-copy>p:not(.eyebrow){font-size:13px;line-height:1.4}.ps-intro-copy>.ps-intro-note{display:none}.ps-welcome-photo img{height:clamp(120px,37vw,190px);object-position:56% 37%}.ps-welcome-photo figcaption{font-size:9px;line-height:1.2}.ps-tabs{margin-bottom:20px}.ps-fields>h3{font-size:24px}.ps-fields>p{margin-bottom:16px;font-size:13px}}
