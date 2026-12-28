@@ -1,0 +1,45 @@
+/* A normal in-flow opening film: no sticky runway, scroll progress or seeking. */
+.normal-walkthrough-hero.hero{position:relative;isolation:isolate;overflow:hidden;height:100dvh;min-height:0;max-height:none;box-shadow:none;border:0}
+.studio-deck-panel[data-deck-panel="opening"]>.normal-walkthrough-hero.hero{height:100%;min-height:100%}
+.normal-walkthrough-hero>.film-media{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;background:#111;border-radius:0}
+.normal-walkthrough-hero>.film-media>video,.normal-walkthrough-hero>.film-media>img{width:100%;height:100%;object-fit:cover;object-position:center}
+.studio-deck .normal-walkthrough-hero .hero-inner{padding-bottom:max(100px,calc(env(safe-area-inset-bottom,0px) + 82px))}
+.normal-walkthrough-hero .hero-copy{gap:clamp(12px,2vw,18px)}
+.normal-walkthrough-hero .hero-shade{background:linear-gradient(180deg,#0005 0%,transparent 25%,#0001 44%,#000b 100%)}
+.normal-walkthrough-hero .hero-cta{pointer-events:auto;color:#fff;text-decoration:none}
+.home-landscape{width:100%;background:#fff;color:#161616;padding-bottom:0}
+.landscape-heading{display:grid;grid-template-columns:1fr minmax(200px,32%);gap:clamp(20px,4vw,70px);align-items:end;padding:clamp(35px,6vw,86px) clamp(22px,6vw,100px)}
+.landscape-heading .eyebrow{letter-spacing:.16em;color:#62625e;margin-bottom:12px}
+.landscape-heading h2{color:#161616;font-size:clamp(45px,9vw,118px);line-height:.98;font-weight:400;letter-spacing:.055em;text-transform:uppercase}
+.landscape-heading>p{font-size:clamp(14px,1.65vw,22px);line-height:1.55;color:#333}
+.landscape-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;grid-auto-rows:minmax(0,auto)}
+.landscape-photo{position:relative;margin:0;overflow:hidden;background:#d9d9d2;min-height:0;aspect-ratio:4/3;grid-column:span 6;isolation:isolate}
+.landscape-grid[data-count="4"] .landscape-photo:first-child{grid-column:span 8;aspect-ratio:16/10}
+.landscape-grid[data-count="4"] .landscape-photo:nth-child(2){grid-column:span 4;aspect-ratio:auto}
+.landscape-grid[data-count="4"] .landscape-photo:nth-child(3){grid-column:span 5;aspect-ratio:5/4}
+.landscape-grid[data-count="4"] .landscape-photo:nth-child(4){grid-column:span 7;aspect-ratio:auto}
+.landscape-photo>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform 1.8s cubic-bezier(.15,.55,.3,1)}
+.landscape-photo::after{content:"";position:absolute;inset:auto 0 0;height:35%;background:linear-gradient(transparent,#0008);pointer-events:none}
+.landscape-photo figcaption{position:absolute;z-index:2;inset:auto clamp(12px,2.4vw,35px) clamp(15px,2.2vw,32px);display:flex;flex-direction:column;gap:4px;color:#fff;text-shadow:0 1px 5px #000b}
+.landscape-photo figcaption>span{text-transform:uppercase;letter-spacing:.09em;font-size:clamp(13px,1.65vw,24px);line-height:1.2}
+.landscape-photo figcaption small{font-size:10px;opacity:.86;line-height:1.35}
+.landscape-photo figcaption a{text-decoration:none}
+.landscape-photo figcaption a:focus-visible,.landscape-photo figcaption a:hover{text-decoration:underline}
+.studio-deck .home-landscape{padding-bottom:max(68px,calc(env(safe-area-inset-bottom,0px) + 55px))}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.landscape-photo:hover img{transform:scale(1.035)}}
+@media(max-width:767px){
+ .normal-walkthrough-hero>.film-media>video,.normal-walkthrough-hero>.film-media>img{object-position:55% center}
+ .normal-walkthrough-hero .hero-copy h1{font-size:clamp(32px,8.35vw,62px)}
+ .normal-walkthrough-hero .hero-copy>p:not(.eyebrow){font-size:15px;line-height:1.7}
+ .landscape-heading{grid-template-columns:1fr;gap:15px;padding:38px 23px}
+ .landscape-heading h2{font-size:clamp(40px,11vw,72px)}
+ .landscape-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .landscape-photo{grid-column:span 2;aspect-ratio:4/3}
+ .landscape-grid[data-count="4"] .landscape-photo:first-child{grid-column:span 2;aspect-ratio:4/3}
+ .landscape-grid[data-count="4"] .landscape-photo:nth-child(2),.landscape-grid[data-count="4"] .landscape-photo:nth-child(3){grid-column:span 1;aspect-ratio:3/4}
+ .landscape-grid[data-count="4"] .landscape-photo:nth-child(4){grid-column:span 2;aspect-ratio:4/5}
+ .landscape-photo figcaption small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.landscape-photo>img{transition:none}}
+.normal-walkthrough-hero .hero-cta{border:0!important;box-shadow:none!important;text-decoration:none!important}
+.normal-walkthrough-hero .hero-cta::after{display:none!important}

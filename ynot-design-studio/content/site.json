@@ -4,9 +4,9 @@
   "brand": {
     "name": "YNOT Design Studio",
     "wordmark": "YNOT / STUDIO",
-    "descriptor": "Digital design · Visualisation · Interactive experiences",
+    "descriptor": "Websites · Digital renders · Interactive experiences",
     "conceptNotice": "Architectural visualisations are illustrative, not photographs of completed buildings.",
-    "metaDescription": "YNOT Design Studio creates premium digital websites, cinematic visualisations and interactive experiences for architecture, interiors, hospitality and furniture brands."
+    "metaDescription": "YNOT Studio creates digital renders, cinematic content, immersive virtual tours and premium websites for interior design, real estate, hospitality and furniture brands."
   },
   "theme": {
     "background": "#000000",
@@ -56,48 +56,96 @@
   "nav": {
     "links": [
       {
-        "label": "Residences",
-        "href": "/collections/residences"
+        "label": "Digital design",
+        "href": "/digital-design"
       },
       {
-        "label": "Interiors",
-        "href": "/collections/interiors"
+        "label": "Visual renders",
+        "href": "/visualisation"
       },
       {
-        "label": "Hospitality",
-        "href": "/collections/hospitality"
+        "label": "Website design",
+        "href": "/websites"
       },
       {
-        "label": "Furniture",
-        "href": "/furniture"
+        "label": "Immersive experiences",
+        "href": "/immersive-services",
+        "children": [
+          {
+            "label": "Immersive services",
+            "href": "/immersive-services"
+          },
+          {
+            "label": "Interactive interiors",
+            "href": "/experience"
+          },
+          {
+            "label": "360° room tours",
+            "href": "/interactive-villas/panorama.html"
+          },
+          {
+            "label": "Interactive villas",
+            "href": "/interactive-villas/index.html"
+          },
+          {
+            "label": "Villa floor plans",
+            "href": "/interactive-villas/cutaway.html"
+          },
+          {
+            "label": "Furniture configurator",
+            "href": "/configurator"
+          },
+          {
+            "label": "Room Designer",
+            "href": "/room-designer"
+          },
+          {
+            "label": "Walkthrough films",
+            "href": "/films"
+          }
+        ]
       },
       {
-        "label": "Ynot Mirror TV",
-        "href": "/smart-mirrors"
+        "label": "Visual portfolio",
+        "href": "/portfolio"
       },
       {
-        "label": "Interactive Villas",
-        "href": "/interactive-villas/index.html"
-      },
-      {
-        "label": "Villa floor plans",
-        "href": "/interactive-villas/cutaway.html"
-      },
-      {
-        "label": "Configurator",
-        "href": "/configurator"
-      },
-      {
-        "label": "Room Designer",
-        "href": "/room-designer"
+        "label": "Collections",
+        "href": "/collections/interiors",
+        "children": [
+          {
+            "label": "Interior design",
+            "href": "/collections/interiors"
+          },
+          {
+            "label": "Villas & residences",
+            "href": "/collections/residences"
+          },
+          {
+            "label": "Hospitality",
+            "href": "/collections/hospitality"
+          },
+          {
+            "label": "Furniture",
+            "href": "/furniture"
+          },
+          {
+            "label": "Ynot Mirror TV",
+            "href": "/smart-mirrors"
+          },
+          {
+            "label": "Concept projects",
+            "href": "/projects"
+          },
+          {
+            "label": "Interior studies",
+            "href": "/interior-studies"
+          }
+        ]
       },
       {
         "label": "Client Project Studio",
         "href": "/project-studio"
-      },
-      {
-        "label": "Experience",
-        "href": "/experience"
       },
       {
         "label": "Studio",
@@ -110,18 +158,6 @@
           {
             "label": "Services",
             "href": "/studio#services"
-          },
-          {
-            "label": "All projects",
-            "href": "/projects"
-          },
-          {
-            "label": "Interior studies",
-            "href": "/interior-studies"
-          },
-          {
-            "label": "Architecture in motion",
-            "href": "/films"
           }
         ]
       },
@@ -136,22 +172,67 @@
     "contactLabel": "Get in touch",
     "ariaLabel": "Primary navigation",
     "feature": {
-      "label": "Ynot Mirror TV",
-      "href": "/smart-mirrors",
+      "label": "Explore our digital work",
+      "href": "/websites",
       "media": {
-        "src": "/films/smart-mirror-tv.mp4",
-        "poster": "/films/smart-mirror-tv.webp",
-        "kind": "video",
-        "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-        "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
+        "src": "/websites/studio-site.webp",
+        "kind": "image",
+        "alt": "YNOT Studio premium website demonstration",
+        "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
         "focus": "center"
       }
-    }
+    },
+    "visuals": [
+      {
+        "label": "Digital design",
+        "href": "/digital-design",
+        "media": {
+          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
+          "alt": "Villa Amaya — arrival & living spaces, view 15",
+          "kind": "image",
+          "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+          "focus": "center"
+        }
+      },
+      {
+        "label": "Visual renders",
+        "href": "/visualisation",
+        "media": {
+          "src": "/portfolio/curved-villa/exterior-and-terraces-b969b50b2e09.webp",
+          "alt": "Curved Villa — exterior & terraces, view 2",
+          "kind": "image",
+          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+          "focus": "center"
+        }
+      },
+      {
+        "label": "Website design",
+        "href": "/websites",
+        "media": {
+          "src": "/websites/studio-site.webp",
+          "kind": "image",
+          "alt": "Actual YNOT Studio website",
+          "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+          "focus": "center"
+        }
+      },
+      {
+        "label": "Immersive experiences",
+        "href": "/immersive-services",
+        "media": {
+          "src": "/websites/360-tour.webp",
+          "kind": "image",
+          "alt": "Actual YNOT Studio 360 demonstration",
+          "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+          "focus": "center"
+        }
+      }
+    ]
   },
   "hero": {
-    "eyebrow": "Digital experiences for design brands",
+    "eyebrow": "Digital design & production studio",
     "title": "Design,\nexperienced differently.",
-    "subtitle": "Immersive websites, visual storytelling and interactive experiences for design-led brands.",
+    "subtitle": "We create interior and property renders, premium websites, cinematic content and immersive experiences for your brand.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -182,8 +263,8 @@
       }
     ],
     "cta": {
-      "label": "Explore our work",
-      "href": "#work"
+      "label": "Discover our services",
+      "href": "#digital-design"
     },
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
@@ -195,35 +276,41 @@
         "poster": "/films/hero-walkthrough-hd.webp",
         "kind": "video",
         "alt": "Illustrative first-person coastal terrace and living space walkthrough",
-        "credit": "Silent 1080p excerpt from the previously generated, user-authorized coastal suite walkthrough visualisation. Re-encoded from the higher-bitrate original with frequent keyframes for scroll scrubbing; not filmed property footage.",
+        "credit": "Silent 1080p excerpt from the previously generated, user-authorized coastal suite walkthrough visualisation. Not filmed property footage.",
         "focus": "center"
       },
       "scrollScreens": 2.65,
       "mobileScrollScreens": 2.15,
-      "autoplayIntroSeconds": 2.5
+      "autoplayIntroSeconds": 2.5,
+      "playback": "normal"
     }
   },
   "intro": {
-    "eyebrow": "A digital design studio",
-    "title": "Your vision.\nMade immersive.",
-    "text": "We help architecture, interior design, hospitality and furniture brands bring their ideas to life online. From premium websites and cinematic visuals to interactive property tours and product experiences, we turn design into something people can explore.",
+    "eyebrow": "A digital production studio",
+    "title": "WE DESIGN THE DIGITAL EXPERIENCE.",
+    "text": "We create the renders, website, content and immersive interactions that bring your project to life online. Work from your approved plans, photography and product catalogues, or let us develop a fresh digital concept for your brand.",
     "links": [
       {
-        "label": "Our services",
-        "href": "#what-we-do"
+        "label": "Digital design",
+        "href": "/digital-design"
       },
       {
-        "label": "Explore the portfolio",
-        "href": "/projects"
+        "label": "Visual renders",
+        "href": "/visualisation"
+      },
+      {
+        "label": "Website design",
+        "href": "/websites"
+      },
+      {
+        "label": "Immersive services",
+        "href": "/immersive-services"
+      },
+      {
+        "label": "Start your project",
+        "href": "/#project-inquiry"
       }
-    ],
-    "media": {
-      "src": "/studio/studio-craft.webp",
-      "kind": "image",
-      "alt": "Illustrative close-up of hands shaping a curved timber furniture prototype",
-      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
-      "focus": "center"
-    }
+    ]
   },
   "categories": [
     {
@@ -1645,12 +1732,28 @@
     "description": "Premium digital design, visual storytelling and interactive experiences for architecture, interiors, hospitality and furniture brands.",
     "links": [
       {
-        "label": "Selected projects",
-        "href": "/projects"
+        "label": "Digital design",
+        "href": "/digital-design"
       },
       {
-        "label": "The studio",
-        "href": "/studio"
+        "label": "Visualisation",
+        "href": "/visualisation"
+      },
+      {
+        "label": "Website design",
+        "href": "/websites"
+      },
+      {
+        "label": "Immersive services",
+        "href": "/immersive-services"
+      },
+      {
+        "label": "Visual portfolio",
+        "href": "/portfolio"
+      },
+      {
+        "label": "Concept projects",
+        "href": "/projects"
       }
     ],
     "social": [],
@@ -1871,8 +1974,8 @@
   },
   "studioPages": {
     "eyebrow": "YNOT / Studio",
-    "title": "Digital design for design-led brands",
-    "description": "We create bespoke websites, cinematic architectural visualisations and interactive experiences that help design-led businesses present their projects and products online.",
+    "title": "DIGITAL PRODUCTION FOR DESIGN BRANDS",
+    "description": "We create interior and property visualisations, cinematic content, interactive experiences and bespoke websites that help design-led businesses present their projects and products online.",
     "hero": {
       "src": "/studio/studio-collaboration.mp4",
       "poster": "/studio/studio-collaboration.webp",
@@ -1887,7 +1990,7 @@
     "services": [
       {
         "title": "Premium websites",
-        "description": "Bespoke, responsive websites with thoughtful art direction, cinematic transitions and galleries that let your projects speak for themselves.",
+        "description": "Bespoke responsive websites and immersive project portfolios, with polished mobile galleries, tailored visual identities and integration into your existing website.",
         "media": {
           "src": "/studio/studio-model.webp",
           "kind": "image",
@@ -1897,13 +2000,13 @@
         }
       },
       {
-        "title": "Visual storytelling & content",
-        "description": "Architectural visualisations, product films, material moodboards and curated presentations designed around your brand and your own imagery.",
+        "title": "Interior renders & cinematic content",
+        "description": "Photorealistic visualisations, interior concepts, product films, material moodboards and visual storytelling from approved plans, photography and render references.",
         "media": {
-          "src": "/studio/studio-fabrics.webp",
+          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
+          "alt": "Villa Amaya — arrival & living spaces, view 15",
           "kind": "image",
-          "alt": "Illustrative scene of designers exploring fabric and furniture samples",
-          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
           "focus": "center"
         }
       },
@@ -2617,92 +2720,207 @@
   },
   "homeChapters": [
     {
-      "id": "architecture",
-      "title": "Architecture",
-      "description": "From coastal residences to alpine retreats, explore how landscape, light and materials shape the character of a place.",
-      "tone": "dark",
+      "id": "digital-design",
+      "title": "Digital design",
+      "description": "We create the visual content, website and interactive experiences that present your projects, spaces and products under your own brand.",
+      "tone": "light",
       "layout": "mosaic",
+      "opening": {
+        "eyebrow": "WHAT WE CREATE FOR YOU",
+        "readingTitle": "ONE CREATIVE PARTNER. EVERY DIGITAL DETAIL.",
+        "readingBody": "From your reference material to the finished digital experience: photorealistic concept renders, bespoke websites, cinematic content, virtual tours and interactive product experiences. Explore how the services work together."
+      },
       "links": [
         {
-          "label": "Houses & villas",
-          "href": "/collections/residences"
+          "label": "Digital design services",
+          "href": "/digital-design"
         },
         {
-          "label": "Hospitality",
-          "href": "/collections/hospitality"
+          "label": "Visualisation",
+          "href": "/visualisation"
         },
         {
-          "label": "Villa floor plans",
-          "href": "/interactive-villas/cutaway.html"
+          "label": "Websites",
+          "href": "/websites"
+        },
+        {
+          "label": "Interactive services",
+          "href": "/immersive-services"
         }
       ],
       "tiles": [
         {
-          "title": "Casa Marea",
-          "label": "Coastal residences · Visual study",
-          "href": "/projects/casa-marea",
+          "title": "Digital production",
+          "label": "Visual design · Websites · Content · Experiences",
+          "href": "/digital-design",
           "media": {
-            "src": "/films/casa-marea.mp4",
-            "kind": "video",
-            "poster": "/architecture/interior-02.webp",
-            "alt": "Casa Marea illustrated architecture in motion",
-            "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Chalet Nival",
-          "label": "Alpine architecture · Visual study",
-          "href": "/projects/chalet-nival",
-          "media": {
-            "src": "/films/chalet-nival.mp4",
-            "poster": "/architecture/alpine-cover.webp",
-            "kind": "video",
-            "alt": "Chalet Nival illustrated architecture in motion",
-            "credit": "Original YNOT Design Studio concept visualisations, edited into a silent cinematic lateral-motion film. Not filmed walkthrough footage.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Dar Dune",
-          "label": "Hospitality",
-          "href": "/projects/dar-dune",
-          "media": {
-            "src": "/architecture/desert-cover.webp",
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
+            "alt": "Villa Amaya — arrival & living spaces, view 15",
             "kind": "image",
-            "alt": "Terracotta desert hospitality retreat with reflecting water and dunes",
-            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
             "focus": "center"
           }
         },
         {
-          "title": "Spaces in context.",
-          "label": "Architecture & landscape",
-          "href": "/projects",
-          "tone": "dark",
-          "description": "Explore the complete project archive."
+          "title": "Interior renders",
+          "label": "Digital visualisation & concepts",
+          "href": "/visualisation",
+          "media": {
+            "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-b771f87dbd09.webp",
+            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 4",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
         },
         {
-          "title": "Form and feeling.",
-          "label": "Beyond the image",
-          "description": "Let visitors experience a place before they arrive.",
-          "tone": "light",
-          "href": "#home-panorama"
+          "title": "Website design",
+          "label": "Responsive websites & digital portfolios",
+          "href": "/websites",
+          "media": {
+            "src": "/websites/studio-site.webp",
+            "kind": "image",
+            "alt": "Actual YNOT Studio website",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Interactive experiences",
+          "label": "360° views, plans and product configurations",
+          "href": "/immersive-services",
+          "media": {
+            "src": "/websites/configurator.webp",
+            "kind": "image",
+            "alt": "Actual YNOT Studio configurator",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Cinematic content",
+          "label": "Video & visual storytelling",
+          "href": "/films",
+          "media": {
+            "src": "/films/real-villa-walkthrough.mp4",
+            "poster": "/films/real-villa-walkthrough.webp",
+            "kind": "video",
+            "alt": "Licensed actual filmed luxury villa interior",
+            "credit": "Rene Strgar / Pexels License. Actual stock footage; not a YNOT commissioned project.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Built around your brand.",
+          "label": "Digital production",
+          "description": "Share the project references. We agree the scope, create the visuals, build the experience and deliver.",
+          "tone": "dark",
+          "href": "/project-studio"
+        }
+      ]
+    },
+    {
+      "id": "digital-websites",
+      "title": "Digital websites",
+      "description": "Premium websites for real estate and interior design brands. Full-screen projects, videos and interactive visual experiences built directly around your own imagery.",
+      "tone": "light",
+      "layout": "mosaic",
+      "opening": {
+        "eyebrow": "Your brand · Online",
+        "readingTitle": "Make your website an experience",
+        "readingBody": "We produce complete digital showcases and integrate 360° tours, clickable plans, product configurators and cinematic content into existing websites. Explore these working demonstrations of what we can build for your brand."
+      },
+      "links": [
+        {
+          "label": "Website services",
+          "href": "/websites"
+        },
+        {
+          "label": "Client Project Studio",
+          "href": "/project-studio"
         }
       ],
-      "opening": {
-        "eyebrow": "Architecture & landscape",
-        "readingTitle": "Homes worth exploring",
-        "readingBody": "We bring architecture to life through cinematic films, editorial websites and interactive property experiences. From the first glimpse of a residence to the finer details of its landscape and materials, each digital presentation is designed to help people imagine being there."
-      }
+      "tiles": [
+        {
+          "title": "YNOT Studio website",
+          "label": "Website design · Live demonstration",
+          "href": "/websites",
+          "media": {
+            "src": "/websites/studio-site.webp",
+            "kind": "image",
+            "alt": "Actual YNOT Studio website home",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Interactive room design",
+          "label": "Furniture and material configurations",
+          "href": "/configurator",
+          "media": {
+            "src": "/websites/configurator.webp",
+            "kind": "image",
+            "alt": "YNOT Studio furniture configurator in browser",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "360° virtual interiors",
+          "label": "Virtual property exploration",
+          "href": "/interactive-villas/panorama.html",
+          "media": {
+            "src": "/websites/360-tour.webp",
+            "kind": "image",
+            "alt": "YNOT Studio virtual room tour",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Design your own room",
+          "label": "Client upload and room redesign workflow",
+          "href": "/room-designer",
+          "media": {
+            "src": "/websites/room-designer.webp",
+            "kind": "image",
+            "alt": "YNOT Studio Room Designer with upload workflow",
+            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Your website. Your brand.",
+          "label": "Digital production",
+          "description": "We can build a new site or add immersive experiences to the one you already have.",
+          "tone": "dark",
+          "href": "/websites"
+        },
+        {
+          "title": "Project galleries",
+          "label": "Villa Amaya · Approved visual archive",
+          "href": "/portfolio/villa-amaya",
+          "media": {
+            "src": "/portfolio/villa-amaya/dining-and-kitchens-32656074bb48.webp",
+            "alt": "Villa Amaya — dining & kitchens, view 4",
+            "kind": "image",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "focus": "center"
+          }
+        }
+      ]
     },
     {
       "id": "interiors",
       "title": "Interiors",
-      "description": "Discover spaces through the interplay of natural finishes, light and atmosphere, from urban residences to intimate bathroom studies.",
+      "description": "Interior renders, room studies and visual storytelling for design studios and property brands. Explore the material, light and atmosphere of individual spaces.",
       "tone": "dark",
       "layout": "interior",
       "links": [
+        {
+          "label": "Visual portfolio",
+          "href": "/portfolio"
+        },
         {
           "label": "Interior projects",
           "href": "/collections/interiors"
@@ -2714,26 +2932,86 @@
       ],
       "tiles": [
         {
-          "title": "Avenue Residence",
-          "label": "Urban interiors",
-          "href": "/projects/avenue-residence",
+          "title": "Villa Amaya",
+          "label": "UDesign · Interior concept",
+          "href": "/portfolio/villa-amaya#arrival-and-living-spaces",
           "media": {
-            "src": "/architecture/urban-cover.webp",
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
+            "alt": "Villa Amaya — arrival & living spaces, view 15",
             "kind": "image",
-            "alt": "Original city penthouse with olive velvet sofa and Rome-inspired skyline",
-            "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
             "focus": "center"
           }
         },
         {
-          "title": "Concrete staircase",
-          "label": "Photography · Leon Jacobs",
-          "href": "/interior-studies/concrete-stairs",
+          "title": "Living spaces",
+          "label": "Zagaleta A-14 · Interior visuals",
+          "href": "/portfolio/zagaleta-a-14#arrival-and-living-spaces",
           "media": {
-            "src": "/references/concrete-stairs.webp",
+            "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-62853ce84526.webp",
+            "alt": "Zagaleta A-14 — arrival & living spaces, view 6",
             "kind": "image",
-            "alt": "Photographed modern curved staircase and concrete pillar",
-            "credit": "Photograph by Leon Jacobs, Unsplash License. Original source: https://unsplash.com/photos/modern-curved-staircase-with-a-concrete-pillar-84XbZreMq2c. Independent photographic reference, not a YNOT commission.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Kitchens & dining",
+          "label": "Curved Villa · Material and form",
+          "href": "/portfolio/curved-villa#dining-and-kitchens",
+          "media": {
+            "src": "/portfolio/curved-villa/dining-and-kitchens-490ca922ecc8.webp",
+            "alt": "Curved Villa — dining & kitchens, view 5",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Bathrooms & private suites",
+          "label": "Villa Albinoni · Interior visuals",
+          "href": "/portfolio/villa-albinoni-sierra-blanca#private-interiors-and-bathrooms",
+          "media": {
+            "src": "/portfolio/villa-albinoni-sierra-blanca/private-interiors-and-bathrooms-4a82b3b7e81e.webp",
+            "alt": "Villa Albinoni — Sierra Blanca — private interiors & bathrooms, view 5",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Private residences",
+          "label": "Riyadh Villa · Interior visuals",
+          "href": "/portfolio/riyadh-villa#private-interiors-and-bathrooms",
+          "media": {
+            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-7282f22bcb70.webp",
+            "alt": "Riyadh Villa — private interiors & bathrooms, view 1",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Wellness & leisure",
+          "label": "Oasis Villa Riyadh · Interior visuals",
+          "href": "/portfolio/oasis-villa-riyadh#entertainment-and-wellness",
+          "media": {
+            "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-5d7f93b2bb75.webp",
+            "alt": "Oasis Villa Riyadh — entertainment & wellness, view 9",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Art, light & detail",
+          "label": "Selected visual studies · Editorial references",
+          "href": "/portfolio/selected-visuals#arrival-and-living-spaces",
+          "media": {
+            "src": "/portfolio/selected-visuals/arrival-and-living-spaces-a630c7096c03.webp",
+            "alt": "Selected visual studies — arrival & living spaces, view 8",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
@@ -2751,18 +3029,6 @@
           }
         },
         {
-          "title": "An arched living space",
-          "label": "Photography · Franco Debartolo",
-          "href": "/interior-studies/debartolo-living",
-          "media": {
-            "src": "/references/debartolo-living.webp",
-            "kind": "image",
-            "alt": "Photographed contemporary living and dining room",
-            "credit": "Photograph by Franco Debartolo, Unsplash License. Original source: https://unsplash.com/photos/contemporary-living-room-with-fireplace-dining-table-and-kitchen-island-w4NlzF8N8-8. Independent photographic reference, not a YNOT commission.",
-            "focus": "center"
-          }
-        },
-        {
           "title": "The art of detail.",
           "label": "Interior studies",
           "href": "/interior-studies",
@@ -2770,11 +3036,11 @@
           "description": "Discover real photography and more bathroom films."
         },
         {
-          "title": "From materials to mood.",
-          "label": "Spatial storytelling",
-          "description": "Light, texture and detail create the feeling of a room.",
-          "tone": "dark",
-          "href": "/collections/interiors"
+          "title": "Explore all interior studies",
+          "label": "Visual portfolio",
+          "description": "Browse complete project galleries, from lounge and dining spaces to bedrooms, bathrooms and precise material details.",
+          "tone": "light",
+          "href": "/portfolio"
         }
       ],
       "opening": {
@@ -2784,138 +3050,147 @@
       }
     },
     {
-      "id": "smart-mirrors",
-      "title": "Ynot Mirror TV",
-      "description": "The Ynot Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
+      "id": "architecture",
+      "title": "Villas & renders",
+      "description": "Explore villa visualisations, exterior perspectives and complete project image archives. We turn these references into coherent digital property presentations.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
         {
-          "label": "Explore sizes and controls",
-          "href": "/smart-mirrors"
+          "label": "Visual portfolio",
+          "href": "/portfolio"
+        },
+        {
+          "label": "Houses & villas",
+          "href": "/collections/residences"
+        },
+        {
+          "label": "Hospitality",
+          "href": "/collections/hospitality"
+        },
+        {
+          "label": "Villa floor plans",
+          "href": "/interactive-villas/cutaway.html"
         }
       ],
       "tiles": [
         {
-          "title": "Ynot Mirror TV in motion",
-          "label": "Smart mirror television · Product demonstration",
-          "href": "/smart-mirrors",
+          "title": "Curved Villa",
+          "label": "Residential visualisation · Exterior perspectives",
+          "href": "/portfolio/curved-villa#exterior-and-terraces",
           "media": {
-            "src": "/films/smart-mirror-tv.mp4",
-            "poster": "/films/smart-mirror-tv.webp",
-            "kind": "video",
-            "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-            "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Ynot Mirror TV 22″",
-          "label": "22-inch · Touchscreen",
-          "href": "/smart-mirrors",
-          "media": {
-            "src": "/catalogue/mirrors/soulaca-22-4.webp",
+            "src": "/portfolio/curved-villa/exterior-and-terraces-b969b50b2e09.webp",
+            "alt": "Curved Villa — exterior & terraces, view 2",
             "kind": "image",
-            "alt": "22-inch touchscreen mirror television installed on a stone bathroom wall",
-            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Ynot Mirror TV 32″",
-          "label": "32-inch · Remote control",
-          "href": "/smart-mirrors",
+          "title": "Villa Safia",
+          "label": "Exterior visualisation · Selected reference",
+          "href": "/portfolio/villa-safia#exterior-and-terraces",
           "media": {
-            "src": "/catalogue/mirrors/sylvox.webp",
+            "src": "/portfolio/villa-safia/exterior-and-terraces-284f34a07beb.webp",
+            "alt": "Villa Safia — exterior & terraces, view 1",
             "kind": "image",
-            "alt": "32-inch wall-mounted mirror television with screen and reflective finish",
-            "credit": "Existing YNOT catalogue merchant image https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Original manufacturer model Sylvox 32-inch wall-mount mirror TV BT32A1KEGB-EU; original specifications: https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "More than a mirror.",
-          "label": "Connected interiors",
-          "description": "From touchscreen to remote-controlled models, explore different screen sizes and connected features.",
-          "tone": "dark",
-          "href": "/smart-mirrors"
-        }
-      ]
-    },
-    {
-      "id": "furniture",
-      "title": "Furniture",
-      "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
-      "tone": "dark",
-      "layout": "film",
-      "links": [
-        {
-          "label": "Furniture collection",
-          "href": "/furniture"
-        }
-      ],
-      "tiles": [
-        {
-          "title": "Alba bouclé armchair",
-          "label": "Seating",
-          "href": "/furniture",
+          "title": "Outdoor living",
+          "label": "Villa Albinoni · Terrace visualisation",
+          "href": "/portfolio/villa-albinoni-sierra-blanca#exterior-and-terraces",
           "media": {
-            "src": "/films/alba-boucle.mp4",
-            "kind": "video",
-            "poster": "/films/alba-boucle.webp",
-            "alt": "Alba bouclé armchair in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-ac005db56a32.webp",
+            "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 5",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Objects in motion.",
-          "label": "Furniture & design",
-          "description": "Bring every collection to life through form, texture and detail.",
-          "tone": "dark",
-          "href": "/furniture"
-        },
-        {
-          "title": "Orange sculptural armchair",
-          "label": "Seating",
-          "href": "/furniture",
+          "title": "Mountain terraces",
+          "label": "Zagaleta A-14 · Outdoor lounge",
+          "href": "/portfolio/zagaleta-a-14#exterior-and-terraces",
           "media": {
-            "src": "/films/orange-suede.mp4",
-            "kind": "video",
-            "poster": "/films/orange-suede.webp",
-            "alt": "Orange sculptural armchair in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "src": "/portfolio/zagaleta-a-14/exterior-and-terraces-5cefff72ee08.webp",
+            "alt": "Zagaleta A-14 — exterior & terraces, view 4",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Beyond the object.",
-          "label": "Product storytelling",
-          "description": "Imagery and motion tailored to your collection.",
+          "title": "Courtyard & landscape",
+          "label": "Riyadh Villa · Exterior visualisation",
+          "href": "/portfolio/riyadh-villa#exterior-and-terraces",
+          "media": {
+            "src": "/portfolio/riyadh-villa/exterior-and-terraces-48fd11469eaa.webp",
+            "alt": "Riyadh Villa — exterior & terraces, view 6",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Oasis Villa Riyadh",
+          "label": "Exterior perspectives & landscaped living",
+          "href": "/portfolio/oasis-villa-riyadh#exterior-and-terraces",
+          "media": {
+            "src": "/portfolio/oasis-villa-riyadh/exterior-and-terraces-9ebe19a8086c.webp",
+            "alt": "Oasis Villa Riyadh — exterior & terraces, view 1",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Mediterranean outdoor spaces",
+          "label": "Selected visual archive · Exterior studies",
+          "href": "/portfolio/selected-visuals#exterior-and-terraces",
+          "media": {
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-e25b54e0593f.webp",
+            "alt": "Selected visual studies — exterior & terraces, view 2",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Casa Marea",
+          "label": "Coastal residences · Visual study",
+          "href": "/projects/casa-marea",
+          "media": {
+            "src": "/films/casa-marea.mp4",
+            "kind": "video",
+            "poster": "/architecture/interior-02.webp",
+            "alt": "Casa Marea illustrated architecture in motion",
+            "credit": "Original YNOT / FORMA v3 architectural visualisations. Cinematic lateral-motion edit of approved stills, not a filmed walkthrough.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Form and feeling.",
+          "label": "Beyond the image",
+          "description": "Let visitors experience a place before they arrive.",
           "tone": "light",
-          "href": "/furniture"
+          "href": "#home-panorama"
         },
         {
-          "title": "Avourio oak sideboard",
-          "label": "Storage",
-          "href": "/furniture",
-          "media": {
-            "src": "/films/avourio-sideboard.mp4",
-            "kind": "video",
-            "poster": "/films/avourio-sideboard.webp",
-            "alt": "Avourio oak sideboard in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
-            "focus": "center"
-          }
+          "title": "All visual archives",
+          "label": "Render portfolio",
+          "description": "A project-by-project collection of interiors, villas and other visual references.",
+          "tone": "light",
+          "href": "/portfolio"
         }
-      ]
-    },
-    {
-      "id": "materials",
-      "title": "Materials",
-      "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
-      "tone": "light",
-      "layout": "materials"
+      ],
+      "opening": {
+        "eyebrow": "Property visualisation",
+        "readingTitle": "Villas worth exploring",
+        "readingBody": "From architectural plans and approved photographs to complete render galleries and immersive presentations, our digital production brings a property’s spaces, materials and atmosphere together in one experience."
+      }
     },
     {
       "id": "immersive-experiences",
@@ -3006,11 +3281,155 @@
           }
         },
         {
-          "title": "A new perspective.",
-          "label": "Interactive spaces",
-          "description": "A digital space should be explored, not only viewed.",
+          "title": "From renders to experiences",
+          "label": "Villa Albinoni · Visual reference",
+          "href": "/websites",
+          "media": {
+            "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-8792cf986b1e.webp",
+            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 8",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        }
+      ]
+    },
+    {
+      "id": "furniture",
+      "title": "Furniture",
+      "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
+      "tone": "dark",
+      "layout": "film",
+      "links": [
+        {
+          "label": "Furniture collection",
+          "href": "/furniture"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Alba bouclé armchair",
+          "label": "Seating",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/alba-boucle.mp4",
+            "kind": "video",
+            "poster": "/films/alba-boucle.webp",
+            "alt": "Alba bouclé armchair in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Furniture in context",
+          "label": "Villa Amaya · Concept interior",
+          "href": "/portfolio/villa-amaya",
+          "media": {
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-6f2a3a393886.webp",
+            "alt": "Villa Amaya — arrival & living spaces, view 13",
+            "kind": "image",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Orange sculptural armchair",
+          "label": "Seating",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/orange-suede.mp4",
+            "kind": "video",
+            "poster": "/films/orange-suede.webp",
+            "alt": "Orange sculptural armchair in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Beyond the object.",
+          "label": "Product storytelling",
+          "description": "Imagery and motion tailored to your collection.",
+          "tone": "light",
+          "href": "/furniture"
+        },
+        {
+          "title": "Avourio oak sideboard",
+          "label": "Storage",
+          "href": "/furniture",
+          "media": {
+            "src": "/films/avourio-sideboard.mp4",
+            "kind": "video",
+            "poster": "/films/avourio-sideboard.webp",
+            "alt": "Avourio oak sideboard in motion",
+            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
+            "focus": "center"
+          }
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Materials",
+      "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
+      "tone": "light",
+      "layout": "materials"
+    },
+    {
+      "id": "smart-mirrors",
+      "title": "Ynot Mirror TV",
+      "description": "The Ynot Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
+      "tone": "dark",
+      "layout": "mosaic",
+      "links": [
+        {
+          "label": "Explore sizes and controls",
+          "href": "/smart-mirrors"
+        }
+      ],
+      "tiles": [
+        {
+          "title": "Ynot Mirror TV in motion",
+          "label": "Smart mirror television · Product demonstration",
+          "href": "/smart-mirrors",
+          "media": {
+            "src": "/films/smart-mirror-tv.mp4",
+            "poster": "/films/smart-mirror-tv.webp",
+            "kind": "video",
+            "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
+            "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Ynot Mirror TV 22″",
+          "label": "22-inch · Touchscreen",
+          "href": "/smart-mirrors",
+          "media": {
+            "src": "/catalogue/mirrors/soulaca-22-4.webp",
+            "kind": "image",
+            "alt": "22-inch touchscreen mirror television installed on a stone bathroom wall",
+            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Ynot Mirror TV 32″",
+          "label": "32-inch · Remote control",
+          "href": "/smart-mirrors",
+          "media": {
+            "src": "/catalogue/mirrors/sylvox.webp",
+            "kind": "image",
+            "alt": "32-inch wall-mounted mirror television with screen and reflective finish",
+            "credit": "Existing YNOT catalogue merchant image https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Original manufacturer model Sylvox 32-inch wall-mount mirror TV BT32A1KEGB-EU; original specifications: https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "More than a mirror.",
+          "label": "Connected interiors",
+          "description": "From touchscreen to remote-controlled models, explore different screen sizes and connected features.",
           "tone": "dark",
-          "href": "/interactive-villas/panorama.html"
+          "href": "/smart-mirrors"
         }
       ]
     }
@@ -3022,12 +3441,11 @@
       "title": "Space, felt differently.",
       "description": "A dialogue between the places we inhabit and the materials, light and objects that bring them to life.",
       "background": {
-        "src": "/architecture/interior-03.webp",
-        "alt": "Minimal stone and timber living room framed by a broad window",
+        "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-3d4dee9eadc7.webp",
+        "alt": "Zagaleta A-14 — arrival & living spaces, view 8",
         "kind": "image",
-        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
-        "focus": "center",
-        "caption": "Eye-level view through a timber and stone living space"
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "focus": "center"
       },
       "links": [
         {
@@ -3049,16 +3467,19 @@
     "residences": {
       "title": "Houses & villas",
       "eyebrow": "Architecture & landscape",
-      "description": "A home begins with its surroundings. From Mediterranean terraces to alpine retreats, our residential studies explore how shelter, light and the landscape can shape everyday living.",
+      "description": "Villa visualisations and digital project experiences. We can transform your plans, photography and renders into websites and immersive property presentations.",
       "media": {
-        "src": "/architecture/alpine-wide.webp",
+        "src": "/portfolio/curved-villa/exterior-and-terraces-b969b50b2e09.webp",
+        "alt": "Curved Villa — exterior & terraces, view 2",
         "kind": "image",
-        "alt": "Double height alpine living room and mountain glazing",
-        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
-        "focus": "center",
-        "caption": "Double height alpine living room and mountain glazing"
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "focus": "center"
       },
       "links": [
+        {
+          "label": "Project visual portfolio",
+          "href": "/portfolio"
+        },
         {
           "label": "Selected residences",
           "href": "#collection-work"
@@ -3071,21 +3492,25 @@
       "editorial": {
         "title": "Homes worth exploring",
         "body": "We translate residential concepts into experiences that reveal how a home feels before the first visit. Full-screen imagery, moving perspectives and interactive room views bring together the architecture, its surroundings and the finer details of everyday life."
-      }
+      },
+      "imageCredit": "Curved Villa · Approved project visual archive."
     },
     "interiors": {
       "title": "Interiors",
       "eyebrow": "The art of inhabiting",
-      "description": "We explore how material, light and proportion change the feeling of a room. From urban apartments to coastal retreats, each interior study considers the details that make a space inviting, personal and enduring.",
+      "description": "Interior visualisation and digital presentation for design brands. Explore selected approved project imagery, room perspectives, films and materials.",
       "media": {
-        "src": "/architecture/urban-wide.webp",
+        "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
+        "alt": "Villa Amaya — arrival & living spaces, view 15",
         "kind": "image",
-        "alt": "Travertine kitchen and dining with city views",
-        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
-        "focus": "center",
-        "caption": "Travertine kitchen and dining"
+        "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+        "focus": "center"
       },
       "links": [
+        {
+          "label": "Project visual portfolio",
+          "href": "/portfolio"
+        },
         {
           "label": "Interior projects",
           "href": "#collection-work"
@@ -3098,7 +3523,8 @@
       "editorial": {
         "title": "Every room has a story",
         "body": "From the warmth of timber to the way daylight falls across stone, we build visual narratives around what makes a space distinctive. Through editorial websites, cinematic interior films and interactive views, your audience can discover the atmosphere and detail that still photographs alone cannot convey."
-      }
+      },
+      "imageCredit": "UDesign · Concept Villa Amaya. Supplied for portfolio display."
     },
     "hospitality": {
       "title": "Hospitality & destinations",
@@ -4030,20 +4456,24 @@
     }
   },
   "homeServices": {
-    "eyebrow": "For architecture, interiors, hospitality & design-led brands",
+    "eyebrow": "For interiors, real estate, hospitality & design-led brands",
     "title": "What we do for you.",
-    "description": "Everything you’ve explored on this site demonstrates what we can create around your own brand. YNOT Studio turns your projects, products and ideas into digital experiences that people can see, explore and remember.",
+    "description": "We turn your property visuals, architectural plans, product catalogues and design ideas into digital content and interactive websites. Everything is built to present your work under your own brand.",
     "services": [
       {
         "title": "Website design & development",
-        "description": "We design and build bespoke, responsive websites, portfolios, project pages and landing pages. Your visual identity, your content and a seamless mobile-first experience."
+        "description": "Bespoke responsive websites, project portfolios, landing pages and individual property experiences. We can also integrate new visual modules directly into your existing site."
+      },
+      {
+        "title": "Interior renders & property visualisation",
+        "description": "Photorealistic concept images, interior studies, materials and exterior visualisations from your approved plans, photography and references. We organise your project assets into coherent visual stories and galleries."
       },
       {
         "title": "Immersive & interactive design",
         "description": "Interactive property masterplans, 360° room tours, clickable floor plans, material libraries and virtual experiences. Give visitors a way to explore rather than simply look."
       },
       {
-        "title": "Cinematic video & motion",
+        "title": "Cinematic video & content",
         "description": "Architectural walkthroughs, short films, product showcases and social video. We turn your existing photography, renders and visual references into engaging motion content."
       },
       {
@@ -5782,5 +6212,68 @@
       }
     ],
     "contactEmail": "tonykone555@gmail.com"
+  },
+  "homeLandscape": {
+    "eyebrow": "A sense of place",
+    "title": "Marbella",
+    "description": "Between the Sierra Blanca mountains and the Mediterranean Sea.",
+    "images": [
+      {
+        "title": "Between mountain and sea",
+        "media": {
+          "src": "/marbella/coast-and-mountain.webp",
+          "kind": "image",
+          "alt": "Marbella sandy beach, palm trees and the mountain ridgeline at golden hour",
+          "credit": "Nevin Puri · Unsplash License. https://unsplash.com/photos/a-beach-with-palm-trees-and-a-mountain-in-the-background-FIzmde_Voeo",
+          "focus": "center"
+        },
+        "author": "Nevin Puri",
+        "source": "https://unsplash.com/photos/a-beach-with-palm-trees-and-a-mountain-in-the-background-FIzmde_Voeo",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license"
+      },
+      {
+        "title": "The Sierra Blanca",
+        "media": {
+          "src": "/marbella/la-concha.webp",
+          "kind": "image",
+          "alt": "La Concha mountain peak above Marbella rooftops",
+          "credit": "Zarateman · CC0 1.0. https://commons.wikimedia.org/wiki/File:Marbella_-_Picho_de_la_Concha_(Sierra_Blanca).jpg",
+          "focus": "center"
+        },
+        "author": "Zarateman",
+        "source": "https://commons.wikimedia.org/wiki/File:Marbella_-_Picho_de_la_Concha_(Sierra_Blanca).jpg",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+        "title": "Mediterranean shoreline",
+        "media": {
+          "src": "/marbella/beach.webp",
+          "kind": "image",
+          "alt": "Marbella beach, pale sand and clear Mediterranean water",
+          "credit": "Milan Trninic · Unsplash License. https://unsplash.com/photos/sandy-beach-meets-clear-blue-ocean-under-a-bright-sky-DAXGL5gBN98",
+          "focus": "center"
+        },
+        "author": "Milan Trninic",
+        "source": "https://unsplash.com/photos/sandy-beach-meets-clear-blue-ocean-under-a-bright-sky-DAXGL5gBN98",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license"
+      },
+      {
+        "title": "Coastal perspectives",
+        "media": {
+          "src": "/marbella/seafront.webp",
+          "kind": "image",
+          "alt": "Marbella seafront with palm trees and hazy mountain backdrop",
+          "credit": "ionut dobre · Unsplash License. https://unsplash.com/photos/beach-resort-town-with-palm-trees-and-mountains-L6SG4VjJUe0",
+          "focus": "center"
+        },
+        "author": "ionut dobre",
+        "source": "https://unsplash.com/photos/beach-resort-town-with-palm-trees-and-mountains-L6SG4VjJUe0",
+        "license": "Unsplash License",
+        "licenseUrl": "https://unsplash.com/license"
+      }
+    ]
   }
 }
