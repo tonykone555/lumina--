@@ -2840,19 +2840,6 @@
           "description": "We turn your approved references into visual content and digital experiences, designed for your own brand.",
           "href": "/project-studio",
           "tone": "dark"
-        },
-        {
-          "title": "Details in Motion",
-          "label": "Cinematic editorial · 16 views",
-          "href": "/showreels#details-and-living",
-          "media": {
-            "src": "/films/showreels/details-and-living.mp4",
-            "poster": "/films/showreels/details-and-living.webp",
-            "kind": "video",
-            "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
-            "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
-            "focus": "center"
-          }
         }
       ]
     },
@@ -6322,5 +6309,20 @@
       "focus": "center"
     },
     "filmHref": "/showreels#marbella-villas"
+  },
+  "studioShowreel": {
+    "eyebrow": "YNOT STUDIO · VISUAL STORYTELLING",
+    "title": "DETAILS IN MOTION.",
+    "description": "From Marbella’s coastline and residential aerials to interior renders, materials and architectural details. Our complete cinematic showreel demonstrates how we can turn a collection of still visuals into a continuous film for your brand.",
+    "media": {
+      "src": "/films/showreels/studio-showreel.mp4",
+      "poster": "/films/showreels/marbella-villas.webp",
+      "kind": "video",
+      "alt": "A 49-second sequence of Marbella location photos and approved villa and interior visual references",
+      "credit": "YNOT Studio editorial montage of approved project imagery and licensed location photographs; full source credits in individual showreels.",
+      "focus": "center"
+    },
+    "href": "/showreels",
+    "linkLabel": "Explore the individual films"
   }
 }
