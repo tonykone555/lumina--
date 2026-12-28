@@ -68,7 +68,7 @@ export function ScrollWalkthroughHero({hero,motion,showCopy=true}:{hero:Site["he
     }
    }
    const zoomProgress=introSeconds>0&&v&&hasPlayableFrame?Math.min(1,v.currentTime/Math.max(.5,introLimit)):0;
-   const zoom=widthIsMobile()?104+6*zoomProgress:100+5*zoomProgress;
+   const zoom=widthIsMobile()?100+3*zoomProgress:100+5*zoomProgress;
    root.style.setProperty("--walkthrough-media-size",introSeconds&&!preference.matches&&motion.enabled?zoom.toFixed(2)+"%":"100%");
    root.dataset.walkthroughPlayback=distance===0?"static":introSeconds>0&&!intro.current.taken?(intro.current.done?"opening-hold":"opening"):"scroll";
 

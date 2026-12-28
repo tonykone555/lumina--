@@ -41,14 +41,14 @@ export function StudioDeck({panels}:{panels:Panel[]}){
  useEffect(()=>{
   const el=rail.current;if(!el)return;const sections=Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-deck-panel]"));
   // Vertical scrolling stays native within each chapter. Only intentional
-  // downward travel at its lower edge may advance the horizontal deck.
-  let intent:{panel:number;until:number;kind:"wheel"|"touch"|"key"}|null=null;
+  // travel past its lower or upper edge may change the horizontal chapter.
+  let intent:{panel:number;until:number;kind:"wheel"|"touch"|"key";direction:-1|1}|null=null;
   let advanceTimer=0,lockUntil=0,wheelQuietUntil=0;
-  let touch:{x:number;y:number;i:number;excluded:boolean;verticalExcluded:boolean;lastY:number;down:boolean}|null=null;
+  let touch:{x:number;y:number;i:number;excluded:boolean;verticalExcluded:boolean;lastY:number;direction:-1|0|1}|null=null;
   const lastTops=sections.map(p=>p.scrollTop);
   const clearAdvance=()=>{intent=null;window.clearTimeout(advanceTimer);advanceTimer=0};
   cancelAdvance.current=clearAdvance;
-  const atBottom=(pane:HTMLElement)=>pane.scrollHeight-pane.clientHeight-pane.scrollTop<=4;
+  const atEdge=(pane:HTMLElement,direction:-1|1)=>direction===1?pane.scrollHeight-pane.clientHeight-pane.scrollTop<=4:pane.scrollTop<=4;
   const aligned=(index:number)=>Math.abs(el.scrollLeft-index*el.clientWidth)<=5;
   const verticalBlocked=(target:EventTarget|null)=>{
    let node=target instanceof Element?target:null;
@@ -58,39 +58,43 @@ export function StudioDeck({panels}:{panels:Panel[]}){
    return false;
   };
   const modalOpen=()=>!!document.querySelector(".header.menu-open,.header.dropdown-open")||!!sections[activeRef.current]?.querySelector("dialog[open],.villa-configurator[data-mobile-options=open],.home-panorama[data-active=true]");
-  const markDown=(kind:"wheel"|"touch"|"key",index=activeRef.current)=>{
+  const markIntent=(kind:"wheel"|"touch"|"key",direction:-1|1,index=activeRef.current)=>{
    if(index!==activeRef.current||!aligned(index)||performance.now()<lockUntil||modalOpen())return;
-   intent={panel:index,until:performance.now()+(kind==="touch"?2400:1000),kind};
+   if(intent?.direction!==direction)clearAdvance();
+   intent={panel:index,until:performance.now()+(kind==="touch"?2400:1000),kind,direction};
   };
   const maybeAdvance=()=>{
    const i=activeRef.current,pane=sections[i];
-   if(advanceTimer||!intent||i!==intent.panel||performance.now()>intent.until||performance.now()<lockUntil||!pane||i>=sections.length-1||!aligned(i)||!atBottom(pane)||modalOpen())return;
+   if(advanceTimer||!intent||i!==intent.panel||performance.now()>intent.until||performance.now()<lockUntil||!pane||!aligned(i)||!atEdge(pane,intent.direction)||modalOpen())return;
+   const direction=intent.direction,nextIndex=i+direction;if(nextIndex<0||nextIndex>=sections.length)return;
    // Let the final scroll-controlled film frame settle before sliding away.
-   if(touch?.down&&intent.kind==="touch")return;
+   if(touch?.direction&&intent.kind==="touch")return;
    advanceTimer=window.setTimeout(()=>{
     advanceTimer=0;
-    if(!intent||performance.now()>intent.until||intent.panel!==i||activeRef.current!==i||!aligned(i)||!atBottom(pane)||modalOpen())return;
+    if(!intent||performance.now()>intent.until||intent.direction!==direction||intent.panel!==i||activeRef.current!==i||!aligned(i)||!atEdge(pane,direction)||modalOpen())return;
     const wasWheel=intent.kind==="wheel";
     clearAdvance();
-    const next=sections[i+1];next.scrollTo({top:0,behavior:"auto"});lastTops[i+1]=0;
-    go(i+1);
+    const next=sections[nextIndex],nextTop=direction===1?0:Math.max(0,next.scrollHeight-next.clientHeight);
+    next.scrollTo({top:nextTop,behavior:"auto"});lastTops[nextIndex]=next.scrollTop;
+    go(nextIndex);
     lockUntil=performance.now()+700;
     if(wasWheel)wheelQuietUntil=performance.now()+220;
-   },panels[i].id==="opening"?340:120);
+   },panels[i].id==="opening"&&direction===1?340:120);
   };
   const panelScroll=(e:Event)=>{
    const pane=e.target as HTMLElement,index=sections.indexOf(pane);if(index<0)return;
    const top=pane.scrollTop,previous=lastTops[index];lastTops[index]=top;
    if(index!==activeRef.current)return;
-   if(top<previous-1){clearAdvance();return}
-   if(top>previous&&intent?.panel===index)maybeAdvance();
+   if(Math.abs(top-previous)<1||intent?.panel!==index)return;
+   if((top>previous?1:-1)!==intent.direction){clearAdvance();return}
+   maybeAdvance();
   };
   const wheel=(e:WheelEvent)=>{
    if(e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX)*1.2||verticalBlocked(e.target)||modalOpen())return;
    const now=performance.now();
    if(now<lockUntil||now<wheelQuietUntil){wheelQuietUntil=now+220;if(e.cancelable)e.preventDefault();return}
-   if(e.deltaY<=0){clearAdvance();return}
-   markDown("wheel");maybeAdvance();
+   if(!e.deltaY)return;
+   markIntent("wheel",e.deltaY>0?1:-1);maybeAdvance();
   };
   const sync=()=>{
    frame.current=0;
@@ -124,8 +128,8 @@ export function StudioDeck({panels}:{panels:Panel[]}){
    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
    if((e.target as HTMLElement|null)?.closest("input,textarea,select,button,a,dialog,iframe,.configurator-viewport,[contenteditable=true]"))return;
    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(activeRef.current+(e.key==="ArrowRight"?1:-1))}
-   else if(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" "){if(modalOpen())return;markDown("key");if(atBottom(sections[activeRef.current])&&activeRef.current<sections.length-1){e.preventDefault();maybeAdvance()}}
-   else if(e.key==="ArrowUp"||e.key==="PageUp"||e.key==="Home"){clearAdvance()}
+   else if(["ArrowDown","PageDown"," ","ArrowUp","PageUp"].includes(e.key)){if(modalOpen())return;const direction=e.key==="ArrowUp"||e.key==="PageUp"?-1:1;markIntent("key",direction);const i=activeRef.current;if(atEdge(sections[i],direction)&&i+direction>=0&&i+direction<sections.length){e.preventDefault();maybeAdvance()}}
+   else if(e.key==="Home"||e.key==="End"){clearAdvance()}
   };
   const blocked=(target:EventTarget|null)=>{
    let node=target instanceof Element?target:null;
@@ -135,21 +139,21 @@ export function StudioDeck({panels}:{panels:Panel[]}){
   };
   const touchStart=(e:TouchEvent)=>{
    clearAdvance();if(e.touches.length!==1){touch=null;return}
-   const t=e.touches[0];touch={x:t.clientX,y:t.clientY,i:activeRef.current,excluded:blocked(e.target),verticalExcluded:verticalBlocked(e.target),lastY:t.clientY,down:false};
+   const t=e.touches[0];touch={x:t.clientX,y:t.clientY,i:activeRef.current,excluded:blocked(e.target),verticalExcluded:verticalBlocked(e.target),lastY:t.clientY,direction:0};
   };
   const touchMove=(e:TouchEvent)=>{
    const start=touch;if(!start)return;if(e.touches.length!==1){touch=null;clearAdvance();return}
    const t=e.touches[0],dx=t.clientX-start.x,dy=start.y-t.clientY,step=start.lastY-t.clientY;start.lastY=t.clientY;
-   if(start.verticalExcluded||Math.abs(dx)>Math.abs(dy)*1.2||step< -10){start.down=false;clearAdvance();return}
-   if(dy>12&&Math.abs(dy)>Math.abs(dx)*1.3){start.down=true;markDown("touch",start.i)}
+   if(start.verticalExcluded||Math.abs(dx)>Math.abs(dy)*1.2){start.direction=0;clearAdvance();return}
+   if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.3){const direction=dy>0?1:-1;if(Math.abs(step)>8&&Math.sign(step)!==direction){start.direction=0;clearAdvance();return}start.direction=direction;markIntent("touch",direction,start.i)}
   };
   const touchEnd=(e:TouchEvent)=>{
    const start=touch;touch=null;if(!start||!e.changedTouches.length){clearAdvance();return}
    const end=e.changedTouches[0],dx=end.clientX-start.x,dy=end.clientY-start.y;
    if(!start.excluded&&Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.5){go(start.i+(dx<0?1:-1));return}
-   if(!start.verticalExcluded&&dy< -30&&Math.abs(dy)>Math.abs(dx)*1.3){markDown("touch",start.i);maybeAdvance()}else clearAdvance();
+   if(!start.verticalExcluded&&Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)*1.3&&start.direction){markIntent("touch",start.direction,start.i);maybeAdvance()}else clearAdvance();
   };
-  const touchCancel=()=>{const start=touch;touch=null;if(start?.down&&!start.verticalExcluded){markDown("touch",start.i);maybeAdvance()}else clearAdvance()};
+  const touchCancel=()=>{const start=touch;touch=null;if(start?.direction&&!start.verticalExcluded){markIntent("touch",start.direction,start.i);maybeAdvance()}else clearAdvance()};
   el.addEventListener("scroll",schedule,{passive:true});el.addEventListener("scroll",panelScroll,{capture:true,passive:true});el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("touchstart",touchStart,{passive:true});el.addEventListener("touchmove",touchMove,{passive:true});el.addEventListener("touchend",touchEnd,{passive:true});el.addEventListener("touchcancel",touchCancel,{passive:true});
   window.addEventListener("resize",resize);window.addEventListener("hashchange",hashChange);window.addEventListener("popstate",hashChange);document.addEventListener("click",links,true);document.addEventListener("keydown",key);
   const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(resize);ro?.observe(el);
@@ -157,7 +161,7 @@ export function StudioDeck({panels}:{panels:Panel[]}){
   return()=>{clearAdvance();cancelAdvance.current=()=>{};cancelAnimationFrame(initial);cancelAnimationFrame(frame.current);frame.current=0;ro?.disconnect();el.removeEventListener("scroll",schedule);el.removeEventListener("scroll",panelScroll,true);el.removeEventListener("wheel",wheel);el.removeEventListener("touchstart",touchStart);el.removeEventListener("touchmove",touchMove);el.removeEventListener("touchend",touchEnd);el.removeEventListener("touchcancel",touchCancel);window.removeEventListener("resize",resize);window.removeEventListener("hashchange",hashChange);window.removeEventListener("popstate",hashChange);document.removeEventListener("click",links,true);document.removeEventListener("keydown",key);sections.forEach(s=>s.inert=false)};
  },[panels]);
  return <div id="work" className="studio-deck curated-home" data-active-chapter={panels[active]?.id}>
- <div className="studio-deck-track" ref={rail} aria-label="Swipe sideways between Studio chapters">{panels.map((panel,i)=><section key={panel.id} id={"deck-"+panel.id} data-deck-panel={panel.id} data-active={i===active?"true":"false"} className="studio-deck-panel" aria-label={panel.title}>{panel.content}</section>)}</div>
+ <div className="studio-deck-track" ref={rail} aria-label="Scroll vertically or swipe sideways between Studio chapters">{panels.map((panel,i)=><section key={panel.id} id={"deck-"+panel.id} data-deck-panel={panel.id} data-active={i===active?"true":"false"} className="studio-deck-panel" aria-label={panel.title}>{panel.content}</section>)}</div>
  <ChapterDock panels={panels} active={active} onChoose={go}/>
  </div>
 }

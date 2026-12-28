@@ -72,7 +72,7 @@
         "href": "/furniture"
       },
       {
-        "label": "YNOT Mirror TV",
+        "label": "Ynot Mirror TV",
         "href": "/smart-mirrors"
       },
       {
@@ -132,7 +132,7 @@
     "contactLabel": "Get in touch",
     "ariaLabel": "Primary navigation",
     "feature": {
-      "label": "YNOT Mirror TV",
+      "label": "Ynot Mirror TV",
       "href": "/smart-mirrors",
       "media": {
         "src": "/films/smart-mirror-tv.mp4",
@@ -187,11 +187,11 @@
     "nextLabel": "Next image",
     "walkthrough": {
       "media": {
-        "src": "/films/hero-walkthrough-hd.mp4",
+        "src": "/films/hero-walkthrough-hq.mp4",
         "poster": "/films/hero-walkthrough-hd.webp",
         "kind": "video",
         "alt": "Illustrative first-person coastal terrace and living space walkthrough",
-        "credit": "Curated silent excerpt of the previously generated, user-authorized coastal suite walkthrough visualisation. Not filmed property footage. Encoded with frequent keyframes for scroll scrubbing.",
+        "credit": "Silent 1080p excerpt from the previously generated, user-authorized coastal suite walkthrough visualisation. Re-encoded from the higher-bitrate original with frequent keyframes for scroll scrubbing; not filmed property footage.",
         "focus": "center"
       },
       "scrollScreens": 2.65,
@@ -2781,8 +2781,8 @@
     },
     {
       "id": "smart-mirrors",
-      "title": "YNOT Mirror TV",
-      "description": "The YNOT Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
+      "title": "Ynot Mirror TV",
+      "description": "The Ynot Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
@@ -2793,7 +2793,7 @@
       ],
       "tiles": [
         {
-          "title": "YNOT Mirror TV in motion",
+          "title": "Ynot Mirror TV in motion",
           "label": "Smart mirror television · Product demonstration",
           "href": "/smart-mirrors",
           "media": {
@@ -2806,7 +2806,7 @@
           }
         },
         {
-          "title": "YNOT Mirror TV 22″",
+          "title": "Ynot Mirror TV 22″",
           "label": "22-inch · Touchscreen",
           "href": "/smart-mirrors",
           "media": {
@@ -2818,7 +2818,7 @@
           }
         },
         {
-          "title": "YNOT Mirror TV 32″",
+          "title": "Ynot Mirror TV 32″",
           "label": "32-inch · Remote control",
           "href": "/smart-mirrors",
           "media": {
@@ -4134,11 +4134,11 @@
     }
   ],
   "catalogueShowcase": {
-    "title": "YNOT Mirror TV",
-    "description": "Discover the YNOT Mirror TV collection in a range of sizes, from touchscreen to remote-controlled models. Explore our 22-inch and 32-inch selections, or ask about additional sizes and configurations. Curated by YNOT from independent manufacturers.",
+    "title": "Ynot Mirror TV",
+    "description": "Discover the Ynot Mirror TV collection in a range of sizes, from touchscreen to remote-controlled models. Explore our 22-inch and 32-inch selections, or ask about additional sizes and configurations. Curated by YNOT from independent manufacturers.",
     "items": [
       {
-        "title": "YNOT Mirror TV 22″",
+        "title": "Ynot Mirror TV 22″",
         "description": "A discreet 22-inch Full HD mirror television that integrates an entertainment display into a bathroom mirror. The touchscreen and Android smart TV interface let you interact directly with the display, while Wi-Fi, Bluetooth and a remote provide other ways to control it. An understated option for contemporary bathrooms, spa suites and compact spaces.",
         "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F693u9d0eltiC7hRSgzM78p",
         "media": {
@@ -4165,7 +4165,7 @@
         ]
       },
       {
-        "title": "YNOT Mirror TV 32″",
+        "title": "Ynot Mirror TV 32″",
         "description": "A larger 32-inch wall-mounted mirror television designed to combine a reflective surface and a smart entertainment display. Full HD Google TV and remote-control operation make it suited to a more spacious bathroom or hospitality setting where viewing from a distance is important. A considered way to integrate technology without a conventional television dominating the interior.",
         "href": "https://ynotworld.app/worlds/studio?product=gid%3A%2F%2Fshopify%2Fp%2F2UTbJRKxdqDPLQbAE19uAu",
         "media": {

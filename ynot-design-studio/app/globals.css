@@ -2731,3 +2731,12 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 #immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(320px,40vw,590px) clamp(220px,27vw,400px);grid-template-areas:"a a a a a a b b b b b b" "c c c c d d d d e e e e";aspect-ratio:auto}
 #immersive-experiences .chapter-tiles[data-tile-count="5"] .chapter-tile:nth-child(5){grid-area:e}
 @media(max-width:800px){#immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(250px,73vw,450px) clamp(280px,80vw,460px) clamp(220px,58vw,350px) minmax(175px,auto);grid-template-areas:"a a a a" "b b b b" "c c c c" "d d e e"}#immersive-experiences .chapter-tiles[data-tile-count="5"] .chapter-text-link h3{font-size:clamp(18px,5.2vw,27px)}}
+
+/* Keep the Mirror TV collection name in its chosen title case, not uppercase. */
+#smart-mirrors .chapter-heading h2,#smart-mirrors .chapter-picture-caption h3,
+.mirror-catalogue-heading h1,.mirror-editorial-copy h2,
+.deck-slider .deck-dock-tab[aria-label="Go to Ynot Mirror TV chapter"],
+.cinematic-menu .menu-links a[href="/smart-mirrors"],.desktop-nav a[href="/smart-mirrors"],.nav-dropdown-panel a[href="/smart-mirrors"]{text-transform:none!important}
+
+/* Keep the image legible as the opening copy fades; avoid unnecessary mobile magnification. */
+.walkthrough-with-opening[data-walkthrough-playback="scroll"] .hero-shade{opacity:clamp(.24,calc(1 - var(--walkthrough-progress,0) * .76),1)}
