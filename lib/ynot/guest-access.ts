@@ -3,9 +3,9 @@
 export const GUEST_COOKIE="__Host-ynot-guest";
 export const GUEST_ENTRY="/ynot-access/guest";
 const worldIds=new Set(["electric","fashion","home-interiors","beauty","sports","fitness","baby-kids","jewelry","tech","automotive","outdoor","pets","kitchen","travel"]);
-const guestPages=new Set(["/","/worlds","/worlds/studio","/worlds/mosaic","/worlds/vision","/worlds/collections","/worlds/rent","/worlds/unique","/bag","/privacy","/about/ynot-world","/electric"]);
+const guestPages=new Set(["/","/worlds","/worlds/studio","/worlds/deals","/worlds/mosaic","/worlds/vision","/worlds/collections","/worlds/rent","/worlds/unique","/bag","/privacy","/about/ynot-world","/electric"]);
 const guestAssets=new Set([
- "/icon.svg","/favicon.ico","/manifest.webmanifest","/ynot-microphone.jpg","/unique-cover.svg",
+ "/icon.svg","/favicon.ico","/manifest.webmanifest","/ynot-microphone.jpg","/unique-cover.svg","/deals/produce.webp","/deals/protein.webp","/deals/pantry.webp","/deals/household.webp",
  "/price-source-normalizer.js","/country-currency-bag.js","/ynot-button-reliability.js","/ynot-deal-popup.js","/ynot-deal-enhancer.js","/popup-image-tap-cycle.js","/ynot-deal-swipe.js","/ynot-bag-icon-sync.js","/ynot-saves-edge.js","/ynot-deal-final-media.js","/mobile-popup-close-stability.js","/product-card-tap-stability.js","/ynot-deal-tap-heart.js","/mobile-gallery-ynot-fix.js","/product-detail-placement-fix.js","/product-gallery-chrome-kill.js","/product-options-glass.js","/force-real-variant-media.js","/profile-avatar-open.js","/final-mobile-control-lock.js","/ynot-world-drag-stability.js","/etsy-card-enhancer.js","/ynot-deals-stability.js","/ebay-load-guard.js","/category-world-remap.js"
 ]);
 const guestReadApi=new Set(["/api/studio/catalog","/api/studio/showcases","/api/catalog","/api/worlds/album-covers/feed"]);
