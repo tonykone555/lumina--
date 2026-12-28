@@ -2984,10 +2984,11 @@
           "label": "Interactive cutaway & floor plans",
           "href": "/interactive-villas/cutaway.html",
           "media": {
-            "src": "/interactive-villas/cutaway/ground.webp",
-            "kind": "image",
-            "alt": "AI-enhanced photorealistic furnished roof-off concept of Casa Luma",
-            "credit": "Original YNOT Studio architectural concept, AI-enhanced illustrative visualisation. Indicative layout, not a construction drawing.",
+            "src": "/interactive-villas/cutaway/casa-luma-reveal.mp4",
+            "kind": "video",
+            "poster": "/interactive-villas/cutaway/roof.webp",
+            "alt": "Cinematic architectural cutaway reveal: exterior roof lifts away to show upper and ground levels of Casa Luma",
+            "credit": "Original silent layered architectural visualisation by YNOT Studio. Matched AI-enhanced concept renders; not drone footage or a constructed property.",
             "focus": "center"
           }
         },

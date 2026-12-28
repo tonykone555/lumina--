@@ -2800,3 +2800,8 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 /* Immersive design comes first, before the demonstration gallery. */
 #immersive-experiences .home-configurator{scroll-margin-top:calc(var(--studio-header-height,76px) + 10px)}
 @media(max-width:767px){.studio-deck #immersive-experiences .chapter-heading{padding-bottom:22px;gap:12px}.studio-deck #immersive-experiences .chapter-description p{font-size:14px;line-height:1.45}}
+
+/* Preserve the entire Casa Luma level-reveal composition in the homepage tile. */
+#immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media{background:#141811}
+#immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media video,#immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media img{object-fit:contain;object-position:center}
+@media(max-width:767px){#immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-rows:clamp(250px,73vw,450px) clamp(280px,80vw,460px) clamp(270px,83.333vw,540px) minmax(175px,auto)}}
