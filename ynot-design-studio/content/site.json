@@ -1878,6 +1878,18 @@
         }
       },
       {
+        "title": "Casa Luma — from outside in",
+        "description": "A cinematic presentation of the same Casa Luma residence: the exterior and layered floor reveal open into eight panoramic room views, including the entrance, living room, dining, kitchen, bath, primary suite, lounge and upper terrace.",
+        "media": {
+          "src": "/films/showreels/casa-luma-cinematic.mp4",
+          "poster": "/films/showreels/casa-luma-cinematic.webp",
+          "kind": "video",
+          "alt": "Casa Luma cinematic concept film: roof and floor reveal, entrance, living spaces, kitchen, bathroom, primary suite, private lounge and terrace",
+          "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
+          "focus": "center"
+        }
+      },
+      {
         "title": "Villa walkthrough",
         "description": "A filmed walkthrough from the dining area toward the ocean-view living space. Licensed stock footage.",
         "media": {
@@ -2839,7 +2851,7 @@
           "label": "YOUR PROJECT · YOUR EXPERIENCE",
           "description": "We turn your approved references into visual content and digital experiences, designed for your own brand.",
           "href": "/project-studio",
-          "tone": "dark"
+          "tone": "light"
         }
       ]
     },
@@ -3200,7 +3212,7 @@
           "title": "Form and feeling.",
           "label": "Beyond the image",
           "description": "Let visitors experience a place before they arrive.",
-          "tone": "light",
+          "tone": "dark",
           "href": "#home-panorama"
         },
         {
@@ -3255,6 +3267,19 @@
       ],
       "tiles": [
         {
+          "title": "Casa Luma",
+          "label": "Cinematic reveal · Explore the villa",
+          "href": "/interactive-villas/cutaway.html",
+          "media": {
+            "src": "/films/showreels/casa-luma-cinematic.mp4",
+            "poster": "/films/showreels/casa-luma-cinematic.webp",
+            "kind": "video",
+            "alt": "Casa Luma cinematic concept film: roof and floor reveal, entrance, living spaces, kitchen, bathroom, primary suite, private lounge and terrace",
+            "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
+            "focus": "center"
+          }
+        },
+        {
           "title": "Design your space",
           "label": "Interactive interior design",
           "href": "/#home-configurator",
@@ -3276,19 +3301,6 @@
             "kind": "image",
             "alt": "Illustrative aerial view of the distinct Coastal Terraces villa designs",
             "credit": "Original user-authorized FORMA v3 interactive masterplan visualisation. Illustrative residences, not an actual development.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Casa Luma",
-          "label": "Interactive cutaway & floor plans",
-          "href": "/interactive-villas/cutaway.html",
-          "media": {
-            "src": "/interactive-villas/cutaway/casa-luma-reveal.mp4",
-            "kind": "video",
-            "poster": "/interactive-villas/cutaway/roof.webp",
-            "alt": "Cinematic architectural cutaway reveal: exterior roof lifts away to show upper and ground levels of Casa Luma",
-            "credit": "Original silent layered architectural visualisation by YNOT Studio. Matched AI-enhanced concept renders; not drone footage or a constructed property.",
             "focus": "center"
           }
         },
@@ -3346,18 +3358,6 @@
           }
         },
         {
-          "title": "Furniture in context",
-          "label": "Villa Amaya · Concept interior",
-          "href": "/portfolio/villa-amaya",
-          "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-f369a57d43d8.webp",
-            "kind": "image",
-            "alt": "Villa Amaya — arrival & living spaces, view 11",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
-            "focus": "center"
-          }
-        },
-        {
           "title": "Orange sculptural armchair",
           "label": "Seating",
           "href": "/furniture",
@@ -3371,11 +3371,16 @@
           }
         },
         {
-          "title": "Beyond the object.",
-          "label": "Product storytelling",
-          "description": "Imagery and motion tailored to your collection.",
-          "tone": "light",
-          "href": "/furniture"
+          "title": "Furniture in context",
+          "label": "Villa Amaya · Concept interior",
+          "href": "/portfolio/villa-amaya",
+          "media": {
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-f369a57d43d8.webp",
+            "kind": "image",
+            "alt": "Villa Amaya — arrival & living spaces, view 11",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "focus": "center"
+          }
         },
         {
           "title": "Avourio oak sideboard",
@@ -3389,6 +3394,13 @@
             "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
             "focus": "center"
           }
+        },
+        {
+          "title": "Beyond the object.",
+          "label": "Product storytelling",
+          "description": "Imagery and motion tailored to your collection.",
+          "tone": "light",
+          "href": "/furniture"
         }
       ]
     },
@@ -3453,7 +3465,7 @@
           "title": "More than a mirror.",
           "label": "Connected interiors",
           "description": "From touchscreen to remote-controlled models, explore different screen sizes and connected features.",
-          "tone": "dark",
+          "tone": "light",
           "href": "/smart-mirrors"
         }
       ]

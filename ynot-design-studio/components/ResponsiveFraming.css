@@ -357,3 +357,224 @@
  .visual-portfolio .vp-index-grid .vp-index-card:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child) .vp-card-copy small,
  .visual-portfolio .vp-index-grid .vp-index-card:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child) .vp-card-copy p{font-size:9px!important}
 }
+
+/* A true editorial mosaic: media in each paired row meets the neighbouring
+   media edge. Captions are overlaid, never a flex spacer that fills a black gap.
+   The 24-column track permits proportional pairs that retain camera framing. */
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles{
+ grid-template-columns:repeat(24,minmax(0,1fr))!important;
+ grid-template-areas:none!important;grid-auto-flow:row!important;
+ align-items:stretch!important;gap:0!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile:nth-child(n){
+ grid-column:span 12!important;grid-row:auto!important;
+ align-self:stretch!important;min-width:0!important;min-height:0!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile:nth-child(3n+1),
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile:nth-child(3n+2):last-child{
+ grid-column:1/-1!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child){
+ aspect-ratio:var(--mosaic-ratio,3/2)!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child)>.chapter-picture-link{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;background:transparent!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child)>.chapter-picture-link>:is(.media,.film-media){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-height:0!important;aspect-ratio:auto!important;background:transparent!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child)>.chapter-picture-link>:is(.media,.film-media)>:is(img,video){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;transform:none!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile .chapter-picture-caption{
+ position:absolute!important;inset:auto 0 0!important;display:grid!important;align-content:end!important;
+ gap:3px!important;padding:clamp(11px,2.1vw,30px)!important;
+ background:linear-gradient(0deg,#000d 0%,#0007 60%,transparent 100%)!important;
+ color:#fff!important;text-shadow:0 1px 5px #000b!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile .chapter-picture-caption p{
+ margin:0!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles .chapter-text-tile .chapter-text-link{
+ min-height:0!important;height:100%!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-text-tile:nth-child(3n+1),
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-text-tile:nth-child(3n+2):last-child{
+ min-height:clamp(160px,24vw,300px)!important;
+}
+/* Known reference pairs use the aspect ratios of their actual approved
+   photographs, measured from the source pixels. 24 tracks permit close
+   matching; each side fills its allotted frame without letterboxing. */
+:is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles>.chapter-tile:nth-child(2){
+ --mosaic-ratio:1.111;
+}
+:is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles>.chapter-tile:nth-child(2){
+ grid-column:span 13!important;--mosaic-ratio:1.506;
+}
+:is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles>.chapter-tile:nth-child(3){
+ grid-column:span 11!important;--mosaic-ratio:1.275;
+}
+:is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles>.chapter-tile:nth-child(2){
+ grid-column:span 11!important;--mosaic-ratio:1.35;
+}
+:is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles>.chapter-tile:nth-child(3){
+ grid-column:span 13!important;--mosaic-ratio:1.596;
+}
+:is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles>.chapter-tile:nth-child(5){
+ grid-column:span 14!important;--mosaic-ratio:1.586;
+}
+:is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles>.chapter-tile:nth-child(6){
+ grid-column:span 10!important;--mosaic-ratio:1.133;
+}
+:is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles>.chapter-tile:nth-child(2){
+ grid-column:span 11!important;--mosaic-ratio:1.517;
+}
+:is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles>.chapter-tile:nth-child(3){
+ grid-column:span 13!important;--mosaic-ratio:1.792;
+}
+:is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles>.chapter-tile:nth-child(5){
+ grid-column:span 11!important;--mosaic-ratio:1.480;
+}
+:is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles>.chapter-tile:nth-child(6){
+ grid-column:span 13!important;--mosaic-ratio:1.749;
+}
+:is(.studio-deck,.curated-home) .home-chapter#immersive-experiences .chapter-tiles>.chapter-tile:is(:nth-child(2),:nth-child(3)){
+ --mosaic-ratio:16/9;
+}
+:is(.studio-deck,.curated-home) .home-chapter#smart-mirrors .chapter-tiles>.chapter-tile:is(:nth-child(2),:nth-child(3)){
+ --mosaic-ratio:1;
+}
+/* Furniture is an intentional exception to the landscape-led rhythm:
+   Alba portrait + Orange portrait, one full-width room scene, then a
+   portrait sideboard with a full-height editorial panel. The explicit ratio
+   matches the actual 576x1024 source videos. */
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(n){
+ grid-column:span 1!important;grid-row:auto!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(3){
+ grid-column:1/-1!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4)){
+ aspect-ratio:9/16!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4))>.chapter-picture-link{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;background:transparent!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4))>.chapter-picture-link>.film-media{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:9/16!important;overflow:hidden!important;background:transparent!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4))>.chapter-picture-link>.film-media>:is(video,img){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3),
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link,
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link>.media{
+ position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:auto!important;display:block!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link>.media>img{
+ position:relative!important;inset:auto!important;width:100%!important;height:auto!important;object-fit:contain!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile:nth-child(5){
+ background:#111!important;color:white!important;min-height:0!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile:nth-child(5)>.chapter-text-link{
+ min-height:0!important;height:100%!important;color:#fff!important;
+}
+@media(min-width:768px){
+ /* Justified desktop row = portrait + portrait + landscape (0.562, 0.562,
+    1.531). All photos preserve their compositions in a compact common row. */
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles{grid-template-columns:repeat(24,minmax(0,1fr))!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:is(:nth-child(1),:nth-child(2)){grid-column:span 5!important;aspect-ratio:0.555!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(3){grid-column:span 14!important;aspect-ratio:1.554!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link,
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link>.media,
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:nth-child(3)>.chapter-picture-link>.media>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;aspect-ratio:auto!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(4){grid-column:span 7!important;aspect-ratio:9/16!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(5){grid-column:span 17!important}
+}
+@media(max-width:767px){
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile .chapter-picture-caption{
+  padding:10px 11px 12px!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child) .chapter-picture-caption h3,
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4)) .chapter-picture-caption h3{
+  font-size:clamp(15px,4.25vw,19px)!important;letter-spacing:.02em!important;line-height:1.08!important;overflow-wrap:normal!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child) .chapter-picture-caption p{
+  font-size:9px!important;letter-spacing:.04em!important;line-height:1.2!important;
+ }
+}
+/* Override the earlier mobile caption-flex selectors even when a tile matches
+   their full-width exceptions. The DOM stays a visual tile, not a black card. */
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption{
+ position:absolute!important;inset:auto 0 0!important;display:grid!important;align-content:end!important;
+ flex:none!important;justify-content:normal!important;gap:3px!important;
+ background:linear-gradient(0deg,#000d 0%,#0007 60%,transparent 100%)!important;
+ text-align:left!important;text-shadow:0 1px 5px #000b!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(n):nth-last-child(n){
+ grid-column:span 1!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(3):nth-last-child(3){
+ grid-column:1/-1!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile:nth-child(5):nth-last-child(1){
+ grid-column:span 1!important;align-self:stretch!important;min-height:0!important;
+}
+@media(min-width:768px){
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(n):nth-last-child(n){grid-column:span 5!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(3):nth-last-child(3){grid-column:span 14!important;aspect-ratio:1.554!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(4):nth-last-child(2){grid-column:span 7!important}
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile:nth-child(5):nth-last-child(1){grid-column:span 17!important}
+}
+@media(max-width:767px){
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-text-tile:nth-child(n):nth-last-child(n)>.chapter-text-link{
+  padding:12px 11px!important;gap:6px!important;justify-content:center!important;min-height:0!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-text-tile:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child)>.chapter-text-link h3{
+  font-size:clamp(17px,4.7vw,21px)!important;letter-spacing:.02em!important;line-height:1.13!important;max-width:100%!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-text-tile:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child)>.chapter-text-link p{
+  font-size:11px!important;line-height:1.35!important;margin:0!important;max-width:100%!important;
+ }
+}
+@media(min-width:768px){
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-picture:not(:nth-child(3n+1)):not(:nth-child(3n+2):last-child) .chapter-picture-caption h3{
+  font-size:clamp(20px,2.2vw,32px)!important;letter-spacing:.025em!important;overflow-wrap:anywhere!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4)):nth-last-child(n) .chapter-picture-caption{
+  padding:clamp(12px,1.5vw,25px)!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile.chapter-picture:is(:nth-child(1),:nth-child(2),:nth-child(4)):nth-last-child(n) .chapter-picture-caption h3{
+  font-size:clamp(18px,1.55vw,25px)!important;letter-spacing:.025em!important;line-height:1.13!important;overflow-wrap:anywhere!important;
+ }
+}
+
+/* Editorial text tiles deliberately alternate black and white surfaces.
+   The configured tone wins even within dark photo chapters. */
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-light:nth-child(n):nth-last-child(n){
+ background:#fff!important;color:#141414!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-light:nth-child(n):nth-last-child(n)>.chapter-text-link{
+ background:#fff!important;color:#141414!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-dark:nth-child(n):nth-last-child(n){
+ background:#111!important;color:#fff!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-dark:nth-child(n):nth-last-child(n)>.chapter-text-link{
+ background:#111!important;color:#fff!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-light:nth-child(n):nth-last-child(n)>.chapter-text-link :is(h3,p){color:#141414!important}
+:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-text-tile.chapter-tile-dark:nth-child(n):nth-last-child(n)>.chapter-text-link :is(h3,p){color:#fff!important}
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile.chapter-tile-light:nth-child(5):nth-last-child(1),
+:is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-text-tile.chapter-tile-light:nth-child(5):nth-last-child(1)>.chapter-text-link{
+ background:#fff!important;color:#141414!important;
+}

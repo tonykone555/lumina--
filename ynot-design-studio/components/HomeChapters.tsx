@@ -51,7 +51,7 @@ export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];open
     {tile.media?<Link className="chapter-picture-link" href={tile.href} aria-label={tile.title}>
       {tile.media.kind==="video"?<FilmPlayer media={tile.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={tile.media}/>}
       <div className="chapter-picture-caption"><p>{tile.label}</p><h3>{tile.title}</h3></div>
-     </Link>:<Link className="chapter-text-link" href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
+     </Link>:<Link className="chapter-text-link" data-header-tone={(tile.tone??"light")==="light"?"light":"dark"} href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
   </div>}

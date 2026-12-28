@@ -102,3 +102,6 @@ function togglePlan(){if(level==='roof')level='ground';mode='plan';refresh();ani
 $('#plan').onclick=togglePlan;$('#showPlan').onclick=()=>{if(mode==='plan'){mode='aerial';refresh()}else togglePlan()};
 refresh();if(!reduce.matches)playFilm();for(const n of ['ground','upper']){const pre=new Image();pre.src='cutaway/'+n+'.webp'}
 })().catch(err=>{document.querySelector('#roomText').textContent='The conceptual floor plan could not be loaded. Please reload to try again.';console.error(err)});
+
+// The dedicated cinematic film loops only while visible, independently of the floor-plan reveal.
+(()=>{const video=document.getElementById("lumaCinematic");if(!video)return;const reduce=matchMedia("(prefers-reduced-motion: reduce)");let visible=false;function sync(){if(visible&&!reduce.matches&&!document.hidden){video.muted=true;video.play().catch(()=>{});}else video.pause();}const observer=new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.3;sync();},{threshold:[0,.3]});observer.observe(video);document.addEventListener("visibilitychange",sync);reduce.addEventListener("change",sync);})();

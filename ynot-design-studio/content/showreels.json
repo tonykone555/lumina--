@@ -291,5 +291,66 @@
       "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
       "focus": "center"
     }
+  },
+  {
+    "slug": "casa-luma",
+    "title": "Casa Luma — from outside in",
+    "description": "A cinematic presentation of the same Casa Luma residence: the exterior and layered floor reveal open into eight panoramic room views, including the entrance, living room, dining, kitchen, bath, primary suite, lounge and upper terrace.",
+    "seconds": 29.5,
+    "shots": [
+      {
+        "label": "Exterior, upper and ground cutaway reveal",
+        "credit": "Original YNOT Studio architectural concept visualisation.",
+        "link": "/interactive-villas/cutaway.html"
+      },
+      {
+        "label": "Entry",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=ground-entry"
+      },
+      {
+        "label": "Living",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=ground-living"
+      },
+      {
+        "label": "Dining",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=ground-dining"
+      },
+      {
+        "label": "Kitchen",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=ground-kitchen"
+      },
+      {
+        "label": "Bath",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=ground-bath"
+      },
+      {
+        "label": "Primary",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=upper-primary"
+      },
+      {
+        "label": "Lounge",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=upper-lounge"
+      },
+      {
+        "label": "Terrace",
+        "credit": "Original Casa Luma panoramic room concept; cinematic perspective from the interactive view.",
+        "link": "/interactive-villas/cutaway-tour.html?room=upper-terrace"
+      }
+    ],
+    "media": {
+      "src": "/films/showreels/casa-luma-cinematic.mp4",
+      "poster": "/films/showreels/casa-luma-cinematic.webp",
+      "kind": "video",
+      "alt": "Casa Luma cinematic concept film: roof and floor reveal, entrance, living spaces, kitchen, bathroom, primary suite, private lounge and terrace",
+      "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
+      "focus": "center"
+    }
   }
 ]
