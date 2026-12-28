@@ -1,0 +1,19 @@
+.home-inline-inquiry{background:#fff;color:#111;position:relative;padding:clamp(34px,5vw,76px);margin-top:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);align-items:start;gap:clamp(28px,5vw,76px);scroll-margin-top:80px;text-align:left;overflow-wrap:anywhere}
+.home-inline-inquiry .home-inquiry-intro{display:grid;align-content:start;gap:17px}
+.home-inline-inquiry .home-inquiry-intro .eyebrow{font-size:11px;color:#444;letter-spacing:.13em}
+.home-inline-inquiry .home-inquiry-intro h2{color:#111;font-size:clamp(32px,4.2vw,65px);font-weight:300;letter-spacing:.025em;line-height:1.04}
+.home-inline-inquiry .home-inquiry-intro p:last-child{font-size:15px;line-height:1.6;color:#444}
+.home-inline-inquiry .inquiry-form{min-width:0;gap:16px}
+.home-inline-inquiry .inquiry-form label{color:#111}
+.home-inline-inquiry .inquiry-form :is(input:not([type=radio]):not([type=checkbox]),textarea,select){border-radius:0;background:#f8f8f7;color:#111;border:1px solid #bfbfbf;font-size:16px;min-height:44px}
+.home-inline-inquiry .project-choice-section .project-choice-card>input{min-height:0}
+.home-inline-inquiry .project-choice-section .project-choice-card.is-selected{color:#fff;background:#111;border-color:#111}
+.home-inline-inquiry .project-choice-section .project-choice-card{font-size:12px}
+.home-inline-inquiry .inquiry-contact-details-title{font-size:22px;letter-spacing:.02em;margin-top:24px;color:#111}
+.home-inline-inquiry .inquiry-actions button{background:#111;color:#fff;border:1px solid #111;border-radius:0;padding:12px 16px}
+.home-inline-inquiry .inquiry-actions button:not([type=submit]){background:white;color:#111}
+.home-inline-inquiry .inquiry-notice{color:#414141!important}
+.inquiry-reference-link{display:inline-block;margin-top:16px;font-size:12px;line-height:1.45;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1000px){.home-inline-inquiry .project-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.home-inline-inquiry{grid-template-columns:minmax(0,1fr);padding:30px 16px;gap:24px}.home-inline-inquiry .project-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.home-inline-inquiry .inquiry-form label:not(.project-choice-card){grid-column:1/-1}.home-inline-inquiry{padding-inline:13px}.home-inline-inquiry .project-choice-section .project-choice-card{min-height:52px;padding:9px 8px}}

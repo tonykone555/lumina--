@@ -1728,13 +1728,13 @@
     "items": [
       {
         "title": "Villa walkthrough",
-        "description": "A contemporary living space and its relationship with the garden.",
+        "description": "A filmed walkthrough from the dining area toward the ocean-view living space. Licensed stock footage.",
         "media": {
-          "src": "/films/villa-walkthrough-full.mp4",
+          "src": "/films/real-villa-walkthrough.mp4",
           "kind": "video",
-          "poster": "/films/villa-walkthrough-full.webp",
-          "alt": "Villa walkthrough in motion",
-          "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+          "poster": "/films/real-villa-walkthrough.webp",
+          "alt": "Real filmed walkthrough of a contemporary ocean-view villa interior",
+          "credit": "Licensed stock footage by Rene Strgar via Pexels (https://www.pexels.com/video/modern-luxury-villa-with-ocean-view-interiors-34874523/). Illustrative real villa footage; not a YNOT client commission. Pexels License (https://www.pexels.com/license/).",
           "focus": "center"
         },
         "afterCategory": "residences"
@@ -2996,11 +2996,11 @@
           "label": "Architecture in motion",
           "href": "/films",
           "media": {
-            "src": "/films/villa-walkthrough-full.mp4",
+            "src": "/films/real-villa-walkthrough.mp4",
             "kind": "video",
-            "poster": "/films/villa-walkthrough-full.webp",
-            "alt": "Villa walkthrough in motion",
-            "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+            "poster": "/films/real-villa-walkthrough.webp",
+            "alt": "Real filmed walkthrough of a contemporary ocean-view villa interior",
+            "credit": "Licensed stock footage by Rene Strgar via Pexels (https://www.pexels.com/video/modern-luxury-villa-with-ocean-view-interiors-34874523/). Illustrative real villa footage; not a YNOT client commission. Pexels License (https://www.pexels.com/license/).",
             "focus": "center"
           }
         },
@@ -3212,10 +3212,10 @@
       "eyebrow": "Spatial films",
       "description": "Moving perspectives give a sense of atmosphere, scale and the relationship between rooms. Explore the architectural visualisations and encounter each space through a different lens.",
       "media": {
-        "src": "/films/villa-walkthrough-full.webp",
+        "src": "/films/real-villa-walkthrough.webp",
         "kind": "image",
-        "alt": "Villa walkthrough in motion",
-        "credit": "Excerpt of a previous user-authorized Villa Amara 26 reference-locked AI visualisation. No real project attribution.",
+        "alt": "Real filmed walkthrough of a contemporary ocean-view villa interior",
+        "credit": "Licensed stock footage by Rene Strgar via Pexels (https://www.pexels.com/video/modern-luxury-villa-with-ocean-view-interiors-34874523/). Illustrative real villa footage; not a YNOT client commission. Pexels License (https://www.pexels.com/license/).",
         "focus": "center"
       },
       "links": [
