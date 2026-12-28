@@ -2782,7 +2782,7 @@
     {
       "id": "smart-mirrors",
       "title": "YNOT Mirror TV",
-      "description": "A range of integrated smart mirror TVs, from compact touchscreen displays to larger remote-controlled models. A real television hidden behind reflective glass.",
+      "description": "The YNOT Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
@@ -2793,7 +2793,7 @@
       ],
       "tiles": [
         {
-          "title": "Mirror TV in motion",
+          "title": "YNOT Mirror TV in motion",
           "label": "Smart mirror television · Product demonstration",
           "href": "/smart-mirrors",
           "media": {
@@ -2818,8 +2818,8 @@
           }
         },
         {
-          "title": "Remote-controlled mirror TV",
-          "label": "32-inch · Wall mounted",
+          "title": "YNOT Mirror TV 32″",
+          "label": "32-inch · Remote control",
           "href": "/smart-mirrors",
           "media": {
             "src": "/catalogue/mirrors/sylvox.webp",
@@ -4135,7 +4135,7 @@
   ],
   "catalogueShowcase": {
     "title": "YNOT Mirror TV",
-    "description": "Discover smart mirror televisions in a range of sizes, from touchscreen to remote-controlled models. Explore our 22-inch and 32-inch selections, or ask about additional sizes and configurations. Curated by YNOT from independent manufacturers.",
+    "description": "Discover the YNOT Mirror TV collection in a range of sizes, from touchscreen to remote-controlled models. Explore our 22-inch and 32-inch selections, or ask about additional sizes and configurations. Curated by YNOT from independent manufacturers.",
     "items": [
       {
         "title": "YNOT Mirror TV 22″",
