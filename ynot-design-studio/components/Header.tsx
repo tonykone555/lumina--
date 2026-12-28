@@ -8,7 +8,7 @@ import {MediaView} from "./MediaView";
 export function Header({brand,nav,skip,styleMode="transparent",previews={},defaultPreview}:{brand:Site["brand"];nav:Site["nav"];skip:string;styleMode?:Site["theme"]["headerStyle"];previews?:Record<string,Media>;defaultPreview?:Media}){
  const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[scrollHidden,setScrollHidden]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
  const path=usePathname(),trigger=useRef<HTMLButtonElement>(null),overlay=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null);
- const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies";
+ const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies"||path==="/project-studio";
  useEffect(()=>{
   let frame=0;setOnMedia(null);setScrollHidden(false);
   let lastPanel:HTMLElement|null|undefined=undefined,lastY=0,direction=0,travel=0;
@@ -22,7 +22,7 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
    else if(scrollY<=18){lastY=scrollY;direction=0;travel=0;setScrollHidden(false)}
    else {const delta=scrollY-lastY;lastY=scrollY;if(Math.abs(delta)>0.25){const sign=Math.sign(delta);if(sign!==direction){direction=sign;travel=0}travel+=Math.abs(delta);if(direction>0&&scrollY>58&&travel>=14){setScrollHidden(true);travel=0}else if(direction<0&&travel>=10){setScrollHidden(false);travel=0}}}
    measure();const y=Math.min(42,(nav?.getBoundingClientRect().height||64)/2);const scope=panel??document;
-   const covered=[...scope.querySelectorAll(".collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage,.chapter-picture,.home-film-interlude,.home-panorama,.liquid-glass-interlude")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});
+   const covered=[...scope.querySelectorAll(".ps-hero,.collection-hero,.hero,.card-media,.gallery-tile,.journal-rail article,.next-project,.film-media,.studio-intro,.index-section,.film-collection,.studio-editorial-hero,.experience-stage,.chapter-picture,.home-film-interlude,.home-panorama,.liquid-glass-interlude")].some(el=>{const r=el.getBoundingClientRect();return r.width>innerWidth*.22&&r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});
    const light=[...scope.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});setLightSurface(!covered&&light);
    
    setOnMedia(covered);

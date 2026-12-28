@@ -92,6 +92,10 @@
         "href": "/room-designer"
       },
       {
+        "label": "Client Project Studio",
+        "href": "/project-studio"
+      },
+      {
         "label": "Experience",
         "href": "/experience"
       },
@@ -1688,7 +1692,7 @@
     ],
     "contact": {
       "label": "Start a project",
-      "href": "/contact"
+      "href": "/project-studio"
     }
   },
   "labels": {
@@ -4072,7 +4076,7 @@
     "closing": "One studio for the website, the visuals and the experience that connects them.",
     "cta": {
       "label": "Start your project brief",
-      "href": "/contact"
+      "href": "/project-studio"
     },
     "secondary": {
       "label": "More about YNOT Studio",
@@ -5714,5 +5718,68 @@
       }
     }
   },
-  "homeNavigation": "horizontal"
+  "homeNavigation": "horizontal",
+  "clientProjectStudio": {
+    "title": "Your project. Made immersive.",
+    "eyebrow": "Client project studio",
+    "description": "Bring us your plans, your photography and your vision. Together we can build a digital experience around your brand and property.",
+    "cover": {
+      "src": "/studio/studio-model.webp",
+      "kind": "image",
+      "alt": "Illustrative scene of a designer working on a miniature architectural model",
+      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+      "focus": "center"
+    },
+    "projectTypes": [
+      "Luxury residential / villas",
+      "Interior design",
+      "Property development / real estate",
+      "Hospitality / hotel",
+      "Furniture / product showroom",
+      "Another design-led brand"
+    ],
+    "services": [
+      {
+        "tag": "Web",
+        "title": "Premium website",
+        "description": "A responsive new site or a bespoke section integrated into your existing website."
+      },
+      {
+        "tag": "Immersive",
+        "title": "Virtual 360° tours",
+        "description": "Explore rooms and spaces using client-approved panoramas or design references."
+      },
+      {
+        "tag": "Architecture",
+        "title": "Interactive floor plans & masterplans",
+        "description": "Clickable units, room selection and visual property exploration."
+      },
+      {
+        "tag": "Visualisation",
+        "title": "Architectural renders & staging",
+        "description": "Interior and exterior visual concepts built around your actual design brief."
+      },
+      {
+        "tag": "Motion",
+        "title": "Cinematic videos & content",
+        "description": "Property walkthrough films, product showcases and social visual storytelling."
+      },
+      {
+        "tag": "Product",
+        "title": "Furniture & material configurators",
+        "description": "Let visitors explore actual product shapes, materials and finishes."
+      },
+      {
+        "tag": "Brand",
+        "title": "Digital showroom & catalogue",
+        "description": "Organise and present your products in a curated interactive experience."
+      },
+      {
+        "tag": "Ongoing",
+        "title": "Content & website support",
+        "description": "Fresh project visuals, website updates and new digital experiences."
+      }
+    ],
+    "contactEmail": "tonykone555@gmail.com"
+  }
 }
