@@ -1,13 +1,12 @@
-import Link from "next/link";
 import {site,type Site} from "../content/config";
 import {FilmPlayer} from "./FilmPlayer";
 import "./HomeLandscape.css";
 
 export function HomeLandscape({content}:{content:NonNullable<Site["homeLandscape"]>}){
  return <section className="home-landscape" id="marbella" aria-labelledby="marbella-title">
-  <header className="landscape-heading" data-header-tone="light">
-   <div><p className="eyebrow">{content.eyebrow}</p><h2 id="marbella-title">{content.title}</h2></div>
-   <div><p>{content.description}</p>{content.film&&content.filmHref&&<Link className="landscape-reel-link" href={content.filmHref}>Explore the showreels</Link>}</div>
+  <header className={"landscape-heading"+(content.film?" landscape-heading-mosaic":"")}>
+   <div data-header-tone="light"><p className="eyebrow">{content.eyebrow}</p><h2 id="marbella-title">{content.title}</h2></div>
+   <div data-header-tone={content.film?"dark":"light"}><p>{content.description}</p></div>
   </header>
   {content.film?<div className="landscape-film" data-header-tone="dark"><FilmPlayer media={content.film} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/></div>:
   <div className="landscape-grid" data-count={content.images.length}>

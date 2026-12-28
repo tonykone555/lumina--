@@ -2929,7 +2929,7 @@
           "title": "Your website. Your brand.",
           "label": "Digital production",
           "description": "We can build a new site or add immersive experiences to the one you already have.",
-          "tone": "dark",
+          "tone": "light",
           "href": "/websites"
         },
         {
@@ -2943,6 +2943,12 @@
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
+        },
+        {
+          "title": "Designed around you.",
+          "label": "YOUR BRAND · YOUR STORY",
+          "href": "/project-studio",
+          "tone": "dark"
         }
       ]
     },
@@ -3328,6 +3334,12 @@
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
+        },
+        {
+          "title": "Let people explore.",
+          "label": "INTERACTIVE DIGITAL DESIGN",
+          "href": "/immersive-services",
+          "tone": "light"
         }
       ]
     },
@@ -6253,7 +6265,7 @@
   "homeLandscape": {
     "eyebrow": "A sense of place",
     "title": "Marbella",
-    "description": "Puerto Banús, the Mediterranean coast, Sierra Blanca and residential aerials, woven together with selected villa visualisations in a 17-second editorial film.",
+    "description": "Between the Sierra Blanca mountains and the Mediterranean Sea, the landscape sets the tone for the spaces, stories and digital experiences we create.",
     "images": [
       {
         "title": "Between mountain and sea",
@@ -6325,7 +6337,7 @@
   "studioShowreel": {
     "eyebrow": "YNOT STUDIO · VISUAL STORYTELLING",
     "title": "DETAILS IN MOTION.",
-    "description": "From Marbella’s coastline and residential aerials to interior renders, materials and architectural details. Our complete cinematic showreel demonstrates how we can turn a collection of still visuals into a continuous film for your brand.",
+    "description": "From Marbella’s coastline and residential aerials to interior renders, materials and architectural details. We bring visual references together into a cinematic narrative for your brand.",
     "media": {
       "src": "/films/showreels/studio-showreel.mp4",
       "poster": "/films/showreels/marbella-villas.webp",
