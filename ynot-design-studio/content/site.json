@@ -5724,10 +5724,10 @@
     "eyebrow": "Client project studio",
     "description": "Bring us your plans, your photography and your vision. Together we can build a digital experience around your brand and property.",
     "cover": {
-      "src": "/studio/studio-model.webp",
+      "src": "/studio/studio-welcome-portrait.webp",
       "kind": "image",
-      "alt": "Illustrative scene of a designer working on a miniature architectural model",
-      "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+      "alt": "A woman smiling warmly while looking up from architectural drawings in a contemporary interior",
+      "credit": "Illustrative stock photograph by Jonathan Borba via Pexels (https://www.pexels.com/photo/smiling-female-architect-with-blueprints-indoors-38139795/), Pexels License. Photo does not depict YNOT Studio staff or clients.",
       "focus": "center"
     },
     "projectTypes": [

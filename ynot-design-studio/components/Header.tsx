@@ -8,7 +8,7 @@ import {MediaView} from "./MediaView";
 export function Header({brand,nav,skip,styleMode="transparent",previews={},defaultPreview}:{brand:Site["brand"];nav:Site["nav"];skip:string;styleMode?:Site["theme"]["headerStyle"];previews?:Record<string,Media>;defaultPreview?:Media}){
  const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[scrollHidden,setScrollHidden]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
  const path=usePathname(),trigger=useRef<HTMLButtonElement>(null),overlay=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null);
- const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies"||path==="/project-studio";
+ const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path==="/furniture"||path==="/films"||path==="/interior-studies";
  useEffect(()=>{
   let frame=0;setOnMedia(null);setScrollHidden(false);
   let lastPanel:HTMLElement|null|undefined=undefined,lastY=0,direction=0,travel=0;
