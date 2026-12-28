@@ -19,3 +19,9 @@
 .reel-credits li span{display:block;color:#777}
 .showreel-end{background:#151515;color:white;min-height:44vh}
 @media(max-width:700px){.showreel-intro,.showreel-caption,.showreel-end{padding-left:1.35rem;padding-right:1.35rem}.showreel-caption{grid-template-columns:1fr;gap:.5rem}.showreel-screen{aspect-ratio:16/9}.showreel-intro{padding-top:6.5rem}}
+
+.showreel-feature{scroll-margin-top:calc(var(--studio-header-height,64px) + 12px)}
+.showreel-feature#details-and-living{display:flex;flex-direction:column}
+.showreel-feature#details-and-living .showreel-caption{order:-1}
+.showreel-feature#details-and-living .showreel-screen{order:0}
+.showreel-screen video,.showreel-screen img{object-fit:contain}

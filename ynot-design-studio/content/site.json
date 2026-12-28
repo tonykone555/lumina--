@@ -183,10 +183,10 @@
       "label": "Explore our digital work",
       "href": "/websites",
       "media": {
-        "src": "/websites/studio-site.webp",
+        "src": "/portfolio/villa-amaya/dining-and-kitchens-32656074bb48.webp",
+        "alt": "Villa Amaya — dining & kitchens, view 4",
         "kind": "image",
-        "alt": "YNOT Studio premium website demonstration",
-        "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+        "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
         "focus": "center"
       }
     },
@@ -217,10 +217,10 @@
         "label": "Website design",
         "href": "/websites",
         "media": {
-          "src": "/websites/studio-site.webp",
+          "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp",
+          "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 4",
           "kind": "image",
-          "alt": "Actual YNOT Studio website",
-          "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
           "focus": "center"
         }
       },
@@ -228,10 +228,10 @@
         "label": "Immersive experiences",
         "href": "/immersive-services",
         "media": {
-          "src": "/websites/360-tour.webp",
+          "src": "/portfolio/zagaleta-a-14/details-and-other-views-8f473f1a4064.webp",
+          "alt": "Zagaleta A-14 — arrival & living spaces, view 4",
           "kind": "image",
-          "alt": "Actual YNOT Studio 360 demonstration",
-          "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
           "focus": "center"
         }
       }
@@ -2799,19 +2799,6 @@
       ],
       "tiles": [
         {
-          "title": "Digital content in motion",
-          "label": "Cinematic editorial · 16 views",
-          "href": "/showreels#details-and-living",
-          "media": {
-            "src": "/films/showreels/details-and-living.mp4",
-            "poster": "/films/showreels/details-and-living.webp",
-            "kind": "video",
-            "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
-            "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
-            "focus": "center"
-          }
-        },
-        {
           "title": "Visual rendering",
           "label": "Interior perspectives · Digital production",
           "href": "/visualisation",
@@ -2853,6 +2840,19 @@
           "description": "We turn your approved references into visual content and digital experiences, designed for your own brand.",
           "href": "/project-studio",
           "tone": "dark"
+        },
+        {
+          "title": "Details in Motion",
+          "label": "Cinematic editorial · 16 views",
+          "href": "/showreels#details-and-living",
+          "media": {
+            "src": "/films/showreels/details-and-living.mp4",
+            "poster": "/films/showreels/details-and-living.webp",
+            "kind": "video",
+            "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+            "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+            "focus": "center"
+          }
         }
       ]
     },
@@ -2879,50 +2879,50 @@
       ],
       "tiles": [
         {
-          "title": "YNOT Studio website",
-          "label": "Website design · Live demonstration",
+          "title": "Editorial property websites",
+          "label": "Digital production · Project visualisation",
           "href": "/websites",
           "media": {
-            "src": "/websites/studio-site.webp",
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-f689ea57eff4.webp",
+            "alt": "Selected visual studies — exterior & terraces, view 3",
             "kind": "image",
-            "alt": "Actual YNOT Studio website home",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Interactive room design",
-          "label": "Furniture and material configurations",
+          "label": "Visualise furniture and material alternatives",
           "href": "/configurator",
           "media": {
-            "src": "/websites/configurator.webp",
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-845f15718f69.webp",
+            "alt": "Villa Amaya — arrival & living spaces, view 8",
             "kind": "image",
-            "alt": "YNOT Studio furniture configurator in browser",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
             "focus": "center"
           }
         },
         {
           "title": "360° virtual interiors",
-          "label": "Virtual property exploration",
+          "label": "Explore rooms in the live demo",
           "href": "/interactive-villas/panorama.html",
           "media": {
-            "src": "/websites/360-tour.webp",
+            "src": "/portfolio/oasis-villa-riyadh/arrival-and-living-spaces-d8d6c3b8f411.webp",
+            "alt": "Oasis Villa Riyadh — arrival & living spaces, view 11",
             "kind": "image",
-            "alt": "YNOT Studio virtual room tour",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Design your own room",
-          "label": "Client upload and room redesign workflow",
+          "label": "Upload your room · Interactive design",
           "href": "/room-designer",
           "media": {
-            "src": "/websites/room-designer.webp",
+            "src": "/portfolio/curved-villa/details-and-other-views-217316515670.webp",
+            "alt": "Curved Villa — arrival & living spaces, view 6",
             "kind": "image",
-            "alt": "YNOT Studio Room Designer with upload workflow",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
