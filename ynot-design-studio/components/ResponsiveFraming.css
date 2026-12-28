@@ -252,3 +252,41 @@
 .home-landscape .landscape-photo>img{
  aspect-ratio:auto 3/2!important;
 }
+/* Portrait product films remain smaller within the desktop editorial mosaic;
+   never magnify a 9:16 product demonstration to a 1,800px-tall full-width tile. */
+@media(min-width:768px){
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles>.chapter-tile:nth-child(n){
+  grid-column:span 1!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#furniture .chapter-tiles[data-tile-count="5"]>.chapter-tile:nth-child(2){
+  grid-column:span 2!important;
+ }
+}
+/* A scrollable navigation rail must never determine the minimum width of
+   the editorial copy above it. Constrain the entire grid's min-content size. */
+.home-introduction:has(> .home-introduction-copy:only-child){grid-template-columns:minmax(0,1fr)!important}
+.home-introduction-copy,.home-introduction-copy>.reveal,.home-introduction-copy>div{
+ min-width:0!important;max-width:100%!important;grid-template-columns:minmax(0,1fr)!important
+}
+.home-introduction-copy h2{max-width:100%!important;white-space:normal!important;overflow-wrap:break-word!important}
+.home-introduction-links{width:100%;max-width:100%;min-width:0!important}
+@media(max-width:767px){
+ .home-introduction{grid-template-columns:minmax(0,1fr)!important}
+ .home-introduction-copy h2{font-size:clamp(28px,8vw,42px)!important;letter-spacing:.035em!important;line-height:1.12!important}
+}
+/* An explicitly-sized film frame avoids collapsed normal-flow video when
+   the earlier high-specificity chapter sizing resets aspect ratio to auto. */
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]{
+ display:block!important;position:relative!important;aspect-ratio:16/9!important;height:56.25vw!important;
+ min-height:0!important;max-height:none!important;overflow:hidden!important;background:#101010;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]>.film-media{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:16/9!important;overflow:hidden!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]>.film-media>video,
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]>.film-media>img{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+}

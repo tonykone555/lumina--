@@ -20,7 +20,7 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
  if(!opening||!lead.media)return null;
  return <>
   <div className="collection-hero home-chapter-opening">
-   <div className="collection-hero-media">{lead.media.kind==="video"?<FilmPlayer media={lead.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={lead.media}/>}</div>
+   <div className="collection-hero-media" data-kind={lead.media.kind}>{lead.media.kind==="video"?<FilmPlayer media={lead.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={lead.media}/>}</div>
    <div className="collection-hero-shade" aria-hidden="true"/>
    <div className="collection-hero-editorial">
     <Reveal kind="text" enabled={site.motion.enabled} className="collection-title-block"><p className="eyebrow">{opening.eyebrow}</p><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
