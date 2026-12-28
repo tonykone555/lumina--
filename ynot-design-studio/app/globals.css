@@ -2558,6 +2558,8 @@ html{background:#fff}
 body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="location"]),
 .studio-deck[data-active-chapter="materials"] .deck-slider .deck-dock-tab:not([aria-current="location"]){color:#333a;text-shadow:0 1px 2px #fff8}
 .deck-slider .deck-dock-tab:not([aria-current="location"]):hover{background:transparent}
+/* The rail itself stays transparent at every scroll position. */
+.deck-slider .deck-dock-tab:not([aria-current="location"]){background:transparent;box-shadow:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .deck-slider .deck-dock-tab:focus-visible{outline:2px solid #777;outline-offset:-3px}
 /* Quoting is available within the embedded configurator, never stuck over other slides. */
 .studio-deck .config-embedded .configurator-quote-bar,
@@ -2680,41 +2682,13 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 .header:has(:focus-visible),.header.menu-open,.header.dropdown-open{transform:none;opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.header{transition:none!important}}
 
-/* At the top the chapter rail stays unobtrusive. As you scroll, the content
-   remains visible through the floating, Safari-inspired frosted glass dock. */
-body:has(.header[data-scroll-position="scrolled"]) .deck-control.deck-slider{
- background:rgba(20,20,20,.54)!important;
- border:1px solid rgba(255,255,255,.28)!important;
- box-shadow:0 6px 26px #0003,inset 0 1px 0 #ffffff28!important;
- -webkit-backdrop-filter:blur(19px) saturate(1.35)!important;
- backdrop-filter:blur(19px) saturate(1.35)!important;
- padding:3px;
-}
-body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:not([aria-current="location"]){
- color:#ffffffdb;text-shadow:0 1px 3px #0009;
-}
-body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab[aria-current="location"]{
- background:rgba(255,255,255,.15)!important;
- border-color:#ffffff30;
- box-shadow:inset 0 1px 0 #ffffff25,0 2px 8px #0002;
- -webkit-backdrop-filter:none;backdrop-filter:none;
-}
-body:has(.header[data-scroll-position="scrolled"]) .deck-slider .deck-dock-tab:focus-visible{outline-color:#fff}
 /* Preserve content underneath the phone's glass navigation area on home only.
    The native Safari chrome and status bar remain managed by iOS. */
 @media(max-width:900px){html:has(.studio-deck)::after{background:transparent}}
 
-/* Editorial white space: generous internal separators without outer photo
-   gutters. Full-screen films, room tours, and material rails stay edge-to-edge. */
-:root{
- --studio-air-gap:clamp(16px,1.8vw,30px);
- --studio-air-band:clamp(32px,3.8vw,68px);
-}
-@media(max-width:767px){
- :root{--studio-air-gap:14px;--studio-air-band:36px}
-}
-/* Maintain the existing asymmetric mosaics and scrollable film rail. The
-   white belongs to the space between tiles, not to the picture's sides. */
+/* Seamless editorial mosaics: no white bands or gaps between media tiles.
+   Keep the existing section headings, editorial text panels and layout. */
+:root{--studio-air-gap:0px;--studio-air-band:0px}
 .studio-deck .home-chapter:not(#materials) .chapter-tiles,
 .curated-home .home-chapter:not(#materials) .chapter-tiles{
  gap:var(--studio-air-gap);background:#fff;box-sizing:content-box;
