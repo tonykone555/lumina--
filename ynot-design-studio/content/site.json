@@ -2925,20 +2925,20 @@
       "layout": "experience",
       "links": [
         {
-          "label": "Interactive villas",
-          "href": "/interactive-villas/index.html"
-        },
-        {
-          "label": "Villa cutaway & plans",
-          "href": "/interactive-villas/cutaway.html"
-        },
-        {
           "label": "Design your space",
           "href": "/#home-configurator"
         },
         {
           "label": "Design your own room",
           "href": "/room-designer"
+        },
+        {
+          "label": "Interactive villas",
+          "href": "/interactive-villas/index.html"
+        },
+        {
+          "label": "Villa cutaway & plans",
+          "href": "/interactive-villas/cutaway.html"
         },
         {
           "label": "Villa Oliva 360°",
@@ -2954,6 +2954,19 @@
         }
       ],
       "tiles": [
+        {
+          "title": "Design your space",
+          "label": "Interactive interior design",
+          "href": "/#home-configurator",
+          "media": {
+            "src": "/configurator/villa-base.webp",
+            "kind": "image",
+            "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
+            "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
+            "focus": "center"
+          },
+          "description": "Select finishes, furniture and lighting."
+        },
         {
           "title": "Explore the villa community",
           "label": "Interactive masterplan",
@@ -2992,19 +3005,6 @@
           }
         },
         {
-          "title": "Design your space",
-          "label": "Interactive interior design",
-          "href": "/#home-configurator",
-          "media": {
-            "src": "/configurator/villa-base.webp",
-            "kind": "image",
-            "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
-            "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
-            "focus": "center"
-          },
-          "description": "Select finishes, furniture and lighting."
-        },
-        {
           "title": "A new perspective.",
           "label": "Interactive spaces",
           "description": "A digital space should be explored, not only viewed.",
@@ -3021,12 +3021,12 @@
       "title": "Space, felt differently.",
       "description": "A dialogue between the places we inhabit and the materials, light and objects that bring them to life.",
       "background": {
-        "src": "/architecture/urban-wide.webp",
+        "src": "/architecture/interior-03.webp",
+        "alt": "Minimal stone and timber living room framed by a broad window",
         "kind": "image",
-        "alt": "Travertine kitchen and dining with city views",
-        "credit": "Original AI-generated architectural visualisation for YNOT Design Studio. Fictional design study, not a photograph of a completed property.",
+        "credit": "Original FORMA v3 conceptual visualization, generated for YNOT; not a photograph of a built project.",
         "focus": "center",
-        "caption": "Travertine kitchen and dining"
+        "caption": "Eye-level view through a timber and stone living space"
       },
       "links": [
         {

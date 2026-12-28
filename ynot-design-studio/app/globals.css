@@ -2788,3 +2788,15 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 .contact-panel .project-choice-section legend{color:#fff}
 @media(max-width:850px){.project-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-choice-section .project-choice-card{min-height:47px;font-size:12px;padding:9px 10px}.contact-panel .contact-heading h1{font-size:clamp(28px,6.8vw,43px)}.contact-panel .contact-heading>p:not(.eyebrow){font-size:13px}.contact-stage{padding-top:calc(var(--studio-header-height,64px) + 10px)}.contact-panel{padding:18px 14px}.project-choice-section{gap:15px}}
 @media(prefers-reduced-motion:reduce){.project-choice-section .project-choice-card{transition:none}}
+
+/* A deep eye-level architectural view, not a blurred sheet of glass. */
+.space-pov-interlude{min-height:clamp(440px,47vw,710px);aspect-ratio:auto;background:#29241f;position:relative;isolation:isolate}
+.space-pov-interlude .liquid-glass-scene{z-index:0;position:absolute;inset:0;overflow:hidden}
+.space-pov-interlude .liquid-glass-scene>img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important;scale:1!important}
+.space-pov-interlude .liquid-glass-panel{position:relative;z-index:1;align-content:end;align-items:end;gap:clamp(20px,4vw,60px);padding:clamp(36px,6vw,90px);background:linear-gradient(0deg,#120e0acd 0%,#120e0a68 40%,#120e0a12 82%),linear-gradient(90deg,#120e0a54,transparent 58%);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0;box-shadow:none}
+.space-pov-interlude .liquid-glass-title h2,.space-pov-interlude .liquid-glass-title .eyebrow,.space-pov-interlude .liquid-glass-description p,.space-pov-interlude .liquid-glass-link{color:#fff;text-shadow:0 2px 6px #000b}
+.space-pov-interlude .liquid-glass-links a{opacity:.94}
+@media(max-width:767px){.space-pov-interlude{min-height:clamp(340px,100vw,520px)}.space-pov-interlude .liquid-glass-panel{padding:27px 19px 22px;gap:11px;grid-template-columns:1fr;align-content:end;background:linear-gradient(0deg,#120e0ae3,#120e0a91 36%,#120e0a28 78%)}.space-pov-interlude .liquid-glass-title .eyebrow{margin-bottom:7px}.space-pov-interlude .liquid-glass-title h2{font-size:clamp(27px,7vw,40px);letter-spacing:.045em}.space-pov-interlude .liquid-glass-description p{font-size:14px;line-height:1.42;max-width:45ch}.space-pov-interlude .liquid-glass-detail{gap:7px}.space-pov-interlude .liquid-glass-links{gap:5px;margin:0;padding:0}.space-pov-interlude .liquid-glass-link{padding-inline:7px;font-size:10px;min-height:44px}}
+/* Immersive design comes first, before the demonstration gallery. */
+#immersive-experiences .home-configurator{scroll-margin-top:calc(var(--studio-header-height,76px) + 10px)}
+@media(max-width:767px){.studio-deck #immersive-experiences .chapter-heading{padding-bottom:22px;gap:12px}.studio-deck #immersive-experiences .chapter-description p{font-size:14px;line-height:1.45}}
