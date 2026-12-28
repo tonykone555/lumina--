@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionAnchor,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "../lib/visual/mosaic-section-layout.ts";
+import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionAnchor,mosaicSectionJump,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "../lib/visual/mosaic-section-layout.ts";
 import {appendMosaicClusters} from "../lib/visual/mosaic-clusters.ts";
 import {classifyProduct} from "../lib/visual/product-classification.ts";
-import {MOSAIC_CHUNK} from "../lib/visual/mosaic-viewport.ts";
+import {MOSAIC_CELL as CELL} from "../lib/visual/mosaic-viewport.ts";
 const examples=["Lounge chair","Dining chair","Office chair","Coffee table","Side table","Pendant light","Floor lamp","LED strip light","Light bulb","Linen dress","Blue sofa","Running shoes","Smartphone","Dog bed","Pendant necklace","Wall mirror","Stool","Table lamp","Shampoo","Laptop"];
 const make=(i)=>({id:String(i),title:examples[i%examples.length],category:"all",image:"https://cdn.shopify.com/p"+i+".jpg"});
 assert.equal(mosaicSectionProfile({title:"Warm White LED Strip Light"}).key,"home:led-strips");
@@ -19,32 +19,32 @@ for(const zone of b.zones){
  const contents=b.tiles.filter(t=>t.section===zone.key);assert.equal(contents.length,zone.count);
  assert(contents.every(t=>{const p=mosaicSectionProfile(t.p);return zone.key===p.key&&t.y>=zone.top&&t.y+t.size<=zone.bottom&&t.x>=zone.left&&t.x+t.size<=zone.right}));
 }
-for(let i=0;i<b.zones.length;i++)for(let j=i+1;j<b.zones.length;j++){const a=b.zones[i],z=b.zones[j];assert(a.right<=z.left||z.right<=a.left||a.bottom<=z.top||z.bottom<=a.top, a.key+' overlaps '+z.key)}
 assert.equal(b.zones.length,new Set(b.zones.map(z=>z.key)).size);
- // Incremental expansion must preserve all existing tiles and produce one
- // connected, exclusive region per object kind, not disconnected islands.
- const grown=mosaicSectionLayout(appended,390,a);
- assert.equal(grown.tiles.length,appended.length);
- for(const tile of a.tiles){
-  const next=grown.byId.get(tile.p.id);assert(next);
-  assert.deepEqual([next.x,next.y,next.size,next.section],[tile.x,tile.y,tile.size,tile.section]);
+// Unlike the old sparse rectangular lanes, these sections can wrap. Test
+// actual cells (not overlapping zone bounding boxes), and their connectivity.
+function verifyPacked(layout){
+ const cells=new Map(),bySection=new Map();
+ for(const t of layout.tiles){
+  const x=Math.floor(t.x/CELL),y=Math.floor(t.y/CELL),n=Math.round((t.size+4)/CELL);
+  for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++){
+   const k=(x+dx)+":"+(y+dy);assert(!cells.has(k),"overlapping tile cell "+k);cells.set(k,t.section);
+   const set=bySection.get(t.section)||new Set();set.add(k);bySection.set(t.section,set);
+  }
  }
- for(let i=0;i<grown.zones.length;i++)for(let j=i+1;j<grown.zones.length;j++){
-  const u=grown.zones[i],v=grown.zones[j];
-  assert(u.right<=v.left||v.right<=u.left||u.bottom<=v.top||v.bottom<=u.top,u.key+" overlaps "+v.key+" after expansion");
+ const bottomRow=Math.floor(layout.height/CELL);
+ // All bands except the final (partially loaded) one must be full.
+ for(let y=0;y<Math.floor(bottomRow/2)*2;y++)for(let x=0;x<layout.columns;x++)assert(cells.has(x+":"+y),"empty interior cell "+x+":"+y);
+ for(const [section,set] of bySection){
+  const remaining=new Set(set),start=remaining.values().next().value,stack=[start];remaining.delete(start);
+  while(stack.length){const [x,y]=stack.pop().split(":").map(Number);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+dx)+":"+(y+dy);if(remaining.delete(k))stack.push(k)}}
+  assert.equal(remaining.size,0,section+" is disconnected");
  }
- const cellsBySection=new Map(),cellOwner=new Map();
- for(const tile of grown.tiles){
-  const cell=Math.floor(tile.x/MOSAIC_CHUNK)+":"+Math.floor(tile.y/MOSAIC_CHUNK);
-  assert(!cellOwner.has(cell)||cellOwner.get(cell)===tile.section,"mixed product sections in a chunk");
-  cellOwner.set(cell,tile.section);const cells=cellsBySection.get(tile.section)||new Set();cells.add(cell);cellsBySection.set(tile.section,cells);
- }
- for(const [section,cells] of cellsBySection){
-  const remaining=new Set(cells),start=remaining.values().next().value,stack=[start];remaining.delete(start);
-  while(stack.length){const [x,y]=stack.pop().split(":").map(Number);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const next=(x+dx)+":"+(y+dy);if(remaining.delete(next))stack.push(next)}}
-  assert.equal(remaining.size,0,section+" is disconnected after expansion");
- }
- console.log("Mosaic incremental expansion: 2,000 existing positions unchanged, 12,001 products in exclusive connected regions.");
+}
+verifyPacked(a);verifyPacked(b);
+const grown=mosaicSectionLayout(appended,390,a);
+assert.equal(grown.tiles.length,appended.length);assert.equal(grown.byId.size,appended.length);
+verifyPacked(grown);
+console.log("Mosaic dense section expansion: 12,001 products, no overlapping tiles, no interior holes, connected object sections.");
 const categories=b.zones.map(z=>z.key.split(":")[0]);for(const c of new Set(categories)){assert(categories.slice(categories.indexOf(c),categories.lastIndexOf(c)+1).every(x=>x===c))}
 const v={w:390,h:760},target=a.zones.at(-2),camera=mosaicSectionCamera({x:-target.left,y:-target.top,z:1},v,a);
 const screen=mosaicSectionVisible(a,camera,v,0);assert(screen.length>0);
@@ -52,7 +52,7 @@ const anchor=mosaicSectionAnchor(a,b,camera,v),after=mosaicSectionVisible(b,anch
 assert(mosaicSectionVisible(b,anchor,v,220).length<250);
 const repaired=appendMosaicClusters([make(0)],[{...make(0),image:"https://cdn.shopify.com/replacement.jpg",images:["https://cdn.shopify.com/other.jpg"]}],true).placed;
 assert.equal(repaired.length,1);assert(repaired[0].images.includes("https://cdn.shopify.com/replacement.jpg"));
-console.log("Mosaic sections: 12,001 products, complete category/kind zones, bounded visible rows, anchor preservation and repeat-image enrichment passed.");
+console.log("Mosaic sections: category/kind order, bounded visible rows, anchor preservation and repeat-image enrichment passed.");
 
 const focus=mosaicFocusPlan("home:pendant-lights","lighting");
 assert.equal(focus.category,"home");
@@ -73,3 +73,29 @@ assert.equal(pan.x,-1300);
 assert(mosaicSectionVisible(wide,pan,v,0).some(t=>t.section==="home:pendant-lights"));
 assert.equal(wide.zones.find(t=>t.key==="home:pendant-lights").count,1002);
 console.log("Section-priority scheduler, independent exhaustion/cooldowns and expanded horizontal discovery passed.");
+
+// Regression: many pendant lights with much shorter neighbouring categories,
+// like the mobile screenshot. Pan to extreme edges at multiple zoom levels.
+const uneven=[...lighting.slice(0,185),...items.slice(0,2660).filter(p=>p.title!=="Pendant light"),...lighting.slice(185,500)];
+const packed=mosaicSectionLayout(uneven,390);verifyPacked(packed);
+for(const z of [.45,1.1,1.7]){
+ for(let x=0;x<=packed.width*z;x+=137){
+  const c=mosaicSectionCamera({x:-x,y:-1e8,z},v,packed);
+  const visible=mosaicSectionVisible(packed,c,v,0);
+  assert(visible.length,"camera entered unloaded area");
+  const area=visible.reduce((sum,t)=>{
+   const l=c.x+t.x*z,top=c.y+t.y*z;
+   return sum+Math.max(0,Math.min(v.w,l+t.size*z)-Math.max(0,l))*Math.max(0,Math.min(v.h,top+t.size*z)-Math.max(0,top))
+  },0);
+  assert(area/(v.w*v.h)>.50,"large blank area at "+JSON.stringify(c));
+ }
+}
+for(const zone of packed.zones){
+ const jump=mosaicSectionJump(packed,zone.key,{x:0,y:0,z:1.1},v);
+ assert(mosaicSectionVisible(packed,jump,v,0).some(t=>t.section===zone.key),"section jump missed "+zone.key);
+}
+const broken=new Set(uneven.filter((_,i)=>i%11===0).map(p=>p.id));
+const repairedLayout=mosaicSectionLayout(uneven.filter(p=>!broken.has(p.id)),390,packed);
+verifyPacked(repairedLayout);
+assert(repairedLayout.tiles.every(t=>!broken.has(t.p.id)));
+console.log("Uneven mobile sections, zoom/pan boundaries, actual section jumps and failed-image compaction passed.");

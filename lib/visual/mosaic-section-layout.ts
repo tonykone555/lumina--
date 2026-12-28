@@ -1,18 +1,12 @@
 // Spatial catalogue zones: every object kind gets its own contiguous band,
 // even when later provider pages contain a mixture of departments and kinds.
 import {classifyProduct,categoryLabels,catalogueSections,type EvidenceProduct} from "./product-classification.ts";
-import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,MOSAIC_COUNT as COUNT,type Camera,type Viewport} from "./mosaic-viewport.ts";
+import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,type Camera,type Viewport} from "./mosaic-viewport.ts";
 type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
 export type SectionZone={key:string;section:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
-type SectionLane={left:number;width:number};
-export type SectionLayout<T>={lanes:Map<string,SectionLane>;zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number};
+export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number;columnBottoms:number[]};
 export const SECTION_GAP=0;
-function slots(cx:number,cy:number){
- const pos=((cx*13+cy*7)%9+9)%9,rx=pos%3,ry=Math.floor(pos/3),out:{x:number;y:number;size:number}[]=[];
- for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(x===rx&&y===ry){out.push({x,y,size:2});continue}if(x>=rx&&x<=rx+1&&y>=ry&&y<=ry+1)continue;out.push({x,y,size:1})}
- return out;
-}
 // Finer visual object types within the shared canonical catalogue category.
 // These affect the spatial presentation, not what the catalogue can discover.
 const subtypes:Record<string,readonly [RegExp,string,string][]>={
@@ -100,43 +94,42 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
 }
 export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>):SectionLayout<T>{
  const groups=mosaicSectionGroups(products),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
- // Give each object kind a stable, exclusive band of chunks. A band has a
- // compact initial width and expands vertically in both directions. New
- // kinds get a neighbouring band rather than forcing existing tiles to move.
- const lanes=new Map<string,SectionLane>(previous?.lanes||[]);
- let rightEdge=lanes.size?Math.max(...Array.from(lanes.values(),lane=>lane.left+lane.width)):0;
- for(const g of groups){
-  if(lanes.has(g.key))continue;
-  const width=Math.max(1,Math.min(12,Math.ceil(Math.sqrt(Math.ceil(g.entries.length/COUNT)))));
-  const left=lanes.size?rightEdge:-Math.floor((width-1)/2);
-  lanes.set(g.key,{left,width});
-  rightEdge=left+width;
- }
- const columns=Math.max(4,Math.ceil(viewportWidth/CHUNK),...Array.from(lanes.values(),lane=>lane.width));
- const occupied=new Map<string,string>(),blocks=new Map<string,{x:number;y:number}[]>(),used=new Set<string>();
- const current=new Map(groups.flatMap(g=>g.entries.map(e=>[e.product.id,{p:e.product,section:g.key}] as const)));
- const add=(t:SectionTile<T>)=>{tiles.push(t);byId.set(t.p.id,t);used.add(t.x+":"+t.y);for(let r=Math.floor(t.y/CHUNK);r<=Math.floor((t.y+t.size)/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}};
- const reserve=(key:string,x:number,y:number)=>{const k=x+":"+y;if(occupied.has(k))return;occupied.set(k,key);const list=blocks.get(key)||[];list.push({x,y});blocks.set(key,list)};
- for(const t of previous?.tiles||[]){const c=current.get(t.p.id);if(!c||c.section!==t.section)continue;reserve(t.section,Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));add({...t,p:c.p})}
- for(const g of groups){
-  const lane=lanes.get(g.key)!;
-  const incoming=g.entries.map(e=>e.product).filter(p=>!byId.has(p.id));
-  let cursor=0;
-  const fill=(b:{x:number;y:number})=>{for(const shape of slots(b.x,b.y)){if(cursor===incoming.length)break;const x=b.x*CHUNK+shape.x*CELL+2,y=b.y*CHUNK+shape.y*CELL+2;if(used.has(x+":"+y))continue;add({p:incoming[cursor++],x,y,size:shape.size*CELL-4,section:g.key})}};
-  for(const b of blocks.get(g.key)||[])fill(b);
-  // Fill rows as 0,+1,-1,+2,-2…: all allocated chunks remain connected
-  // while either vertical direction can continue growing without a limit.
-  for(let n=0;cursor<incoming.length;n++){
-   const row=Math.floor(n/lane.width),y=row%2?(row+1)/2:-row/2,x=lane.left+n%lane.width;
-   if(occupied.has(x+":"+y))continue;
-   reserve(g.key,x,y);fill({x,y});
+ // Pack one continuous catalogue into a two-row serpentine grid. Object kinds
+ // follow each other in order, not separate rectangular reservations. Every
+ // completed band is fully tiled, so no shorter category leaves an empty lane.
+ // Odd column count allows the path to turn continuously into the next band.
+ // Grow in coarse steps rather than changing the width for every new page.
+ const pairs=Math.max(4,Math.ceil(Math.max(viewportWidth/(2*CELL),Math.sqrt(products.length/3.25)*.68)/4)*4);
+ const columns=Math.max(previous?.columns||0,pairs*2+1);
+ const entries=groups.flatMap(g=>g.entries.map(e=>({p:e.product,section:g.key})));
+ const columnBottoms=Array<number>(columns).fill(0);
+ const bounds=new Map<string,{left:number;right:number;top:number;bottom:number;count:number}>();
+ let cursor=0,width=0,height=0;
+ const add=(cx:number,cy:number,cells:number)=>{
+  const e=entries[cursor++];if(!e)return;
+  const t={...e,x:cx*CELL+2,y:cy*CELL+2,size:cells*CELL-4};
+  tiles.push(t);byId.set(t.p.id,t);
+  const right=t.x+t.size,bottom=t.y+t.size;
+  width=Math.max(width,right);height=Math.max(height,bottom);
+  for(let col=cx;col<cx+cells;col++)columnBottoms[col]=Math.max(columnBottoms[col],bottom);
+  for(let r=Math.floor(t.y/CHUNK);r<=Math.floor(bottom/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}
+  const b=bounds.get(t.section);if(b){b.left=Math.min(b.left,t.x);b.right=Math.max(b.right,right);b.top=Math.min(b.top,t.y);b.bottom=Math.max(b.bottom,bottom);b.count++}
+  else bounds.set(t.section,{left:t.x,right,top:t.y,bottom,count:1});
+ };
+ const pairCount=(columns-1)/2;
+ for(let band=0;cursor<entries.length;band++){
+  const forward=band%2===0,y=band*2;
+  for(let i=0;i<pairCount&&cursor<entries.length;i++){
+   const first=forward?i*2:columns-1-i*2,second=first+(forward?1:-1);
+   // One larger image in every four pairs. The surrounding four-cell
+   // pattern is complete and consecutive; no duplicate or decorative tiles.
+   if((i+band)%4===1||entries.length-cursor===1){add(Math.min(first,second),y,2);continue}
+   for(const [x,dy] of [[first,0],[first,1],[second,1],[second,0]]){if(cursor>=entries.length)break;add(x,y+dy,1)}
   }
-  const local=tiles.filter(t=>t.section===g.key);if(!local.length)continue;
-  const left=Math.min(...local.map(t=>t.x)),top=Math.min(...local.map(t=>t.y)),right=Math.max(...local.map(t=>t.x+t.size)),bottom=Math.max(...local.map(t=>t.y+t.size));
-  zones.push({key:g.key,section:g.section,label:g.label,top,bottom,left,right,width:right-left,count:local.length});
+  if(cursor<entries.length){const x=forward?columns-1:0;add(x,y,1);if(cursor<entries.length)add(x,y+1,1)}
  }
- const width=tiles.length?Math.max(...tiles.map(t=>t.x+t.size)):0,height=tiles.length?Math.max(...tiles.map(t=>t.y+t.size)):0;
- return {lanes,zones,tiles,byId,rows,width,height,columns};
+ for(const g of groups){const b=bounds.get(g.key);if(b)zones.push({key:g.key,section:g.section,label:g.label,...b,width:b.right-b.left})}
+ return {zones,tiles,byId,rows,width,height,columns,columnBottoms};
 }
 export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport,padding=220):SectionTile<T>[] {
  const x0=(-camera.x-padding)/camera.z,x1=(v.w-camera.x+padding)/camera.z,y0=(-camera.y-padding)/camera.z,y1=(v.h-camera.y+padding)/camera.z;
@@ -149,9 +142,22 @@ export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:
 export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<T>):Camera{
  const z=Math.max(.45,Math.min(1.7,c.z));
  if(!layout.tiles.length)return {...c,z};
- const left=Math.min(...layout.zones.map(g=>g.left)),right=Math.max(...layout.zones.map(g=>g.right)),top=Math.min(...layout.zones.map(g=>g.top)),bottom=Math.max(...layout.zones.map(g=>g.bottom));
  const clamp=(n:number,min:number,max:number,viewport:number)=> (max-min)*z<=viewport?(viewport-(min+max)*z)/2:Math.max(viewport-max*z,Math.min(-min*z,n));
- return {z,x:clamp(c.x,left,right,v.w),y:clamp(c.y,top,bottom,v.h)};
+ const x=clamp(c.x,2,layout.width,v.w);
+ const first=Math.max(0,Math.floor(-x/z/CELL)),last=Math.min(layout.columns-1,Math.floor((v.w-x)/z/CELL));
+ // The last band may be incomplete while discovery is running. Clamp to
+ // actual loaded tiles in these columns, instead of the tallest distant zone.
+ let bottom=0;
+ for(let i=first;i<=last;i++)bottom=Math.max(bottom,layout.columnBottoms[i]||0);
+ return {z,x,y:clamp(c.y,2,bottom||layout.height,v.h)};
+}
+export function mosaicSectionJump<T>(layout:SectionLayout<T>,key:string,c:Camera,v:Viewport):Camera{
+ const contents=layout.tiles.filter(t=>t.section===key);
+ if(!contents.length)return mosaicSectionCamera(c,v,layout);
+ // Centre on a real tile in that section, never the middle of a bounding
+ // rectangle which can include unrelated items when a band wraps.
+ const t=contents[Math.floor(contents.length/2)];
+ return mosaicSectionCamera({z:c.z,x:v.w/2-(t.x+t.size/2)*c.z,y:v.h/2-(t.y+t.size/2)*c.z},v,layout);
 }
 export function mosaicSectionAnchor<T extends Product>(before:SectionLayout<T>,after:SectionLayout<T>,camera:Camera,v:Viewport):Camera{
  // Keep the product under the viewport centre in place while earlier sections

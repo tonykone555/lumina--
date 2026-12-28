@@ -8,7 +8,7 @@ import MosaicFilm from "./MosaicFilm";
 import VisionWall from "./VisionWall";
 import {canonicalProduct,classifyProduct,productSectionLabel} from "@/lib/visual/product-classification";
 import {appendMosaicClusters} from "@/lib/visual/mosaic-clusters";
-import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionAnchor,mosaicSectionCamera,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "@/lib/visual/mosaic-section-layout";
+import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionAnchor,mosaicSectionCamera,mosaicSectionJump,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "@/lib/visual/mosaic-section-layout";
 import CatalogueImage,{cataloguePhotoSignature} from "./CatalogueImage";
 import {mosaicChunkIndex as indexOf,mosaicBounds,mosaicDemand} from "@/lib/visual/mosaic-viewport";
 import {filmFormat,filmTake,type FilmFormat,type FilmTile} from "@/lib/visual/mosaic-film";
@@ -17,7 +17,7 @@ import {mosaicColor,mosaicTheme,mosaicMatchesColor,mosaicMatchesTheme} from "@/l
 type Product={productSection?:string;productKind?:string;classificationVersion?:number;description?:string;tags?:string[];variants?:unknown[];id:string;title:string;brand:string;price:number;image:string;sourceUrl:string;category:string;images?:string[];mosaicNiche?:string;mosaicTone?:string;mosaicMatchedColor?:string};
 type Camera={x:number;y:number;z:number};
 type Point={x:number;y:number};
-const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v11";
+const CELL=92,SIDE=4,CHUNK=CELL*SIDE,COUNT=13,STORAGE="ynot-mosaic-return-v12";
 // Fetch real matching objects automatically, including subsequent live pages.
 const AUTO_DISCOVERY_TARGET=3000; // Initial prefetch/film target only; discovery itself continues until the catalogue is exhausted.
 const INITIAL={x:-24,y:-36,z:1.1};
@@ -50,9 +50,12 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  const [photoFailures,setPhotoFailures]=useState<Map<string,string>>(()=>new Map());
  const photoRetryHistory=useRef(new Set<string>());
  const markPhotoFailure=useCallback((id:string,signature:string)=>setPhotoFailures(old=>{if(old.get(id)===signature)return old;const next=new Map(old);next.set(id,signature);return next}),[]);
- const unavailable=(p:Product)=>photoFailures.get(p.id)===cataloguePhotoSignature(p);
+ // Keep the full catalogue for discovery/repair, but pack only displayable images.
+ const mosaicProducts=useMemo(()=>products.filter(p=>photoFailures.get(p.id)!==cataloguePhotoSignature(p)),[products,photoFailures]);
+ const [moving,setMoving]=useState(false),settleLayout=useRef<ReturnType<typeof setTimeout>|null>(null);
+ useEffect(()=>()=>{if(settleLayout.current)clearTimeout(settleLayout.current)},[]);
  const stableLayout=useRef<{generation:number;layout:ReturnType<typeof mosaicSectionLayout<Product>>}|null>(null);
- const layout=useMemo(()=>{const prior=stableLayout.current;const next=mosaicSectionLayout(products,viewport.w,prior?.generation===generation.current?prior.layout:undefined);return next},[products,viewport.w]);
+ const layout=useMemo(()=>{const prior=stableLayout.current;const same=prior?.generation===generation.current?prior.layout:undefined;if(moving&&same&&same.tiles.length)return same;return mosaicSectionLayout(mosaicProducts,viewport.w,same)},[mosaicProducts,viewport.w,moving]);
  const sectionLayout=useRef(layout),sectionGeneration=useRef(generation.current),filmActive=useRef(false),restoringCamera=useRef(false);
  filmActive.current=!!film;
  moreRef.current=more;
@@ -60,11 +63,14 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   const previous=sectionLayout.current,changedFilter=sectionGeneration.current!==generation.current;
   sectionLayout.current=layout;sectionGeneration.current=generation.current;stableLayout.current={generation:generation.current,layout};
   if(filmActive.current||initialVision)return;
-  const next=changedFilter?mosaicSectionCamera(INITIAL,dimensions.current,layout):restoringCamera.current?mosaicSectionCamera(cam.current,dimensions.current,layout):mosaicSectionCamera(cam.current,dimensions.current,layout);
+  const next=changedFilter?mosaicSectionCamera(INITIAL,dimensions.current,layout):restoringCamera.current?mosaicSectionCamera(cam.current,dimensions.current,layout):previous===layout?mosaicSectionCamera(cam.current,dimensions.current,layout):mosaicSectionAnchor(previous,layout,cam.current,dimensions.current);
   restoringCamera.current=false;
   if(next.x!==cam.current.x||next.y!==cam.current.y||next.z!==cam.current.z){cam.current=next;setCamera(next)}
  },[layout,initialVision,film]);
  const updateCamera=useCallback((c:Camera)=>{
+  // Keep the grid still during swipes, wheel movement and inertial panning.
+  // Discovery continues; pending tiles are compacted once the camera settles.
+  setMoving(true);if(settleLayout.current)clearTimeout(settleLayout.current);settleLayout.current=setTimeout(()=>{settleLayout.current=null;setMoving(false)},180);
   const v=dimensions.current,next=mosaicSectionCamera(c,v,sectionLayout.current);
   cam.current=next;setCamera(next);
   if(moreRef.current&&next.y+sectionLayout.current.height*next.z<v.h*2)setWanted(w=>Math.max(w,data.current.length+COUNT*12))
@@ -151,8 +157,7 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   return nearest?mosaicSectionProfile(nearest).key:"";
  },[visible.out,camera,viewport,initialVision]);
 
- // The island at the center gets its own continuation. Keep the last
- // section active when a swipe temporarily crosses the gap between islands.
+ // Prioritise continuation for the object kind at the viewport centre.
  useEffect(()=>{
   if(vision||initialVision||captureMode||film||!activeArea)return;
   const timer=window.setTimeout(()=>{if(activeArea!==activeFocus){focusRounds.current=0;setActiveFocus(activeArea)}},180);
@@ -165,9 +170,9 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
  // Retry a bounded number of temporary failures after the supplier has had
  // time to recover. Never leave failed photos permanently cached as broken.
  useEffect(()=>{
-  if(!activeFocus||!photoFailures.size||vision||captureMode||film)return;
+  if(!photoFailures.size||vision||captureMode||film)return;
   const timer=window.setTimeout(()=>{
-   const eligible=data.current.filter(p=>photoFailures.get(p.id)===cataloguePhotoSignature(p)&&mosaicSectionProfile(p).key===activeFocus&&!photoRetryHistory.current.has(p.id+":"+cataloguePhotoSignature(p))).slice(0,8);
+   const eligible=data.current.filter(p=>photoFailures.get(p.id)===cataloguePhotoSignature(p)&&!photoRetryHistory.current.has(p.id+":"+cataloguePhotoSignature(p))).sort((a,b)=>Number(mosaicSectionProfile(b).key===activeFocus)-Number(mosaicSectionProfile(a).key===activeFocus)).slice(0,8);
    if(!eligible.length)return;
    for(const p of eligible)photoRetryHistory.current.add(p.id+":"+cataloguePhotoSignature(p));
    setPhotoFailures(old=>{const next=new Map(old);for(const p of eligible)if(next.get(p.id)===cataloguePhotoSignature(p))next.delete(p.id);return next});
@@ -270,12 +275,12 @@ export default function MosaicWorld({seed,initialCapture=false,initialVision=fal
   window.addEventListener("ynot:live-open-product",onOpen);return()=>window.removeEventListener("ynot:live-open-product",onOpen);
  },[category,query,color,theme,audience,router,vision,initialVision]);
  return <main className="ym-world" data-capture={captureMode?"1":undefined} data-film={film?"1":undefined} data-product-view={vision&&!film&&!captureMode?"1":undefined} data-vision-wall={initialVision?"1":undefined} style={{"--ym-scroll":scrollOffset+"px","--ym-view-height":viewport.h+"px"} as React.CSSProperties}><div className="ym-surface" ref={surface} tabIndex={0} aria-label="Mosaic canvas. Drag or use arrow keys to explore." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={e=>{if(e.pointerType==="mouse"&&!e.currentTarget.hasPointerCapture(e.pointerId))up(e)}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;const delta:Record<string,number[]>={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]};if(delta[e.key]){e.preventDefault();const [x,y]=delta[e.key];updateCamera({...cam.current,x:cam.current.x+x,y:cam.current.y+y})}}}>
- <div className="ym-plane" style={{transform:"translate("+camera.x+"px,"+(camera.y+scrollOffset)+"px) scale("+camera.z+")"}}>{more&&!vision&&!film&&!captureMode&&visible.missing.map(t=><div key={t.key} className="ym-tile-loading" aria-hidden="true" style={{left:t.x,top:t.y,width:t.size,height:t.size}}/>)}{(!vision||captureMode||film)&&visible.out.map(t=><Tile key={t.p.id} {...t} highRes={captureMode||!!film} inViewport={camera.x+(t.x+t.size)*camera.z>0&&camera.y+(t.y+t.size)*camera.z>0&&camera.x+t.x*camera.z<viewport.w&&camera.y+t.y*camera.z<viewport.h} onOpen={()=>open(t.p)} onUnavailable={film?undefined:()=>markPhotoFailure(t.p.id,cataloguePhotoSignature(t.p))}/>)}</div></div>
+ <div className="ym-plane" style={{transform:"translate("+camera.x+"px,"+(camera.y+scrollOffset)+"px) scale("+camera.z+")"}}>{more&&!vision&&!film&&!captureMode&&visible.missing.map(t=><div key={t.key} className="ym-tile-loading" aria-hidden="true" style={{left:t.x,top:t.y,width:t.size,height:t.size}}/>)}{(!vision||captureMode||film)&&visible.out.map(t=><Tile key={t.p.id} {...t} highRes={captureMode||!!film} inViewport={camera.x+(t.x+t.size)*camera.z>-120&&camera.y+(t.y+t.size)*camera.z>-120&&camera.x+t.x*camera.z<viewport.w+120&&camera.y+t.y*camera.z<viewport.h+120} onOpen={()=>open(t.p)} onUnavailable={film?undefined:()=>markPhotoFailure(t.p.id,cataloguePhotoSignature(t.p))}/>)}</div></div>
  <header className="ym-header"><button className="ym-orb" type="button" aria-label="Back to YNOT worlds" onClick={()=>router.push("/worlds")}><ArrowLeft size={20}/></button><div className="ym-brand">YNOT <small>{initialVision?"VISION":"MOSAIC"}</small></div><button className="ym-glass" type="button" aria-label={initialVision?"Switch to Mosaic":"Switch to Vision"} aria-pressed={initialVision} title={initialVision?"YNOT Mosaic":"YNOT Vision"} onClick={()=>{const params=new URLSearchParams();for(const [k,v] of [["category",category],["q",query],["color",color],["theme",theme],["audience",audience]])if(v&&v!=="all")params.set(k,v);const suffix=params.toString();router.push((initialVision?"/worlds/mosaic":"/worlds/vision")+(suffix?"?"+suffix:""))}}>{initialVision?<LayoutGrid size={21}/>:<Layers size={21}/>}</button></header>
  <form className="ym-filter" role="search" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onTouchStart={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();resetFilter(category,draft.trim())}}><select aria-label="Category" value={category} onChange={e=>resetFilter(e.target.value,"")}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><input type="search" enterKeyHint="search" aria-label="Search products or colours" placeholder="Find a colour or object" value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit">Find</button></form>
  {(theme!=="all"||color!=="all"||audience!=="all")&&<div className="ym-active-aesthetic" aria-label="Selected Mosaic aesthetic">{[theme!=="all"?mosaicTheme(theme).label:"",color!=="all"?mosaicColor(color).label:"",audience!=="all"?audienceLabel(audience):""].filter(Boolean).join(" · ")}</div>}
  {hint&&!vision&&<div className="ym-hint">Drag anywhere to explore</div>}
- <div className="ym-status" role="status">{layout.zones.length>0&&!hint&&!vision&&<select className="ym-area-label ym-section-jump" aria-label="Jump to product section" value={activeArea||layout.zones[0].key} onChange={e=>{const zone=layout.zones.find(g=>g.key===e.target.value);if(zone){stop();focusRounds.current=0;setActiveFocus(zone.key);updateCamera({x:viewport.w/2-(zone.left+zone.width/2)*cam.current.z,y:viewport.h/2-(zone.top+Math.min(zone.bottom-zone.top,viewport.h/cam.current.z)/2)*cam.current.z,z:cam.current.z})}}}>{layout.zones.map(g=><option key={g.key} value={g.key}>{g.label} ({g.count})</option>)}</select>}{error?<button onClick={()=>{nextRequestAt.current=0;setError("");setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · Retry catalogue</button>:coolingDown?products.length+" objects found · resuming after cooldown":(busy||discovering)?products.length+" objects found · "+(focusMore?"discovering more in this section…":"discovering more…"):!more&&query&&searchPartial?<button type="button" onClick={()=>{setSearchPartial(false);setError("");paging.current={page:0,cursor:"",more:true,version:22};moreRef.current=true;setMore(true);setWanted(v=>Math.max(v,data.current.length+300));setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · retry unavailable sources</button>:!more&&!products.length?"No matching objects · try another search":!more?products.length+" matching objects · search complete":<button type="button" onClick={()=>setWanted(v=>Math.max(v,data.current.length)+300)} aria-label="Discover more matching products">{products.length} objects discovered · More <Plus size={12}/></button>}</div>
+ <div className="ym-status" role="status">{layout.zones.length>0&&!hint&&!vision&&<select className="ym-area-label ym-section-jump" aria-label="Jump to product section" value={activeArea||layout.zones[0].key} onChange={e=>{const zone=layout.zones.find(g=>g.key===e.target.value);if(zone){stop();focusRounds.current=0;setActiveFocus(zone.key);updateCamera(mosaicSectionJump(layout,zone.key,cam.current,viewport))}}}>{layout.zones.map(g=><option key={g.key} value={g.key}>{g.label} ({g.count})</option>)}</select>}{error?<button onClick={()=>{nextRequestAt.current=0;setError("");setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · Retry catalogue</button>:coolingDown?products.length+" objects found · resuming after cooldown":(busy||discovering)?products.length+" objects found · "+(focusMore?"discovering more in this section…":"discovering more…"):!more&&query&&searchPartial?<button type="button" onClick={()=>{setSearchPartial(false);setError("");paging.current={page:0,cursor:"",more:true,version:22};moreRef.current=true;setMore(true);setWanted(v=>Math.max(v,data.current.length+300));setPageTick(v=>v+1)}}><RefreshCw size={13}/> {products.length} found · retry unavailable sources</button>:!more&&!products.length?"No matching objects · try another search":!more?products.length+" matching objects · search complete":<button type="button" onClick={()=>setWanted(v=>Math.max(v,data.current.length)+300)} aria-label="Discover more matching products">{products.length} objects discovered · More <Plus size={12}/></button>}</div>
  <div className="ym-controls"><button aria-label="Zoom out" onClick={()=>{stop();zoom(cam.current.z/1.25)}}><Minus size={20}/></button><span>{Math.round(camera.z*100)}%</span><button aria-label="Zoom in" onClick={()=>{stop();zoom(cam.current.z*1.25)}}><Plus size={20}/></button></div>
  {initialVision&&!film&&!captureMode&&<VisionWall products={products} photoFailures={photoFailures} onPhotoFailure={markPhotoFailure} selected={wallFocus?productIndex:null} query={filterKey(category,query,color,theme,audience)} loading={busy} hasMore={more} error={!!error} onSelect={i=>{selectIndex(i);setWallFocus(true)}} onClose={()=>setWallFocus(false)} onStep={d=>selectIndex(productIndex+d)} onDetails={()=>{if(focused){suppress.current=false;open(focused)}}} onMore={()=>setWanted(v=>Math.max(v,products.length+100))} onVisible={indices=>{visionVisible.current=indices}}/>}
  {vision&&!initialVision&&!film&&!captureMode&&<section className="ym-product-view" aria-label="Live product presentation" onPointerDown={e=>{swipeStart.current=e.clientX}} onPointerUp={e=>{const x=swipeStart.current;swipeStart.current=null;if(x!==null&&Math.abs(e.clientX-x)>55)selectIndex(productIndex+(e.clientX<x?1:-1))}} onPointerCancel={()=>{swipeStart.current=null}} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();selectIndex(productIndex+(e.key==="ArrowRight"?1:-1))}}}>
