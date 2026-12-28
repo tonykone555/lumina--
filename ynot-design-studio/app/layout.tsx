@@ -1,6 +1,7 @@
 import type {Metadata,Viewport} from "next";
 import type {CSSProperties,ReactNode} from "react";
 import "./globals.css";
+import "../components/ResponsiveFraming.css";
 import {site,type Site} from "../content/config";
 import {portfolio} from "../content/portfolio";
 import {RouteSignal} from "../components/CinematicLink";

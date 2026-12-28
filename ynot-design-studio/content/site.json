@@ -60,6 +60,10 @@
         "href": "/digital-design"
       },
       {
+        "label": "Our process",
+        "href": "/process"
+      },
+      {
         "label": "Visual renders",
         "href": "/visualisation"
       },
@@ -104,6 +108,10 @@
             "href": "/films"
           }
         ]
+      },
+      {
+        "label": "Cinematic showreels",
+        "href": "/showreels"
       },
       {
         "label": "Visual portfolio",
@@ -187,9 +195,9 @@
         "label": "Digital design",
         "href": "/digital-design",
         "media": {
-          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
-          "alt": "Villa Amaya — arrival & living spaces, view 15",
+          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-845f15718f69.webp",
           "kind": "image",
+          "alt": "Villa Amaya — arrival & living spaces, view 8",
           "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
           "focus": "center"
         }
@@ -198,9 +206,9 @@
         "label": "Visual renders",
         "href": "/visualisation",
         "media": {
-          "src": "/portfolio/curved-villa/exterior-and-terraces-b969b50b2e09.webp",
-          "alt": "Curved Villa — exterior & terraces, view 2",
+          "src": "/portfolio/selected-visuals/exterior-and-terraces-f689ea57eff4.webp",
           "kind": "image",
+          "alt": "Selected visual studies — exterior & terraces, view 3",
           "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
           "focus": "center"
         }
@@ -293,6 +301,10 @@
       {
         "label": "Digital design",
         "href": "/digital-design"
+      },
+      {
+        "label": "Our process",
+        "href": "/process"
       },
       {
         "label": "Visual renders",
@@ -1827,8 +1839,44 @@
   "archiveFilms": {
     "eyebrow": "Architectural visualisations",
     "title": "Architecture in motion",
-    "description": "Explore selected sequences from our earlier spatial visualisations and camera studies.",
+    "description": "Editorial showreels, cinematic still-image edits and licensed villa and landscape footage. From approved visual references to motion-ready content.",
     "items": [
+      {
+        "title": "Marbella in motion",
+        "description": "A location-and-villa montage: authentic coast, Puerto Banús and residential aerials, intercut with approved villa visual references. These are separate locations and project references, not a single property.",
+        "media": {
+          "src": "/films/showreels/marbella-villas.mp4",
+          "poster": "/films/showreels/marbella-villas.webp",
+          "kind": "video",
+          "alt": "Marbella in motion — A location-and-villa montage: authentic coast, Puerto Banús and residential aerials, intercut with approved villa visual references. These are separate locations and project references, not a single property.",
+          "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Interior visions",
+        "description": "Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
+        "media": {
+          "src": "/films/showreels/interior-visions.mp4",
+          "poster": "/films/showreels/interior-visions.webp",
+          "kind": "video",
+          "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
+          "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+          "focus": "center"
+        }
+      },
+      {
+        "title": "Details in motion",
+        "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+        "media": {
+          "src": "/films/showreels/details-and-living.mp4",
+          "poster": "/films/showreels/details-and-living.webp",
+          "kind": "video",
+          "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+          "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+          "focus": "center"
+        }
+      },
       {
         "title": "Villa walkthrough",
         "description": "A filmed walkthrough from the dining area toward the ocean-view living space. Licensed stock footage.",
@@ -1855,7 +1903,8 @@
         },
         "afterCategory": "hospitality"
       }
-    ]
+    ],
+    "notice": "Showreels are editorial montages of approved project imagery and licensed location photos. Individual image and original project credits are available in the cinematic showreels."
   },
   "furniture": {
     "eyebrow": "The art of living",
@@ -2728,94 +2777,82 @@
       "opening": {
         "eyebrow": "WHAT WE CREATE FOR YOU",
         "readingTitle": "ONE CREATIVE PARTNER. EVERY DIGITAL DETAIL.",
-        "readingBody": "From your reference material to the finished digital experience: photorealistic concept renders, bespoke websites, cinematic content, virtual tours and interactive product experiences. Explore how the services work together."
+        "readingBody": "Share your project references, plans or brand direction. Explore how we develop visual assets, cinematic edits and interactive websites, then approve and deliver a coherent experience for your audience."
       },
       "links": [
+        {
+          "label": "Our process",
+          "href": "/process"
+        },
         {
           "label": "Digital design services",
           "href": "/digital-design"
         },
         {
-          "label": "Visualisation",
-          "href": "/visualisation"
+          "label": "Cinematic showreels",
+          "href": "/showreels"
         },
         {
-          "label": "Websites",
-          "href": "/websites"
-        },
-        {
-          "label": "Interactive services",
-          "href": "/immersive-services"
+          "label": "Start a project",
+          "href": "/project-studio"
         }
       ],
       "tiles": [
         {
-          "title": "Digital production",
-          "label": "Visual design · Websites · Content · Experiences",
-          "href": "/digital-design",
+          "title": "Digital content in motion",
+          "label": "Cinematic editorial · 16 views",
+          "href": "/showreels#details-and-living",
           "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
-            "alt": "Villa Amaya — arrival & living spaces, view 15",
-            "kind": "image",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "src": "/films/showreels/details-and-living.mp4",
+            "poster": "/films/showreels/details-and-living.webp",
+            "kind": "video",
+            "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+            "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
             "focus": "center"
           }
         },
         {
-          "title": "Interior renders",
-          "label": "Digital visualisation & concepts",
+          "title": "Visual rendering",
+          "label": "Interior perspectives · Digital production",
           "href": "/visualisation",
           "media": {
-            "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-b771f87dbd09.webp",
-            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 4",
+            "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-7828ff9334ef.webp",
             "kind": "image",
+            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 3",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Website design",
-          "label": "Responsive websites & digital portfolios",
+          "title": "Digital presentation",
+          "label": "Project imagery · Website design",
           "href": "/websites",
           "media": {
-            "src": "/websites/studio-site.webp",
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-56c42a428c94.webp",
             "kind": "image",
-            "alt": "Actual YNOT Studio website",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
+            "alt": "Selected visual studies — exterior & terraces, view 14",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Interactive experiences",
-          "label": "360° views, plans and product configurations",
+          "title": "A space to explore",
+          "label": "Interactive experiences · Virtual tours",
           "href": "/immersive-services",
           "media": {
-            "src": "/websites/configurator.webp",
+            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-eb09babfdd66.webp",
             "kind": "image",
-            "alt": "Actual YNOT Studio configurator",
-            "credit": "Actual YNOT Studio website demonstration; own project screenshot.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Cinematic content",
-          "label": "Video & visual storytelling",
-          "href": "/films",
-          "media": {
-            "src": "/films/real-villa-walkthrough.mp4",
-            "poster": "/films/real-villa-walkthrough.webp",
-            "kind": "video",
-            "alt": "Licensed actual filmed luxury villa interior",
-            "credit": "Rene Strgar / Pexels License. Actual stock footage; not a YNOT commissioned project.",
+            "alt": "Riyadh Villa — private interiors & bathrooms, view 4",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Built around your brand.",
-          "label": "Digital production",
-          "description": "Share the project references. We agree the scope, create the visuals, build the experience and deliver.",
-          "tone": "dark",
-          "href": "/project-studio"
+          "label": "YOUR PROJECT · YOUR EXPERIENCE",
+          "description": "We turn your approved references into visual content and digital experiences, designed for your own brand.",
+          "href": "/project-studio",
+          "tone": "dark"
         }
       ]
     },
@@ -2898,13 +2935,13 @@
         },
         {
           "title": "Project galleries",
-          "label": "Villa Amaya · Approved visual archive",
-          "href": "/portfolio/villa-amaya",
+          "label": "Visual project pages · Responsive web design",
+          "href": "/portfolio",
           "media": {
-            "src": "/portfolio/villa-amaya/dining-and-kitchens-32656074bb48.webp",
-            "alt": "Villa Amaya — dining & kitchens, view 4",
+            "src": "/portfolio/selected-visuals/private-interiors-and-bathrooms-697edfa4a640.webp",
             "kind": "image",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "alt": "Selected visual studies — private interiors & bathrooms, view 2",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         }
@@ -2932,14 +2969,15 @@
       ],
       "tiles": [
         {
-          "title": "Villa Amaya",
-          "label": "UDesign · Interior concept",
-          "href": "/portfolio/villa-amaya#arrival-and-living-spaces",
+          "title": "Interior visions in motion",
+          "label": "Cinematic editorial · 16 views",
+          "href": "/showreels#interior-visions",
           "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
-            "alt": "Villa Amaya — arrival & living spaces, view 15",
-            "kind": "image",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "src": "/films/showreels/interior-visions.mp4",
+            "poster": "/films/showreels/interior-visions.webp",
+            "kind": "video",
+            "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
+            "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
             "focus": "center"
           }
         },
@@ -2948,69 +2986,69 @@
           "label": "Zagaleta A-14 · Interior visuals",
           "href": "/portfolio/zagaleta-a-14#arrival-and-living-spaces",
           "media": {
-            "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-62853ce84526.webp",
-            "alt": "Zagaleta A-14 — arrival & living spaces, view 6",
+            "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-3d4dee9eadc7.webp",
             "kind": "image",
+            "alt": "Zagaleta A-14 — arrival & living spaces, view 8",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Kitchens & dining",
-          "label": "Curved Villa · Material and form",
+          "label": "Curved Villa · Interior visuals",
           "href": "/portfolio/curved-villa#dining-and-kitchens",
           "media": {
-            "src": "/portfolio/curved-villa/dining-and-kitchens-490ca922ecc8.webp",
-            "alt": "Curved Villa — dining & kitchens, view 5",
+            "src": "/portfolio/curved-villa/dining-and-kitchens-9b8e5428c5e6.webp",
             "kind": "image",
+            "alt": "Curved Villa — dining & kitchens, view 2",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Bathrooms & private suites",
-          "label": "Villa Albinoni · Interior visuals",
+          "label": "Villa Albinoni · Wellness spaces",
           "href": "/portfolio/villa-albinoni-sierra-blanca#private-interiors-and-bathrooms",
           "media": {
-            "src": "/portfolio/villa-albinoni-sierra-blanca/private-interiors-and-bathrooms-4a82b3b7e81e.webp",
-            "alt": "Villa Albinoni — Sierra Blanca — private interiors & bathrooms, view 5",
+            "src": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-843e26817b13.webp",
             "kind": "image",
+            "alt": "Villa Albinoni — Sierra Blanca — entertainment & wellness, view 7",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Private residences",
-          "label": "Riyadh Villa · Interior visuals",
+          "label": "Riyadh Villa · Private interiors",
           "href": "/portfolio/riyadh-villa#private-interiors-and-bathrooms",
           "media": {
-            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-7282f22bcb70.webp",
-            "alt": "Riyadh Villa — private interiors & bathrooms, view 1",
+            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-d79218d84c18.webp",
             "kind": "image",
+            "alt": "Riyadh Villa — private interiors & bathrooms, view 2",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Wellness & leisure",
-          "label": "Oasis Villa Riyadh · Interior visuals",
+          "label": "Oasis Villa Riyadh · Wellness",
           "href": "/portfolio/oasis-villa-riyadh#entertainment-and-wellness",
           "media": {
-            "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-5d7f93b2bb75.webp",
-            "alt": "Oasis Villa Riyadh — entertainment & wellness, view 9",
+            "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-ced8514b51c7.webp",
             "kind": "image",
+            "alt": "Oasis Villa Riyadh — entertainment & wellness, view 8",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Art, light & detail",
-          "label": "Selected visual studies · Editorial references",
+          "label": "Selected visual studies · Interior design",
           "href": "/portfolio/selected-visuals#arrival-and-living-spaces",
           "media": {
-            "src": "/portfolio/selected-visuals/arrival-and-living-spaces-a630c7096c03.webp",
-            "alt": "Selected visual studies — arrival & living spaces, view 8",
+            "src": "/portfolio/selected-visuals/arrival-and-living-spaces-bcca83c10645.webp",
             "kind": "image",
+            "alt": "Selected visual studies — arrival & living spaces, view 5",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
@@ -3079,81 +3117,81 @@
           "label": "Residential visualisation · Exterior perspectives",
           "href": "/portfolio/curved-villa#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/curved-villa/exterior-and-terraces-b969b50b2e09.webp",
-            "alt": "Curved Villa — exterior & terraces, view 2",
+            "src": "/portfolio/curved-villa/exterior-and-terraces-e03990507450.webp",
             "kind": "image",
+            "alt": "Curved Villa — exterior & terraces, view 1",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
-          "title": "Villa Safia",
-          "label": "Exterior visualisation · Selected reference",
-          "href": "/portfolio/villa-safia#exterior-and-terraces",
+          "title": "Waterfront perspectives",
+          "label": "Selected visuals · Pool & outdoor living",
+          "href": "/portfolio/selected-visuals#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/villa-safia/exterior-and-terraces-284f34a07beb.webp",
-            "alt": "Villa Safia — exterior & terraces, view 1",
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-e25b54e0593f.webp",
             "kind": "image",
+            "alt": "Selected visual studies — exterior & terraces, view 2",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Outdoor living",
-          "label": "Villa Albinoni · Terrace visualisation",
+          "label": "Villa Albinoni · Outdoor spaces",
           "href": "/portfolio/villa-albinoni-sierra-blanca#exterior-and-terraces",
           "media": {
             "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-ac005db56a32.webp",
-            "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 5",
             "kind": "image",
+            "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 5",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Mountain terraces",
-          "label": "Zagaleta A-14 · Outdoor lounge",
+          "label": "Zagaleta A-14 · Terrace visuals",
           "href": "/portfolio/zagaleta-a-14#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/zagaleta-a-14/exterior-and-terraces-5cefff72ee08.webp",
-            "alt": "Zagaleta A-14 — exterior & terraces, view 4",
+            "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-e921b0e183c5.webp",
             "kind": "image",
+            "alt": "Zagaleta A-14 — exterior & terraces, view 6",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Courtyard & landscape",
-          "label": "Riyadh Villa · Exterior visualisation",
+          "label": "Riyadh Villa · Garden studies",
           "href": "/portfolio/riyadh-villa#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/riyadh-villa/exterior-and-terraces-48fd11469eaa.webp",
-            "alt": "Riyadh Villa — exterior & terraces, view 6",
+            "src": "/portfolio/riyadh-villa/exterior-and-terraces-80a99e5a258e.webp",
             "kind": "image",
+            "alt": "Riyadh Villa — exterior & terraces, view 2",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Oasis Villa Riyadh",
-          "label": "Exterior perspectives & landscaped living",
+          "label": "Landscape and facade",
           "href": "/portfolio/oasis-villa-riyadh#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/oasis-villa-riyadh/exterior-and-terraces-9ebe19a8086c.webp",
-            "alt": "Oasis Villa Riyadh — exterior & terraces, view 1",
+            "src": "/portfolio/oasis-villa-riyadh/exterior-and-terraces-e92447298068.webp",
             "kind": "image",
+            "alt": "Oasis Villa Riyadh — exterior & terraces, view 4",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
         {
           "title": "Mediterranean outdoor spaces",
-          "label": "Selected visual archive · Exterior studies",
+          "label": "Selected visual studies · Outdoor living",
           "href": "/portfolio/selected-visuals#exterior-and-terraces",
           "media": {
-            "src": "/portfolio/selected-visuals/exterior-and-terraces-e25b54e0593f.webp",
-            "alt": "Selected visual studies — exterior & terraces, view 2",
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-38cf63f55675.webp",
             "kind": "image",
+            "alt": "Selected visual studies — exterior & terraces, view 17",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
@@ -3282,12 +3320,12 @@
         },
         {
           "title": "From renders to experiences",
-          "label": "Villa Albinoni · Visual reference",
+          "label": "Villa Albinoni · Project presentation",
           "href": "/websites",
           "media": {
             "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-8792cf986b1e.webp",
-            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 8",
             "kind": "image",
+            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 8",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
@@ -3325,9 +3363,9 @@
           "label": "Villa Amaya · Concept interior",
           "href": "/portfolio/villa-amaya",
           "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-6f2a3a393886.webp",
-            "alt": "Villa Amaya — arrival & living spaces, view 13",
+            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-f369a57d43d8.webp",
             "kind": "image",
+            "alt": "Villa Amaya — arrival & living spaces, view 11",
             "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
             "focus": "center"
           }
@@ -6216,7 +6254,7 @@
   "homeLandscape": {
     "eyebrow": "A sense of place",
     "title": "Marbella",
-    "description": "Between the Sierra Blanca mountains and the Mediterranean Sea.",
+    "description": "Puerto Banús, the Mediterranean coast, Sierra Blanca and residential aerials, woven together with selected villa visualisations in a 17-second editorial film.",
     "images": [
       {
         "title": "Between mountain and sea",
@@ -6274,6 +6312,15 @@
         "license": "Unsplash License",
         "licenseUrl": "https://unsplash.com/license"
       }
-    ]
+    ],
+    "film": {
+      "src": "/films/showreels/marbella-villas.mp4",
+      "poster": "/films/showreels/marbella-villas.webp",
+      "kind": "video",
+      "alt": "Marbella in motion — A location-and-villa montage: authentic coast, Puerto Banús and residential aerials, intercut with approved villa visual references. These are separate locations and project references, not a single property.",
+      "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+      "focus": "center"
+    },
+    "filmHref": "/showreels#marbella-villas"
   }
 }

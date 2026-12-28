@@ -43,3 +43,8 @@
 @media(prefers-reduced-motion:reduce){.landscape-photo>img{transition:none}}
 .normal-walkthrough-hero .hero-cta{border:0!important;box-shadow:none!important;text-decoration:none!important}
 .normal-walkthrough-hero .hero-cta::after{display:none!important}
+.landscape-heading>div>p:not(.eyebrow){font-size:clamp(14px,1.65vw,22px);line-height:1.55;color:#333}
+.landscape-reel-link{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;margin-top:1rem}
+.landscape-film{position:relative;overflow:hidden;aspect-ratio:16/9;background:#171717}
+.landscape-film .film-media{position:absolute;inset:0;aspect-ratio:auto;width:100%;height:100%}
+.landscape-film video,.landscape-film img{width:100%;height:100%;object-fit:contain}

@@ -1,0 +1,21 @@
+.studio-showreels{background:#fff;color:#161616}
+.showreel-intro,.showreel-caption,.showreel-end{padding:clamp(2rem,7vw,7.5rem) clamp(1.35rem,6vw,7rem)}
+.showreel-intro{padding-top:clamp(7rem,15vh,12rem)}
+.showreel-intro h1,.showreel-end h2{max-width:1020px;font-size:clamp(2.6rem,6.6vw,7.5rem);line-height:.98;letter-spacing:-.035em;font-weight:400;margin:1.2rem 0 1.5rem}
+.showreel-intro>p:not(.eyebrow),.showreel-end>p:not(.eyebrow){max-width:690px;font-size:clamp(1rem,1.8vw,1.45rem);line-height:1.65}
+.showreel-links{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:1.8rem}
+.showreel-links a,.showreel-end a{font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;display:inline-block;text-decoration:none}
+.showreel-screen{position:relative;line-height:0;background:#191918;overflow:hidden;aspect-ratio:16/9}
+.showreel-screen .film-media{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.showreel-screen video,.showreel-screen img{width:100%;height:100%;object-fit:cover}
+.showreel-caption{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.3rem,4vw,4rem);align-items:start}
+.showreel-caption h2{text-transform:uppercase;font-size:clamp(2rem,4vw,4.2rem);font-weight:400;line-height:1.05;margin:.8rem 0}
+.showreel-caption p{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.65;max-width:700px}
+.showreel-caption .reel-note{font-size:.9rem;color:#666;margin-top:.7rem;line-height:1.55}
+.reel-credits{border-top:1px solid #ddd;margin-top:1.5rem;padding-top:1rem}
+.reel-credits summary{cursor:pointer;letter-spacing:.04em}
+.reel-credits ol{padding-left:1.25rem;font-size:.86rem;line-height:1.45;max-height:24rem;overflow:auto}
+.reel-credits li{margin:.75rem 0}
+.reel-credits li span{display:block;color:#777}
+.showreel-end{background:#151515;color:white;min-height:44vh}
+@media(max-width:700px){.showreel-intro,.showreel-caption,.showreel-end{padding-left:1.35rem;padding-right:1.35rem}.showreel-caption{grid-template-columns:1fr;gap:.5rem}.showreel-screen{aspect-ratio:16/9}.showreel-intro{padding-top:6.5rem}}
