@@ -319,7 +319,7 @@ body #main#main#main .quiet-floating-bubble{
  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
  width:100%!important;min-width:0!important;min-height:0!important;
  padding:10px 16px!important;border-radius:26px!important;
- color:#171613!important;background:#f8f6f1dc!important;backdrop-filter:blur(16px) saturate(115%)!important;
+ color:#171613!important;background:#f8f6f1bc!important;backdrop-filter:blur(16px) saturate(115%)!important;
  -webkit-backdrop-filter:blur(16px) saturate(115%)!important;border:1px solid #fff9!important;
  box-shadow:0 2px 12px #0001!important;text-shadow:none!important;
 }
@@ -374,4 +374,18 @@ body #main#main#main .home-chapter .home-chapter-reading :is(h3,p,a){color:inher
  body #main#main#main .home-render-catalogue .render-catalogue-bubble nav a{min-height:22px!important;font-size:10px!important}
  body #main#main#main .production-process-compact .production-heading-quiet .production-bubble-intro h2{max-width:185px}
  body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble>a{max-width:106px}
+}
+
+/* On phones keep the process bubble one compact row, rather than inheriting
+   the standalone process text card's vertical flex direction. */
+body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble{
+ flex-direction:row!important;gap:8px!important;text-align:left!important;padding:8px 14px!important;
+}
+body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble>div{flex:1}
+body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble>a{
+ margin:0!important;align-self:center!important;justify-content:flex-end!important;max-width:106px;text-align:right!important
+}
+@media(max-width:767px){
+ body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble h3{font-size:15px!important}
+ body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble p{font-size:11px!important}
 }
