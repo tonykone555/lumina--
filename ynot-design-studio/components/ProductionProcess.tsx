@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type {Media} from "../content/config";
+import {site,type Media} from "../content/config";
+import {Reveal} from "./Motion";
 import {examples as x} from "../content/service-examples";
 import "./ProductionProcess.css";
 
@@ -80,8 +81,7 @@ function StageVisual({stage,index}:{stage:ProductionStage;index:number}) {
 export function ProductionProcess({compact=false,heading="From concept to experience."}:{compact?:boolean;heading?:string}) {
  return <section id="production-process" className={"production-process"+(compact?" production-process-compact":"")} data-header-tone="light" aria-labelledby="process-title">
   {compact?<header className="production-heading production-heading-quiet">
-   <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
-   <Link className="production-link" href="/process">Explore process</Link>
+   <Reveal kind="media" enabled={site.motion.enabled} className="quiet-floating-bubble production-bubble-intro"><div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div><Link className="production-link" href="/process">Explore process</Link></Reveal>
   </header>:<header className="production-heading">
    <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
    <div><p>Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience.</p></div>
@@ -89,11 +89,11 @@ export function ProductionProcess({compact=false,heading="From concept to experi
   <ul className="production-grid">
    {productionStages.map((stage,index)=><li className="production-card" key={stage.title}>
     <StageVisual stage={stage} index={index}/>
-    <div className="production-card-copy">
+    {compact?<Reveal kind="media" enabled={site.motion.enabled} className="production-card-copy quiet-floating-bubble"><div><h3>{stage.title}</h3><p>{stage.summary}</p></div><Link className="production-link" href={stage.href}>{stage.action}</Link></Reveal>:<div className="production-card-copy">
      <h3>{stage.title}</h3>
-     <p>{compact?stage.summary:stage.description}</p>
-     {!compact&&<p className="production-output"><strong>DELIVERABLES</strong>{stage.output}</p>}<Link className="production-link" href={stage.href}>{stage.action}</Link>
-    </div>
+     <p>{stage.description}</p>
+     <p className="production-output"><strong>DELIVERABLES</strong>{stage.output}</p><Link className="production-link" href={stage.href}>{stage.action}</Link>
+    </div>}
    </li>)}
   </ul>
 

@@ -311,3 +311,67 @@ body #main#main .home-chapter .home-reading-detail>a{font-size:10px!important;li
  body #main#main .render-catalogue-heading nav{flex-wrap:wrap!important}
  body #main#main .home-chapter .home-chapter-reading .collection-reading-inner{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Full-width floating editorial bubbles sit over visuals instead of
+   creating tall text blocks, with a small frosted inset at the edges. */
+body #main#main#main :is(.production-process-compact,.home-render-catalogue){position:relative}
+body #main#main#main .quiet-floating-bubble{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ padding:10px 16px!important;border-radius:26px!important;
+ color:#171613!important;background:#f8f6f1dc!important;backdrop-filter:blur(16px) saturate(115%)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(115%)!important;border:1px solid #fff9!important;
+ box-shadow:0 2px 12px #0001!important;text-shadow:none!important;
+}
+body #main#main#main .quiet-floating-bubble>div{min-width:0}
+body #main#main#main .quiet-floating-bubble :is(h2,h3,p,a){color:#171613!important;text-shadow:none!important}
+body #main#main#main .quiet-floating-bubble h2,
+body #main#main#main .quiet-floating-bubble h3{
+ font-size:clamp(16px,1.65vw,24px)!important;font-weight:400!important;line-height:1.13!important;letter-spacing:-.02em!important;
+ text-transform:none!important;margin:0!important
+}
+body #main#main#main .quiet-floating-bubble p:not(.eyebrow){font-size:clamp(11px,1vw,14px)!important;line-height:1.25!important;margin:3px 0 0!important;opacity:.76}
+body #main#main#main .quiet-floating-bubble .eyebrow{font-size:9px!important;letter-spacing:.11em!important;font-weight:400!important;margin:0 0 3px!important;opacity:.73}
+body #main#main#main .quiet-floating-bubble :is(a,.production-link){font-size:10px!important;line-height:1.24!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important;min-height:40px!important}
+body #main#main#main .production-process-compact .production-heading-quiet,
+body #main#main#main .home-render-catalogue .render-catalogue-bubble{
+ position:absolute!important;top:14px!important;left:12px!important;right:12px!important;bottom:auto!important;z-index:9!important;
+ display:block!important;width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;
+}
+body #main#main#main .production-process-compact .production-heading-quiet>.quiet-floating-bubble,
+body #main#main#main .home-render-catalogue .render-catalogue-bubble>.quiet-floating-bubble{width:100%!important}
+body #main#main#main .production-process-compact .production-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important
+}
+body #main#main#main .production-process-compact .production-card{
+ display:block!important;position:relative!important;overflow:hidden!important;background:transparent!important
+}
+body #main#main#main .production-process-compact .production-stage-visual{margin:0!important;background:transparent!important}
+body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble{
+ position:absolute!important;z-index:4!important;left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;width:auto!important;
+ padding:11px 16px!important;display:flex!important;align-items:center!important;justify-content:space-between!important
+}
+body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble>a{flex-shrink:0;max-width:115px;text-align:right}
+body #main#main#main .production-process-compact .production-palette{height:40px!important}
+body #main#main#main .home-render-catalogue .render-catalogue-bubble nav{
+ display:flex!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:0 12px!important;margin:0!important
+}
+body #main#main#main .home-render-catalogue .render-catalogue-bubble nav a{min-height:34px!important;display:flex!important;align-items:center!important;padding:0!important}
+body #main#main#main .home-chapter .home-chapter-reading{
+ padding:12px!important;background:transparent!important;
+}
+body #main#main#main .home-chapter .home-chapter-reading .collection-reading-inner{
+ border-radius:24px!important;padding:12px 16px!important;background:#f4f1eb!important;color:#221e18!important;
+ box-shadow:none!important;gap:6px!important
+}
+body #main#main#main .home-chapter .home-chapter-reading :is(h3,p,a){color:inherit!important}
+@media(min-width:768px){
+ body #main#main#main .production-process-compact .production-stage-pair .production-stage-picture{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important}
+ body #main#main#main .production-process-compact .production-stage-pair .production-stage-picture img{aspect-ratio:3/2!important;object-fit:cover!important}
+}
+@media(max-width:767px){
+ body #main#main#main .home-render-catalogue .render-catalogue-bubble nav{flex-direction:column!important;gap:0!important;align-items:flex-end!important}
+ body #main#main#main .home-render-catalogue .render-catalogue-bubble nav a{min-height:22px!important;font-size:10px!important}
+ body #main#main#main .production-process-compact .production-heading-quiet .production-bubble-intro h2{max-width:185px}
+ body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble>a{max-width:106px}
+}
