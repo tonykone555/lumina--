@@ -23,3 +23,5 @@ body #main#main#main .home-editorial-rail .home-rail-accessible-control:focus-vi
 
 /* Standard swipeable slide snapping; identical leading and trailing cycles hide the loop reset. */
 body #main#main#main .home-editorial-rail .home-rail-cycle>:is(.home-rail-image,.home-rail-copy-wrap){scroll-snap-align:start;scroll-snap-stop:normal}
+
+body #main#main#main .home-editorial-rail .home-rail-viewport[data-auto-moving="true"]{scroll-snap-type:none!important}

@@ -15,11 +15,12 @@ export function HomeEditorialRail({images,copy,motionEnabled=true}:{images:RailI
   if(!el||!first)return;
   const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
   const count=images.length+1;
-  let visible=false,timer=0,settleTimer=0,previousWidth=0,nextAt=0,lastScroll=0;
+  let visible=false,timer=0,animationTimer=0,settleTimer=0,previousWidth=0,nextAt=0,lastScroll=0;
   const step=()=>first.getBoundingClientRect().width/count;
-  const instant=(left:number)=>el.scrollTo({left,behavior:"auto"});
+  const instant=(left:number)=>{el.scrollLeft=left};
+  const stopAnimation=()=>{window.clearInterval(animationTimer);animationTimer=0;delete el.dataset.autoMoving};
   const normalise=()=>{
-   if(preference.matches||pointer.current||(focused.current&&document.activeElement!==el))return;
+   if(preference.matches||pointer.current||animationTimer||(focused.current&&document.activeElement!==el))return;
    const cell=step();if(cell<=0)return;
    const index=Math.round(el.scrollLeft/cell);
    // Three identical runs: after a move lands outside the middle run,
@@ -38,37 +39,55 @@ export function HomeEditorialRail({images,copy,motionEnabled=true}:{images:RailI
   const settled=()=>{window.clearTimeout(settleTimer);settleTimer=0;normalise()};
   const onScroll=()=>{
    lastScroll=performance.now();
+   if(animationTimer)return;
    window.clearTimeout(settleTimer);
    settleTimer=window.setTimeout(settled,260);
   };
   const release=()=>{if(pointer.current){pointer.current=false;hold.current=performance.now()+2400;}window.clearTimeout(settleTimer);settleTimer=window.setTimeout(settled,260)};
+  const animateTo=(target:number)=>{
+   stopAnimation();window.clearTimeout(settleTimer);settleTimer=0;
+   const start=el.scrollLeft,started=performance.now(),duration=1000;
+   el.dataset.autoMoving="true";
+   animationTimer=window.setInterval(()=>{
+    if(pointer.current||preference.matches||document.hidden||!visible){stopAnimation();return}
+    const t=Math.min(1,(performance.now()-started)/duration),ease=t*t*(3-2*t);
+    instant(start+(target-start)*ease);
+    if(t>=1){
+     window.clearInterval(animationTimer);animationTimer=0;
+     // Reset while snapping is disabled, so the two identical tiles are continuous.
+     const cell=step(),index=cell>0?Math.round(target/cell):count;
+     if(cell>0&&(index<count||index>=2*count))instant((count+((index%count)+count)%count)*cell);
+     delete el.dataset.autoMoving;nextAt=performance.now()+2400;
+    }
+   },32);
+  };
   const advance=()=>{
    const now=performance.now();
    if(!visible||!motionEnabled||preference.matches||document.hidden||el.closest<HTMLElement>("[data-deck-panel]")?.dataset.active==="false")return;
    if(pointer.current||hover.current||focused.current||pausedRef.current){nextAt=now+1000;return}
-   if(now<Math.max(nextAt,hold.current,lastScroll+400))return;
+   if(animationTimer||now<Math.max(nextAt,hold.current,lastScroll+400))return;
    const cell=step();if(cell<=0)return;
    normalise();
    const index=Math.round(el.scrollLeft/cell);
-   el.scrollTo({left:(index+1)*cell,behavior:"smooth"});
+   animateTo((index+1)*cell);
    nextAt=now+3400;
   };
   const restart=()=>{
-   window.clearInterval(timer);timer=0;nextAt=performance.now()+1500;
+   window.clearInterval(timer);timer=0;stopAnimation();nextAt=performance.now()+1500;
    if(visible&&motionEnabled&&!preference.matches&&!document.hidden)timer=window.setInterval(advance,200);
   };
   const onPreference=()=>{
-   const cell=step();if(cell>0){const local=Math.round(el.scrollLeft/cell)%count;instant(((preference.matches?0:count)+local)*cell)}
+   stopAnimation();const cell=step();if(cell>0){const local=Math.round(el.scrollLeft/cell)%count;instant(((preference.matches?0:count)+local)*cell)}
    restart();
   };
   measure();
   const resize=new ResizeObserver(measure);resize.observe(first);
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;measure();restart()},{threshold:.08});
   io.observe(el);
-  el.addEventListener("scroll",onScroll,{passive:true});el.addEventListener("scrollend",settled);
+  el.addEventListener("scroll",onScroll,{passive:true});el.addEventListener("scrollend",settled);el.addEventListener("pointerdown",stopAnimation,{passive:true});
   window.addEventListener("pointerup",release);window.addEventListener("pointercancel",release);
   preference.addEventListener("change",onPreference);document.addEventListener("visibilitychange",restart);
-  return()=>{resize.disconnect();io.disconnect();window.clearInterval(timer);window.clearTimeout(settleTimer);el.removeEventListener("scroll",onScroll);el.removeEventListener("scrollend",settled);window.removeEventListener("pointerup",release);window.removeEventListener("pointercancel",release);preference.removeEventListener("change",onPreference);document.removeEventListener("visibilitychange",restart)};
+  return()=>{resize.disconnect();io.disconnect();window.clearInterval(timer);stopAnimation();window.clearTimeout(settleTimer);el.removeEventListener("scroll",onScroll);el.removeEventListener("pointerdown",stopAnimation);el.removeEventListener("scrollend",settled);window.removeEventListener("pointerup",release);window.removeEventListener("pointercancel",release);preference.removeEventListener("change",onPreference);document.removeEventListener("visibilitychange",restart)};
  },[images.length,motionEnabled]);
  const toggle=()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);delay()};
  const copyCell=(clone:boolean)=><div className={"home-rail-cell home-rail-copy home-rail-"+copy.tone} data-header-tone={copy.tone}>
