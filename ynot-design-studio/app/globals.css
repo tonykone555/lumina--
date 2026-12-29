@@ -2744,8 +2744,9 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 /* Restore a bold wordmark without changing the existing scroll-direction behavior. */
 .header .header-inner{justify-content:space-between}
 .header .studio-header-wordmark{flex:none;margin-right:auto;font-size:clamp(21px,2.1vw,30px);font-weight:800;letter-spacing:-.05em;line-height:1;text-transform:uppercase;white-space:nowrap;color:inherit}
-@media (max-width:1399px){.header .desktop-nav{display:none}}
-@media (min-width:1400px){.header .desktop-nav{gap:clamp(8px,.8vw,16px);white-space:nowrap}}
+/* A quiet header at every width: all navigation lives inside Menu and the Home dock. */
+.header .desktop-nav{display:none!important}
+.header .menu-toggle{display:flex!important}
 /* A separately rendered first frame survives iOS video-layer eviction and seeking. */
 .walkthrough-media>.walkthrough-poster{z-index:2;opacity:1;visibility:visible;pointer-events:none}
 .walkthrough-media>video{z-index:1}
