@@ -20,7 +20,7 @@ export function DigitalServicePage({eyebrow,title,description,blocks,children,in
     <div className="service-visual-detail"><p>{block.description}</p><span>{block.action}</span>{block.note&&<small>{block.note}</small>}</div>
    </Link>)}
   </div>
-  <RenderImageRail title="Visual references" exclude={blocks.map(b=>b.media.kind==="video"?b.media.poster:b.media.src)}/>
+  <RenderImageRail title="Visual references" exclude={blocks.map(b=>b.media.kind==="video"?(b.media.poster??b.media.src):b.media.src)}/>
   {introContent}{children}
   <section className="vp-end" data-header-tone="light"><p className="eyebrow">YOUR BRAND · YOUR PROJECT</p><h2>Let's create your digital experience.</h2><p>Share your visuals and we’ll define the right experience.</p><div className="vp-links"><Link href="/project-studio">Prepare your brief</Link><Link href="/#project-inquiry">Contact</Link></div></section>
  </article>

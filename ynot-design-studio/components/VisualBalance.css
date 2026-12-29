@@ -1,6 +1,6 @@
 /* Images lead the editorial pages; compact readable text never fills a whole screen. */
 .quiet-render-rail{width:100%;background:#fff;color:#161616;padding:0 0 4px;overflow:hidden}
-.quiet-render-rail>header{display:flex;align-items:end;justify-content:space-between;padding:18px 22px 10px;gap:12px}
+.quiet-render-rail>header{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 22px 10px;gap:12px}
 .quiet-render-rail>header h2{margin:0;font-size:clamp(18px,2.4vw,36px);font-weight:400;text-transform:none!important}
 .quiet-render-rail>header span{font-size:11px;color:#686868}
 .quiet-render-rail .gallery-slide{gap:4px!important;max-width:none!important;margin:0!important;padding:0!important;scrollbar-width:none!important}
