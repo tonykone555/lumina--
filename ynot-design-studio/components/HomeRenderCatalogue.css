@@ -48,3 +48,15 @@ body #main#main#main .workflow-mosaic .workflow-credit{font-size:9px!important;o
  body #main#main#main .workflow-mosaic .full-glass-copy{gap:4px!important}
  body #main#main#main .workflow-mosaic .full-glass-copy nav a{min-height:28px!important}
 }
+
+/* Two carefully selected renders per residence make room for a different
+ human-led story after each villa without introducing empty mosaic cells. */
+body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-count="2"]{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"a b"!important;grid-template-rows:27vw!important;
+}
+body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-count="2"]>.render-catalogue-card:nth-child(1){grid-area:a!important}
+body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-count="2"]>.render-catalogue-card:nth-child(2){grid-area:b!important}
+@media(max-width:767px){
+ body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-count="2"]{grid-template-rows:51vw!important}
+ body #main#main#main #render-catalogue .opening-render-group[data-villa][data-count="2"]{grid-template-columns:1fr!important;grid-template-areas:"a" "b"!important;grid-template-rows:52vw 48vw!important}
+}

@@ -7,17 +7,27 @@ import {toneOrder} from "../content/visual-tone";
 import {editorialTitle} from "../content/render-copy";
 import "./HomeRenderCatalogue.css";
 import {site} from "../content/config";
+import {examples} from "../content/service-examples";
 import {Reveal} from "./Motion";
 
+const chapterMedia=new Set<string>([
+ ...(site.homeChapters??[]).flatMap(ch=>[...((ch.tiles??[]).flatMap(t=>t.media?[t.media.src]:[])),...(ch.featureMedia?[ch.featureMedia.src]:[])]),
+ ...(site.homeGlassInterludes??[]).map(glass=>glass.background.src),
+ ...(site.nav.visuals??[]).map(v=>v.media.src),
+ examples.interior.src,
+]);
 function villaImages(project:PortfolioProject){
- const all=project.groups.flatMap(group=>group.media.map(photo=>({photo,label:group.title})));
+ const allPhotos=project.groups.flatMap(group=>group.media.map(photo=>({photo,label:group.title})));
+ const distinct=allPhotos.filter(t=>!chapterMedia.has(t.photo.src));
+ const all=distinct.length>=Math.min(2,allPhotos.length)?distinct:allPhotos;
  const selected=selection.filter(entry=>entry.project===project.slug).flatMap(entry=>{const match=all.find(t=>t.photo.src===entry.src);return match?[match]:[]});
  const seen=new Set(selected.map(t=>t.photo.src));
- const diverse=project.groups.flatMap(group=>{const photo=group.media.find(m=>!seen.has(m.src));if(!photo)return [];seen.add(photo.src);return [{photo,label:group.title}]});
+ const available=new Set(all.map(t=>t.photo.src));
+ const diverse=project.groups.flatMap(group=>{const photo=group.media.find(m=>available.has(m.src)&&!seen.has(m.src));if(!photo)return [];seen.add(photo.src);return [{photo,label:group.title}]});
  const candidates=[...selected,...diverse,...all.filter(t=>!seen.has(t.photo.src))];
  const labels=new Set<string>(),chosen=new Set<string>();
  const varied=candidates.filter(t=>{if(labels.has(t.label)||chosen.has(t.photo.src))return false;labels.add(t.label);chosen.add(t.photo.src);return true});
- const images=[...varied,...candidates.filter(t=>!chosen.has(t.photo.src))].slice(0,4);
+ const images=[...varied,...candidates.filter(t=>!chosen.has(t.photo.src))].slice(0,2);
  return toneOrder(images,t=>t.photo);
 }
 function WorkflowMosaic({group,index}:{group:typeof homeWorkflowGroups[number];index:number}){
@@ -39,7 +49,7 @@ export function HomeRenderCatalogue(){
  const titleFor=(label:string)=>{const i=seenTitles.get(label)??0;seenTitles.set(label,i+1);return editorialTitle(label,i)};
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <h2 id="render-catalogue-title" className="full-tile-visually-hidden">Render catalogue.</h2>
-  {villas.map((project,index)=>{const group=villaImages(project);const workflowIndex=[0,2,4,5].indexOf(index);return <Fragment key={project.slug}><div aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
+  {villas.map((project,index)=>{const group=villaImages(project);const workflowIndex=[0,4,1,5,2,6,3][index]??-1;return <Fragment key={project.slug}><div aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")+(index===0?" opening-render-group":"")} data-count={group.length}>
     {group.map(({photo,label},i)=>{const editorial=titleFor(label);const intro=index===0&&i===0;const image=<img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>;return intro?<article className="render-catalogue-card catalogue-full-glass" key={photo.src} data-header-tone="dark">
      {image}<Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile">
       <div className="full-glass-copy"><p className="eyebrow">SELECTED VISUALS</p><h3>Render catalogue.</h3>

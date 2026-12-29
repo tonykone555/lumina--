@@ -2793,62 +2793,62 @@
       ],
       "tiles": [
         {
-          "title": "Digital design in progress",
-          "label": "CAD and 3D visualisation · stock photograph",
+          "title": "Digital architecture",
+          "label": "Floor plan development · stock photography",
           "href": "/visualisation",
           "media": {
-            "src": "/studio-workflow/cad-work.webp",
+            "src": "/studio-workflow/architect-workstation.webp",
             "kind": "image",
-            "alt": "A designer reviewing an architectural elevation and building visualisation on dual computer monitors",
-            "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/architect-working-on-a-computer-15764116/",
+            "alt": "A designer looking at an architectural floor plan on a desktop computer",
+            "credit": "Kaboompics / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/crop-estate-agent-working-with-computer-in-office-4491459/",
             "focus": "center"
           }
         },
         {
-          "title": "Website design",
-          "label": "Interface development · stock photograph",
+          "title": "Website development",
+          "label": "Building the digital experience · stock photography",
           "href": "/websites",
           "media": {
-            "src": "/studio-workflow/website-work.webp",
+            "src": "/studio-workflow/website-development.webp",
             "kind": "image",
-            "alt": "A designer creating a digital interface on a desktop computer",
-            "credit": "Zayed Hossain / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/young-designer-at-work-creating-ui-on-desktop-36747234/",
+            "alt": "A woman working on programming tasks with multiple screens",
+            "credit": "cottonbro studio / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/a-woman-typing-on-keyboard-5473337/",
             "focus": "center"
           }
         },
         {
-          "title": "Review the digital concept",
-          "label": "Project visualisation · stock photograph",
-          "href": "/process",
+          "title": "Interface design",
+          "label": "Digital design studies · stock photography",
+          "href": "/websites",
           "media": {
-            "src": "/studio-workflow/project-review.webp",
+            "src": "/studio-workflow/interface-sketching.webp",
             "kind": "image",
-            "alt": "Two people reviewing a digital house model on a laptop",
-            "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/men-sitting-at-a-table-and-looking-at-a-laptop-displaying-a-3d-project-of-a-house-15764095/",
+            "alt": "A designer using a stylus and tablet beside a laptop with design visuals",
+            "credit": "Antoni Shkraba Studio / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/woman-working-with-laptop-in-office-4348394/",
             "focus": "center"
           }
         },
         {
-          "title": "3D product modelling",
-          "label": "Model and material options · stock photograph",
+          "title": "3D modelling tools",
+          "label": "Digital modelling workflow · stock photography",
           "href": "/configurator",
           "media": {
-            "src": "/studio-workflow/model-work.webp",
+            "src": "/studio-workflow/cad-modeling.webp",
             "kind": "image",
-            "alt": "A designer adjusting a 3D furniture model on a workstation",
-            "credit": "cottonbro studio / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/a-man-using-a-computer-in-designing-7504746/",
+            "alt": "A woman using CAD software to create a three-dimensional model",
+            "credit": "ThisIsEngineering / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/female-engineer-designing-theme-park-ride-3862372/",
             "focus": "center"
           }
         },
         {
           "title": "Clickable floor plans",
-          "label": "Casa Luma · original concept plan",
+          "label": "Concept plan development · stock photography",
           "href": "/interactive-villas/cutaway.html",
           "media": {
-            "src": "/studio-workflow/casa-luma-plan.webp",
+            "src": "/studio-workflow/digital-plan-drawing.webp",
             "kind": "image",
-            "alt": "Ground floor plan of the Casa Luma interactive concept with living, dining, kitchen, bedroom, entrance and terrace",
-            "credit": "Original YNOT Studio Casa Luma concept plan, reproduced from the existing interactive demo's room geometry; illustrative layout, not a construction drawing.",
+            "alt": "A person sketching plans and notes beside a laptop in a creative workspace",
+            "credit": "ThisIsEngineering / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/female-engineer-designing-lights-3862636/",
             "focus": "center"
           }
         },
@@ -2865,26 +2865,26 @@
           }
         },
         {
-          "title": "Design collaboration",
-          "label": "Digital project review · stock photograph",
+          "title": "Visual direction",
+          "label": "Digital creative work · stock photography",
           "href": "/room-designer",
           "media": {
-            "src": "/studio-workflow/team-work.webp",
+            "src": "/studio-workflow/creative-designer.webp",
             "kind": "image",
-            "alt": "Two people collaborating at a computer in a bright design workspace",
-            "credit": "Mizuno K / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/two-office-colleagues-discussing-in-front-of-computer-screen-12903270/",
+            "alt": "A designer at a desk working on plans and creative references",
+            "credit": "Antoni Shkraba Studio / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/focused-woman-working-in-office-6322364/",
             "focus": "center"
           }
         },
         {
-          "title": "From plans to presentation",
-          "label": "Planning and visual direction · stock photograph",
-          "href": "/process",
+          "title": "Digital project galleries",
+          "label": "Selected visual references · editorial websites",
+          "href": "/portfolio",
           "media": {
-            "src": "/studio-workflow/plan-work.webp",
+            "src": "/portfolio/selected-visuals/private-interiors-and-bathrooms-697edfa4a640.webp",
             "kind": "image",
-            "alt": "An overhead view of someone developing plans with drawings, materials and a tablet",
-            "credit": "Tima Miroshnichenko / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/an-architect-making-designs-and-layouts-6614757/",
+            "alt": "Selected visual studies — private interiors and bathrooms, view 2",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         }
@@ -3068,14 +3068,14 @@
           }
         },
         {
-          "title": "Waterfront perspectives",
-          "label": "Selected visuals · Pool & outdoor living",
-          "href": "/portfolio/selected-visuals#exterior-and-terraces",
+          "title": "Residential context",
+          "label": "Marbella · aerial reference photography",
+          "href": "/immersive-services",
           "media": {
-            "src": "/portfolio/selected-visuals/exterior-and-terraces-e25b54e0593f.webp",
+            "src": "/studio-aerials/marbella-neighbourhood.webp",
             "kind": "image",
-            "alt": "Selected visual studies — exterior & terraces, view 2",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "Real aerial photograph of Marbella's hillside white residences and mountain landscape",
+            "credit": "Mike Art / Pexels — licensed stock photograph, Marbella, Spain; not a YNOT project. https://www.pexels.com/photo/aerial-view-of-marbella-s-picturesque-architecture-36288575/",
             "focus": "center"
           }
         },
@@ -3224,13 +3224,13 @@
         },
         {
           "title": "Design your space",
-          "label": "Interactive interior design",
+          "label": "Product modelling · illustrative stock photography",
           "href": "/#home-configurator",
           "media": {
-            "src": "/configurator/villa-base.webp",
+            "src": "/studio-workflow/model-work.webp",
             "kind": "image",
-            "alt": "Original coastal villa living room with curved sofa, travertine fireplace wall, monolithic table and sculptural pendant",
-            "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
+            "alt": "Designer adjusting a 3D furniture model on a workstation",
+            "credit": "cottonbro studio / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/a-man-using-a-computer-in-designing-7504746/",
             "focus": "center"
           },
           "description": "Select finishes, furniture and lighting."
