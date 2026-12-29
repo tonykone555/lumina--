@@ -26,7 +26,7 @@ export function ScrollTileMotion(){
    // About one in three cells keeps its photography and receives a glass
    // sheet. Others retain the graded opaque title flip. No random layout
    // changes or extra media are needed when the user revisits a chapter.
-   const glass=list.length>=2&&i%3===1;
+   const glass=el.dataset.storyFace!=="true"&&list.length>=2&&i%3===1;
    el.dataset.reverseStyle=glass?"glass":"colour";
    if(glass){
     const mosaic=el.closest<HTMLElement>(".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card,.render-catalogue-grid>.render-catalogue-card,.service-visual-grid>.service-visual-card");
