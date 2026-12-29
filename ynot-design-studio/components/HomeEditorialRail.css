@@ -1,6 +1,6 @@
 /* Continuous three-photo editorial rails. Native touch scrolling keeps the deck gesture separate. */
 body #main#main#main .home-editorial-rail{--rail-height:clamp(265px,24vw,390px);--rail-width:clamp(315px,33vw,540px);width:100%;position:relative;background:transparent;margin:0;padding:0;overflow:hidden}
-body #main#main#main .home-editorial-rail .home-rail-viewport{width:100%!important;display:flex!important;gap:0!important;padding:0!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;scroll-snap-type:none!important;scroll-behavior:auto!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+body #main#main#main .home-editorial-rail .home-rail-viewport{width:100%!important;display:flex!important;gap:0!important;padding:0!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;scroll-snap-type:x mandatory!important;scroll-behavior:auto!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 body #main#main#main .home-editorial-rail .home-rail-viewport::-webkit-scrollbar{display:none}
 body #main#main#main .home-editorial-rail .home-rail-cycle{display:flex;flex:0 0 auto;gap:0;width:max-content;height:var(--rail-height);min-width:0}
 body #main#main#main .home-editorial-rail :is(.home-rail-cell,.home-rail-copy-wrap){box-sizing:border-box;flex:0 0 var(--rail-width);width:var(--rail-width);height:var(--rail-height);min-width:0;position:relative;overflow:hidden;margin:0;border:0;text-decoration:none!important}
@@ -20,3 +20,6 @@ body #main#main#main .home-editorial-rail .home-rail-accessible-control:focus-vi
 @media(hover:hover) and (prefers-reduced-motion:no-preference){body #main#main#main .home-editorial-rail .home-rail-image:hover img{scale:1.035}}
 @media(max-width:767px){body #main#main#main .home-editorial-rail{--rail-height:62vw;--rail-width:68vw}body #main#main#main .home-editorial-rail .home-rail-copy{padding:20px;gap:8px}}
 @media(prefers-reduced-motion:reduce){body #main#main#main .home-editorial-rail .home-rail-clone{display:none}body #main#main#main .home-editorial-rail .home-rail-image img{transition:none}}
+
+/* Standard swipeable slide snapping; identical leading and trailing cycles hide the loop reset. */
+body #main#main#main .home-editorial-rail .home-rail-cycle>:is(.home-rail-image,.home-rail-copy-wrap){scroll-snap-align:start;scroll-snap-stop:normal}
