@@ -1,36 +1,29 @@
 import Link from "next/link";
-import {Fragment} from "react";
-import {RenderImageRail} from "./RenderImageRail";
-import {ImageStatement} from "./ImageStatement";
-import {portfolio} from "../content/portfolio";
+import {portfolio, type PortfolioProject} from "../content/portfolio";
 import selection from "../content/home-render-catalogue.json";
 import {toneOrder} from "../content/visual-tone";
 import "./HomeRenderCatalogue.css";
 
+function villaImages(project:PortfolioProject){
+ const all=project.groups.flatMap(group=>group.media.map(photo=>({photo,label:group.title})));
+ const selected=selection.filter(entry=>entry.project===project.slug).flatMap(entry=>{const match=all.find(t=>t.photo.src===entry.src);return match?[match]:[]});
+ const seen=new Set(selected.map(t=>t.photo.src));
+ const diverse=project.groups.flatMap(group=>{const photo=group.media.find(m=>!seen.has(m.src));if(!photo)return [];seen.add(photo.src);return [{photo,label:group.title}]});
+ const images=[...selected,...diverse,...all.filter(t=>!seen.has(t.photo.src))].slice(0,6);
+ return toneOrder(images,t=>t.photo);
+}
 export function HomeRenderCatalogue(){
- const choices=selection.flatMap(entry=>{
-  const project=portfolio.find(p=>p.slug===entry.project);
-  const photo=project?.groups.flatMap(g=>g.media).find(m=>m.src===entry.src);
-  return project&&photo?[{project,photo,label:entry.label,statement:entry.statement}]:[];
- });
- // The same layout remains usable for a different client portfolio.
- const fallback=portfolio.map(project=>({project,photo:project.cover,label:project.category,statement:undefined}));
- const source=choices.length?choices:fallback;
- const captions=source.map(t=>t.statement).filter(Boolean);
- const tiles=toneOrder(source,t=>t.photo).map((t,i)=>({...t,statement:i%6===0?captions[Math.floor(i/6)]:undefined}));
+ const villas=toneOrder(portfolio.filter(project=>project.slug!=="selected-visuals"),p=>p.cover);
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <header className="render-catalogue-heading">
-   <div><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2><p>Interiors, residences and the details in between.</p></div>
+   <div><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2></div>
    <nav aria-label="Render catalogue"><Link href="/portfolio">Full portfolio</Link><Link href="/visualisation">Rendering services</Link></nav>
   </header>
-  {Array.from({length:Math.ceil(tiles.length/6)},(_,index)=>{
-   const group=tiles.slice(index*6,index*6+6);
-   return <Fragment key={index}><div className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
-    {group.map(({project,photo,label,statement})=><Link className="render-catalogue-card" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
+  {villas.map((project,index)=>{const group=villaImages(project);return <div key={project.slug} aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
+    {group.map(({photo,label})=><Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
      <img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>
-     <div className="render-catalogue-caption"><h3>{project.title}</h3><span>{label}</span></div><ImageStatement text={statement}/>
+     <div className="render-catalogue-caption scroll-caption-face"><h3>{project.title}</h3><span>{label}</span></div>
     </Link>)}
-   </div>{index===1&&<RenderImageRail title="Details in focus" exclude={tiles.map(tile=>tile.photo.src)} focus="interior"/>}</Fragment>
-  })}
+   </div>})}
  </section>
 }

@@ -34,3 +34,13 @@ export function toneOrder<T>(items:readonly T[],asset:(item:T)=>Asset|undefined)
 export function toneOrderStills<T>(items:readonly T[],asset:(item:T)=>Asset|undefined):T[]{return toneOrder(items,item=>{const a=asset(item);return a?.kind==="image"?a:undefined})}
 const hexTone=(hex:string)=>{const v=hex.replace(/^#/,"");if(!/^[a-f0-9]{6}$/i.test(v))return .5;const [r,g,b]=[0,2,4].map(i=>parseInt(v.slice(i,i+2),16)/255);return .2126*r+.7152*g+.0722*b-.10*(r-b)};
 export function toneOrderSwatches<T>(items:readonly T[],colour:(item:T)=>string):T[]{return items.slice().sort((a,b)=>hexTone(colour(b))-hexTone(colour(a)))}
+
+/** Keep images from a named villa adjacent, with tonal order inside that villa.
+    Non-portfolio items and video/text positions retain their own sequence. */
+export function villaOrderStills<T>(items:readonly T[],asset:(item:T)=>Asset|undefined):T[]{
+ const villa=(item:T)=>{const a=asset(item);return a?.kind==="image"?a.src?.match(/^\/portfolio\/([^/]+)\//)?.[1]:undefined};
+ const groups=new Map<string,T[]>();
+ for(const item of items){const name=villa(item);if(name){const group=groups.get(name)??[];group.push(item);groups.set(name,group)}}
+ const ordered=Array.from(groups.values()).flatMap(group=>toneOrder(group,asset));
+ let i=0;return items.map(item=>villa(item)?ordered[i++]:item);
+}

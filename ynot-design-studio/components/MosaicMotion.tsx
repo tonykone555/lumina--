@@ -34,8 +34,8 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
    el.style.setProperty("--mosaic-delay",(stagger[i%stagger.length]+Math.floor(Math.random()*45))+"ms");
    if(visible(el)){el.dataset.mosaicState="shown";return}
    el.dataset.mosaicEntrance="true";
-   // Only selected still-image tiles turn. Keep the grid itself stationary.
-   if((i%5===1||i%5===3)&&el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile,.render-catalogue-card")&&!el.querySelector("video")&&el.querySelector("img")){
+   // Every incoming still turns into place. Keep the grid itself stationary.
+   if(el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile,.render-catalogue-card,.gallery-mosaic>figure")&&!el.querySelector("video")&&el.querySelector("img")){
     el.dataset.mosaicFlip=i%2===0?"left":"right";
    }
    el.dataset.mosaicState="waiting";pending.add(el);observer.observe(el);

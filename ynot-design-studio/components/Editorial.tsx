@@ -26,12 +26,12 @@ function previewMedia(project:Project):Media[]{
 }
 export function ProjectCard({project,labels,large=false,featured=false,single=false,moving=false,coverOverride}:{project:Project;labels:Site["labels"];large?:boolean;featured?:boolean;single?:boolean;moving?:boolean;coverOverride?:Media}){
  const previews=!single&&site.theme.projectPreview==="mosaic"?previewMedia(project):[];
- const isMosaic=previews.length>0&&!featured;
- return <article className={"project-card "+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><CinematicLink href={"/projects/"+project.slug} ariaLabel={labels.viewProject+": "+project.title} shared><div className="card-media">
+ const isMosaic=previews.length>0&&!featured;const still=!(moving&&project.film)&&(coverOverride??project.cover).kind==="image";
+ return <article className={"project-card "+(still?"scroll-caption-tile ":"")+(large?"large ":"")+(isMosaic?"project-mosaic mosaic-"+previews.length:featured&&previews.length?"project-featured":"")}><CinematicLink href={"/projects/"+project.slug} ariaLabel={labels.viewProject+": "+project.title} shared><div className="card-media">
   <div className="preview-main">{moving&&project.film?<FilmPlayer media={project.film} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false} className="card-film"/>:<MediaView media={coverOverride??project.cover}/>}</div>
   {isMosaic&&<div className="preview-details" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
   {featured&&previews.length>0&&<div className="feature-mini-mosaic" aria-hidden="true">{previews.map(m=><img key={m.src} src={m.kind==="video"?m.poster:m.src} alt="" loading="lazy" decoding="async" style={{objectPosition:m.focus}}/>)}</div>}
-  </div><Reveal kind="text" enabled={site.motion.enabled} className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></Reveal></CinematicLink></article>
+  </div><Reveal kind="text" enabled={site.motion.enabled} className={"card-caption"+(still?" scroll-caption-face":"")}><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></Reveal></CinematicLink></article>
 }
 export function CategorySection({category,projects,labels,motion,index}:{category:Category;projects:Project[];labels:Site["labels"];motion:Site["motion"];index:number}){
  const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=toneOrder(projects.filter(p=>p.slug!==featured?.slug),p=>p.homeCover??p.cover);

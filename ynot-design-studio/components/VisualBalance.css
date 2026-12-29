@@ -181,3 +181,64 @@ body[data-motion="on"] #main :focus-within>.image-statement>span{animation:none!
  body[data-text-surface] .header:not(.menu-open):not(.dropdown-open)[data-heading-overlap="true"] .wordmark{pointer-events:none}
  body[data-text-surface] .header.menu-open{position:fixed!important;top:0!important}
 }
+
+/* Villa-by-villa uninterrupted mosaic. Keep each project's puzzle together. */
+body #main#main#main .render-catalogue-grid,body #main#main#main .service-visual-grid,
+body #main#main#main .chapter-tiles,body #main#main#main .collection-project-grid,
+body #main#main#main .vp-index-grid,body #main#main#main .project-puzzle,body #main#main#main .gallery-mosaic{gap:0!important;row-gap:0!important;column-gap:0!important;padding-block:0!important}
+body #main#main#main .render-catalogue-grid[data-count="1"]{grid-template-columns:1fr;grid-template-rows:auto}
+body #main#main#main .render-catalogue-grid[data-count="1"]>.render-catalogue-card{aspect-ratio:16/9}
+body #main#main#main .quiet-render-rail .gallery-slide{gap:0!important}
+body #main#main#main .quiet-render-rail{padding-bottom:0!important}
+/* The complete black reverse face occupies exactly the original image tile.
+   No caption overlays the photo while it is entering or being viewed. */
+body[data-presentation] #main#main#main .scroll-caption-tile{position:relative;overflow:hidden}
+body[data-presentation] #main#main#main .scroll-caption-tile::after{background:none!important}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;margin:0!important;box-sizing:border-box!important;z-index:6!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
+ gap:8px!important;padding:clamp(12px,2.4vw,36px)!important;
+ color:white!important;background:#080808!important;text-shadow:none!important;box-shadow:none!important;border:0!important;
+ pointer-events:none!important;animation:none!important;opacity:1!important;translate:none!important;
+ transform:perspective(1000px) rotateY(90deg)!important;transform-origin:center!important;
+ visibility:hidden;transition:transform .75s cubic-bezier(.22,.7,.25,1),visibility 0s linear .75s!important;
+ overflow:hidden!important;
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile:is([data-scroll-face="back"],:focus-within) .scroll-caption-face.scroll-caption-face{
+ visibility:visible;transform:perspective(1000px) rotateY(0deg)!important;transition:transform .75s cubic-bezier(.22,.7,.25,1),visibility 0s!important
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3,p,small,span){
+ color:white!important;text-shadow:none!important;animation:none!important;opacity:1!important;translate:none!important;
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3){font-size:clamp(15px,2vw,34px)!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(p,small,span){font-size:clamp(10px,1vw,15px)!important;line-height:1.35!important}
+body[data-presentation] #main#main#main .scroll-caption-tile .image-statement{display:none!important}
+body[data-presentation] #main#main#main .quiet-render-rail .gallery-slide figcaption{display:none!important}
+body[data-motion="on"] #main#main#main [data-mosaic-flip="left"]{--tile-turn:-76deg!important}
+body[data-motion="on"] #main#main#main [data-mosaic-flip="right"]{--tile-turn:76deg!important}
+@keyframes mosaic-image-turn{
+ from{transform:perspective(1200px) rotateY(var(--tile-turn,76deg)) scale(.98)}
+ to{transform:perspective(1200px) rotateY(0) scale(1)}
+}
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state]{opacity:1!important;transform:none!important;animation:none!important}
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"].render-catalogue-card>img,
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"].vp-index-card>img{
+ animation:mosaic-image-turn 1.65s cubic-bezier(.22,.67,.23,1) var(--mosaic-delay,0ms) backwards!important;
+ transform-origin:center!important
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{transition:none!important}
+ body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
+ body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"]:is(.render-catalogue-card,.vp-index-card)>img{animation:none!important;transform:none!important}
+}
+
+/* Flip from an edge, not from a fading card; no flashes before observation. */
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
+body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{transform:perspective(1200px) rotateY(var(--tile-turn,76deg)) scale(.98)!important}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){
+ body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
+ body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{transform:none!important}
+}
