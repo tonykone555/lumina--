@@ -10,6 +10,7 @@ import {productionStages} from "./ProductionProcess";
 import {Reveal} from "./Motion";
 import {FilmPlayer} from "./FilmPlayer";
 import {HomeEditorialRail} from "./HomeEditorialRail";
+import {FeaturedRenderSlideshow} from "./FeaturedRenderSlideshow";
 import {marbellaRailStock} from "../content/home-rail-visuals";
 import showreels from "../content/showreels.json";
 import "./HomeRenderCatalogue.css";
@@ -116,6 +117,10 @@ const railVisuals:Record<number,Tile[]>={
  5:[exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp","A terrace for slow mornings"),exteriorRailTile("zagaleta-a-14","/portfolio/zagaleta-a-14/exterior-and-terraces-ea5938eb9532.webp","Living with the garden")],
  7:[marbellaRailStock[1],exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-1c948b81eac7.webp","Designed for evenings outdoors")]
 };
+const featuredProject=portfolio.find(project=>project.slug==="villa-albinoni-sierra-blanca")!;
+const featuredRenderPaths=["/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-7904a9934dfe.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-724ead9f9307.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e33e787c513f.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-1a0560d0e8a9.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e814e9e7bad5.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-d89e2164a22c.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-9d7b430e6ea4.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-a7d5b3b41438.webp"];
+const featuredRenderCaptions=["The atmosphere of a room","A sense of arrival","A place to slow down","Wellness, seen differently","The detail in every space","A private lounge","An experience worth exploring","Space and nature"];
+const featuredRenders=featuredRenderPaths.flatMap((src,index)=>{const entry=featuredProject.groups.flatMap(group=>group.media).find(m=>m.src===src);return entry?[{...entry,caption:featuredRenderCaptions[index]}]:[];});
 export function HomeMotionMosaic(){
  const seen=new Set<string>();
  const tiles=homeStills().filter(tile=>{if(seen.has(tile.src))return false;seen.add(tile.src);return true});
@@ -131,6 +136,7 @@ export function HomeMotionMosaic(){
   {rows.map((row,index)=><div className="home-rhythm-row" key={row[0].src}>
    {editorialRails[index]?<HomeEditorialRail images={enriched[index]} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
    {row.length===3&&reels[index]&&<MotionPanel entry={reels[index]}/>}
+   {index===1&&<FeaturedRenderSlideshow media={featuredRenders} title={featuredProject.title} href="/portfolio/villa-albinoni-sierra-blanca#entertainment-and-wellness" motionEnabled={site.motion.enabled}/>}
   </div>)}
  </section>;
 }

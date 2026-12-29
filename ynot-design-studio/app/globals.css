@@ -2806,3 +2806,22 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab:not([aria-current="l
 #immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media{background:#141811}
 #immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media video,#immersive-experiences .chapter-picture-link[href="/interactive-villas/cutaway.html"] .film-media img{object-fit:contain;object-position:center}
 @media(max-width:767px){#immersive-experiences .chapter-tiles[data-tile-count="5"]{grid-template-rows:clamp(250px,73vw,450px) clamp(280px,80vw,460px) clamp(270px,83.333vw,540px) minmax(175px,auto)}}
+
+/* Large image viewer: a single shrinkable width keeps the thumbnail strip,
+   photo, caption and close control inside the actual phone viewport. */
+dialog.gallery-dialog{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;overflow:hidden;box-sizing:border-box;inset:0}
+dialog.gallery-dialog .gallery-modal{box-sizing:border-box;min-width:0;width:100%;max-width:1800px;height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden;padding:0 0 max(12px,env(safe-area-inset-bottom))}
+dialog.gallery-dialog .gallery-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;width:100%;min-width:0;box-sizing:border-box;gap:8px;padding: max(8px,env(safe-area-inset-top)) 12px 0}
+dialog.gallery-dialog .gallery-toolbar .image-thumbnail-list{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+dialog.gallery-dialog .gallery-toolbar .image-thumbnail-list::-webkit-scrollbar{display:none}
+dialog.gallery-dialog .gallery-toolbar .gallery-close{width:44px;height:44px;min-width:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;flex:none}
+dialog.gallery-dialog .gallery-stage{display:grid;min-width:0;width:100%;height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;overflow:hidden;touch-action:pan-y}
+dialog.gallery-dialog .gallery-stage>.media{display:block;position:relative;min-width:0;min-height:0;width:100%;height:100%;aspect-ratio:auto;overflow:hidden}
+dialog.gallery-dialog .gallery-stage>.media>img,dialog.gallery-dialog .gallery-stage>.media>video{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;transform:none!important;scale:none!important}
+dialog.gallery-dialog .gallery-modal-caption{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:8px 18px 3px;text-align:center;line-height:1.35;font-size:clamp(13px,3.8vw,16px);white-space:normal;overflow-wrap:anywhere;color:#fff}
+@media(max-width:767px){
+ dialog.gallery-dialog{height:100dvh;max-height:100dvh}
+ dialog.gallery-dialog .gallery-modal{gap:4px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ dialog.gallery-dialog .gallery-toolbar{gap:6px;padding-inline:8px}
+ dialog.gallery-dialog .gallery-toolbar .image-thumbnail-list .image-thumbnail{width:52px;flex-basis:52px;height:38px}
+}
