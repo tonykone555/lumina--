@@ -646,3 +646,68 @@
 
 /* On narrow screens, tile-edge animations must not expose temporary empty strips. Text and section reveals remain available. */
 @media(max-width:767px){:is(.studio-deck,.curated-home) .home-chapter .chapter-tiles>.chapter-tile{transform:none!important;opacity:1!important;animation:none!important;transition-property:none!important}}
+
+/* Large editorial film panels: increase the presence of the feature films
+   without distorting the films, changing the portrait furniture mosaic,
+   or adding horizontal margins. On mobile, use a square editorial screen
+   for general reels and a slightly wider framing for detail-led films. */
+.home-services-offer .services-feature-film{
+ width:calc(100% + 2 * clamp(20px,7vw,110px))!important;
+ margin-inline:calc(-1 * clamp(20px,7vw,110px))!important;
+}
+:is(.studio-deck,.curated-home) .home-film-interlude.home-film-single .home-film-cell{
+ height:clamp(340px,56.25vw,850px)!important;
+}
+@media(min-width:768px){
+ :is(.studio-deck,.curated-home) .home-film-interlude.home-film-pair .home-film-cell{
+  height:clamp(430px,51vw,760px)!important;
+ }
+}
+@media(max-width:767px){
+ .home-services-offer .services-feature-film{
+  width:calc(100% + 40px)!important;margin-inline:-20px!important;
+ }
+ /* Dedicated showreels fill a much taller mobile frame, not a small strip. */
+ :is(.studio-showreel-film,.landscape-film,.showreel-screen,.services-feature-film[data-kind="video"]){
+  aspect-ratio:1/1!important;height:auto!important;min-height:0!important;overflow:hidden!important;
+ }
+ :is(.studio-showreel-film,.landscape-film,.showreel-screen,.services-feature-film[data-kind="video"]) .film-media{
+  position:absolute!important;inset:0!important;aspect-ratio:auto!important;width:100%!important;height:100%!important;
+ }
+ :is(.studio-showreel-film,.landscape-film,.showreel-screen,.services-feature-film[data-kind="video"]) .film-media>:is(video,img){
+  width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+ }
+ /* Detail-led displays and the walk-through use a restrained crop. */
+ .chapter-feature-media[data-kind="video"]:not(.services-feature-film){
+  aspect-ratio:4/3!important;height:auto!important;min-height:0!important;
+ }
+ .chapter-feature-media[data-kind="video"]:not(.services-feature-film) .film-media{
+  position:relative!important;aspect-ratio:4/3!important;width:100%!important;height:100%!important;min-height:0!important;
+ }
+ .chapter-feature-media[data-kind="video"]:not(.services-feature-film) .film-media>:is(video,img){
+  object-fit:cover!important;object-position:center!important;width:100%!important;height:100%!important;
+ }
+ .normal-walkthrough-hero>.film-media{
+  aspect-ratio:5/4!important;height:auto!important;
+ }
+ .normal-walkthrough-hero>.film-media>:is(video,img){
+  object-fit:cover!important;object-position:center!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]{
+  height:80vw!important;aspect-ratio:5/4!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]>.film-media{
+  aspect-ratio:auto!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .home-chapter-opening .collection-hero-media[data-kind="video"]>.film-media>:is(video,img){
+  object-fit:cover!important;object-position:center!important;
+ }
+ /* Give the scenery films their own full-width screens. Preserve the
+    two-column film collage and all editorial photo mosaics on desktop. */
+ :is(.studio-deck,.curated-home) .home-film-interlude.home-film-pair{
+  grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+ }
+ :is(.studio-deck,.curated-home) .home-film-interlude:is(.home-film-single,.home-film-pair) .home-film-cell{
+  height:100vw!important;max-height:62svh!important;min-height:0!important;transform:none!important;opacity:1!important;
+ }
+}
