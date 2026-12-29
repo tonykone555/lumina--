@@ -44,7 +44,14 @@ export function ScrollTileMotion(){
     const rank=ranks.get(el)??0;
     const visible=panel?.dataset.active!=="false"&&r.width>0&&r.height>0&&r.left<innerWidth&&r.right>0&&r.bottom>30&&r.top<h;
     if(!visible){delete el.dataset.scrollFace;continue}
-    const back=r.top+Math.min(r.height*.5,h*.45)<h*thresholds[rank%thresholds.length];
+    // The final editorial tile at the end of a chapter cannot physically
+    // scroll to the upper threshold. Reveal it once it is fully on screen
+    // and the visitor reaches the end of the document or desktop panel.
+    const native=panel?.closest<HTMLElement>(".studio-deck")?.dataset.nativeScroll==="true"||!panel;
+    const remaining=native?document.documentElement.scrollHeight-window.scrollY-h:(panel!.scrollHeight-panel!.scrollTop-panel!.clientHeight);
+    const finalStory=el.dataset.storyFace==="true"&&el.closest(".chapter-tile")?.nextElementSibling===null;
+    const endReveal=finalStory&&remaining<=100&&r.top>=0&&r.bottom<=h+3;
+    const back=endReveal||r.top+Math.min(r.height*.5,h*.45)<h*thresholds[rank%thresholds.length];
     const current=el.dataset.scrollFace==="back";
     if(current===back)continue;
     if(reduced){if(back)el.dataset.scrollFace="back";else delete el.dataset.scrollFace;continue}
