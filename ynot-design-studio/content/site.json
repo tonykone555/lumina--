@@ -193,10 +193,10 @@
         "label": "Digital Design & Websites",
         "href": "/digital-design",
         "media": {
-          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-845f15718f69.webp",
+          "src": "/studio-workflow/website-work.webp",
           "kind": "image",
-          "alt": "Villa Amaya — arrival & living spaces, view 8",
-          "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+          "alt": "A designer creating a digital interface on a desktop computer",
+          "credit": "Zayed Hossain / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/young-designer-at-work-creating-ui-on-desktop-36747234/",
           "focus": "center"
         }
       },
@@ -215,10 +215,10 @@
         "label": "Our process",
         "href": "/process",
         "media": {
-          "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp",
-          "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 4",
+          "src": "/studio-workflow/plan-work.webp",
           "kind": "image",
-          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+          "alt": "An overhead view of someone developing plans with drawings, materials and a tablet",
+          "credit": "Tima Miroshnichenko / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/an-architect-making-designs-and-layouts-6614757/",
           "focus": "center"
         }
       },
@@ -2031,10 +2031,10 @@
         "title": "Premium websites",
         "description": "Bespoke responsive websites and immersive project portfolios, with polished mobile galleries, tailored visual identities and integration into your existing website.",
         "media": {
-          "src": "/studio/studio-model.webp",
+          "src": "/studio-workflow/website-work.webp",
           "kind": "image",
-          "alt": "Illustrative scene of a designer working on a miniature architectural model",
-          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "alt": "A designer creating a digital interface on a desktop computer",
+          "credit": "Zayed Hossain / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/young-designer-at-work-creating-ui-on-desktop-36747234/",
           "focus": "center"
         }
       },
@@ -2042,10 +2042,10 @@
         "title": "Interior renders & cinematic content",
         "description": "Photorealistic visualisations, interior concepts, product films, material moodboards and visual storytelling from approved plans, photography and render references.",
         "media": {
-          "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
-          "alt": "Villa Amaya — arrival & living spaces, view 15",
+          "src": "/studio-workflow/cad-work.webp",
           "kind": "image",
-          "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+          "alt": "A designer reviewing an architectural elevation and building visualisation on dual computer monitors",
+          "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/architect-working-on-a-computer-15764116/",
           "focus": "center"
         }
       },
@@ -2053,10 +2053,10 @@
         "title": "Interactive experiences",
         "description": "Interactive villa masterplans, 360° room exploration and visual configurators with furniture, finishes, lighting, catalogue links and indicative quote summaries.",
         "media": {
-          "src": "/studio/studio-digital.webp",
+          "src": "/studio-workflow/project-review.webp",
           "kind": "image",
-          "alt": "Illustrative scene of a digital designer studying an architectural visualisation on a workstation",
-          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
+          "alt": "Two people reviewing a digital house model on a laptop",
+          "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/men-sitting-at-a-table-and-looking-at-a-laptop-displaying-a-3d-project-of-a-house-15764095/",
           "focus": "center"
         }
       }
@@ -2767,7 +2767,7 @@
       "opening": {
         "eyebrow": "WHAT WE CREATE FOR YOU",
         "readingTitle": "From concept to your website",
-        "readingBody": "We turn your approved imagery into digital content, build new websites or integrate tours, films and configurators into your existing one."
+        "readingBody": "From your plans and photography, we build the visual content, interfaces and interactive experience for your website."
       },
       "links": [
         {
@@ -2793,62 +2793,62 @@
       ],
       "tiles": [
         {
-          "title": "Visual rendering",
-          "label": "Interior perspectives · Digital production",
+          "title": "Digital design in progress",
+          "label": "CAD and 3D visualisation · stock photograph",
           "href": "/visualisation",
           "media": {
-            "src": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-7828ff9334ef.webp",
+            "src": "/studio-workflow/cad-work.webp",
             "kind": "image",
-            "alt": "Villa Albinoni — Sierra Blanca — arrival & living spaces, view 3",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "A designer reviewing an architectural elevation and building visualisation on dual computer monitors",
+            "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/architect-working-on-a-computer-15764116/",
             "focus": "center"
           }
         },
         {
-          "title": "Editorial property websites",
-          "label": "Digital production · Project visualisation",
+          "title": "Website design",
+          "label": "Interface development · stock photograph",
           "href": "/websites",
           "media": {
-            "src": "/portfolio/selected-visuals/exterior-and-terraces-f689ea57eff4.webp",
-            "alt": "Selected visual studies — exterior & terraces, view 3",
+            "src": "/studio-workflow/website-work.webp",
             "kind": "image",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "A designer creating a digital interface on a desktop computer",
+            "credit": "Zayed Hossain / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/young-designer-at-work-creating-ui-on-desktop-36747234/",
             "focus": "center"
           }
         },
         {
-          "title": "Digital presentation",
-          "label": "Project imagery · Website design",
-          "href": "/websites",
+          "title": "Review the digital concept",
+          "label": "Project visualisation · stock photograph",
+          "href": "/process",
           "media": {
-            "src": "/portfolio/selected-visuals/exterior-and-terraces-56c42a428c94.webp",
+            "src": "/studio-workflow/project-review.webp",
             "kind": "image",
-            "alt": "Selected visual studies — exterior & terraces, view 14",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "Two people reviewing a digital house model on a laptop",
+            "credit": "Grove Brands / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/men-sitting-at-a-table-and-looking-at-a-laptop-displaying-a-3d-project-of-a-house-15764095/",
             "focus": "center"
           }
         },
         {
-          "title": "Interactive room design",
-          "label": "Visualise furniture and material alternatives",
+          "title": "3D product modelling",
+          "label": "Model and material options · stock photograph",
           "href": "/configurator",
           "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-845f15718f69.webp",
-            "alt": "Villa Amaya — arrival & living spaces, view 8",
+            "src": "/studio-workflow/model-work.webp",
             "kind": "image",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "alt": "A designer adjusting a 3D furniture model on a workstation",
+            "credit": "cottonbro studio / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/a-man-using-a-computer-in-designing-7504746/",
             "focus": "center"
           }
         },
         {
-          "title": "A space to explore",
-          "label": "Interactive experiences · Virtual tours",
-          "href": "/immersive-services",
+          "title": "Clickable floor plans",
+          "label": "Casa Luma · original concept plan",
+          "href": "/interactive-villas/cutaway.html",
           "media": {
-            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-eb09babfdd66.webp",
+            "src": "/studio-workflow/casa-luma-plan.webp",
             "kind": "image",
-            "alt": "Riyadh Villa — private interiors & bathrooms, view 4",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "Ground floor plan of the Casa Luma interactive concept with living, dining, kitchen, bedroom, entrance and terrace",
+            "credit": "Original YNOT Studio Casa Luma concept plan, reproduced from the existing interactive demo's room geometry; illustrative layout, not a construction drawing.",
             "focus": "center"
           }
         },
@@ -2865,26 +2865,26 @@
           }
         },
         {
-          "title": "Design your own room",
-          "label": "Upload your room · Interactive design",
+          "title": "Design collaboration",
+          "label": "Digital project review · stock photograph",
           "href": "/room-designer",
           "media": {
-            "src": "/portfolio/curved-villa/details-and-other-views-217316515670.webp",
-            "alt": "Curved Villa — arrival & living spaces, view 6",
+            "src": "/studio-workflow/team-work.webp",
             "kind": "image",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "Two people collaborating at a computer in a bright design workspace",
+            "credit": "Mizuno K / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/two-office-colleagues-discussing-in-front-of-computer-screen-12903270/",
             "focus": "center"
           }
         },
         {
-          "title": "Project galleries",
-          "label": "Visual project pages · Responsive web design",
-          "href": "/portfolio",
+          "title": "From plans to presentation",
+          "label": "Planning and visual direction · stock photograph",
+          "href": "/process",
           "media": {
-            "src": "/portfolio/selected-visuals/private-interiors-and-bathrooms-697edfa4a640.webp",
+            "src": "/studio-workflow/plan-work.webp",
             "kind": "image",
-            "alt": "Selected visual studies — private interiors & bathrooms, view 2",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "An overhead view of someone developing plans with drawings, materials and a tablet",
+            "credit": "Tima Miroshnichenko / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/an-architect-making-designs-and-layouts-6614757/",
             "focus": "center"
           }
         }
@@ -2973,26 +2973,26 @@
           }
         },
         {
-          "title": "Wellness & leisure",
-          "label": "Oasis Villa Riyadh · Wellness",
-          "href": "/portfolio/oasis-villa-riyadh#entertainment-and-wellness",
+          "title": "A sense of everyday living",
+          "label": "Interior lifestyle · stock photography",
+          "href": "/interior-studies",
           "media": {
-            "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-ced8514b51c7.webp",
+            "src": "/studio-workflow/living-minimal.webp",
             "kind": "image",
-            "alt": "Oasis Villa Riyadh — entertainment & wellness, view 8",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "Two people interacting in a light minimalist living room with modern furnishings",
+            "credit": "Pavel Danilyuk / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/couple-in-the-living-room-6753145/",
             "focus": "center"
           }
         },
         {
-          "title": "Art, light & detail",
-          "label": "Selected visual studies · Interior design",
-          "href": "/portfolio/selected-visuals#arrival-and-living-spaces",
+          "title": "Life inside the space",
+          "label": "Interior lifestyle · stock photography",
+          "href": "/interior-studies",
           "media": {
-            "src": "/portfolio/selected-visuals/arrival-and-living-spaces-bcca83c10645.webp",
+            "src": "/studio-workflow/living-warm.webp",
             "kind": "image",
-            "alt": "Selected visual studies — arrival & living spaces, view 5",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "alt": "People relaxing in an elegantly furnished living room, with a fireplace and dining area",
+            "credit": "cottonbro studio / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/elegant-couple-sitting-in-a-luxury-living-room-6270009/",
             "focus": "center"
           }
         },
@@ -6047,18 +6047,18 @@
     "contactEmail": "tonykone555@gmail.com"
   },
   "studioShowreel": {
-    "eyebrow": "YNOT STUDIO · VISUAL STORYTELLING",
-    "title": "DETAILS IN MOTION.",
-    "description": "Materials, interiors and architectural detail brought together in motion.",
+    "eyebrow": "YNOT STUDIO · THE HUMAN SIDE OF DESIGN",
+    "title": "People in motion.",
+    "description": "From digital design and floor plans to life inside the space.",
     "media": {
-      "src": "/films/showreels/details-and-living.mp4",
-      "poster": "/films/showreels/details-and-living.webp",
+      "src": "/films/showreels/people-in-motion.mp4",
+      "poster": "/films/showreels/people-in-motion.webp",
       "kind": "video",
-      "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
-      "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
+      "alt": "Real footage of 3D modelling at a computer, floor plan review, an architect visiting a modern house, site collaboration and a person in a furnished living room.",
+      "credit": "Edited sequence of licensed Pexels stock footage from cottonbro studio, Mikhail Nilov, Pavel Danilyuk and Amar Preciado. Illustrative people and locations, not YNOT staff, clients or commissioned filming. Full credits on /showreels#people-in-motion.",
       "focus": "center"
     },
-    "href": "/showreels",
-    "linkLabel": "Explore the individual films"
+    "href": "/showreels#people-in-motion",
+    "linkLabel": "Explore the film"
   }
 }

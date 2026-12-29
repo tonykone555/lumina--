@@ -2,7 +2,7 @@ import Link from "next/link";
 import {site,type Media} from "../content/config";
 import type {ReactNode} from "react";
 import {Reveal} from "./Motion";
-import {examples as x} from "../content/service-examples";
+import {examples as x,workflow as w} from "../content/service-examples";
 import "./ProductionProcess.css";
 
 type ProductionStage = {
@@ -24,23 +24,23 @@ export const productionStages:ProductionStage[]=[
   summary:"Plans, references, goals and scope.",
   description:"Start with your floor plans, photographs, existing renders, sketches or brand guidelines. We decide what needs to be visualised, which rooms or products matter, and where the finished experience will live.",
   output:"Project brief · source imagery · agreed scope",
-  media:[x.floor],caption:"Casa Luma concept cutaway · YNOT Studio demonstration",
-  href:"/project-studio",action:"Prepare your brief",variant:"frame"
+  media:[w.draft,w.plan],caption:"Tima Miroshnichenko / Pexels stock photography; Casa Luma concept floor plan · YNOT Studio demonstration",
+  href:"/project-studio",action:"Prepare your brief",variant:"pair"
  },
  {
   title:"Set the visual direction",
   summary:"Materials, mood, palette and detail.",
   description:"Define a consistent visual language for the project: finishes, furniture, light, composition and atmosphere. Review the direction before producing the larger image collection.",
   output:"Moodboard · material palette · concept direction",
-  media:[x.bath],caption:"Villa Albinoni · supplied project imagery; palette shown as an independent example",
-  href:"/#materials",action:"Explore material studies",variant:"palette"
+  media:[w.review],caption:"Grove Brands / Pexels stock photography, design consultation illustration; independent finish palette",
+  href:"/configurator",action:"Explore interactive finishes",variant:"palette"
  },
  {
   title:"Create the visual assets",
   summary:"Interior and exterior render collections.",
   description:"Produce photorealistic concept images, views of the spaces and detail studies from the agreed brief. Check the images against supplied references, and refine them before approval.",
   output:"Review set · high-resolution visuals · approved edits",
-  media:[x.interior,x.villa],caption:"Villa Amaya · UDesign concept; Curved Villa · supplied project imagery",
+  media:[w.cad,x.interior],caption:"Grove Brands / Pexels stock photography, CAD workflow; Villa Amaya · supplied UDesign concept render",
   href:"/visualisation",action:"Explore rendering services",variant:"pair"
  },
  {
@@ -48,15 +48,15 @@ export const productionStages:ProductionStage[]=[
   summary:"Showreels, walkthroughs and short-form edits.",
   description:"Sequence approved still images, existing footage and detail views into a coherent cinematic presentation, adapting timing, crops and formats to the website and social channels.",
   output:"Looping web film · cinematic edit · social formats",
-  media:[x.film],caption:"Licensed stock villa footage · Rene Strgar / Pexels",
-  href:"/showreels",action:"Explore cinematic showreels",variant:"frame"
+  media:[{src:"/films/showreels/people-in-motion.webp",kind:"image",alt:"3D modelling at a computer, opening frame of the people in motion film",credit:"cottonbro studio / Pexels, licensed stock footage still.",focus:"center"}],caption:"People in motion · licensed stock footage; full credits on /showreels#people-in-motion",
+  href:"/showreels#people-in-motion",action:"Explore cinematic showreels",variant:"frame"
  },
  {
   title:"Make the experience interactive",
   summary:"360° exploration, plans and product options.",
   description:"Connect rooms, viewpoints, materials or furniture choices into an experience users can actively explore. Each interaction is developed around the available project assets and reviewed on mobile and desktop.",
   output:"Interactive prototype · 360° views · configurator",
-  media:[x.tour,x.configurator],caption:"Oasis Villa Riyadh · supplied reference; YNOT Studio configurator concept",
+  media:[x.floor,x.configurator],caption:"Original YNOT Studio Casa Luma cutaway and interactive configurator concepts",
   href:"/immersive-services",action:"Explore interactive experiences",variant:"pair"
  },
  {
@@ -64,8 +64,8 @@ export const productionStages:ProductionStage[]=[
   summary:"Website integration and delivery.",
   description:"Build the project pages or integrate the approved modules into your existing website under your own brand. Review device compatibility, navigation, performance and the agreed deliverables before handover.",
   output:"Responsive website or embedded modules · final assets",
-  media:[x.site],caption:"Selected project visual reference · original imagery authorship retained",
-  href:"/websites",action:"Explore website services",variant:"frame"
+  media:[w.ui,w.team],caption:"Zayed Hossain and Mizuno K / Pexels stock photography illustrating interface development and review",
+  href:"/websites",action:"Explore website services",variant:"pair"
  }
 ];
 
@@ -99,6 +99,6 @@ export function ProductionProcess({compact=false,heading="From concept to experi
   </ul>
 
   {!compact&&<div className="production-cta"><div><p className="eyebrow">YOUR PROJECT · YOUR BRAND</p><h2>Let's build your digital presentation.</h2><p>Tell us what you already have and what you want to achieve. We will define the right production workflow for your project.</p></div><Link className="production-cta-link" href="/project-studio">Start a project</Link></div>}
-  {!compact&&<details className="production-credit-details"><summary>Image and project credits</summary><p>Examples of different deliverables, not consecutive stages of one commission. Supplied imagery is shown with permission; original authorship is retained.</p><ul>{productionStages.map(stage=><li key={stage.title}>{stage.title}: {stage.caption}</li>)}</ul></details>}
+  {!compact&&<details className="production-credit-details"><summary>Image and project credits</summary><p>Examples of different deliverables, not consecutive stages of one commission. Supplied imagery is shown with permission; original authorship is retained. The people and studio workplaces in stock photographs are illustrative, not YNOT team or client portraits.</p><ul>{productionStages.map(stage=><li key={stage.title}>{stage.title}: {stage.caption}</li>)}</ul></details>}
  </section>
 }

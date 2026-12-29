@@ -1,5 +1,46 @@
 [
   {
+    "slug": "people-in-motion",
+    "title": "People in motion",
+    "description": "A visual sequence of design, digital production, real site visits and life inside a home. Edited from licensed illustrative stock footage, not a single commission or YNOT team footage.",
+    "seconds": 14.791667,
+    "shots": [
+      {
+        "label": "3D modelling at a workstation",
+        "credit": "cottonbro studio · Pexels License · 0–3s",
+        "link": "https://www.pexels.com/video/man-editing-in-a-computer-7504609/"
+      },
+      {
+        "label": "Reviewing floor plans",
+        "credit": "Mikhail Nilov · Pexels License · 3–5.6s",
+        "link": "https://www.pexels.com/video/person-doing-a-floor-plan-6889671/"
+      },
+      {
+        "label": "Site visit at a contemporary house",
+        "credit": "Pavel Danilyuk · Pexels License · 5.6–8.8s",
+        "link": "https://www.pexels.com/video/a-man-checking-the-exterior-of-a-house-7816446/"
+      },
+      {
+        "label": "Discussing materials on site",
+        "credit": "cottonbro studio · Pexels License · 8.8–11.4s",
+        "link": "https://www.pexels.com/video/colleague-discussing-plans-for-the-construction-materials-6568705/"
+      },
+      {
+        "label": "A living space in use",
+        "credit": "Amar Preciado · Pexels License · 11.4–14.8s",
+        "link": "https://www.pexels.com/video/a-woman-sitting-on-a-couch-in-a-living-room-16454949/"
+      }
+    ],
+    "media": {
+      "src": "/films/showreels/people-in-motion.mp4",
+      "poster": "/films/showreels/people-in-motion.webp",
+      "kind": "video",
+      "alt": "Real footage of 3D modelling at a computer, floor plan review, an architect visiting a modern house, site collaboration and a person in a furnished living room.",
+      "credit": "Edited sequence of licensed Pexels stock footage from cottonbro studio, Mikhail Nilov, Pavel Danilyuk and Amar Preciado. Illustrative people and locations, not YNOT staff, clients or commissioned filming. Full credits on /showreels#people-in-motion.",
+      "focus": "center"
+    }
+  },
+  {
     "slug": "marbella-villas",
     "title": "Marbella in motion",
     "description": "A location-and-villa montage: authentic coast, Puerto Banús and residential aerials, intercut with approved villa visual references. These are separate locations and project references, not a single property.",

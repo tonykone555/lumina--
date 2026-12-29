@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {site} from "../content/config";
-import {examples} from "../content/service-examples";
+import {examples,workflow} from "../content/service-examples";
 import {Reveal} from "./Motion";
 import "./HomeRenderCatalogue.css";
 import "./HomeDigitalCapabilities.css";
@@ -15,9 +15,9 @@ const services=[
  {title:"Photorealistic renders",detail:"Interiors, exteriors and virtual staging",href:"/visualisation",media:photos.render},
  {title:"Interactive masterplans",detail:"Explore a development digitally",href:"/interactive-villas/index.html",media:photos.context,source:"Marbella · stock photography"},
  {title:"360° room tours",detail:"Explore rooms from every angle",href:"/interactive-villas/panorama.html",media:photos.tour},
- {title:"Digital websites",detail:"New websites or integration into yours",href:"/websites",media:examples.site},
+ {title:"Digital websites",detail:"New websites or integration into yours",href:"/websites",media:workflow.ui,source:"Illustrative stock photography"},
  {title:"Product configurators",detail:"Furniture, lighting and material options",href:"/configurator",media:examples.configurator},
- {title:"Clickable floor plans",detail:"Explore each level and room",href:"/interactive-villas/cutaway.html",media:examples.floor},
+ {title:"Clickable floor plans",detail:"Explore each level and room",href:"/interactive-villas/cutaway.html",media:workflow.plan},
  {title:"Cinematic content",detail:"Property films, walkthroughs and social content",href:"/showreels",media:examples.film}
 ];
 function ServiceTile({entry}:{entry:typeof services[number]}){
