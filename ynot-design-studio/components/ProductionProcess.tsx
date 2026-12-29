@@ -82,19 +82,19 @@ export function ProductionProcess({compact=false,heading="From concept to experi
  return <section id="production-process" className={"production-process"+(compact?" production-process-compact":"")} data-header-tone="light" aria-labelledby="process-title">
   <header className="production-heading">
    <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
-   <div><p>Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience.</p>{compact&&<Link className="production-link" href="/process">Explore the full process</Link>}</div>
+   <div><p>{compact?"From your references to a finished digital experience.":"Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience."}</p>{compact&&<Link className="production-link" href="/process">Explore the full process</Link>}</div>
   </header>
   <ul className="production-grid">
    {productionStages.map((stage,index)=><li className="production-card" key={stage.title}>
     <StageVisual stage={stage} index={index}/>
     <div className="production-card-copy">
      <h3>{stage.title}</h3>
-     <p>{stage.description}</p>
-     <p className="production-output"><strong>DELIVERABLES</strong>{stage.output}</p><Link className="production-link" href={stage.href}>{stage.action}</Link>
+     <p>{compact?stage.summary:stage.description}</p>
+     {!compact&&<p className="production-output"><strong>DELIVERABLES</strong>{stage.output}</p>}<Link className="production-link" href={stage.href}>{stage.action}</Link>
     </div>
    </li>)}
   </ul>
-  <p className="production-credit">The visuals above illustrate different types of deliverables, not consecutive stages of a single commission. Supplied project imagery is shown with permission and its original creative authorship retained.</p>
+  <p className="production-credit">{compact?"Examples of different deliverables; individual project and image credits are retained.":"The visuals above illustrate different types of deliverables, not consecutive stages of a single commission. Supplied project imagery is shown with permission and its original creative authorship retained."}</p>
   {!compact&&<div className="production-cta"><div><p className="eyebrow">YOUR PROJECT · YOUR BRAND</p><h2>Let's build your digital presentation.</h2><p>Tell us what you already have and what you want to achieve. We will define the right production workflow for your project.</p></div><Link className="production-cta-link" href="/project-studio">Start a project</Link></div>}
  </section>
 }

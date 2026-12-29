@@ -44,3 +44,10 @@
  .production-cta{flex-direction:column;align-items:start}
  .production-stage-visual figcaption{padding:9px 14px}
 }
+
+/* Home process: keep the full-size visual panels but lower the copy density. */
+.production-process-compact .production-heading{padding:clamp(32px,4vw,62px) clamp(20px,4.5vw,64px)}
+.production-process-compact .production-card-copy{gap:12px;padding:clamp(24px,4vw,56px)}
+.production-process-compact .production-card-copy h3{font-size:clamp(28px,3.8vw,52px)}
+.production-process-compact .production-card-copy>p{font-size:clamp(15px,1.35vw,19px)}
+@media(max-width:767px){.production-process-compact .production-card-copy{padding:24px 20px 28px}.production-process-compact .production-heading{gap:10px;padding:32px 20px}}

@@ -2,7 +2,7 @@
 import {useEffect} from "react";
 import {usePathname} from "next/navigation";
 
-const SELECTOR=".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card";
+const SELECTOR=".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card,.render-catalogue-grid>.render-catalogue-card,.service-visual-grid>.service-visual-card";
 const stagger=[360,40,520,160,410,80,280,0];
 export function MosaicMotion({enabled}:{enabled:boolean}){
  const path=usePathname();
@@ -35,7 +35,7 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
    if(visible(el)){el.dataset.mosaicState="shown";return}
    el.dataset.mosaicEntrance="true";
    // Only selected still-image tiles turn. Keep the grid itself stationary.
-   if((i%5===1||i%5===3)&&el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile")&&!el.querySelector("video")&&el.querySelector("img")){
+   if((i%5===1||i%5===3)&&el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile,.render-catalogue-card")&&!el.querySelector("video")&&el.querySelector("img")){
     el.dataset.mosaicFlip=i%2===0?"left":"right";
    }
    el.dataset.mosaicState="waiting";pending.add(el);observer.observe(el);

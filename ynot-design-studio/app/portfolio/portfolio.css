@@ -48,3 +48,6 @@
 @media(max-width:767px){.digital-service-page .vp-service-example .vp-website-visual{aspect-ratio:4/3}}
 .visual-portfolio .vp-heading p.vp-disclosure{font-size:12px!important;line-height:1.55!important;color:#666!important}
 @media(max-width:767px){.visual-portfolio .vp-heading{padding-top:100px;padding-bottom:38px;gap:12px}.visual-portfolio .vp-heading h1{font-size:clamp(36px,10.5vw,47px)}.visual-portfolio .vp-heading>p:not(.eyebrow):not(.vp-disclosure){font-size:16px!important;line-height:1.6!important}.vp-links{gap:7px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.vp-links a{font-size:11px;white-space:nowrap;flex-shrink:0}}
+
+/* Portfolio cards keep the same compact, irregular visual rhythm on phones. */
+@media(max-width:767px){.vp-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}.vp-index-grid .vp-index-card:nth-child(n){grid-column:span 1!important;aspect-ratio:4/5!important}.vp-index-grid .vp-index-card:nth-child(3n+1){grid-column:span 2!important;aspect-ratio:16/9!important}}

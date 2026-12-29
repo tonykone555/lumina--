@@ -1,21 +1,27 @@
 import Link from "next/link";
 import type {ReactNode} from "react";
 import type {Media} from "../content/config";
+import {RenderImageRail} from "./RenderImageRail";
 import "../app/portfolio/portfolio.css";
+import "./HomeRenderCatalogue.css";
+import "./VisualBalance.css";
 
 type Block={eyebrow:string;title:string;description:string;media:Media;href:string;action:string;note?:string};
 export function DigitalServicePage({eyebrow,title,description,blocks,children,introContent}:{eyebrow:string;title:string;description:string;blocks:Block[];children?:ReactNode;introContent?:ReactNode}){
- return <article className="visual-portfolio digital-service-page">
+ return <article className="visual-portfolio digital-service-page image-first-service">
   <header className="vp-heading" data-header-tone="light">
    <p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p>
-   <div className="vp-links"><Link href="/project-studio">Start a project</Link><Link href="/portfolio">Explore the visual portfolio</Link></div>
+   <div className="vp-links"><Link href="/project-studio">Start a project</Link><Link href="/portfolio">Visual portfolio</Link></div>
   </header>
-  {introContent}
-  {blocks.map((block,i)=><section className="vp-website-example vp-service-example" key={block.title}>
-   <Link href={block.href} className="vp-website-visual" aria-label={block.action}><img src={block.media.kind==="video"?block.media.poster:block.media.src} alt={block.media.alt} loading={i===0?"eager":"lazy"} decoding="async"/></Link>
-   <div data-header-tone="light"><p className="eyebrow">{block.eyebrow}</p><h2>{block.title}</h2><p>{block.description}</p>{block.note&&<small className="vp-disclosure">{block.note}</small>}<Link href={block.href}>{block.action}</Link></div>
-  </section>)}
-  {children}
-  <section className="vp-end" data-header-tone="light"><p className="eyebrow">YOUR BRAND · YOUR PROJECT</p><h2>Let's create your digital experience.</h2><p>Send us your existing visuals, plans, photography, product catalogue or brand references. We'll agree the scope, accuracy requirements and deliverables before production.</p><div className="vp-links"><Link href="/project-studio">Prepare your brief</Link><Link href="/#project-inquiry">Contact YNOT Studio</Link></div></section>
+  <div className="service-visual-grid" data-count={blocks.length}>
+   {blocks.map((block,i)=><Link className="render-catalogue-card service-visual-card" href={block.href} key={block.title} aria-label={block.action} data-header-tone="dark">
+    <img src={block.media.kind==="video"?block.media.poster:block.media.src} alt={block.media.alt} loading={i===0?"eager":"lazy"} decoding="async" title={block.note??block.media.credit}/>
+    <div className="render-catalogue-caption"><h3>{block.title}</h3><span>{block.eyebrow.toLocaleLowerCase()}</span></div>
+    <div className="service-visual-detail"><p>{block.description}</p><span>{block.action}</span>{block.note&&<small>{block.note}</small>}</div>
+   </Link>)}
+  </div>
+  <RenderImageRail title="Visual references" exclude={blocks.map(b=>b.media.kind==="video"?b.media.poster:b.media.src)}/>
+  {introContent}{children}
+  <section className="vp-end" data-header-tone="light"><p className="eyebrow">YOUR BRAND · YOUR PROJECT</p><h2>Let's create your digital experience.</h2><p>Share your visuals and we’ll define the right experience.</p><div className="vp-links"><Link href="/project-studio">Prepare your brief</Link><Link href="/#project-inquiry">Contact</Link></div></section>
  </article>
 }

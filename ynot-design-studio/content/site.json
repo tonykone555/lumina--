@@ -238,9 +238,9 @@
     ]
   },
   "hero": {
-    "eyebrow": "Digital design & production studio",
+    "eyebrow": "Digital render & design studio",
     "title": "Design,\nexperienced differently.",
-    "subtitle": "We create interior and property renders, premium websites, cinematic content and immersive experiences for your brand.",
+    "subtitle": "Photorealistic renders, cinematic content and immersive websites.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -271,8 +271,8 @@
       }
     ],
     "cta": {
-      "label": "Discover our services",
-      "href": "#digital-design"
+      "label": "Explore our visuals",
+      "href": "#render-catalogue"
     },
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
@@ -295,13 +295,9 @@
   },
   "intro": {
     "eyebrow": "A digital production studio",
-    "title": "WE DESIGN THE DIGITAL EXPERIENCE.",
-    "text": "We create the renders, website, content and immersive interactions that bring your project to life online. Work from your approved plans, photography and product catalogues, or let us develop a fresh digital concept for your brand.",
+    "title": "YOUR VISION, IN FOCUS.",
+    "text": "From plans and photographs to renders, film and interactive websites.",
     "links": [
-      {
-        "label": "Digital design",
-        "href": "/digital-design"
-      },
       {
         "label": "Our process",
         "href": "/process"
@@ -309,18 +305,6 @@
       {
         "label": "Visual renders",
         "href": "/visualisation"
-      },
-      {
-        "label": "Website design",
-        "href": "/websites"
-      },
-      {
-        "label": "Immersive services",
-        "href": "/immersive-services"
-      },
-      {
-        "label": "Start your project",
-        "href": "/#project-inquiry"
       }
     ]
   },
@@ -2783,13 +2767,13 @@
     {
       "id": "digital-design",
       "title": "Digital design",
-      "description": "We create the visual content, website and interactive experiences that present your projects, spaces and products under your own brand.",
+      "description": "Visual content and interactive experiences, made around your brand.",
       "tone": "light",
       "layout": "mosaic",
       "opening": {
         "eyebrow": "WHAT WE CREATE FOR YOU",
-        "readingTitle": "ONE CREATIVE PARTNER. EVERY DIGITAL DETAIL.",
-        "readingBody": "Share your project references, plans or brand direction. Explore how we develop visual assets, cinematic edits and interactive websites, then approve and deliver a coherent experience for your audience."
+        "readingTitle": "From concept to screen",
+        "readingBody": "From your references to a complete digital presentation."
       },
       "links": [
         {
@@ -2858,13 +2842,13 @@
     {
       "id": "digital-websites",
       "title": "Digital websites",
-      "description": "Premium websites for real estate and interior design brands. Full-screen projects, videos and interactive visual experiences built directly around your own imagery.",
+      "description": "Image-led websites and interactive experiences for design brands.",
       "tone": "light",
       "layout": "mosaic",
       "opening": {
         "eyebrow": "Your brand · Online",
-        "readingTitle": "Make your website an experience",
-        "readingBody": "We produce complete digital showcases and integrate 360° tours, clickable plans, product configurators and cinematic content into existing websites. Explore these working demonstrations of what we can build for your brand."
+        "readingTitle": "Beyond a gallery",
+        "readingBody": "Integrate virtual tours, films and product configurators directly into your website."
       },
       "links": [
         {
@@ -2955,7 +2939,7 @@
     {
       "id": "interiors",
       "title": "Interiors",
-      "description": "Interior renders, room studies and visual storytelling for design studios and property brands. Explore the material, light and atmosphere of individual spaces.",
+      "description": "Interior renders, materials and the atmosphere of a space.",
       "tone": "dark",
       "layout": "interior",
       "links": [
@@ -3089,13 +3073,13 @@
       "opening": {
         "eyebrow": "The art of inhabiting",
         "readingTitle": "Every room has a story",
-        "readingBody": "Light, materials and proportion create the atmosphere of a room. Through full-screen imagery, moving perspectives and considered writing, we help design brands share the feeling of their spaces and the details that make them distinctive."
+        "readingBody": "Explore light, texture and detail through photorealistic visualisations."
       }
     },
     {
       "id": "architecture",
       "title": "Villas & renders",
-      "description": "Explore villa visualisations, exterior perspectives and complete project image archives. We turn these references into coherent digital property presentations.",
+      "description": "Villas, exterior perspectives and complete render collections.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
@@ -3232,13 +3216,13 @@
       "opening": {
         "eyebrow": "Property visualisation",
         "readingTitle": "Villas worth exploring",
-        "readingBody": "From architectural plans and approved photographs to complete render galleries and immersive presentations, our digital production brings a property’s spaces, materials and atmosphere together in one experience."
+        "readingBody": "Turn plans and approved imagery into immersive property presentations."
       }
     },
     {
       "id": "immersive-experiences",
       "title": "Immersive experiences",
-      "description": "View architecture from a different perspective. Explore villas, spatial films and interactive interiors.",
+      "description": "360° room tours, floor plans and furniture configurators.",
       "tone": "dark",
       "layout": "experience",
       "links": [
@@ -3354,7 +3338,7 @@
     {
       "id": "furniture",
       "title": "Furniture",
-      "description": "Sculptural objects, tactile finishes and considered forms for everyday living.",
+      "description": "Furniture, finishes and product visualisation.",
       "tone": "dark",
       "layout": "film",
       "links": [
@@ -3435,7 +3419,7 @@
     {
       "id": "materials",
       "title": "Materials",
-      "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
+      "description": "Explore stone, wood, textiles, ceramics and metal.",
       "tone": "light",
       "layout": "materials",
       "featureMedia": {
@@ -3449,7 +3433,7 @@
     {
       "id": "smart-mirrors",
       "title": "Ynot Mirror TV",
-      "description": "The Ynot Mirror TV collection brings real televisions behind reflective glass, from compact touchscreen displays to larger remote-controlled models. Explore our selection of sizes and controls.",
+      "description": "Touchscreen and remote-controlled mirror televisions.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
@@ -4533,53 +4517,53 @@
   "homeServices": {
     "eyebrow": "For interiors, real estate, hospitality & design-led brands",
     "title": "What we do for you.",
-    "description": "We turn your property visuals, architectural plans, product catalogues and design ideas into digital content and interactive websites. Everything is built to present your work under your own brand.",
+    "description": "Renders, motion and interactive websites, made for your brand.",
     "services": [
       {
         "title": "Website design & development",
-        "description": "Bespoke responsive websites, project portfolios, landing pages and individual property experiences. We can also integrate new visual modules directly into your existing site."
+        "description": "Premium responsive sites and integration with your existing website."
       },
       {
         "title": "Interior renders & property visualisation",
-        "description": "Photorealistic concept images, interior studies, materials and exterior visualisations from your approved plans, photography and references. We organise your project assets into coherent visual stories and galleries."
+        "description": "Photorealistic interiors, exteriors and material studies."
       },
       {
         "title": "Immersive & interactive design",
-        "description": "Interactive property masterplans, 360° room tours, clickable floor plans, material libraries and virtual experiences. Give visitors a way to explore rather than simply look."
+        "description": "360° room tours, clickable plans and interactive property experiences."
       },
       {
         "title": "Cinematic video & content",
-        "description": "Architectural walkthroughs, short films, product showcases and social video. We turn your existing photography, renders and visual references into engaging motion content."
+        "description": "Walkthrough films, short-form content and project showreels."
       },
       {
         "title": "Visual & digital content creation",
-        "description": "Original concept visuals, product imagery, brand storytelling, moodboards and campaign assets, tailored to your aesthetic and audience. We can work from your real photography or create clearly illustrative concepts."
+        "description": "Concept visuals, moodboards and campaign content."
       },
       {
         "title": "Interactive design & product configurators",
-        "description": "Let customers customise furniture, materials, lighting and finishes directly in an immersive scene. Connect options to real catalogue products and indicative quote breakdowns, or build a bespoke product showroom. Add your own room photography to explore alternative furniture shapes with a local-first room design workflow."
+        "description": "Furniture, lighting and finish options linked to your catalogue."
       },
       {
         "title": "Ongoing digital production",
-        "description": "Keep your website and content evolving: new project pages, collections, visual updates and fresh video assets, produced around your brand’s needs."
+        "description": "New project pages, fresh renders and ongoing digital content."
       }
     ],
     "processTitle": "How we work with you",
     "steps": [
       {
         "title": "Share your vision",
-        "description": "Send your brand direction, photography, plans, renders or product catalogue. We agree on what should be accurate and what can be conceptual."
+        "description": "Send plans, photography or your catalogue."
       },
       {
         "title": "Design & produce",
-        "description": "We develop the visual direction, build the website and create the content and interactive experiences around your brief."
+        "description": "We develop the visual direction and digital experience."
       },
       {
         "title": "Review & launch",
-        "description": "You review the experience and assets. We refine them, prepare the website for launch and can support future updates."
+        "description": "Review, refine and approve the final assets."
       }
     ],
-    "closing": "One studio for the website, the visuals and the experience that connects them.",
+    "closing": "Your spaces. Your brand. Your digital experience.",
     "cta": {
       "label": "Start your project brief",
       "href": "/project-studio"
@@ -4588,7 +4572,7 @@
       "label": "More about YNOT Studio",
       "href": "/studio#services"
     },
-    "statement": "We make the website, the visual content and the immersive experience work as one. Everything is built around your brand, your spaces and the people you want to reach.",
+    "statement": "We make your designs something people can explore.",
     "highlightRows": true,
     "featureFilm": {
       "src": "/films/showreels/studio-perspectives.mp4",
@@ -4710,7 +4694,7 @@
     {
       "afterChapter": "interiors",
       "eyebrow": "Beyond the gallery",
-      "text": "Your projects deserve more than a gallery. We create websites, cinematic content and interactive experiences that let people step inside your vision.",
+      "text": "Step inside your vision with renders, film and immersive design.",
       "tone": "dark",
       "tags": [
         "Digital design",
@@ -6296,88 +6280,16 @@
     ],
     "contactEmail": "tonykone555@gmail.com"
   },
-  "homeLandscape": {
-    "eyebrow": "A sense of place",
-    "title": "Marbella",
-    "description": "Between the Sierra Blanca mountains and the Mediterranean Sea, the landscape sets the tone for the spaces, stories and digital experiences we create.",
-    "images": [
-      {
-        "title": "Between mountain and sea",
-        "media": {
-          "src": "/marbella/coast-and-mountain.webp",
-          "kind": "image",
-          "alt": "Marbella sandy beach, palm trees and the mountain ridgeline at golden hour",
-          "credit": "Nevin Puri · Unsplash License. https://unsplash.com/photos/a-beach-with-palm-trees-and-a-mountain-in-the-background-FIzmde_Voeo",
-          "focus": "center"
-        },
-        "author": "Nevin Puri",
-        "source": "https://unsplash.com/photos/a-beach-with-palm-trees-and-a-mountain-in-the-background-FIzmde_Voeo",
-        "license": "Unsplash License",
-        "licenseUrl": "https://unsplash.com/license"
-      },
-      {
-        "title": "The Sierra Blanca",
-        "media": {
-          "src": "/marbella/la-concha.webp",
-          "kind": "image",
-          "alt": "La Concha mountain peak above Marbella rooftops",
-          "credit": "Zarateman · CC0 1.0. https://commons.wikimedia.org/wiki/File:Marbella_-_Picho_de_la_Concha_(Sierra_Blanca).jpg",
-          "focus": "center"
-        },
-        "author": "Zarateman",
-        "source": "https://commons.wikimedia.org/wiki/File:Marbella_-_Picho_de_la_Concha_(Sierra_Blanca).jpg",
-        "license": "CC0 1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      {
-        "title": "Mediterranean shoreline",
-        "media": {
-          "src": "/marbella/beach.webp",
-          "kind": "image",
-          "alt": "Marbella beach, pale sand and clear Mediterranean water",
-          "credit": "Milan Trninic · Unsplash License. https://unsplash.com/photos/sandy-beach-meets-clear-blue-ocean-under-a-bright-sky-DAXGL5gBN98",
-          "focus": "center"
-        },
-        "author": "Milan Trninic",
-        "source": "https://unsplash.com/photos/sandy-beach-meets-clear-blue-ocean-under-a-bright-sky-DAXGL5gBN98",
-        "license": "Unsplash License",
-        "licenseUrl": "https://unsplash.com/license"
-      },
-      {
-        "title": "Coastal perspectives",
-        "media": {
-          "src": "/marbella/seafront.webp",
-          "kind": "image",
-          "alt": "Marbella seafront with palm trees and hazy mountain backdrop",
-          "credit": "ionut dobre · Unsplash License. https://unsplash.com/photos/beach-resort-town-with-palm-trees-and-mountains-L6SG4VjJUe0",
-          "focus": "center"
-        },
-        "author": "ionut dobre",
-        "source": "https://unsplash.com/photos/beach-resort-town-with-palm-trees-and-mountains-L6SG4VjJUe0",
-        "license": "Unsplash License",
-        "licenseUrl": "https://unsplash.com/license"
-      }
-    ],
-    "film": {
-      "src": "/films/showreels/marbella-villas.mp4",
-      "poster": "/films/showreels/marbella-villas.webp",
-      "kind": "video",
-      "alt": "Marbella in motion — A location-and-villa montage: authentic coast, Puerto Banús and residential aerials, intercut with approved villa visual references. These are separate locations and project references, not a single property.",
-      "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
-      "focus": "center"
-    },
-    "filmHref": "/showreels#marbella-villas"
-  },
   "studioShowreel": {
     "eyebrow": "YNOT STUDIO · VISUAL STORYTELLING",
     "title": "DETAILS IN MOTION.",
-    "description": "From Marbella’s coastline and residential aerials to interior renders, materials and architectural details. We bring visual references together into a cinematic narrative for your brand.",
+    "description": "Materials, interiors and architectural detail brought together in motion.",
     "media": {
-      "src": "/films/showreels/studio-showreel.mp4",
-      "poster": "/films/showreels/marbella-villas.webp",
+      "src": "/films/showreels/details-and-living.mp4",
+      "poster": "/films/showreels/details-and-living.webp",
       "kind": "video",
-      "alt": "A 49-second sequence of Marbella location photos and approved villa and interior visual references",
-      "credit": "YNOT Studio editorial montage of approved project imagery and licensed location photographs; full source credits in individual showreels.",
+      "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+      "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
       "focus": "center"
     },
     "href": "/showreels",
