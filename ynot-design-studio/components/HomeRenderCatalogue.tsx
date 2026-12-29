@@ -4,6 +4,7 @@ import {RenderImageRail} from "./RenderImageRail";
 import {ImageStatement} from "./ImageStatement";
 import {portfolio} from "../content/portfolio";
 import selection from "../content/home-render-catalogue.json";
+import {toneOrder} from "../content/visual-tone";
 import "./HomeRenderCatalogue.css";
 
 export function HomeRenderCatalogue(){
@@ -14,7 +15,9 @@ export function HomeRenderCatalogue(){
  });
  // The same layout remains usable for a different client portfolio.
  const fallback=portfolio.map(project=>({project,photo:project.cover,label:project.category,statement:undefined}));
- const tiles=choices.length?choices:fallback;
+ const source=choices.length?choices:fallback;
+ const captions=source.map(t=>t.statement).filter(Boolean);
+ const tiles=toneOrder(source,t=>t.photo).map((t,i)=>({...t,statement:i%6===0?captions[Math.floor(i/6)]:undefined}));
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <header className="render-catalogue-heading">
    <div><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2><p>Interiors, residences and the details in between.</p></div>

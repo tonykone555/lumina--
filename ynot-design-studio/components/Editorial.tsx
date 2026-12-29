@@ -9,6 +9,7 @@ import {MediaView} from "./MediaView";
 import {Reveal} from "./Motion";
 import {Gallery} from "./Gallery";
 import {ExpandableText} from "./ExpandableText";
+import {toneOrder} from "../content/visual-tone";
 
 export function LineLink({href,label}:{href:string;label:string}){return <Link className="line-link" href={href}>{label}</Link>}
 export function StudioIntro({intro,motion}:{intro:Site["intro"];motion:Site["motion"]}){
@@ -33,7 +34,7 @@ export function ProjectCard({project,labels,large=false,featured=false,single=fa
   </div><Reveal kind="text" enabled={site.motion.enabled} className="card-caption"><div><h3>{project.title}</h3><p>{project.location}</p></div><span className="card-category">{project.year||""}</span></Reveal></CinematicLink></article>
 }
 export function CategorySection({category,projects,labels,motion,index}:{category:Category;projects:Project[];labels:Site["labels"];motion:Site["motion"];index:number}){
- const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=projects.filter(p=>p.slug!==featured?.slug);
+ const featured=projects.find(p=>p.slug===category.leadProject)||projects[0], remaining=toneOrder(projects.filter(p=>p.slug!==featured?.slug),p=>p.homeCover??p.cover);
  if(category.layout==="puzzle"){
   const ordered=featured?[featured,...remaining]:remaining;
   const editorialImage=featured && (previewMedia(featured).find(m=>m.kind==="image")??featured.cover);
@@ -52,7 +53,7 @@ export function CategorySection({category,projects,labels,motion,index}:{categor
  <div className="category-grid">{remaining.map((p,i)=><Reveal key={p.slug} enabled={motion.enabled} kind="card" delay={(i%2)*motion.staggerMs}><ProjectCard project={p} labels={labels}/></Reveal>)}</div></section>
 }
 export function ProjectIndex({title,description,projects,labels,motion,opening,editorial}:{title:string;description:string;projects:Project[];labels:Site["labels"];motion:Site["motion"];opening?:CollectionOpening;editorial?:EditorialPalette}){
- const lead=projects[0],intro=opening??(lead?{title,description,eyebrow:labels.allProjects,media:lead.cover}:undefined);
+ const lead=projects[0];projects=lead?[lead,...toneOrder(projects.slice(1),p=>p.homeCover??p.cover)]:projects;const intro=opening??(lead?{title,description,eyebrow:labels.allProjects,media:lead.cover}:undefined);
  return <div className="collection-page">{intro&&<CollectionHero opening={intro}/>}<section id="collection-work" className="collection-projects" aria-label={labels.allProjects}><div className={"collection-project-grid"+(editorial?" collection-editorial-grid":"")}>{projects.map((p,i)=><Fragment key={p.slug}><Reveal enabled={motion.enabled} kind="card" className={"collection-project-tile collection-project-slot-"+(i%5+1)+(editorial?.note&&i===Math.min(4,projects.length-1)?" collection-project-paired":"")+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])} delay={(i%3)*motion.staggerMs}><ProjectCard project={p} labels={labels} single moving={i%5===0||i%5===3} coverOverride={p.homeCover}/></Reveal>{editorial&&i===Math.min(1,projects.length-1)&&<EditorialTiles entry={editorial}/>} {editorial?.note&&i===Math.min(4,projects.length-1)&&<EditorialNote entry={editorial}/>}</Fragment>)}</div></section></div>
 }
 export function EditorialInterlude({entry,motion}:{entry:Site["interludes"][number];motion:Site["motion"]}){

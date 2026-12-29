@@ -6,13 +6,14 @@ import {Reveal} from "./Motion";
 import {MediaView} from "./MediaView";
 import {FilmPlayer} from "./FilmPlayer";
 import {referenceSlug} from "../content/reference";
+import {toneOrder,toneOrderSwatches} from "../content/visual-tone";
 type Editorial=NonNullable<Site["homeEditorial"]>;
 
 export function HomeMaterials({content,embedded=false}:{content:Editorial["materials"];embedded?:boolean}){
  const categories=["All finishes",...new Set(content.items.map(item=>item.group))];
  const [category,setCategory]=useState(categories[0]);
  const rail=useRef<HTMLDivElement>(null),drag=useRef<{x:number,left:number,moved:boolean,id:number}|null>(null);
- const items=category===categories[0]?content.items:content.items.filter(item=>item.group===category);
+ const items=toneOrderSwatches(category===categories[0]?content.items:content.items.filter(item=>item.group===category),item=>item.color);
  useEffect(()=>{rail.current?.scrollTo({left:0,behavior:"instant"})},[category]);
  const move=(direction:number)=>{
   const el=rail.current;if(!el)return;
@@ -46,7 +47,7 @@ export function HomeReferences({content}:{content:NonNullable<Editorial["referen
  return <section id="interior-references" className="home-references" data-header-tone="light" aria-label="Photographic interior references">
   <Reveal kind="text" className="home-material-heading" enabled={site.motion.enabled}><div><p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2></div><p>{content.description}</p></Reveal>
   <div className={"reference-mosaic"+(content.items.length===8?"":" reference-mosaic-variable")}>
-   {content.items.map((item,i)=><Reveal key={item.media.src} kind="card" delay={(i%3)*70} enabled={site.motion.enabled} className={"reference-photo reference-photo-"+i+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left"][i%4])}><a href={"/interior-studies/"+referenceSlug(item.media.src)} aria-label={item.title+" — "+item.photographer+", view photograph"}><MediaView media={item.media}/><div className="reference-caption"><p>Photography · {item.photographer}</p><h3>{item.title}</h3><span>View photograph</span></div></a></Reveal>)}
+   {toneOrder(content.items,item=>item.media).map((item,i)=><Reveal key={item.media.src} kind="card" delay={(i%3)*70} enabled={site.motion.enabled} className={"reference-photo reference-photo-"+i+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left"][i%4])}><a href={"/interior-studies/"+referenceSlug(item.media.src)} aria-label={item.title+" — "+item.photographer+", view photograph"}><MediaView media={item.media}/><div className="reference-caption"><p>Photography · {item.photographer}</p><h3>{item.title}</h3><span>View photograph</span></div></a></Reveal>)}
    <Reveal kind="card" enabled={site.motion.enabled} className="reference-white reveal-from-left"><a href="/#materials"><p className="eyebrow">The material library</p><h3>Feel the difference.</h3><p>From the grain of timber to the softness of natural stone.</p><span>Explore materials</span></a></Reveal>
    <Reveal kind="card" enabled={site.motion.enabled} className="reference-black"><a href="/studio"><p className="eyebrow">On design</p><h3>Space is a feeling.</h3><span>Explore the studio</span></a></Reveal>
   </div>

@@ -7,7 +7,9 @@ import {MediaView} from "./MediaView";
 import {ThumbnailNav} from "./ThumbnailNav";
 import {Reveal} from "./Motion";
 import {useAutoRail} from "./useAutoRail";
-export function Gallery({media,layout,labels,motion}:{media:Media[];layout:Chapter["layout"];labels:Site["labels"];navigation?:Site["theme"]["galleryNavigation"];motion:Site["motion"]}){
+import {toneOrderStills} from "../content/visual-tone";
+export function Gallery({media:sourceMedia,layout,labels,motion}:{media:Media[];layout:Chapter["layout"];labels:Site["labels"];navigation?:Site["theme"]["galleryNavigation"];motion:Site["motion"]}){
+ const media=(layout==="mosaic"||layout==="slide")?toneOrderStills(sourceMedia,m=>m):sourceMedia;
  const [active,setActive]=useState<number|null>(null),dialog=useRef<HTMLDialogElement>(null),origin=useRef<HTMLButtonElement|null>(null),touch=useRef<number|null>(null);
  const rail=useRef<HTMLDivElement>(null),drag=useRef<{x:number;scroll:number;moving:boolean}|null>(null),suppress=useRef(false);
  const autoplay=useAutoRail(rail,motion.enabled&&motion.autoSlides&&layout==="slide"&&media.length>1,motion.slideIntervalMs,motion.slideDurationMs,active!==null,motion.slideMode==="continuous");

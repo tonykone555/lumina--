@@ -7,11 +7,11 @@ import {CinematicLink} from "./CinematicLink";
 import {MediaView} from "./MediaView";
 import "./HeaderVisuals.css";
 export function Header({brand,nav,skip,styleMode="transparent",previews={},defaultPreview}:{brand:Site["brand"];nav:Site["nav"];skip:string;styleMode?:Site["theme"]["headerStyle"];previews?:Record<string,Media>;defaultPreview?:Media}){
- const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[scrollHidden,setScrollHidden]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
+ const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[scrollHidden,setScrollHidden]=useState(false),[onMedia,setOnMedia]=useState<boolean|null>(null),[lightSurface,setLightSurface]=useState(false),[headingOverlap,setHeadingOverlap]=useState(false),[dropdown,setDropdown]=useState<number|null>(null),[preview,setPreview]=useState<string>("");
  const path=usePathname(),trigger=useRef<HTMLButtonElement>(null),overlay=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null);
  const hasHero=path==="/"||path.startsWith("/projects/")||path==="/experience"||path==="/studio"||path==="/contact"||path.startsWith("/collections/")||path==="/projects"||path.startsWith("/portfolio/")||path==="/furniture"||path==="/films"||path==="/interior-studies";
  useEffect(()=>{
-  let frame=0;setOnMedia(null);setScrollHidden(false);
+  let frame=0;setOnMedia(null);setScrollHidden(false);setHeadingOverlap(false);
   let lastPanel:HTMLElement|null|undefined=undefined,lastY=0,direction=0,travel=0;
   const nav=header.current?.querySelector<HTMLElement>(".header-inner");const doc=document.documentElement;const measure=()=>{if(nav){const px=Math.ceil(nav.getBoundingClientRect().height)+"px";if(doc.style.getPropertyValue("--studio-header-height")!==px)doc.style.setProperty("--studio-header-height",px)}};measure();const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(measure);if(nav)ro?.observe(nav);
   const update=()=>{const panel=document.querySelector<HTMLElement>("[data-deck-panel][data-active=true]");
@@ -27,6 +27,8 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
    const light=[...scope.querySelectorAll('[data-header-tone="light"]')].some(el=>{const r=el.getBoundingClientRect();return r.left<=innerWidth*.5&&r.right>=innerWidth*.5&&r.top<=y&&r.bottom>y});setLightSurface(!covered&&light);
    
    setOnMedia(covered);
+   const navRect=nav?.getBoundingClientRect();const mark=nav?.querySelector(".wordmark")?.getBoundingClientRect();
+   setHeadingOverlap(innerWidth<=900&&scrollY>24&&!covered&&!!navRect&&!!mark&&[...scope.querySelectorAll("h1,h2,h3")].some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left<mark.right&&r.right>mark.left&&r.top<mark.bottom&&r.bottom>mark.top}));
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};
   update();window.addEventListener("scroll",schedule,{passive:true,capture:true});window.addEventListener("studio:chapterchange",schedule);window.addEventListener("resize",schedule);
@@ -39,7 +41,7 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);trigger.current?.focus()}if(e.key==="Tab"){const list=[trigger.current,...Array.from(overlay.current?.querySelectorAll<HTMLAnchorElement>("a")||[])].filter(Boolean) as HTMLElement[];if(!list.length)return;const i=list.indexOf(document.activeElement as HTMLElement);if((e.shiftKey&&i<=0)||(!e.shiftKey&&i===list.length-1)){e.preventDefault();list[e.shiftKey?list.length-1:0].focus()}}};window.addEventListener("keydown",key);return()=>{document.body.style.overflow=old;if(main)main.inert=false;if(foot)foot.inert=false;window.removeEventListener("keydown",key)}},[open]);
  const selected=previews[preview]??defaultPreview;
  const close=()=>{setOpen(false);setDropdown(null)};
- return <><a href="#main" className="skip">{skip}</a><header ref={header} data-scroll-hidden={scrollHidden&&!open&&dropdown===null?"true":"false"} data-scroll-position={scrolled?"scrolled":"top"} className={"header "+((open||(styleMode==="transparent"?!(onMedia??hasHero):dropdown!==null||scrolled||!hasHero))?"solid":"transparent")+(lightSurface?" light-surface":"")+(open?" menu-open":dropdown!==null?" dropdown-open":"")}><nav className="header-inner" aria-label={nav.ariaLabel}>
+ return <><a href="#main" className="skip">{skip}</a><header ref={header} data-heading-overlap={headingOverlap?"true":"false"} data-scroll-hidden={scrollHidden&&!open&&dropdown===null?"true":"false"} data-scroll-position={scrolled?"scrolled":"top"} className={"header "+((open||(styleMode==="transparent"?!(onMedia??hasHero):dropdown!==null||scrolled||!hasHero))?"solid":"transparent")+(lightSurface?" light-surface":"")+(open?" menu-open":dropdown!==null?" dropdown-open":"")}><nav className="header-inner" aria-label={nav.ariaLabel}>
   <CinematicLink href="/" className="wordmark studio-header-wordmark" ariaLabel={brand.name} onClick={close}>{brand.wordmark.replace(/\s*\/\s*/g," ")}</CinematicLink>
   <div className="desktop-nav">{nav.links.map((l,i)=>l.children?.length?<div key={l.href} className="nav-dropdown"><button aria-expanded={dropdown===i} aria-controls={"nav-group-"+i} onClick={()=>setDropdown(dropdown===i?null:i)}>{l.label}</button>{dropdown===i&&<div className="nav-dropdown-panel" id={"nav-group-"+i}>{l.children.map(c=><CinematicLink key={c.href} href={c.href} onClick={close}>{c.label}</CinematicLink>)}</div>}</div>:<CinematicLink key={l.href} href={l.href} className={path===l.href?"current":""} onClick={close}>{l.label}</CinematicLink>)}</div>
   <button className="menu-toggle" ref={trigger} aria-expanded={open} aria-controls="studio-menu" onClick={()=>{setOpen(!open);setDropdown(null)}}>{open?nav.closeLabel:nav.menuLabel}</button>

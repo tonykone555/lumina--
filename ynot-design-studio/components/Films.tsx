@@ -4,12 +4,13 @@ import {EditorialBand,type EditorialPalette} from "./MaterialEditorial";
 import {site,type Media,type Site} from "../content/config";
 import {Reveal} from "./Motion";
 import {FilmPlayer} from "./FilmPlayer";
+import {toneOrder} from "../content/visual-tone";
 export function ProjectFilm({media,title}:{media:Media;title:string}){
  return <section className="section project-film" id="film"><Reveal kind="text" enabled={site.motion.enabled} className="film-section-copy"><p className="eyebrow">{site.filmLabels.heading}</p><h2>{title}</h2><p>{site.filmLabels.projectNote}</p></Reveal><Reveal kind="media" enabled={site.motion.enabled}><FilmPlayer media={media} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled}/></Reveal></section>
 }
 type Collection=NonNullable<Site["furniture"]>;
 export function FilmCollection({collection,mode,preview=false,embedded=false,editorial}:{collection:Collection;mode:"archive"|"furniture";preview?:boolean;embedded?:boolean;editorial?:EditorialPalette}){
- const items=preview?collection.items.slice(0,4):collection.items;
+ const source=preview?collection.items.slice(0,4):collection.items;const items=toneOrder(source,item=>item.media);
  const isFurniture=mode==="furniture";
  const fullProduct=isFurniture&&!preview&&embedded;
  return <section id={isFurniture?"furniture":"films"} className={"section film-collection "+(isFurniture?"furniture-collection":"archive-collection")+(!preview&&isFurniture?" furniture-full":"")+(embedded?" film-collection-embedded":"")+(fullProduct?" furniture-editorial-products":"")}>
