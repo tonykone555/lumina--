@@ -352,5 +352,91 @@
       "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
       "focus": "center"
     }
+  },
+  {
+    "slug": "studio-perspectives",
+    "title": "Spaces in perspective",
+    "description": "A fresh selection of approved villa, furniture, kitchen and lifestyle render references, edited for an immersive editorial presentation.",
+    "seconds": 17.5,
+    "shots": [
+      {
+        "label": "Selected visual studies · Exterior & terraces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/selected-visuals"
+      },
+      {
+        "label": "Zagaleta A-14 · Exterior & terraces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/zagaleta-a-14"
+      },
+      {
+        "label": "Zagaleta A-14 · Exterior & terraces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/zagaleta-a-14"
+      },
+      {
+        "label": "Curved Villa · Arrival & living spaces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/curved-villa"
+      },
+      {
+        "label": "Curved Villa · Arrival & living spaces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/curved-villa"
+      },
+      {
+        "label": "Oasis Villa Riyadh · Arrival & living spaces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/oasis-villa-riyadh"
+      },
+      {
+        "label": "Villa Amaya · Dining & kitchens",
+        "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+        "link": "/portfolio/villa-amaya"
+      },
+      {
+        "label": "Villa Amaya · Dining & kitchens",
+        "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+        "link": "/portfolio/villa-amaya"
+      },
+      {
+        "label": "Villa Amaya · Private interiors & bathrooms",
+        "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+        "link": "/portfolio/villa-amaya"
+      },
+      {
+        "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/villa-albinoni-sierra-blanca"
+      },
+      {
+        "label": "Oasis Villa Riyadh · Entertainment & wellness",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/oasis-villa-riyadh"
+      },
+      {
+        "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/villa-albinoni-sierra-blanca"
+      },
+      {
+        "label": "Selected visual studies · Exterior & terraces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/selected-visuals"
+      },
+      {
+        "label": "Selected visual studies · Exterior & terraces",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "link": "/portfolio/selected-visuals"
+      }
+    ],
+    "media": {
+      "src": "/films/showreels/studio-perspectives.mp4",
+      "poster": "/films/showreels/studio-perspectives.webp",
+      "kind": "video",
+      "alt": "A cinematic selection of terraces, sculptural interiors, kitchens, wellness spaces and evening architecture",
+      "credit": "YNOT Studio editorial film from approved portfolio visual references; original project and visualisation authorship retained. Full credits in showreels.",
+      "focus": "center"
+    }
   }
 ]

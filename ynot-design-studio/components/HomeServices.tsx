@@ -5,9 +5,12 @@ import {ScrollStatement} from "./ScrollStatement";
 import {ServiceHighlightList} from "./ServiceHighlightList";
 import {InquiryForm} from "./InquiryForm";
 import "./HomeInquiry.css";
+import {FilmPlayer} from "./FilmPlayer";
+import "./ChapterFeature.css";
 
 export function HomeServices({content}:{content:NonNullable<Site["homeServices"]>}){
  return <section id="what-we-do" className={"home-services-offer"+(content.statement?" home-services-statement":"")} aria-labelledby="home-services-title" data-header-tone="dark">
+  {content.featureFilm&&<div className="chapter-feature-media services-feature-film" data-kind="video" data-header-tone="dark"><FilmPlayer media={content.featureFilm} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/></div>}
   {content.statement?<ScrollStatement eyebrow={content.title} text={content.statement} detail={content.description} headingId="home-services-title" tone="dark" motionEnabled={site.motion.enabled}/>:<Reveal kind="text" enabled={site.motion.enabled} className="home-services-heading">
    <p className="eyebrow">{content.eyebrow}</p>
    <h2 id="home-services-title">{content.title}</h2><p>{content.description}</p>

@@ -3273,15 +3273,14 @@
       ],
       "tiles": [
         {
-          "title": "Casa Luma",
-          "label": "Cinematic reveal · Explore the villa",
-          "href": "/interactive-villas/cutaway.html",
+          "title": "Inside the space",
+          "label": "Interactive interior experiences",
+          "href": "/experience",
           "media": {
-            "src": "/films/showreels/casa-luma-cinematic.mp4",
-            "poster": "/films/showreels/casa-luma-cinematic.webp",
-            "kind": "video",
-            "alt": "Casa Luma cinematic concept film: roof and floor reveal, entrance, living spaces, kitchen, bathroom, primary suite, private lounge and terrace",
-            "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
+            "src": "/portfolio/curved-villa/arrival-and-living-spaces-e3320e57f78d.webp",
+            "alt": "Curved Villa — arrival & living spaces, view 9",
+            "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
@@ -3341,7 +3340,16 @@
           "href": "/immersive-services",
           "tone": "light"
         }
-      ]
+      ],
+      "featureMedia": {
+        "src": "/films/showreels/casa-luma-cinematic.mp4",
+        "poster": "/films/showreels/casa-luma-cinematic.webp",
+        "kind": "video",
+        "alt": "Casa Luma cinematic concept film: roof and floor reveal, entrance, living spaces, kitchen, bathroom, primary suite, private lounge and terrace",
+        "credit": "Original YNOT Studio concept visualisations from the Casa Luma cutaway and panoramic room library; not footage of an existing completed property.",
+        "focus": "center"
+      },
+      "featureHref": "/interactive-villas/cutaway.html"
     },
     {
       "id": "furniture",
@@ -3414,14 +3422,29 @@
           "tone": "light",
           "href": "/furniture"
         }
-      ]
+      ],
+      "featureMedia": {
+        "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-3be252aa07ba.webp",
+        "alt": "Oasis Villa Riyadh — entertainment & wellness, view 6",
+        "kind": "image",
+        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+        "focus": "center"
+      },
+      "featureHref": "/furniture"
     },
     {
       "id": "materials",
       "title": "Materials",
       "description": "A tactile library of stone, timber, textiles, ceramics, metals and glass. Swipe to explore every finish.",
       "tone": "light",
-      "layout": "materials"
+      "layout": "materials",
+      "featureMedia": {
+        "src": "/references/torres-stone-detail.webp",
+        "kind": "image",
+        "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
+        "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
+        "focus": "center"
+      }
     },
     {
       "id": "smart-mirrors",
@@ -3437,17 +3460,11 @@
       ],
       "tiles": [
         {
-          "title": "Ynot Mirror TV in motion",
-          "label": "Smart mirror television · Product demonstration",
+          "title": "Technology, beautifully concealed.",
+          "label": "Ynot Mirror TV",
+          "description": "A real smart television integrated behind reflective glass, with touchscreen or remote-controlled options.",
           "href": "/smart-mirrors",
-          "media": {
-            "src": "/films/smart-mirror-tv.mp4",
-            "poster": "/films/smart-mirror-tv.webp",
-            "kind": "video",
-            "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-            "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
-            "focus": "center"
-          }
+          "tone": "dark"
         },
         {
           "title": "Ynot Mirror TV 22″",
@@ -3480,7 +3497,16 @@
           "tone": "light",
           "href": "/smart-mirrors"
         }
-      ]
+      ],
+      "featureMedia": {
+        "src": "/films/smart-mirror-tv.mp4",
+        "poster": "/films/smart-mirror-tv.webp",
+        "kind": "video",
+        "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
+        "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
+        "focus": "center"
+      },
+      "featureHref": "/smart-mirrors"
     }
   ],
   "homeGlassInterludes": [
@@ -4563,7 +4589,15 @@
       "href": "/studio#services"
     },
     "statement": "We make the website, the visual content and the immersive experience work as one. Everything is built around your brand, your spaces and the people you want to reach.",
-    "highlightRows": true
+    "highlightRows": true,
+    "featureFilm": {
+      "src": "/films/showreels/studio-perspectives.mp4",
+      "poster": "/films/showreels/studio-perspectives.webp",
+      "kind": "video",
+      "alt": "A cinematic selection of terraces, sculptural interiors, kitchens, wellness spaces and evening architecture",
+      "credit": "YNOT Studio editorial film from approved portfolio visual references; original project and visualisation authorship retained. Full credits in showreels.",
+      "focus": "center"
+    }
   },
   "homeFilmInterludes": [
     {

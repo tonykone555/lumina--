@@ -15,6 +15,7 @@ import {HomeConfigurator} from "./HomeConfigurator";
 import {ScrollStatement} from "./ScrollStatement";
 import {ProductionProcess} from "./ProductionProcess";
 import {StudioShowreel} from "./StudioShowreel";
+import "./ChapterFeature.css";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter["tiles"]>[number]}){
  const opening=chapter.opening;
@@ -44,6 +45,7 @@ export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];open
    <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>
    {chapter.links?.length?<nav tabIndex={0} className="chapter-links" aria-label={chapter.title+" collections"}>{chapter.links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>:null}</div>
   </div>}
+  {chapter.featureMedia&&<div className="chapter-feature-media" data-kind={chapter.featureMedia.kind} data-header-tone="dark">{chapter.featureHref?<Link href={chapter.featureHref} aria-label={"Explore "+chapter.title}>{chapter.featureMedia.kind==="video"?<FilmPlayer media={chapter.featureMedia} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/>:<img src={chapter.featureMedia.src} alt={chapter.featureMedia.alt} loading="lazy" decoding="async"/>}</Link>:<img src={chapter.featureMedia.src} alt={chapter.featureMedia.alt} loading="lazy" decoding="async"/>}</div>}
   {chapter.id==="immersive-experiences"&&site.configurator&&<><HomeConfigurator data={site.configurator}/>{site.nav.links.some(l=>l.href==="/room-designer")&&<section className="rd-home-promo" data-header-tone="dark"><div><p className="eyebrow">YOUR OWN SPACE</p><h2>YOUR ROOM. REIMAGINED.</h2><p>Upload an interior and explore different furniture shapes, directly from the catalogue.</p><Link href="/room-designer">Open Room Designer</Link></div><img src={site.configurator.media.src} alt="Concept living room with curated furniture" loading="lazy"/></section>}</>}
   {chapter.layout==="materials"&&site.homeEditorial?<HomeMaterials content={site.homeEditorial.materials} embedded/>:
   <div data-tile-count={(tiles?.length??0)+(palette?1:0)} className={"chapter-tiles chapter-layout-"+chapter.layout+(palette?" chapter-with-palette":"")+(lead?" chapter-after-opening":"")+(chapter.layout==="film"&&tiles?.some(t=>!t.media)?" chapter-film-with-note":"")}>
