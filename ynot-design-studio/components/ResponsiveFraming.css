@@ -711,3 +711,110 @@
   height:100vw!important;max-height:62svh!important;min-height:0!important;transform:none!important;opacity:1!important;
  }
 }
+
+/* Editorial picture mosaic: no moving grid or layout shifts. Each tile
+   starts as a faint preview and quietly resolves in a deliberately mixed
+   order, rather than fading row by row. */
+body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]{
+ transform:none!important;clip-path:none!important;animation:none!important;
+ transition:opacity 2s cubic-bezier(.3,.18,.23,1)!important;
+ transition-delay:var(--mosaic-delay,0ms)!important;
+}
+body[data-motion="on"][data-reveal-style] main [data-mosaic-state="waiting"][data-mosaic-state]{
+ opacity:.19!important;transition:none!important;
+}
+body[data-motion="on"][data-reveal-style] main [data-mosaic-state="shown"][data-mosaic-state]{opacity:1!important}
+body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]:focus-within{
+ opacity:1!important;transition:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]{opacity:1!important;transition:none!important}
+}
+/* Narrow white seams, with no outside page gutters. The title appears
+   directly on the top-left of each photograph, with no caption box. */
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles{
+ gap:4px!important;background:#fff!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption{
+ inset:0 0 auto!important;display:flex!important;flex-direction:column-reverse!important;
+ align-items:flex-start!important;justify-content:flex-end!important;gap:4px!important;
+ max-width:100%!important;padding:clamp(15px,2.1vw,28px)!important;
+ color:white!important;background:none!important;text-shadow:0 1px 5px #000d,0 1px 12px #0009!important;
+ pointer-events:none;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption h3{
+ color:#fff!important;font-size:clamp(18px,2.15vw,34px)!important;font-weight:400!important;letter-spacing:.015em!important;
+ line-height:1.13!important;text-transform:none!important;text-wrap:pretty!important;margin:0!important;
+}
+:is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption p{
+ display:block!important;color:#fff!important;opacity:.88;font-size:clamp(10px,1vw,14px)!important;
+ letter-spacing:.015em!important;text-transform:none!important;line-height:1.2!important;margin:0!important;
+}
+.visual-portfolio .vp-index-grid .vp-index-card:after{background:none!important}
+.visual-portfolio .vp-index-grid .vp-index-card .vp-card-copy{inset:clamp(14px,2vw,28px) clamp(14px,2vw,28px) auto!important;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 6px #000c,0 1px 12px #0008}
+.visual-portfolio .vp-index-grid .vp-index-card .vp-card-copy h2{order:-1;text-transform:none;font-weight:400;letter-spacing:.015em;font-size:clamp(18px,2.25vw,34px);line-height:1.15}
+.visual-portfolio .vp-index-grid .vp-index-card .vp-card-copy :is(small,p){font-size:clamp(10px,.9vw,13px);letter-spacing:.02em;text-transform:none}
+.deck-control.deck-slider,.deck-control .deck-dock-track{background:transparent!important;box-shadow:none!important;border:0!important}
+.deck-slider .deck-dock-tab[aria-current="location"]{
+ background:rgba(20,20,20,.26)!important;
+ backdrop-filter:blur(11px) saturate(1.2);-webkit-backdrop-filter:blur(11px) saturate(1.2);
+ color:#fff!important;text-shadow:0 1px 4px #000b!important;
+}
+body:has(.header.light-surface) .deck-slider .deck-dock-tab[aria-current="location"],
+.studio-deck[data-active-chapter="materials"] .deck-slider .deck-dock-tab[aria-current="location"]{
+ background:rgba(255,255,255,.28)!important;color:#161616!important;text-shadow:0 1px 3px #fff9!important;border-color:#fff9!important;
+}
+@media(max-width:767px){
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles{gap:4px!important}
+ /* The spacious, alternating puzzle: a panorama, tall photograph alongside
+    two smaller stacked views, two squares, then the feature film and copy. */
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:52vw 31vw 45vw 48vw 80vw minmax(195px,auto)!important;
+  grid-auto-rows:auto!important;grid-auto-flow:row!important;align-items:stretch!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(1):nth-last-child(n){grid-area:1/1/2/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(2):nth-last-child(n){grid-area:2/1/4/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(3):nth-last-child(n){grid-area:2/2/3/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#interiors .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(4):nth-last-child(n){grid-area:3/2/4/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(2):nth-last-child(n){grid-area:2/2/4/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(3):nth-last-child(n){grid-area:2/1/3/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#architecture .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(4):nth-last-child(n){grid-area:3/1/4/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(5):nth-last-child(n){grid-area:4/1/5/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(6):nth-last-child(n){grid-area:4/2/5/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(7):nth-last-child(n){grid-area:5/1/6/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(8):nth-last-child(n){grid-area:6/1/7/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture) .chapter-tiles[data-tile-count="9"]>.chapter-tile:nth-child(9):nth-last-child(n){grid-area:6/2/7/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:52vw 34vw 42vw 48vw!important;align-items:stretch!important;grid-auto-rows:auto!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(1):nth-last-child(n){grid-area:1/1/2/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(2):nth-last-child(n){grid-area:2/1/4/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(3):nth-last-child(n){grid-area:2/2/3/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(4):nth-last-child(n){grid-area:3/2/4/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(5):nth-last-child(n){grid-area:4/1/5/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-websites .chapter-tiles[data-tile-count="6"]>.chapter-tile:nth-child(6):nth-last-child(n){grid-area:4/2/5/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture,#digital-websites) .chapter-tiles[data-tile-count]>.chapter-tile:nth-child(n):nth-last-child(n){
+   position:relative!important;height:100%!important;width:100%!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;align-self:stretch!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture,#digital-websites) .chapter-tiles[data-tile-count]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link,
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture,#digital-websites) .chapter-tiles[data-tile-count]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link>:is(.media,.film-media){
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:is(#interiors,#architecture,#digital-websites) .chapter-tiles[data-tile-count]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link>:is(.media,.film-media)>:is(img,video){
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption{padding:10px 12px!important;gap:4px!important}
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption h3{font-size:clamp(15px,4.35vw,22px)!important;letter-spacing:0!important;line-height:1.17!important;overflow-wrap:anywhere!important}
+ :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption p{font-size:clamp(10px,2.7vw,12px)!important;line-height:1.18!important}
+}
+/* Keep the canvas behind transparent browser chrome wherever iOS Safari
+   allows it, without moving the fixed dock or hiding end-of-chapter content. */
+@supports(-webkit-touch-callout:none){
+ @media(max-width:900px){
+  html:has(.studio-deck),body:has(.studio-deck){background:transparent!important}
+  body:has(.studio-deck) #main,.studio-deck{height:100lvh!important}
+  .studio-deck .studio-deck-panel{--chrome-space:max(0px,calc(100lvh - 100dvh));padding-bottom:calc(70px + var(--chrome-space))!important;scroll-padding-bottom:calc(75px + var(--chrome-space))}
+  .studio-deck .studio-deck-panel[data-deck-panel="opening"]{padding-bottom:var(--chrome-space)!important}
+ }
+}
