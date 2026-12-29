@@ -20,15 +20,16 @@ export function HomeRenderCatalogue(){
  const seenTitles=new Map<string,number>();
  const titleFor=(label:string)=>{const i=seenTitles.get(label)??0;seenTitles.set(label,i+1);return editorialTitle(label,i)};
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
-  <header className="render-catalogue-heading render-catalogue-bubble">
-   <Reveal className="glass-message-group" kind="media" enabled={site.motion.enabled}><div className="glass-message-card message-from-left"><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2></div>
-   <nav className="glass-message-card glass-message-action message-from-right" aria-label="Render catalogue"><Link href="/portfolio">Portfolio</Link><Link href="/visualisation">Rendering services</Link></nav></Reveal>
-  </header>
+  <h2 id="render-catalogue-title" className="full-tile-visually-hidden">Render catalogue.</h2>
   {villas.map((project,index)=>{const group=villaImages(project);return <div key={project.slug} aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
-    {group.map(({photo,label})=><Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
-     <img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>
-     <div className="render-catalogue-caption scroll-caption-face"><h3>{titleFor(label)}</h3><span>{project.title}</span></div>
-    </Link>)}
+    {group.map(({photo,label},i)=>{const editorial=titleFor(label);const intro=index===0&&i===0;const image=<img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>;return intro?<article className="render-catalogue-card catalogue-full-glass" key={photo.src} data-header-tone="dark">
+     {image}<Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile">
+      <div className="full-glass-copy"><p className="eyebrow">SELECTED VISUALS</p><h3>Render catalogue.</h3>
+       <nav aria-label="Render catalogue"><Link href={"/portfolio/"+project.slug} aria-label={project.title+" — "+editorial}>{editorial}</Link><Link href="/portfolio">Portfolio</Link><Link href="/visualisation">Rendering services</Link></nav></div>
+     </Reveal>
+    </article>:<Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
+      {image}<div className="render-catalogue-caption scroll-caption-face"><h3>{editorial}</h3><span>{project.title}</span></div>
+    </Link>})}
    </div>})}
  </section>
 }

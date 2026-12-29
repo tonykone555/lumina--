@@ -28,17 +28,13 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
     <Reveal kind="text" enabled={site.motion.enabled} className="collection-intro-block"><p>{chapter.description}</p>{chapter.links?.length?<nav className="collection-hero-links" aria-label={chapter.title+" collections"}>{chapter.links.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>:null}</Reveal>
    </div>
   </div>
-  <div className="collection-editorial-reading home-chapter-reading" data-header-tone={chapter.tone}>
-   <Reveal kind="media" enabled={site.motion.enabled} className="collection-reading-inner glass-message-card message-from-right chapter-glass-message">
-    <p className="eyebrow">{opening.eyebrow}</p><h3>{opening.readingTitle}</h3><div className="home-reading-detail"><p>{opening.readingBody}</p><Link href={lead.href}>Explore {lead.title}</Link></div>
-   </Reveal>
-  </div>
+
  </>
 }
 export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];opening?:ReactNode;closing?:ReactNode}){
  const panorama=chapters.flatMap(chapter=>chapter.links??[]).find(link=>link.href==="/interactive-villas/panorama.html");
  const panoramaAfter=site.homeFilmInterludes?.find(entry=>entry.title.trim().toLowerCase()==="places in motion");
- const chapterNodes=chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const remaining=lead?chapter.tiles?.slice(1):chapter.tiles;const tiles=remaining?villaOrderStills(remaining,t=>t.media):remaining;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
+ const chapterNodes=chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const remaining=lead?chapter.tiles?.slice(1):chapter.tiles;const tiles=remaining?villaOrderStills(remaining,t=>t.media):remaining;const fullGlass=lead&&chapter.opening?tiles?.find(t=>t.media?.kind==="image"):undefined;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   {lead?<ChapterOpening chapter={chapter} lead={lead}/>:<div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
    <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>
@@ -49,9 +45,9 @@ export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];open
   {chapter.layout==="materials"&&site.homeEditorial?<HomeMaterials content={site.homeEditorial.materials} embedded/>:
   <div data-tile-count={(tiles?.length??0)+(palette?1:0)} className={"chapter-tiles chapter-layout-"+chapter.layout+(palette?" chapter-with-palette":"")+(lead?" chapter-after-opening":"")+(chapter.layout==="film"&&tiles?.some(t=>!t.media)?" chapter-film-with-note":"")}>
    {tiles?.map((tile,i)=><Reveal key={tile.title} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className={"chapter-tile "+(tile.media?"chapter-picture":"chapter-text-tile chapter-tile-"+(tile.tone??"light"))+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])}>
-    {tile.media?<Link className={"chapter-picture-link"+(tile.media.kind==="image"?" scroll-caption-tile":"")} href={tile.href} aria-label={tile.title}>
+    {tile.media?<Link className={"chapter-picture-link"+(tile===fullGlass?" chapter-full-glass":tile.media.kind==="image"?" scroll-caption-tile":"")} href={tile.href} aria-label={tile.title}>
       {tile.media.kind==="video"?<FilmPlayer media={tile.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={tile.media}/>}
-      <div className={"chapter-picture-caption"+(tile.media.kind==="image"?" scroll-caption-face":"")}><p>{tile.label}</p><h3>{tile.title}</h3></div>
+      {tile===fullGlass&&chapter.opening?<Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile"><div className="full-glass-copy"><p className="eyebrow">{chapter.opening.eyebrow}</p><h3>{chapter.opening.readingTitle}</h3><p>{chapter.opening.readingBody}</p><span className="full-glass-action">{tile.title}</span></div></Reveal>:<div className={"chapter-picture-caption"+(tile.media.kind==="image"?" scroll-caption-face":"")}><p>{tile.label}</p><h3>{tile.title}</h3></div>}
      </Link>:<Link className="chapter-text-link" data-header-tone={(tile.tone??"light")==="light"?"light":"dark"} href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
