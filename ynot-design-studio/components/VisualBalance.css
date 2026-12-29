@@ -164,3 +164,20 @@ body[data-motion="on"] #main :focus-within>.image-statement>span{animation:none!
 .production-credit-details{font-size:11px;color:#686865;padding:12px 22px 18px;line-height:1.55;background:white}
 .production-credit-details summary{cursor:pointer;width:fit-content}
 .production-credit-details p,.production-credit-details li{margin:8px 0}
+
+/* Safari paints a solid extension above fixed/sticky top bars, even when
+   their CSS background is transparent. Use document-positioned controls
+   on phones; the full screen menu itself can still be viewport-fixed.
+   The native top and bottom scroll edges now have actual page content. */
+@media(max-width:767px){
+ body[data-text-surface] .header:not(.menu-open):not(.dropdown-open){
+  position:absolute!important;top:var(--studio-header-anchor,0px)!important;
+  left:0;right:0;bottom:auto!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  pointer-events:none;
+ }
+ body[data-text-surface] .header:not(.menu-open):not(.dropdown-open):not([data-scroll-hidden="true"]) :is(.wordmark,.menu-toggle){pointer-events:auto}
+ body[data-text-surface] .header:not(.menu-open):not(.dropdown-open):has(:focus-visible) :is(.wordmark,.menu-toggle){pointer-events:auto}
+ body[data-text-surface] .header:not(.menu-open):not(.dropdown-open)[data-heading-overlap="true"] .wordmark{pointer-events:none}
+ body[data-text-surface] .header.menu-open{position:fixed!important;top:0!important}
+}

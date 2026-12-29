@@ -19,6 +19,10 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
    const nativeDeck=document.querySelector(".studio-deck[data-native-scroll=true]");const scrollPanel=nativeDeck?null:panel;
    const maxY=scrollPanel?scrollPanel.scrollHeight-scrollPanel.clientHeight:document.documentElement.scrollHeight-window.innerHeight;
    const scrollY=Math.max(0,Math.min(Math.max(0,maxY),scrollPanel?.scrollTop??window.scrollY));
+   // Safari's native top scroll-edge blur is disabled by a viewport-fixed bar.
+   // Keep the closed phone header document-positioned while retaining the
+   // existing scroll-up reveal; the full-screen menu alone remains fixed.
+   if(header.current){const anchor=innerWidth<=767?Math.max(0,window.scrollY):0;header.current.style.setProperty("--studio-header-anchor",anchor+"px");}
    setScrolled(scrollY>24);
    if(panel!==lastPanel){lastPanel=panel;lastY=scrollY;direction=0;travel=0;setScrollHidden(false)}
    else if(scrollY<=18){lastY=scrollY;direction=0;travel=0;setScrollHidden(false)}
