@@ -251,3 +251,63 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scrol
 #main .scroll-caption-tile[data-reverse-tone="3"]{--reverse-bg:#83654e;--reverse-ink:#fff7eb}
 #main .scroll-caption-tile[data-reverse-tone="4"]{--reverse-bg:#4e392d;--reverse-ink:#fff7eb}
 #main .scroll-caption-tile[data-reverse-tone="5"]{--reverse-bg:#161515;--reverse-ink:#fff7eb}
+
+/* Editorial navigation bands between full-bleed visuals. Keep the larger
+   text scale for standalone pages, opening heroes and the service offer. */
+body #main#main .production-process-compact .production-heading-quiet{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;
+ min-height:0!important;gap:14px!important;padding:18px clamp(18px,3vw,48px)!important;
+ background:#fff;color:#161616;
+}
+body #main#main .production-process-compact .production-heading-quiet>div{display:grid!important;gap:4px!important;min-width:0}
+body #main#main .production-process-compact .production-heading-quiet .eyebrow{
+ font-size:10px!important;line-height:1.3!important;font-weight:400!important;letter-spacing:.13em!important;color:#666!important;margin:0!important
+}
+body #main#main .production-process-compact .production-heading-quiet h2{
+ font-size:clamp(17px,2.1vw,27px)!important;letter-spacing:-.02em!important;font-weight:400!important;
+ text-transform:none!important;line-height:1.16!important;margin:0!important
+}
+body #main#main .production-process-compact .production-heading-quiet>.production-link{
+ flex-shrink:0;min-height:44px!important;font-size:10px!important;letter-spacing:.045em!important;
+ text-transform:none!important;line-height:1.2!important;color:#50504e!important;text-decoration:none!important
+}
+body #main#main .production-process-compact .production-card-copy{
+ gap:7px!important;padding:clamp(17px,3vw,42px)!important;min-height:0!important
+}
+body #main#main .production-process-compact .production-card-copy h3{
+ font-size:clamp(17px,2.25vw,30px)!important;line-height:1.16!important;letter-spacing:-.012em!important;
+ text-transform:none!important;font-weight:400!important;margin:0!important
+}
+body #main#main .production-process-compact .production-card-copy>p{font-size:clamp(12px,1.1vw,16px)!important;line-height:1.4!important;margin:0!important}
+body #main#main .production-process-compact .production-card-copy .production-link{
+ font-size:10px!important;font-weight:400!important;letter-spacing:.045em!important;text-transform:none!important;min-height:38px!important
+}
+/* The render catalogue and chapter reading bands are navigation labels,
+   not additional hero sections. */
+body #main#main .home-render-catalogue .render-catalogue-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:18px clamp(18px,3vw,48px)!important
+}
+body #main#main .render-catalogue-heading .eyebrow{font-size:10px!important;font-weight:400!important;color:#666!important;letter-spacing:.12em!important}
+body #main#main .render-catalogue-heading h2{font-size:clamp(18px,2.4vw,30px)!important;text-transform:none!important;line-height:1.16!important;letter-spacing:-.02em!important;margin:4px 0 0!important}
+body #main#main .render-catalogue-heading nav{margin:0!important;gap:13px!important;align-items:center}
+body #main#main .render-catalogue-heading nav a{font-size:10px!important;text-transform:none!important;letter-spacing:.02em!important;color:#555!important;padding:10px 0!important}
+body #main#main .home-chapter .home-chapter-reading{padding:18px clamp(18px,3vw,48px)!important;min-height:0!important}
+body #main#main .home-chapter .home-chapter-reading .collection-reading-inner{gap:7px!important;align-items:center!important}
+body #main#main .home-chapter .home-chapter-reading .eyebrow{font-size:10px!important;font-weight:400!important;letter-spacing:.11em!important}
+body #main#main .home-chapter .home-chapter-reading h3{font-size:clamp(17px,2vw,27px)!important;line-height:1.2!important;letter-spacing:-.01em!important;text-transform:none!important;margin:0!important}
+body #main#main .home-chapter .home-reading-detail{gap:6px!important}
+body #main#main .home-chapter .home-reading-detail>p{font-size:clamp(12px,1.05vw,15px)!important;line-height:1.45!important}
+body #main#main .home-chapter .home-reading-detail>a{font-size:10px!important;line-height:1.3!important;letter-spacing:.04em!important;text-transform:none!important}
+@media(max-width:767px){
+ body #main#main .production-process-compact .production-card-copy{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-content:center!important;align-items:center!important;
+  gap:4px 12px!important;padding:13px 18px!important
+ }
+ body #main#main .production-process-compact .production-card-copy h3{grid-area:1/1}
+ body #main#main .production-process-compact .production-card-copy>p{grid-area:2/1}
+ body #main#main .production-process-compact .production-card-copy>.production-link{grid-area:1/2/span 2;max-width:108px;min-height:44px!important;text-align:right;justify-content:flex-end}
+ body #main#main .home-render-catalogue .render-catalogue-heading{align-items:flex-start!important;flex-wrap:wrap}
+ body #main#main .render-catalogue-heading nav{flex-wrap:wrap!important}
+ body #main#main .home-chapter .home-chapter-reading .collection-reading-inner{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+}

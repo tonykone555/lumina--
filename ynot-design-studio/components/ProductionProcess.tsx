@@ -79,10 +79,13 @@ function StageVisual({stage,index}:{stage:ProductionStage;index:number}) {
 
 export function ProductionProcess({compact=false,heading="From concept to experience."}:{compact?:boolean;heading?:string}) {
  return <section id="production-process" className={"production-process"+(compact?" production-process-compact":"")} data-header-tone="light" aria-labelledby="process-title">
-  <header className="production-heading">
+  {compact?<header className="production-heading production-heading-quiet">
    <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
-   <div><p>{compact?"From your references to a finished digital experience.":"Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience."}</p>{compact&&<Link className="production-link" href="/process">Explore the full process</Link>}</div>
-  </header>
+   <Link className="production-link" href="/process">Explore process</Link>
+  </header>:<header className="production-heading">
+   <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
+   <div><p>Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience.</p></div>
+  </header>}
   <ul className="production-grid">
    {productionStages.map((stage,index)=><li className="production-card" key={stage.title}>
     <StageVisual stage={stage} index={index}/>
