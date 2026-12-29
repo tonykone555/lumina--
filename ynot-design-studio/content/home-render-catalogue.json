@@ -2,7 +2,8 @@
   {
     "project": "villa-amaya",
     "src": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
-    "label": "Arrival & living spaces"
+    "label": "Arrival & living spaces",
+    "statement": "Imagine the space."
   },
   {
     "project": "riyadh-villa",
@@ -32,7 +33,8 @@
   {
     "project": "zagaleta-a-14",
     "src": "/portfolio/zagaleta-a-14/exterior-and-terraces-cfbcc48677cb.webp",
-    "label": "Exterior & terraces"
+    "label": "Exterior & terraces",
+    "statement": "From vision to visual."
   },
   {
     "project": "villa-amaya",
@@ -62,7 +64,8 @@
   {
     "project": "villa-albinoni-sierra-blanca",
     "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8ae37fa86ae7.webp",
-    "label": "Exterior & terraces"
+    "label": "Exterior & terraces",
+    "statement": "Every detail, considered."
   },
   {
     "project": "oasis-villa-riyadh",

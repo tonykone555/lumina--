@@ -56,3 +56,30 @@ body #main .vp-gallery-group .project-image-rail .gallery-grid.gallery-slide>fig
 .service-visual-credits{padding:10px 20px 20px;color:#686865;font-size:11px;line-height:1.55;background:white}
 .service-visual-credits summary{cursor:pointer;width:fit-content}
 .service-visual-credits p{margin:8px 0}
+
+/* Selected editorial statements sit directly on the image, never on a card,
+   without dimming the whole render. Their reveal follows the tile entrance. */
+#main .image-statement{
+ position:absolute!important;inset:0!important;z-index:2;display:grid;place-items:center;
+ padding:16px;pointer-events:none;color:#fff!important;background:transparent!important;
+ text-align:center;isolation:isolate;
+}
+#main .image-statement>span{
+ max-width:76%;font-family:var(--heading,Arial,sans-serif);font-weight:400;
+ font-size:clamp(22px,3.8vw,52px);line-height:1.12;letter-spacing:.015em;
+ text-transform:none!important;color:#fff!important;text-wrap:balance;
+ text-shadow:0 1px 5px rgba(0,0,0,.62),0 0 16px rgba(0,0,0,.29);
+ opacity:.9;
+}
+body[data-motion="on"] #main [data-mosaic-state="waiting"] .image-statement>span{opacity:0}
+body[data-motion="on"] #main [data-mosaic-state="shown"] .image-statement>span{
+ animation:statement-on-image 2.2s cubic-bezier(.25,.55,.3,1) calc(var(--mosaic-delay,0ms) + 620ms) both;
+}
+@keyframes statement-on-image{from{opacity:0;translate:0 5px}to{opacity:.9;translate:0 0}}
+body[data-motion="on"] #main :focus-within>.image-statement>span{animation:none!important;opacity:.9!important;translate:none!important}
+@media(min-width:768px){#main .chapter-picture .image-statement>span{font-size:clamp(22px,2.7vw,39px)}}
+@media(max-width:767px){
+ #main .image-statement>span{font-size:clamp(20px,7vw,30px);max-width:79%}
+ #main .chapter-picture .image-statement>span{font-size:clamp(17px,5.1vw,25px)}
+}
+@media(prefers-reduced-motion:reduce){body[data-motion="on"] #main [data-mosaic-state] .image-statement>span{animation:none!important;opacity:.9!important;translate:none!important}}

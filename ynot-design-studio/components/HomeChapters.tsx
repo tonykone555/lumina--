@@ -15,6 +15,8 @@ import {HomeConfigurator} from "./HomeConfigurator";
 import {ScrollStatement} from "./ScrollStatement";
 import {StudioShowreel} from "./StudioShowreel";
 import "./ChapterFeature.css";
+import {ImageStatement} from "./ImageStatement";
+const imageStatements:Record<string,string>={"Living spaces":"Feel the atmosphere.","Waterfront perspectives":"A different point of view.","Interactive room design":"Make it yours."};
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter["tiles"]>[number]}){
  const opening=chapter.opening;
@@ -51,7 +53,7 @@ export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];open
    {tiles?.map((tile,i)=><Reveal key={tile.title} kind="card" enabled={site.motion.enabled} delay={(i%3)*70} className={"chapter-tile "+(tile.media?"chapter-picture":"chapter-text-tile chapter-tile-"+(tile.tone??"light"))+" "+(["reveal-from-left","reveal-from-right","reveal-flip","reveal-from-left","reveal-from-right"][i%5])}>
     {tile.media?<Link className="chapter-picture-link" href={tile.href} aria-label={tile.title}>
       {tile.media.kind==="video"?<FilmPlayer media={tile.media} labels={site.filmLabels} motionEnabled={site.motion.enabled} interactive={false}/>:<MediaView media={tile.media}/>}
-      <div className="chapter-picture-caption"><p>{tile.label}</p><h3>{tile.title}</h3></div>
+      <div className="chapter-picture-caption"><p>{tile.label}</p><h3>{tile.title}</h3></div>{tile.media.kind==="image"&&<ImageStatement text={imageStatements[tile.title]}/>}
      </Link>:<Link className="chapter-text-link" data-header-tone={(tile.tone??"light")==="light"?"light":"dark"} href={tile.href}><p>{tile.label}</p><h3>{tile.title}</h3>{tile.description&&<p>{tile.description}</p>}</Link>}
    </Reveal>)}
    {palette&&<Reveal className="chapter-tile chapter-palette-tile reveal-flip" kind="card" enabled={site.motion.enabled}><MaterialPalette entry={palette}/></Reveal>}
