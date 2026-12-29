@@ -50,7 +50,8 @@ export function ScrollTileMotion(){
     const native=panel?.closest<HTMLElement>(".studio-deck")?.dataset.nativeScroll==="true"||!panel;
     const remaining=native?document.documentElement.scrollHeight-window.scrollY-h:(panel!.scrollHeight-panel!.scrollTop-panel!.clientHeight);
     const finalStory=el.dataset.storyFace==="true"&&el.closest(".chapter-tile")?.nextElementSibling===null;
-    const endReveal=finalStory&&remaining<=100&&r.top>=0&&r.bottom<=h+3;
+    const visibleStoryHeight=Math.max(0,Math.min(r.bottom,h)-Math.max(r.top,0));
+    const endReveal=finalStory&&remaining<=100&&visibleStoryHeight>=Math.min(r.height,h)*.75;
     const back=endReveal||r.top+Math.min(r.height*.5,h*.45)<h*thresholds[rank%thresholds.length];
     const current=el.dataset.scrollFace==="back";
     if(current===back)continue;
