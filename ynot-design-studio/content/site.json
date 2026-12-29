@@ -56,8 +56,18 @@
   "nav": {
     "links": [
       {
-        "label": "Digital design",
-        "href": "/digital-design"
+        "label": "Digital Design & Websites",
+        "href": "/digital-design",
+        "children": [
+          {
+            "label": "Digital production",
+            "href": "/digital-design"
+          },
+          {
+            "label": "Website design & integration",
+            "href": "/websites"
+          }
+        ]
       },
       {
         "label": "Our process",
@@ -66,10 +76,6 @@
       {
         "label": "Visual renders",
         "href": "/visualisation"
-      },
-      {
-        "label": "Website design",
-        "href": "/websites"
       },
       {
         "label": "Immersive experiences",
@@ -184,7 +190,7 @@
     },
     "visuals": [
       {
-        "label": "Digital design",
+        "label": "Digital Design & Websites",
         "href": "/digital-design",
         "media": {
           "src": "/portfolio/villa-amaya/arrival-and-living-spaces-845f15718f69.webp",
@@ -206,8 +212,8 @@
         }
       },
       {
-        "label": "Website design",
-        "href": "/websites",
+        "label": "Our process",
+        "href": "/process",
         "media": {
           "src": "/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp",
           "alt": "Villa Albinoni — Sierra Blanca — exterior & terraces, view 4",
@@ -1720,16 +1726,12 @@
     "description": "Premium digital design, visual storytelling and interactive experiences for architecture, interiors, hospitality and furniture brands.",
     "links": [
       {
-        "label": "Digital design",
+        "label": "Digital Design & Websites",
         "href": "/digital-design"
       },
       {
         "label": "Visualisation",
         "href": "/visualisation"
-      },
-      {
-        "label": "Website design",
-        "href": "/websites"
       },
       {
         "label": "Immersive services",
@@ -2758,23 +2760,27 @@
   "homeChapters": [
     {
       "id": "digital-design",
-      "title": "Digital design",
-      "description": "Visual content and interactive experiences, made around your brand.",
+      "title": "Digital Design & Websites",
+      "description": "We create visual content, premium websites and interactive experiences for your brand.",
       "tone": "light",
       "layout": "mosaic",
       "opening": {
         "eyebrow": "WHAT WE CREATE FOR YOU",
-        "readingTitle": "From concept to screen",
-        "readingBody": "From your references to a complete digital presentation."
+        "readingTitle": "From concept to your website",
+        "readingBody": "We turn your approved imagery into digital content, build new websites or integrate tours, films and configurators into your existing one."
       },
       "links": [
         {
-          "label": "Our process",
-          "href": "/process"
-        },
-        {
           "label": "Digital design services",
           "href": "/digital-design"
+        },
+        {
+          "label": "Website design & integration",
+          "href": "/websites"
+        },
+        {
+          "label": "Our process",
+          "href": "/process"
         },
         {
           "label": "Cinematic showreels",
@@ -2799,61 +2805,6 @@
           }
         },
         {
-          "title": "Digital presentation",
-          "label": "Project imagery · Website design",
-          "href": "/websites",
-          "media": {
-            "src": "/portfolio/selected-visuals/exterior-and-terraces-56c42a428c94.webp",
-            "kind": "image",
-            "alt": "Selected visual studies — exterior & terraces, view 14",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "A space to explore",
-          "label": "Interactive experiences · Virtual tours",
-          "href": "/immersive-services",
-          "media": {
-            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-eb09babfdd66.webp",
-            "kind": "image",
-            "alt": "Riyadh Villa — private interiors & bathrooms, view 4",
-            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Built around your brand.",
-          "label": "YOUR PROJECT · YOUR EXPERIENCE",
-          "description": "We turn your approved references into visual content and digital experiences, designed for your own brand.",
-          "href": "/project-studio",
-          "tone": "light"
-        }
-      ]
-    },
-    {
-      "id": "digital-websites",
-      "title": "Digital websites",
-      "description": "Image-led websites and interactive experiences for design brands.",
-      "tone": "light",
-      "layout": "mosaic",
-      "opening": {
-        "eyebrow": "Your brand · Online",
-        "readingTitle": "Beyond a gallery",
-        "readingBody": "Integrate virtual tours, films and product configurators directly into your website."
-      },
-      "links": [
-        {
-          "label": "Website services",
-          "href": "/websites"
-        },
-        {
-          "label": "Client Project Studio",
-          "href": "/project-studio"
-        }
-      ],
-      "tiles": [
-        {
           "title": "Editorial property websites",
           "label": "Digital production · Project visualisation",
           "href": "/websites",
@@ -2861,6 +2812,18 @@
             "src": "/portfolio/selected-visuals/exterior-and-terraces-f689ea57eff4.webp",
             "alt": "Selected visual studies — exterior & terraces, view 3",
             "kind": "image",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "Digital presentation",
+          "label": "Project imagery · Website design",
+          "href": "/websites",
+          "media": {
+            "src": "/portfolio/selected-visuals/exterior-and-terraces-56c42a428c94.webp",
+            "kind": "image",
+            "alt": "Selected visual studies — exterior & terraces, view 14",
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
@@ -2874,6 +2837,18 @@
             "alt": "Villa Amaya — arrival & living spaces, view 8",
             "kind": "image",
             "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
+            "focus": "center"
+          }
+        },
+        {
+          "title": "A space to explore",
+          "label": "Interactive experiences · Virtual tours",
+          "href": "/immersive-services",
+          "media": {
+            "src": "/portfolio/riyadh-villa/private-interiors-and-bathrooms-eb09babfdd66.webp",
+            "kind": "image",
+            "alt": "Riyadh Villa — private interiors & bathrooms, view 4",
+            "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
         },
@@ -2902,13 +2877,6 @@
           }
         },
         {
-          "title": "Your website. Your brand.",
-          "label": "Digital production",
-          "description": "We can build a new site or add immersive experiences to the one you already have.",
-          "tone": "light",
-          "href": "/websites"
-        },
-        {
           "title": "Project galleries",
           "label": "Visual project pages · Responsive web design",
           "href": "/portfolio",
@@ -2919,12 +2887,6 @@
             "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
             "focus": "center"
           }
-        },
-        {
-          "title": "Designed around you.",
-          "label": "YOUR BRAND · YOUR STORY",
-          "href": "/project-studio",
-          "tone": "dark"
         }
       ]
     },

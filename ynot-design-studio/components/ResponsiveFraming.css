@@ -893,3 +893,22 @@ body[data-motion="on"] #main [data-mosaic-entrance="true"]:focus-within :is(.cha
  font-size:clamp(11px,.95vw,13px)!important;letter-spacing:0!important;font-weight:400!important;text-transform:none!important;color:#fff!important;opacity:.88!important;margin:0!important;
 }
 [data-presentation="cinematic"] #main :is(.collection-project-grid,.project-puzzle,.project-mosaic) :is(.collection-project-tile,.puzzle-tile,.project-card) :is(.card-media,.preview-main)::after{background:none!important}
+
+/* Combined digital/website chapter: one lead hero and seven continuous picture
+ tiles, preserving the existing mixed mosaic without an extra chapter break. */
+@media(max-width:767px){
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:52vw 34vw 42vw 48vw 56vw!important;grid-auto-rows:auto!important;align-items:stretch!important;gap:0!important;
+ }
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(1):nth-last-child(n){grid-area:1/1/2/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(2):nth-last-child(n){grid-area:2/1/4/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(3):nth-last-child(n){grid-area:2/2/3/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(4):nth-last-child(n){grid-area:3/2/4/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(5):nth-last-child(n){grid-area:4/1/5/2!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(6):nth-last-child(n){grid-area:4/2/5/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(7):nth-last-child(n){grid-area:5/1/6/3!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-tile:nth-child(n):nth-last-child(n){position:relative!important;height:100%!important;width:100%!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;align-self:stretch!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link,
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link>:is(.media,.film-media){display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important}
+ :is(.studio-deck,.curated-home) .home-chapter#digital-design .chapter-tiles[data-tile-count="7"]>.chapter-picture:nth-child(n):nth-last-child(n)>.chapter-picture-link>:is(.media,.film-media)>:is(img,video){display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+}
