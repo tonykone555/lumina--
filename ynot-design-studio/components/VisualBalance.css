@@ -190,7 +190,7 @@ body #main#main#main .render-catalogue-grid[data-count="1"]{grid-template-column
 body #main#main#main .render-catalogue-grid[data-count="1"]>.render-catalogue-card{aspect-ratio:16/9}
 body #main#main#main .quiet-render-rail .gallery-slide{gap:0!important}
 body #main#main#main .quiet-render-rail{padding-bottom:0!important}
-/* The complete black reverse face occupies exactly the original image tile.
+/* The colour-graded reverse face occupies exactly the original image tile.
    No caption overlays the photo while it is entering or being viewed. */
 body[data-presentation] #main#main#main .scroll-caption-tile{position:relative;overflow:hidden}
 body[data-presentation] #main#main#main .scroll-caption-tile::after{background:none!important}
@@ -199,17 +199,17 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scrol
  max-width:none!important;margin:0!important;box-sizing:border-box!important;z-index:6!important;
  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
  gap:8px!important;padding:clamp(12px,2.4vw,36px)!important;
- color:white!important;background:#080808!important;text-shadow:none!important;box-shadow:none!important;border:0!important;
+ color:var(--reverse-ink,#29231e)!important;background:var(--reverse-bg,#f1e9dc)!important;background-color:color-mix(in srgb,var(--reverse-bg,#f1e9dc) 95%,#f1e9dc)!important;text-shadow:none!important;box-shadow:none!important;border:0!important;
  pointer-events:none!important;animation:none!important;opacity:1!important;translate:none!important;
  transform:perspective(1000px) rotateY(90deg)!important;transform-origin:center!important;
- visibility:hidden;transition:transform .75s cubic-bezier(.22,.7,.25,1),visibility 0s linear .75s!important;
+ visibility:hidden;transition:transform .75s cubic-bezier(.22,.7,.25,1),background-color .75s ease,visibility 0s linear .75s!important;
  overflow:hidden!important;
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile:is([data-scroll-face="back"],:focus-within) .scroll-caption-face.scroll-caption-face{
- visibility:visible;transform:perspective(1000px) rotateY(0deg)!important;transition:transform .75s cubic-bezier(.22,.7,.25,1),visibility 0s!important
+ visibility:visible;transform:perspective(1000px) rotateY(0deg)!important;background-color:var(--reverse-bg,#f1e9dc)!important;transition:transform .75s cubic-bezier(.22,.7,.25,1),background-color .75s ease,visibility 0s!important
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3,p,small,span){
- color:white!important;text-shadow:none!important;animation:none!important;opacity:1!important;translate:none!important;
+ color:var(--reverse-ink,#29231e)!important;text-shadow:none!important;animation:none!important;opacity:1!important;translate:none!important;
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3){font-size:clamp(15px,2vw,34px)!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important}
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(p,small,span){font-size:clamp(10px,1vw,15px)!important;line-height:1.35!important}
@@ -242,3 +242,12 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scrol
  body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
  body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{transform:none!important}
 }
+
+/* Architectural reverse palette, with readable ink on each material tone. */
+#main .scroll-caption-tile{--reverse-bg:#f1e9dc;--reverse-ink:#29231e}
+#main .scroll-caption-tile[data-reverse-tone="0"]{--reverse-bg:#f1e9dc;--reverse-ink:#29231e}
+#main .scroll-caption-tile[data-reverse-tone="1"]{--reverse-bg:#ddcbb5;--reverse-ink:#29231e}
+#main .scroll-caption-tile[data-reverse-tone="2"]{--reverse-bg:#bfa186;--reverse-ink:#251d16}
+#main .scroll-caption-tile[data-reverse-tone="3"]{--reverse-bg:#83654e;--reverse-ink:#fff7eb}
+#main .scroll-caption-tile[data-reverse-tone="4"]{--reverse-bg:#4e392d;--reverse-ink:#fff7eb}
+#main .scroll-caption-tile[data-reverse-tone="5"]{--reverse-bg:#161515;--reverse-ink:#fff7eb}

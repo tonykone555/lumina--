@@ -2,6 +2,7 @@ import Link from "next/link";
 import {portfolio, type PortfolioProject} from "../content/portfolio";
 import selection from "../content/home-render-catalogue.json";
 import {toneOrder} from "../content/visual-tone";
+import {editorialTitle} from "../content/render-copy";
 import "./HomeRenderCatalogue.css";
 
 function villaImages(project:PortfolioProject){
@@ -14,6 +15,8 @@ function villaImages(project:PortfolioProject){
 }
 export function HomeRenderCatalogue(){
  const villas=toneOrder(portfolio.filter(project=>project.slug!=="selected-visuals"),p=>p.cover);
+ const seenTitles=new Map<string,number>();
+ const titleFor=(label:string)=>{const i=seenTitles.get(label)??0;seenTitles.set(label,i+1);return editorialTitle(label,i)};
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <header className="render-catalogue-heading">
    <div><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2></div>
@@ -22,7 +25,7 @@ export function HomeRenderCatalogue(){
   {villas.map((project,index)=>{const group=villaImages(project);return <div key={project.slug} aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
     {group.map(({photo,label})=><Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
      <img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>
-     <div className="render-catalogue-caption scroll-caption-face"><h3>{project.title}</h3><span>{label}</span></div>
+     <div className="render-catalogue-caption scroll-caption-face"><h3>{titleFor(label)}</h3><span>{project.title}</span></div>
     </Link>)}
    </div>})}
  </section>

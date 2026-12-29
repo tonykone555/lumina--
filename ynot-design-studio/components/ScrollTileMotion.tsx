@@ -7,6 +7,17 @@ export function ScrollTileMotion(){
  useEffect(()=>{
   const tiles=Array.from(document.querySelectorAll<HTMLElement>("#main .scroll-caption-tile"));
   let frame=0;
+  // Each mosaic starts in ivory, passes through sand and wood and
+  // ends in deep charcoal; colours follow the image group sequence.
+  const groups=new Map<Element,HTMLElement[]>();
+  for(const el of tiles){
+   const group=el.closest(".render-catalogue-grid,.chapter-tiles,.service-visual-grid,.vp-index-grid,.gallery-mosaic,.collection-project-grid,.project-puzzle,.category-grid")??el.parentElement;
+   if(group){const list=groups.get(group)??[];list.push(el);groups.set(group,list)}
+  }
+  for(const list of groups.values())list.forEach((el,i)=>{
+   const tone=list.length===1?2:Math.round(5*i/(list.length-1));
+   el.dataset.reverseTone=String(tone);
+  });
   const near=new Set<HTMLElement>();
   const update=()=>{
    frame=0;
@@ -31,7 +42,7 @@ export function ScrollTileMotion(){
   window.addEventListener("scroll",schedule,{capture:true,passive:true});
   window.addEventListener("resize",schedule);
   window.addEventListener("studio:chapterchange",schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles)delete el.dataset.scrollFace}
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone}}
  },[path]);
  return null;
 }
