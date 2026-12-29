@@ -389,3 +389,96 @@ body #main#main#main .production-process-compact .production-card-copy.quiet-flo
  body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble h3{font-size:15px!important}
  body #main#main#main .production-process-compact .production-card-copy.quiet-floating-bubble p{font-size:11px!important}
 }
+
+/* Individual glass messages. No full-width background or bar: the image
+   remains visible around and through each separate floating tile. */
+body #main#main#main .glass-message-group{
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;
+ gap:10px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none;
+}
+body #main#main#main .glass-message-card{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ min-width:0;max-width:min(76%,380px)!important;width:fit-content!important;gap:4px!important;
+ padding:13px 15px!important;border-radius:20px!important;
+ background:rgba(15,15,15,.14)!important;backdrop-filter:blur(8px) brightness(.77) saturate(115%)!important;
+ -webkit-backdrop-filter:blur(8px) brightness(.77) saturate(115%)!important;
+ border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 3px 14px #0001,inset 0 1px 0 #fff1!important;
+ color:#fff!important;text-shadow:0 1px 4px #000d,0 0 12px #0008!important;
+ pointer-events:auto;overflow-wrap:anywhere;isolation:isolate
+}
+body #main#main#main .glass-message-card :is(h2,h3,p,a,span){
+ color:inherit!important;text-shadow:inherit!important;opacity:1!important;letter-spacing:0!important;text-transform:none!important;margin:0!important
+}
+body #main#main#main .glass-message-card :is(h2,h3){
+ font-size:clamp(17px,2vw,29px)!important;line-height:1.15!important;font-weight:400!important;letter-spacing:-.02em!important
+}
+body #main#main#main .glass-message-card p{font-size:clamp(12px,1.1vw,16px)!important;line-height:1.35!important}
+body #main#main#main .glass-message-card .eyebrow{font-size:10px!important;letter-spacing:.085em!important;text-transform:uppercase!important;font-weight:400!important;opacity:.82!important}
+body #main#main#main .glass-message-card a,body #main#main#main a.glass-message-card{
+ font-size:11px!important;line-height:1.25!important;text-transform:none!important;letter-spacing:.01em!important;text-decoration:none!important;min-height:32px!important
+}
+body #main#main#main .glass-message-action{
+ flex-shrink:0;max-width:42%!important;padding:13px 15px!important;align-self:flex-start!important;align-items:flex-end!important;text-align:right!important;
+}
+body #main#main#main .glass-message-link{display:inline-flex!important;align-items:center!important;opacity:.86!important;min-height:34px!important}
+body #main#main#main .production-process-compact .production-heading-quiet>.glass-message-group,
+body #main#main#main .home-render-catalogue .render-catalogue-bubble>.glass-message-group{
+ display:flex!important;width:100%!important
+}
+body #main#main#main .glass-message-group>.glass-message-card:first-child{max-width:63%!important}
+body #main#main#main .production-process-compact .production-card-copy.glass-stage-message{
+ position:absolute!important;z-index:5!important;left:12px!important;right:12px!important;bottom:15px!important;top:auto!important;width:auto!important;
+ display:flex!important;padding:0!important;background:transparent!important;min-height:0!important;
+}
+body #main#main#main .glass-stage-message.glass-align-right{justify-content:flex-end!important}
+body #main#main#main .glass-stage-message.glass-align-left{justify-content:flex-start!important}
+body #main#main#main .glass-stage-message>.glass-message-card:first-child{width:min(78%,350px)!important;max-width:78%!important;padding:13px 15px!important}
+body #main#main#main .home-render-catalogue .render-catalogue-bubble nav.glass-message-card{
+ display:flex!important;flex-direction:column!important;gap:3px!important;align-items:flex-end!important;justify-content:center!important;
+ padding:9px 13px!important;min-height:62px!important
+}
+body #main#main#main .home-render-catalogue .render-catalogue-bubble nav.glass-message-card a{
+ color:#fff!important;text-shadow:inherit!important;font-size:10px!important;min-height:23px!important;padding:0!important
+}
+/* The chapter's supporting copy also floats on its next mosaic image. */
+body #main#main#main .home-chapter .home-chapter-reading{
+ position:relative!important;height:0!important;min-height:0!important;max-height:0!important;
+ padding:0!important;margin:0!important;overflow:visible!important;z-index:8!important;background:transparent!important
+}
+body #main#main#main .home-chapter .home-chapter-reading .chapter-glass-message{
+ position:absolute!important;top:15px!important;right:12px!important;left:auto!important;
+ width:min(73%,380px)!important;max-width:73%!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:5px!important;padding:13px 15px!important;border-radius:20px!important;
+ background:rgba(15,15,15,.14)!important;color:white!important
+}
+body #main#main#main .home-chapter .chapter-glass-message .home-reading-detail{display:flex!important;flex-direction:column!important;gap:4px!important}
+body #main#main#main .home-chapter .chapter-glass-message .home-reading-detail>a{color:#fff!important}
+/* Each message moves horizontally from its own side instead of moving a
+   full-width parent. The second/right message arrives a little later. */
+@keyframes glass-message-in-left{from{transform:translate3d(-112%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes glass-message-in-right{from{transform:translate3d(112%,0,0)}to{transform:translate3d(0,0,0)}}
+body[data-motion="on"] #main#main#main .glass-message-group[data-reveal]{
+ opacity:1!important;transform:none!important;animation:none!important;translate:none!important;clip-path:none!important;transition:none!important
+}
+body[data-motion="on"] #main#main#main .chapter-glass-message[data-reveal]{opacity:1!important;clip-path:none!important;transition:none!important}
+body[data-motion="on"] #main#main#main .glass-message-group[data-reveal="waiting"] .glass-message-card,
+body[data-motion="on"] #main#main#main .chapter-glass-message[data-reveal="waiting"]{visibility:hidden!important}
+body[data-motion="on"] #main#main#main .glass-message-group[data-reveal="visible"] .message-from-left{
+ visibility:visible!important;animation:glass-message-in-left 1.15s cubic-bezier(.21,.7,.25,1) .06s backwards!important
+}
+body[data-motion="on"] #main#main#main .glass-message-group[data-reveal="visible"] .message-from-right,
+body[data-motion="on"] #main#main#main .chapter-glass-message[data-reveal="visible"]{
+ visibility:visible!important;animation:glass-message-in-right 1.15s cubic-bezier(.21,.7,.25,1) .26s backwards!important
+}
+body[data-motion="on"] #main#main#main :is(.glass-message-group,.chapter-glass-message):focus-within .glass-message-card{visibility:visible!important;animation:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ body[data-motion="on"] #main#main#main .glass-message-group[data-reveal] .glass-message-card,
+ body[data-motion="on"] #main#main#main .chapter-glass-message[data-reveal]{visibility:visible!important;animation:none!important;transform:none!important}
+}
+@media(max-width:767px){
+ body #main#main#main .glass-message-card{border-radius:18px!important;padding:11px 13px!important}
+ body #main#main#main .glass-stage-message>.glass-message-card:first-child{width:72%!important;max-width:72%!important}
+ body #main#main#main .glass-message-action{max-width:36%!important;padding:12px 11px!important}
+}

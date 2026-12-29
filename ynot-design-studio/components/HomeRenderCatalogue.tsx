@@ -21,8 +21,8 @@ export function HomeRenderCatalogue(){
  const titleFor=(label:string)=>{const i=seenTitles.get(label)??0;seenTitles.set(label,i+1);return editorialTitle(label,i)};
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <header className="render-catalogue-heading render-catalogue-bubble">
-   <Reveal className="quiet-floating-bubble" kind="media" enabled={site.motion.enabled}><div><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2></div>
-   <nav aria-label="Render catalogue"><Link href="/portfolio">Portfolio</Link><Link href="/visualisation">Rendering services</Link></nav></Reveal>
+   <Reveal className="glass-message-group" kind="media" enabled={site.motion.enabled}><div className="glass-message-card message-from-left"><p className="eyebrow">SELECTED VISUALS</p><h2 id="render-catalogue-title">Render catalogue.</h2></div>
+   <nav className="glass-message-card glass-message-action message-from-right" aria-label="Render catalogue"><Link href="/portfolio">Portfolio</Link><Link href="/visualisation">Rendering services</Link></nav></Reveal>
   </header>
   {villas.map((project,index)=>{const group=villaImages(project);return <div key={project.slug} aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")} data-count={group.length}>
     {group.map(({photo,label})=><Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">

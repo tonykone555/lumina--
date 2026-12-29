@@ -29,7 +29,7 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
    </div>
   </div>
   <div className="collection-editorial-reading home-chapter-reading" data-header-tone={chapter.tone}>
-   <Reveal kind="text" enabled={site.motion.enabled} className="collection-reading-inner">
+   <Reveal kind="media" enabled={site.motion.enabled} className="collection-reading-inner glass-message-card message-from-right chapter-glass-message">
     <p className="eyebrow">{opening.eyebrow}</p><h3>{opening.readingTitle}</h3><div className="home-reading-detail"><p>{opening.readingBody}</p><Link href={lead.href}>Explore {lead.title}</Link></div>
    </Reveal>
   </div>
