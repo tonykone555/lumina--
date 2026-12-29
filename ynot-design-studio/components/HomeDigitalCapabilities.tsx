@@ -5,13 +5,13 @@ import {Reveal} from "./Motion";
 import "./HomeRenderCatalogue.css";
 import "./HomeDigitalCapabilities.css";
 
-const photos = {
+export const photos = {
  villa: {src:"/studio-aerials/marbella-villa.webp",alt:"Real aerial photograph of a contemporary white Marbella villa and pool",credit:"David Pickup / Pexels — licensed stock photograph, Marbella, Spain; not a YNOT project. https://www.pexels.com/photo/modern-luxury-villa-aerial-view-with-pool-28449020/"},
  context:{src:"/studio-aerials/marbella-neighbourhood.webp",alt:"Real aerial photograph of Marbella's hillside white residences and mountain landscape",credit:"Mike Art / Pexels — licensed stock photograph, Marbella, Spain; not a YNOT project. https://www.pexels.com/photo/aerial-view-of-marbella-s-picturesque-architecture-36288575/"},
  render:{src:"/portfolio/selected-visuals/arrival-and-living-spaces-a866e793778d.webp",alt:"Approved photorealistic interior render",credit:"Supplied portfolio reference; original design and visualisation authorship retained."},
  tour:{src:"/architecture/pine-interior-01.webp",alt:"Original concept interior with a woodland perspective",credit:"Original YNOT / FORMA concept visualisation."}
 };
-const services=[
+export const services=[
  {title:"Photorealistic renders",detail:"Interiors, exteriors and virtual staging",href:"/visualisation",media:photos.render},
  {title:"Interactive masterplans",detail:"Explore a development digitally",href:"/interactive-villas/index.html",media:photos.villa,source:"Marbella · stock photography"},
  {title:"360° room tours",detail:"Explore rooms from every angle",href:"/interactive-villas/panorama.html",media:photos.tour},

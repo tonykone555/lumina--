@@ -16,7 +16,7 @@ const chapterMedia=new Set<string>([
  ...(site.nav.visuals??[]).map(v=>v.media.src),
  examples.interior.src,
 ]);
-function villaImages(project:PortfolioProject){
+export function villaImages(project:PortfolioProject){
  const allPhotos=project.groups.flatMap(group=>group.media.map(photo=>({photo,label:group.title})));
  const distinct=allPhotos.filter(t=>!chapterMedia.has(t.photo.src));
  const all=distinct.length>=Math.min(2,allPhotos.length)?distinct:allPhotos;

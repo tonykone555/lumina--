@@ -1,0 +1,21 @@
+/* A steady cadence: three stills, then a full-width living film. */
+body #main#main#main .home-motion-mosaic .home-rhythm-row{margin:0;padding:0;display:block}
+body #main#main#main .home-motion-mosaic .home-rhythm-grid{gap:0!important;padding:0!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"a b"!important;grid-template-rows:27vw!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-grid[data-count="2"]>.render-catalogue-card:nth-child(1){grid-area:a!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-grid[data-count="2"]>.render-catalogue-card:nth-child(2){grid-area:b!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-video{width:100%;height:min(48vw,680px);position:relative;overflow:hidden;background:transparent;display:block;margin:0;padding:0}
+body #main#main#main .home-motion-mosaic .home-rhythm-video>a{display:block;width:100%;height:100%;position:relative}
+body #main#main#main .home-motion-mosaic .home-rhythm-video .film-media{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;background:transparent!important;border:0!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-video .film-media>:is(video,img){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-credit{font-size:9px!important;opacity:.85!important}
+body #main#main#main .home-motion-mosaic .home-rhythm-still{scroll-margin-top:0}
+@media(max-width:767px){
+ body #main#main#main .home-motion-mosaic .home-rhythm-grid[data-count="2"]{grid-template-rows:60vw!important}
+ body #main#main#main .home-motion-mosaic .home-rhythm-video{height:64vw}
+ body #main#main#main .home-motion-mosaic .home-rhythm-still .full-glass-tile{padding:12px!important}
+ body #main#main#main .home-motion-mosaic .home-rhythm-still .full-glass-copy{gap:4px!important}
+ body #main#main#main .home-motion-mosaic .home-rhythm-still .full-glass-copy h3{font-size:clamp(16px,4.4vw,19px)!important}
+ body #main#main#main .home-motion-mosaic .home-rhythm-still .full-glass-copy nav{gap:0 10px!important}
+ body #main#main#main .home-motion-mosaic .home-rhythm-still .full-glass-copy nav a{min-height:25px!important;font-size:10px!important}
+}
