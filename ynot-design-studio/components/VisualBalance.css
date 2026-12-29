@@ -562,7 +562,7 @@ body #main#main#main .catalogue-full-glass:after{background:none!important}
 /* The moving element is the entire sheet, not its text. */
 @keyframes full-glass-tile-slide{from{transform:translate3d(-101%,0,0)}to{transform:translate3d(0,0,0)}}
 body[data-motion="on"] #main#main#main .full-glass-tile[data-reveal="waiting"]{
- opacity:1!important;visibility:hidden!important;clip-path:none!important;transform:translate3d(-101%,0,0)!important;transition:none!important
+ opacity:1!important;visibility:hidden!important;clip-path:none!important;transform:none!important;transition:none!important
 }
 body[data-motion="on"] #main#main#main .full-glass-tile[data-reveal="visible"]{
  opacity:1!important;visibility:visible!important;clip-path:none!important;animation:full-glass-tile-slide 1.25s cubic-bezier(.2,.72,.24,1) .18s backwards!important;transition:none!important
