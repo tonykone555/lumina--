@@ -860,11 +860,11 @@ body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card
 body[data-motion="on"] #main [data-mosaic-flip="left"]{--tile-turn:-20deg}
 body[data-motion="on"] #main [data-mosaic-flip="right"]{--tile-turn:20deg}
 body[data-motion="on"] #main [data-mosaic-state="shown"][data-mosaic-flip] :is(.chapter-picture-link>.media,.card-media,.preview-main,.vp-index-card>img){
- animation:mosaic-image-turn 1.65s cubic-bezier(.22,.67,.23,1) var(--mosaic-delay,0ms) backwards!important;
+ animation:mosaic-image-turn 2.8s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important;
  transform-origin:center!important;
 }
 body[data-motion="on"] #main .vp-index-card[data-mosaic-state="shown"][data-mosaic-flip]>img{
- animation:mosaic-image-turn 1.65s cubic-bezier(.22,.67,.23,1) var(--mosaic-delay,0ms) backwards!important;
+ animation:mosaic-image-turn 2.8s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important;
 }
 body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){opacity:0!important}
 body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){
