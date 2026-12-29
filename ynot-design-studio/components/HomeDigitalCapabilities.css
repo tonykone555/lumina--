@@ -1,0 +1,21 @@
+/* Same full-bleed mosaic behaviour and glass/colour titles as the render catalogue.
+   The final two service illustrations form a full-width pair at every breakpoint. */
+body #main#main#main .home-digital-capabilities .digital-capability-pair{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:24vw!important;grid-auto-rows:24vw!important;
+}
+body #main#main#main .home-digital-capabilities .scroll-caption-face small{
+ font-size:clamp(9px,.8vw,12px)!important;opacity:.87!important
+}
+body #main#main#main .home-digital-capabilities .digital-stock-credit{
+ font-size:9px!important;opacity:.86!important
+}
+body #main#main#main .home-digital-capabilities .digital-capability-intro .full-glass-copy{
+ max-width:540px!important
+}
+@media(max-width:767px){
+ body #main#main#main .home-digital-capabilities .digital-capability-pair{grid-template-rows:48vw!important;grid-auto-rows:48vw!important}
+ body #main#main#main .home-digital-capabilities .digital-capability-intro .full-glass-copy{gap:4px!important}
+ body #main#main#main .home-digital-capabilities .digital-capability-intro .full-glass-copy nav a{min-height:28px!important}
+ body #main#main#main .home-digital-capabilities .digital-capability-tile .scroll-caption-face{gap:4px!important;padding:10px!important}
+}

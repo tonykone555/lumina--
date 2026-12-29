@@ -240,7 +240,7 @@
   "hero": {
     "eyebrow": "Digital render & design studio",
     "title": "Design,\nexperienced differently.",
-    "subtitle": "Photorealistic renders, cinematic content and immersive websites.",
+    "subtitle": "We create renders, films, 360° tours and immersive websites for property and design brands.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -271,8 +271,8 @@
       }
     ],
     "cta": {
-      "label": "Explore our visuals",
-      "href": "#render-catalogue"
+      "label": "Explore what we create",
+      "href": "#digital-capabilities"
     },
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
