@@ -1,0 +1,22 @@
+/* Continuous three-photo editorial rails. Native touch scrolling keeps the deck gesture separate. */
+body #main#main#main .home-editorial-rail{--rail-height:clamp(265px,24vw,390px);--rail-width:clamp(315px,33vw,540px);width:100%;position:relative;background:transparent;margin:0;padding:0;overflow:hidden}
+body #main#main#main .home-editorial-rail .home-rail-viewport{width:100%!important;display:flex!important;gap:0!important;padding:0!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;scroll-snap-type:none!important;scroll-behavior:auto!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+body #main#main#main .home-editorial-rail .home-rail-viewport::-webkit-scrollbar{display:none}
+body #main#main#main .home-editorial-rail .home-rail-cycle{display:flex;flex:0 0 auto;gap:0;width:max-content;height:var(--rail-height);min-width:0}
+body #main#main#main .home-editorial-rail :is(.home-rail-cell,.home-rail-copy-wrap){box-sizing:border-box;flex:0 0 var(--rail-width);width:var(--rail-width);height:var(--rail-height);min-width:0;position:relative;overflow:hidden;margin:0;border:0;text-decoration:none!important}
+body #main#main#main .home-editorial-rail .home-rail-image{display:block;color:white!important}
+body #main#main#main .home-editorial-rail .home-rail-image img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block;transition:scale 1.5s ease}
+body #main#main#main .home-editorial-rail .home-rail-image-title{position:absolute;inset:auto 0 0 0;display:block;padding:28px 16px 13px;background:linear-gradient(transparent,rgba(0,0,0,.37));color:#fff;font-size:clamp(12px,1vw,16px);text-shadow:0 1px 3px #000b;line-height:1.2;font-weight:400;pointer-events:none}
+body #main#main#main .home-editorial-rail .home-rail-copy{padding:clamp(20px,3vw,46px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+body #main#main#main .home-editorial-rail .home-rail-light{background:#f5f2ed;color:#26231f!important}
+body #main#main#main .home-editorial-rail .home-rail-dark{background:#151515;color:#f8f6f1!important}
+body #main#main#main .home-editorial-rail .home-rail-copy :is(p,h3,a){margin:0;color:inherit!important;text-shadow:none!important}
+body #main#main#main .home-editorial-rail .home-rail-eyebrow{font-size:10px;letter-spacing:.11em;text-transform:uppercase;opacity:.72}
+body #main#main#main .home-editorial-rail .home-rail-copy h3{font-size:clamp(21px,2.4vw,36px);line-height:1.12;letter-spacing:-.02em;font-weight:400;text-transform:none;max-width:18ch}
+body #main#main#main .home-editorial-rail .home-rail-detail{font-size:clamp(12px,1.1vw,16px);line-height:1.4;max-width:30ch}
+body #main#main#main .home-editorial-rail .home-rail-copy a{font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+body #main#main#main .home-editorial-rail .home-rail-accessible-control{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:6}
+body #main#main#main .home-editorial-rail .home-rail-accessible-control:focus-visible{clip-path:none;top:8px;left:8px;width:auto;height:auto;padding:8px 12px;background:#fff;color:#111;outline:2px solid #111}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body #main#main#main .home-editorial-rail .home-rail-image:hover img{scale:1.035}}
+@media(max-width:767px){body #main#main#main .home-editorial-rail{--rail-height:62vw;--rail-width:68vw}body #main#main#main .home-editorial-rail .home-rail-copy{padding:20px;gap:8px}}
+@media(prefers-reduced-motion:reduce){body #main#main#main .home-editorial-rail .home-rail-clone{display:none}body #main#main#main .home-editorial-rail .home-rail-image img{transition:none}}

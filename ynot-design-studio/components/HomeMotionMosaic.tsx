@@ -9,6 +9,7 @@ import {villaImages} from "./HomeRenderCatalogue";
 import {productionStages} from "./ProductionProcess";
 import {Reveal} from "./Motion";
 import {FilmPlayer} from "./FilmPlayer";
+import {HomeEditorialRail} from "./HomeEditorialRail";
 import showreels from "../content/showreels.json";
 import "./HomeRenderCatalogue.css";
 import "./HomeMotionMosaic.css";
@@ -97,12 +98,17 @@ function MotionPanel({entry}:{entry:Reel}){
  const film=<FilmPlayer media={entry.media} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/>;
  return <section className="home-rhythm-video" data-home-film={entry.media.src} aria-label={entry.title} data-header-tone="dark" title={entry.media.credit}>{entry.href?<Link href={entry.href} aria-label={"Explore "+entry.title}>{film}</Link>:film}</section>;
 }
+const editorialRails:Record<number,{eyebrow:string;title:string;detail:string;href:string;action:string;tone:"light"|"dark"}>={
+ 2:{eyebrow:"DESIGN WORKFLOW",title:"Ideas, developed together.",detail:"A shared vision, brought to life digitally.",href:"/process",action:"Our process",tone:"light"},
+ 5:{eyebrow:"COLOUR & MATERIAL",title:"Every detail changes the feeling.",detail:"Explore textures, finishes and furniture before deciding.",href:"/configurator",action:"Explore finishes",tone:"dark"},
+ 7:{eyebrow:"DIGITAL PRODUCTION",title:"From the design to the experience.",detail:"Visuals, films and interactive content for your website.",href:"/digital-design",action:"Discover our services",tone:"light"}
+};
 export function HomeMotionMosaic(){
  const tiles=homeStills();
  const rows=Array.from({length:Math.ceil(tiles.length/3)},(_,i)=>tiles.slice(i*3,i*3+3));
  return <section className="home-render-catalogue home-motion-mosaic" aria-label="Digital design, selected renders and films">
   {rows.map((row,index)=><div className="home-rhythm-row" key={row[0].src}>
-   <div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>
+   {editorialRails[index]?<HomeEditorialRail images={row} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
    {row.length===3&&reels[index]&&<MotionPanel entry={reels[index]}/>}
   </div>)}
  </section>;
