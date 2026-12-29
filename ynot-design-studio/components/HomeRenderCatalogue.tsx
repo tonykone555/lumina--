@@ -32,6 +32,5 @@ export function HomeRenderCatalogue(){
     </Link>)}
    </div>{index===1&&<RenderImageRail title="Details in focus" exclude={tiles.map(tile=>tile.photo.src)} focus="interior"/>}</Fragment>
   })}
-  <p className="render-catalogue-credit">Selected visual references. Original project and image credits are included in each gallery.</p>
  </section>
 }

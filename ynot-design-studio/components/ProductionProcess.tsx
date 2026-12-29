@@ -68,13 +68,12 @@ export const productionStages:ProductionStage[]=[
 ];
 
 function StageVisual({stage,index}:{stage:ProductionStage;index:number}) {
- return <figure className={"production-stage-visual "+(stage.variant?"production-stage-"+stage.variant:"")}>
+ return <figure className={"production-stage-visual "+(stage.variant?"production-stage-"+stage.variant:"")} title={stage.caption}>
   <div className="production-stage-picture">
    {stage.media.map((media,i)=><img key={i} src={media.kind==="video"?media.poster:media.src} alt={media.alt} loading={index===0?"eager":"lazy"} decoding="async"/>)}
    {stage.variant==="palette"&&<div className="production-palette" aria-label="Illustrative finish palette"><i style={{background:"#d9c4a8"}}/><i style={{background:"#a98b69"}}/><i style={{background:"#8f8271"}}/><i style={{background:"#504a41"}}/><i style={{background:"#e9e2d6"}}/></div>}
    
   </div>
-  <figcaption>{stage.caption}</figcaption>
  </figure>
 }
 
@@ -94,7 +93,8 @@ export function ProductionProcess({compact=false,heading="From concept to experi
     </div>
    </li>)}
   </ul>
-  <p className="production-credit">{compact?"Examples of different deliverables; individual project and image credits are retained.":"The visuals above illustrate different types of deliverables, not consecutive stages of a single commission. Supplied project imagery is shown with permission and its original creative authorship retained."}</p>
+
   {!compact&&<div className="production-cta"><div><p className="eyebrow">YOUR PROJECT · YOUR BRAND</p><h2>Let's build your digital presentation.</h2><p>Tell us what you already have and what you want to achieve. We will define the right production workflow for your project.</p></div><Link className="production-cta-link" href="/project-studio">Start a project</Link></div>}
+  {!compact&&<details className="production-credit-details"><summary>Image and project credits</summary><p>Examples of different deliverables, not consecutive stages of one commission. Supplied imagery is shown with permission; original authorship is retained.</p><ul>{productionStages.map(stage=><li key={stage.title}>{stage.title}: {stage.caption}</li>)}</ul></details>}
  </section>
 }

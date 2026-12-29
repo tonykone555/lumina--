@@ -29,17 +29,97 @@ function ChapterDock({panels,active,onChoose}:{panels:Panel[];active:number;onCh
  </nav>
 }
 
+
+// Phones use the actual document scroll, just like /process. The browser
+// can collapse/paint its native chrome because no nested vertical scroll
+// area traps the gesture. Horizontal chapters remain selectable and swipable.
+function setupNativeDeck(el:HTMLDivElement,panels:Panel[],activeRef:{current:number},setActive:(i:number)=>void,nativeChoose:{current:((i:number)=>void)|null}){
+ const panes=Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-deck-panel]"));
+ const saved=panels.map(()=>0);
+ const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const scrollEl=()=>document.scrollingElement??document.documentElement;
+ const max=()=>Math.max(0,scrollEl().scrollHeight-scrollEl().clientHeight);
+ const y=()=>Math.max(0,Math.min(max(),window.scrollY));
+ const edge=(d:-1|1)=>d===1?max()-y()<=5:y()<=5;
+ let lock=0,timer=0,frame=0,lastY=y();
+ let intent:{dir:-1|1;index:number;until:number}|null=null;
+ let touch:{x:number;y:number;last:number;dir:-1|0|1;blockedX:boolean;blockedY:boolean;i:number}|null=null;
+ const cancel=()=>{intent=null;window.clearTimeout(timer);timer=0};
+ const modal=()=>!!document.querySelector(".header.menu-open,.header.dropdown-open,dialog[open],.villa-configurator[data-mobile-options=open],.home-panorama[data-active=true]");
+ const blocked=(target:EventTarget|null,axis:"x"|"y")=>{
+  let node=target instanceof Element?target:null;
+  if(node?.closest("iframe,dialog,input,textarea,select,button,[contenteditable=true],.configurator-viewport,.configurator-options,.home-panorama[data-active=true],.deck-control,.deck-picker"))return true;
+  if(axis==="x"&&node?.closest(".configurator-groups,.home-material-rail,.chapter-links,.gallery-rail,.gallery-slide,.vp-links,.collection-hero-links,.material-toolbar,.home-material-library"))return true;
+  while(node&&node!==el){if(node instanceof HTMLElement&&!node.hasAttribute("data-deck-panel")){
+   const c=getComputedStyle(node),size=axis==="x"?node.scrollWidth-node.clientWidth:node.scrollHeight-node.clientHeight,o=axis==="x"?c.overflowX:c.overflowY;
+   if(size>8&&["auto","scroll"].includes(o))return true;
+  }node=node.parentElement}return false
+ };
+ const display=(i:number)=>{panes.forEach((p,j)=>{p.dataset.active=j===i?"true":"false";p.inert=j!==i});activeRef.current=i;setActive(i)};
+ const choose=(index:number,position:"saved"|"top"|"bottom"="saved",animate=true)=>{
+  const old=activeRef.current,i=Math.max(0,Math.min(panes.length-1,index));cancel();if(i===old&&position==="saved")return;
+  saved[old]=y();display(i);
+  const target=position==="bottom"?max():position==="top"?0:Math.min(saved[i],max());
+  window.scrollTo({top:target,behavior:"instant"});lastY=y();
+  if(animate&&old!==i&&!reduced()){panes[i].animate([{transform:"translateX("+(i>old?"10%":"-10%")+")",opacity:.78},{transform:"translateX(0)",opacity:1}],{duration:280,easing:"cubic-bezier(.22,.65,.25,1)"})}
+  window.dispatchEvent(new CustomEvent("studio:chapterchange",{detail:panels[i].id}));
+  lock=performance.now()+450;
+ };
+ nativeChoose.current=i=>choose(i);
+ const mark=(d:-1|1)=>{if(performance.now()<lock||modal())return;intent={dir:d,index:activeRef.current,until:performance.now()+1800}};
+ const advance=()=>{
+  if(timer||!intent||touch||modal()||performance.now()>intent.until||performance.now()<lock||activeRef.current!==intent.index||!edge(intent.dir))return;
+  const dir=intent.dir,i=intent.index,next=i+dir;if(next<0||next>=panes.length)return;
+  timer=window.setTimeout(()=>{timer=0;if(!intent||intent.index!==i||intent.dir!==dir||!edge(dir)||modal()||performance.now()>intent.until)return;choose(next,dir===1?"top":"bottom")},140)
+ };
+ const scroll=()=>{const now=y();if(intent&&Math.abs(now-lastY)>2&&Math.sign(now-lastY)!==intent.dir)cancel();lastY=now;advance()};
+ const wheel=(e:WheelEvent)=>{if(e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||blocked(e.target,"y")||modal())return;if(Math.abs(e.deltaY)>5){mark(e.deltaY>0?1:-1);advance()}};
+ const start=(e:TouchEvent)=>{cancel();if(e.touches.length!==1){touch=null;return}const t=e.touches[0];touch={x:t.clientX,y:t.clientY,last:t.clientY,dir:0,blockedX:blocked(e.target,"x"),blockedY:blocked(e.target,"y"),i:activeRef.current}};
+ const move=(e:TouchEvent)=>{const s=touch;if(!s||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-s.x,dy=s.y-t.clientY,delta=s.last-t.clientY;s.last=t.clientY;
+  if(Math.abs(dx)>Math.abs(dy)*1.3){s.dir=0;cancel();return}
+  if(!s.blockedY&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)*1.3){s.dir=dy>0?1:-1;if(Math.abs(delta)>6&&Math.sign(delta)!==s.dir){s.dir=0;cancel()}else mark(s.dir)}
+ };
+ const end=(e:TouchEvent)=>{const s=touch;touch=null;if(!s||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=s.y-t.clientY;
+  if(!s.blockedX&&Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.4&&!modal()){choose(s.i+(dx<0?1:-1));return}
+  if(!s.blockedY&&Math.abs(dy)>28&&Math.abs(dy)>Math.abs(dx)*1.3&&s.dir){mark(s.dir);advance()}else cancel()
+ };
+ const touchCancel=()=>{const s=touch;touch=null;if(s?.dir&&!s.blockedY){mark(s.dir);advance()}else cancel()};
+ const hash=(value:string)=>{
+  let key:string;try{key=decodeURIComponent(value.replace(/^#/,""))}catch{return false}if(!key)return false;
+  const target=document.getElementById(key);let i=key==="work"?1:panels.findIndex(p=>p.id===key);
+  if(i<0&&target)i=panes.indexOf(target.closest<HTMLElement>("[data-deck-panel]")!);if(i<0||!panes[i])return false;
+  choose(i,"top",false);if(target&&panes[i].contains(target)&&target!==panes[i]){
+    window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-(document.querySelector<HTMLElement>(".header-inner")?.getBoundingClientRect().height??64)-10),behavior:"instant"});lastY=y();
+  }return true
+ };
+ const hashChange=()=>hash(location.hash);
+ const links=(e:MouseEvent)=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=(e.target as Element|null)?.closest<HTMLAnchorElement>("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;const dest=new URL(a.href,location.href);if(dest.origin===location.origin&&dest.pathname===location.pathname&&dest.hash&&hash(dest.hash)){e.preventDefault();history.pushState(null,"",dest.hash)}};
+ const key=(e:KeyboardEvent)=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||modal()||(e.target as HTMLElement|null)?.closest("input,textarea,select,button,a,dialog,iframe,.configurator-viewport,[contenteditable=true]"))return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();choose(activeRef.current+(e.key==="ArrowRight"?1:-1))}
+  else if(["ArrowDown","PageDown"," ","ArrowUp","PageUp"].includes(e.key)){const d=e.key==="ArrowUp"||e.key==="PageUp"?-1:1;mark(d);if(edge(d)&&activeRef.current+d>=0&&activeRef.current+d<panes.length){e.preventDefault();advance()}}
+ };
+ display(activeRef.current);window.scrollTo({top:0,behavior:"instant"});
+ window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("wheel",wheel,{passive:true});
+ el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchmove",move,{passive:true});el.addEventListener("touchend",end,{passive:true});el.addEventListener("touchcancel",touchCancel,{passive:true});
+ window.addEventListener("hashchange",hashChange);window.addEventListener("popstate",hashChange);document.addEventListener("click",links,true);document.addEventListener("keydown",key);
+ frame=requestAnimationFrame(()=>{if(location.hash)hashChange();else window.dispatchEvent(new CustomEvent("studio:chapterchange",{detail:panels[activeRef.current].id}))});
+ return()=>{nativeChoose.current=null;cancel();cancelAnimationFrame(frame);window.removeEventListener("scroll",scroll);window.removeEventListener("wheel",wheel);el.removeEventListener("touchstart",start);el.removeEventListener("touchmove",move);el.removeEventListener("touchend",end);el.removeEventListener("touchcancel",touchCancel);window.removeEventListener("hashchange",hashChange);window.removeEventListener("popstate",hashChange);document.removeEventListener("click",links,true);document.removeEventListener("keydown",key);panes.forEach(p=>p.inert=false)};
+}
+
 export function StudioDeck({panels}:{panels:Panel[]}){
  const rail=useRef<HTMLDivElement>(null),activeRef=useRef(0),frame=useRef(0),cancelAdvance=useRef<()=>void>(()=>{});
- const [active,setActive]=useState(0);
+ const [active,setActive]=useState(0),[nativeMode,setNativeMode]=useState<boolean|null>(null);
+ const nativeChoose=useRef<((i:number)=>void)|null>(null);
+ useEffect(()=>{const q=matchMedia("(max-width:767px)");const update=()=>setNativeMode(q.matches);update();q.addEventListener("change",update);return()=>q.removeEventListener("change",update)},[]);
  const go=(index:number,behavior?:ScrollBehavior)=>{
   const el=rail.current;if(!el)return;
+  if(nativeChoose.current){nativeChoose.current(index);return}
   cancelAdvance.current();
   const i=Math.max(0,Math.min(panels.length-1,index));
   el.scrollTo({left:i*el.clientWidth,behavior:behavior??(matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth")});
  };
  useEffect(()=>{
-  const el=rail.current;if(!el)return;const sections=Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-deck-panel]"));
+  const el=rail.current;if(!el||nativeMode===null)return;if(nativeMode)return setupNativeDeck(el,panels,activeRef,setActive,nativeChoose);const sections=Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-deck-panel]"));
   // Vertical scrolling stays native within each chapter. Only intentional
   // travel past its lower or upper edge may change the horizontal chapter.
   let intent:{panel:number;until:number;kind:"wheel"|"touch"|"key";direction:-1|1}|null=null;
@@ -159,8 +239,8 @@ export function StudioDeck({panels}:{panels:Panel[]}){
   const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(resize);ro?.observe(el);
   sync();const initial=requestAnimationFrame(()=>{if(location.hash)hashChange()});
   return()=>{clearAdvance();cancelAdvance.current=()=>{};cancelAnimationFrame(initial);cancelAnimationFrame(frame.current);frame.current=0;ro?.disconnect();el.removeEventListener("scroll",schedule);el.removeEventListener("scroll",panelScroll,true);el.removeEventListener("wheel",wheel);el.removeEventListener("touchstart",touchStart);el.removeEventListener("touchmove",touchMove);el.removeEventListener("touchend",touchEnd);el.removeEventListener("touchcancel",touchCancel);window.removeEventListener("resize",resize);window.removeEventListener("hashchange",hashChange);window.removeEventListener("popstate",hashChange);document.removeEventListener("click",links,true);document.removeEventListener("keydown",key);sections.forEach(s=>s.inert=false)};
- },[panels]);
- return <div id="work" className="studio-deck curated-home" data-active-chapter={panels[active]?.id}>
+ },[panels,nativeMode]);
+ return <div id="work" className="studio-deck curated-home" data-native-scroll={nativeMode===true?"true":undefined} data-active-chapter={panels[active]?.id}>
  <div className="studio-deck-track" ref={rail} aria-label="Scroll vertically or swipe sideways between Studio chapters">{panels.map((panel,i)=><section key={panel.id} id={"deck-"+panel.id} data-deck-panel={panel.id} data-active={i===active?"true":"false"} className="studio-deck-panel" aria-label={panel.title}>{panel.content}</section>)}</div>
  <ChapterDock panels={panels} active={active} onChoose={go}/>
  </div>

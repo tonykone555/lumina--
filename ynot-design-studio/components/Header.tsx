@@ -16,8 +16,9 @@ export function Header({brand,nav,skip,styleMode="transparent",previews={},defau
   const nav=header.current?.querySelector<HTMLElement>(".header-inner");const doc=document.documentElement;const measure=()=>{if(nav){const px=Math.ceil(nav.getBoundingClientRect().height)+"px";if(doc.style.getPropertyValue("--studio-header-height")!==px)doc.style.setProperty("--studio-header-height",px)}};measure();const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(measure);if(nav)ro?.observe(nav);
   const update=()=>{const panel=document.querySelector<HTMLElement>("[data-deck-panel][data-active=true]");
    // Direction is measured only in the active vertical scroll container. A horizontal chapter change, a carousel gesture or a nested menu scroll must not hide the navigation.
-   const maxY=panel?panel.scrollHeight-panel.clientHeight:document.documentElement.scrollHeight-window.innerHeight;
-   const scrollY=Math.max(0,Math.min(Math.max(0,maxY),panel?.scrollTop??window.scrollY));
+   const nativeDeck=document.querySelector(".studio-deck[data-native-scroll=true]");const scrollPanel=nativeDeck?null:panel;
+   const maxY=scrollPanel?scrollPanel.scrollHeight-scrollPanel.clientHeight:document.documentElement.scrollHeight-window.innerHeight;
+   const scrollY=Math.max(0,Math.min(Math.max(0,maxY),scrollPanel?.scrollTop??window.scrollY));
    setScrolled(scrollY>24);
    if(panel!==lastPanel){lastPanel=panel;lastY=scrollY;direction=0;travel=0;setScrollHidden(false)}
    else if(scrollY<=18){lastY=scrollY;direction=0;travel=0;setScrollHidden(false)}
