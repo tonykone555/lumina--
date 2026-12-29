@@ -118,7 +118,7 @@
         "href": "/portfolio"
       },
       {
-        "label": "Collections",
+        "label": "Visual collections",
         "href": "/collections/interiors",
         "children": [
           {
@@ -132,14 +132,6 @@
           {
             "label": "Hospitality",
             "href": "/collections/hospitality"
-          },
-          {
-            "label": "Furniture",
-            "href": "/furniture"
-          },
-          {
-            "label": "Ynot Mirror TV",
-            "href": "/smart-mirrors"
           },
           {
             "label": "Concept projects",
@@ -321,8 +313,8 @@
         "eyebrow": "Living spaces",
         "title": "Quiet by design.",
         "tone": "white",
-        "href": "#materials",
-        "action": "Explore the material library"
+        "href": "/configurator",
+        "action": "Explore interactive finishes"
       }
     },
     {
@@ -2938,8 +2930,8 @@
     },
     {
       "id": "interiors",
-      "title": "Interiors",
-      "description": "Interior renders, materials and the atmosphere of a space.",
+      "title": "Interior renders",
+      "description": "Photorealistic interior visuals and cinematic content for your projects.",
       "tone": "dark",
       "layout": "interior",
       "links": [
@@ -2948,7 +2940,7 @@
           "href": "/portfolio"
         },
         {
-          "label": "Interior projects",
+          "label": "Interior render gallery",
           "href": "/collections/interiors"
         },
         {
@@ -3071,15 +3063,15 @@
         }
       ],
       "opening": {
-        "eyebrow": "The art of inhabiting",
+        "eyebrow": "Interior visualisation",
         "readingTitle": "Every room has a story",
         "readingBody": "Explore light, texture and detail through photorealistic visualisations."
       }
     },
     {
       "id": "architecture",
-      "title": "Villas & renders",
-      "description": "Villas, exterior perspectives and complete render collections.",
+      "title": "Property renders",
+      "description": "Exteriors, aerial perspectives and digital property presentations.",
       "tone": "dark",
       "layout": "mosaic",
       "links": [
@@ -3088,11 +3080,11 @@
           "href": "/portfolio"
         },
         {
-          "label": "Houses & villas",
+          "label": "Residential render gallery",
           "href": "/collections/residences"
         },
         {
-          "label": "Hospitality",
+          "label": "Hospitality visuals",
           "href": "/collections/hospitality"
         },
         {
@@ -3215,14 +3207,14 @@
       ],
       "opening": {
         "eyebrow": "Property visualisation",
-        "readingTitle": "Villas worth exploring",
+        "readingTitle": "Property visuals, brought to life",
         "readingBody": "Turn plans and approved imagery into immersive property presentations."
       }
     },
     {
       "id": "immersive-experiences",
       "title": "Immersive experiences",
-      "description": "360° room tours, floor plans and furniture configurators.",
+      "description": "360° property tours, interactive floor plans and product configurators for your website.",
       "tone": "dark",
       "layout": "experience",
       "links": [
@@ -3334,163 +3326,6 @@
         "focus": "center"
       },
       "featureHref": "/interactive-villas/cutaway.html"
-    },
-    {
-      "id": "furniture",
-      "title": "Furniture",
-      "description": "Furniture, finishes and product visualisation.",
-      "tone": "dark",
-      "layout": "film",
-      "links": [
-        {
-          "label": "Furniture collection",
-          "href": "/furniture"
-        }
-      ],
-      "tiles": [
-        {
-          "title": "Alba bouclé armchair",
-          "label": "Seating",
-          "href": "/furniture",
-          "media": {
-            "src": "/films/alba-boucle.mp4",
-            "kind": "video",
-            "poster": "/films/alba-boucle.webp",
-            "alt": "Alba bouclé armchair in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Orange sculptural armchair",
-          "label": "Seating",
-          "href": "/furniture",
-          "media": {
-            "src": "/films/orange-suede.mp4",
-            "kind": "video",
-            "poster": "/films/orange-suede.webp",
-            "alt": "Orange sculptural armchair in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Furniture in context",
-          "label": "Villa Amaya · Concept interior",
-          "href": "/portfolio/villa-amaya",
-          "media": {
-            "src": "/portfolio/villa-amaya/arrival-and-living-spaces-f369a57d43d8.webp",
-            "kind": "image",
-            "alt": "Villa Amaya — arrival & living spaces, view 11",
-            "credit": "UDesign · Concept Villa Amaya; original project imagery supplied by Jason for portfolio display.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Avourio oak sideboard",
-          "label": "Storage",
-          "href": "/furniture",
-          "media": {
-            "src": "/films/avourio-sideboard.mp4",
-            "kind": "video",
-            "poster": "/films/avourio-sideboard.webp",
-            "alt": "Avourio oak sideboard in motion",
-            "credit": "Existing YNOT Studio AI product film, originally generated for the YNOT catalogue. Illustrative product visualisation.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Beyond the object.",
-          "label": "Product storytelling",
-          "description": "Imagery and motion tailored to your collection.",
-          "tone": "light",
-          "href": "/furniture"
-        }
-      ],
-      "featureMedia": {
-        "src": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-3be252aa07ba.webp",
-        "alt": "Oasis Villa Riyadh — entertainment & wellness, view 6",
-        "kind": "image",
-        "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
-        "focus": "center"
-      },
-      "featureHref": "/furniture"
-    },
-    {
-      "id": "materials",
-      "title": "Materials",
-      "description": "Explore stone, wood, textiles, ceramics and metal.",
-      "tone": "light",
-      "layout": "materials",
-      "featureMedia": {
-        "src": "/references/torres-stone-detail.webp",
-        "kind": "image",
-        "alt": "Photographed stone wall and joinery, architect Douglas Schultz project in Torres, Brazil",
-        "credit": "Photograph by Caroline Badran, Unsplash License. Original source: https://unsplash.com/photos/stone-wall-with-decorative-shelves-and-bottles-jnyYoHlLzBQ. Independent photographic reference, not a YNOT commission.",
-        "focus": "center"
-      }
-    },
-    {
-      "id": "smart-mirrors",
-      "title": "Ynot Mirror TV",
-      "description": "Touchscreen and remote-controlled mirror televisions.",
-      "tone": "dark",
-      "layout": "mosaic",
-      "links": [
-        {
-          "label": "Explore sizes and controls",
-          "href": "/smart-mirrors"
-        }
-      ],
-      "tiles": [
-        {
-          "title": "Technology, beautifully concealed.",
-          "label": "Ynot Mirror TV",
-          "description": "A real smart television integrated behind reflective glass, with touchscreen or remote-controlled options.",
-          "href": "/smart-mirrors",
-          "tone": "dark"
-        },
-        {
-          "title": "Ynot Mirror TV 22″",
-          "label": "22-inch · Touchscreen",
-          "href": "/smart-mirrors",
-          "media": {
-            "src": "/catalogue/mirrors/soulaca-22-4.webp",
-            "kind": "image",
-            "alt": "22-inch touchscreen mirror television installed on a stone bathroom wall",
-            "credit": "Actual Soulaca 22-inch touchscreen mirror TV catalogue image from YNOT's existing eFalcon listing. Source: https://cdn.shopify.com/s/files/1/0614/1824/2231/files/Sf3aba063e1e74d82a52fb895c69f569cl.webp. Manufacturer/model attribution retained.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "Ynot Mirror TV 32″",
-          "label": "32-inch · Remote control",
-          "href": "/smart-mirrors",
-          "media": {
-            "src": "/catalogue/mirrors/sylvox.webp",
-            "kind": "image",
-            "alt": "32-inch wall-mounted mirror television with screen and reflective finish",
-            "credit": "Existing YNOT catalogue merchant image https://cdn.shopify.com/s/files/1/0714/2866/9722/files/32_5898e3ad-fc6e-4895-bf8b-fd8d454b350a.webp. Original manufacturer model Sylvox 32-inch wall-mount mirror TV BT32A1KEGB-EU; original specifications: https://sylvoxtv.eu/en-es/products/smart-fernseher-spiegel-32zoll-wandmontage.",
-            "focus": "center"
-          }
-        },
-        {
-          "title": "More than a mirror.",
-          "label": "Connected interiors",
-          "description": "From touchscreen to remote-controlled models, explore different screen sizes and connected features.",
-          "tone": "light",
-          "href": "/smart-mirrors"
-        }
-      ],
-      "featureMedia": {
-        "src": "/films/smart-mirror-tv.mp4",
-        "poster": "/films/smart-mirror-tv.webp",
-        "kind": "video",
-        "alt": "A supplied product demonstration of a wall-mounted mirror TV, remote and smart interface",
-        "credit": "User-supplied mirror TV video, silent edit for YNOT Studio. General mirror TV technology demonstration, not verified footage of the Soulaca 22-inch model.",
-        "focus": "center"
-      },
-      "featureHref": "/smart-mirrors"
     }
   ],
   "homeGlassInterludes": [
@@ -3498,7 +3333,7 @@
       "afterChapter": "interiors",
       "eyebrow": "The YNOT approach",
       "title": "Space, felt differently.",
-      "description": "A dialogue between the places we inhabit and the materials, light and objects that bring them to life.",
+      "description": "We transform your interior designs into photorealistic visuals and immersive experiences for your website.",
       "background": {
         "src": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-3d4dee9eadc7.webp",
         "alt": "Zagaleta A-14 — arrival & living spaces, view 8",
@@ -3512,8 +3347,8 @@
           "href": "/studio"
         },
         {
-          "label": "Material library",
-          "href": "#materials"
+          "label": "Interactive finishes",
+          "href": "/configurator"
         },
         {
           "label": "Step inside",
@@ -3657,8 +3492,8 @@
           "href": "#furniture"
         },
         {
-          "label": "Material library",
-          "href": "/#materials"
+          "label": "Interactive finishes",
+          "href": "/configurator"
         }
       ],
       "editorial": {
@@ -4599,37 +4434,6 @@
             "alt": "Aerial film of Mediterranean villa and olive groves",
             "focus": "center",
             "credit": "Philippe WEICKMANN / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/an-aerial-view-of-a-house-with-a-pool-and-olive-trees-17693162/. Independent stock footage; not a YNOT project. Silent edited excerpt."
-          }
-        }
-      ]
-    },
-    {
-      "afterChapter": "materials",
-      "title": "A different perspective",
-      "clips": [
-        {
-          "label": "Natural landscapes",
-          "title": "A different perspective",
-          "credit": "Polina · Pexels stock footage",
-          "media": {
-            "src": "/films/stock/mediterranean-coast.mp4",
-            "kind": "video",
-            "poster": "/films/stock/mediterranean-coast.webp",
-            "alt": "Waves breaking along a rocky Mediterranean coast",
-            "focus": "center",
-            "credit": "Polina / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/drone-footage-of-a-sea-coast-7587022/. Independent stock footage; not a YNOT project. Silent edited excerpt."
-          }
-        },
-        {
-          "label": "Residential architecture",
-          "credit": "just a hobby · Pexels stock footage",
-          "media": {
-            "src": "/films/stock/tropical-villa.mp4",
-            "kind": "video",
-            "poster": "/films/stock/tropical-villa.webp",
-            "alt": "Aerial film of modern curved white homes, pool and tropical greenery",
-            "focus": "center",
-            "credit": "just a hobby / Pexels License (https://www.pexels.com/license/). Source: https://www.pexels.com/video/modern-architect-home-with-pool-in-lush-landscape-34099167/. Independent stock footage; not a YNOT project. Silent edited excerpt."
           }
         }
       ]
