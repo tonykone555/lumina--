@@ -117,6 +117,31 @@ const railVisuals:Record<number,Tile[]>={
  5:[exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp","A terrace for slow mornings"),exteriorRailTile("zagaleta-a-14","/portfolio/zagaleta-a-14/exterior-and-terraces-ea5938eb9532.webp","Living with the garden")],
  7:[marbellaRailStock[1],exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-1c948b81eac7.webp","Designed for evenings outdoors")]
 };
+// Static editorial moments, distinct from the moving rails and flip captions.
+const fixedEditorial:Record<number,{eyebrow:string;title:string;summary:string;href:string;action:string}>={
+ 0:{eyebrow:"DIGITAL DESIGN",title:"Your vision, made tangible.",summary:"Renders, films and interactive experiences for your brand.",href:"/digital-design",action:"Explore our services"},
+ 4:{eyebrow:"VISUAL PRODUCTION",title:"See the space before it is built.",summary:"From plans and references to photorealistic imagery.",href:"/visualisation",action:"Explore renders"},
+ 6:{eyebrow:"HOW WE WORK",title:"From idea to experience.",summary:"A clear process, from visual direction to the finished website.",href:"/process",action:"Our process"}
+};
+function FixedEditorialRow({row,index}:{row:Tile[];index:number}){
+ const tile=row[0],fallback=fixedEditorial[index];
+ // When moving a glass introduction into a permanent panel, retain its copy and links.
+ const copy=tile.glass?{eyebrow:tile.eyebrow??fallback.eyebrow,title:tile.title,summary:tile.summary??fallback.summary,links:tile.links??[{href:tile.href,label:"Explore"}]}:{...fallback,links:[{href:fallback.href,label:fallback.action}]};
+ return <div className={"home-fixed-editorial"+(index===4?" home-fixed-editorial-right":"")} data-fixed-editorial={index}>
+  <div className="home-fixed-pair">
+   <article className="home-fixed-copy" data-header-tone="light">
+    <p className="home-fixed-eyebrow">{copy.eyebrow}</p>
+    <h3>{copy.title}</h3>
+    <p className="home-fixed-summary">{copy.summary}</p>
+    <nav aria-label={copy.title}>{copy.links.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>
+   </article>
+   <Link id={tile.id} href={tile.href} className="home-fixed-photo" title={tile.credit} aria-label={tile.title} data-header-tone="dark">
+    <img src={tile.src} alt={tile.alt} loading="lazy" decoding="async" style={{objectPosition:tile.focus}}/>
+   </Link>
+  </div>
+  <div className="render-catalogue-grid home-rhythm-grid" data-count="2">{row.slice(1).map(tile=><Still key={tile.src} tile={tile}/>)}</div>
+ </div>;
+}
 const featuredProject=portfolio.find(project=>project.slug==="villa-albinoni-sierra-blanca")!;
 const featuredRenderPaths=["/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-7904a9934dfe.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-724ead9f9307.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e33e787c513f.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-1a0560d0e8a9.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e814e9e7bad5.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-d89e2164a22c.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-9d7b430e6ea4.webp","/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-a7d5b3b41438.webp"];
 const featuredRenderCaptions=["The atmosphere of a room","A sense of arrival","A place to slow down","Wellness, seen differently","The detail in every space","A private lounge","An experience worth exploring","Space and nature"];
@@ -134,7 +159,7 @@ export function HomeMotionMosaic(){
  });
  return <section className="home-render-catalogue home-motion-mosaic" aria-label="Digital design, selected renders and films">
   {rows.map((row,index)=><div className="home-rhythm-row" key={row[0].src}>
-   {editorialRails[index]?<HomeEditorialRail images={enriched[index]} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
+   {editorialRails[index]?<HomeEditorialRail images={enriched[index]} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:fixedEditorial[index]&&row.length===3?<FixedEditorialRow row={row} index={index}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
    {row.length===3&&reels[index]&&<MotionPanel entry={reels[index]}/>}
    {index===1&&<FeaturedRenderSlideshow media={featuredRenders} title={featuredProject.title} href="/portfolio/villa-albinoni-sierra-blanca#entertainment-and-wellness" motionEnabled={site.motion.enabled}/>}
   </div>)}
