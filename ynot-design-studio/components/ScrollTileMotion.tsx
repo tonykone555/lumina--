@@ -14,9 +14,19 @@ export function ScrollTileMotion(){
    const group=el.closest(".render-catalogue-grid,.chapter-tiles,.service-visual-grid,.vp-index-grid,.gallery-mosaic,.collection-project-grid,.project-puzzle,.category-grid")??el.parentElement;
    if(group){const list=groups.get(group)??[];list.push(el);groups.set(group,list)}
   }
+  const glassEntrances=new Set<HTMLElement>();
   for(const list of groups.values())list.forEach((el,i)=>{
    const tone=list.length===1?2:Math.round(5*i/(list.length-1));
    el.dataset.reverseTone=String(tone);
+   // About one in three cells keeps its photography and receives a glass
+   // sheet. Others retain the graded opaque title flip. No random layout
+   // changes or extra media are needed when the user revisits a chapter.
+   const glass=list.length>=2&&i%3===1;
+   el.dataset.reverseStyle=glass?"glass":"colour";
+   if(glass){
+    const mosaic=el.closest<HTMLElement>(".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card,.render-catalogue-grid>.render-catalogue-card,.service-visual-grid>.service-visual-card");
+    if(mosaic){mosaic.dataset.mosaicGlass="true";delete mosaic.dataset.mosaicFlip;glassEntrances.add(mosaic)}
+   }
   });
   const near=new Set<HTMLElement>();
   const update=()=>{
@@ -42,7 +52,7 @@ export function ScrollTileMotion(){
   window.addEventListener("scroll",schedule,{capture:true,passive:true});
   window.addEventListener("resize",schedule);
   window.addEventListener("studio:chapterchange",schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone}}
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone;delete el.dataset.reverseStyle}for(const el of glassEntrances)delete el.dataset.mosaicGlass}
  },[path]);
  return null;
 }
