@@ -10,6 +10,7 @@ import {productionStages} from "./ProductionProcess";
 import {Reveal} from "./Motion";
 import {FilmPlayer} from "./FilmPlayer";
 import {HomeEditorialRail} from "./HomeEditorialRail";
+import {marbellaRailStock} from "../content/home-rail-visuals";
 import showreels from "../content/showreels.json";
 import "./HomeRenderCatalogue.css";
 import "./HomeMotionMosaic.css";
@@ -103,12 +104,32 @@ const editorialRails:Record<number,{eyebrow:string;title:string;detail:string;hr
  5:{eyebrow:"COLOUR & MATERIAL",title:"Every detail changes the feeling.",detail:"Explore textures, finishes and furniture before deciding.",href:"/configurator",action:"Explore finishes",tone:"dark"},
  7:{eyebrow:"DIGITAL PRODUCTION",title:"From the design to the experience.",detail:"Visuals, films and interactive content for your website.",href:"/digital-design",action:"Discover our services",tone:"light"}
 };
+// Distinct approved Marbella-area render views and licensed local photography.
+// Each added image is reserved to one Home rail, not copied into another.
+function exteriorRailTile(slug:string,src:string,title:string):Tile{
+ const project=portfolio.find(p=>p.slug===slug)!;
+ const photo=project.groups.flatMap(group=>group.media).find(m=>m.src===src)!;
+ return {...photo,title,subtitle:project.title+" · render",href:"/portfolio/"+slug};
+}
+const railVisuals:Record<number,Tile[]>={
+ 2:[marbellaRailStock[0],exteriorRailTile("zagaleta-a-14","/portfolio/zagaleta-a-14/exterior-and-terraces-cfbcc48677cb.webp","Dining in the open air")],
+ 5:[exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-8d20fc7c313a.webp","A terrace for slow mornings"),exteriorRailTile("zagaleta-a-14","/portfolio/zagaleta-a-14/exterior-and-terraces-ea5938eb9532.webp","Living with the garden")],
+ 7:[marbellaRailStock[1],exteriorRailTile("villa-albinoni-sierra-blanca","/portfolio/villa-albinoni-sierra-blanca/exterior-and-terraces-1c948b81eac7.webp","Designed for evenings outdoors")]
+};
 export function HomeMotionMosaic(){
- const tiles=homeStills();
+ const seen=new Set<string>();
+ const tiles=homeStills().filter(tile=>{if(seen.has(tile.src))return false;seen.add(tile.src);return true});
  const rows=Array.from({length:Math.ceil(tiles.length/3)},(_,i)=>tiles.slice(i*3,i*3+3));
+ // Keep all original image rows and film cadence. Insert additional visual
+ // tiles only inside the horizontal rails, using a single shared reservation set.
+ const reserved=new Set([...seen,...(site.homeChapters??[]).flatMap(ch=>[...((ch.tiles??[]).flatMap(t=>t.media?[t.media.src]:[])),...(ch.featureMedia?[ch.featureMedia.src]:[])])]);
+ const enriched=rows.map((row,index)=>{
+  const candidates=(railVisuals[index]??[]).filter(tile=>{if(reserved.has(tile.src))return false;reserved.add(tile.src);return true});
+  return candidates.length?[row[0],candidates[0],...row.slice(1,2),...candidates.slice(1),...row.slice(2)]:row;
+ });
  return <section className="home-render-catalogue home-motion-mosaic" aria-label="Digital design, selected renders and films">
   {rows.map((row,index)=><div className="home-rhythm-row" key={row[0].src}>
-   {editorialRails[index]?<HomeEditorialRail images={row} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
+   {editorialRails[index]?<HomeEditorialRail images={enriched[index]} copy={editorialRails[index]} motionEnabled={site.motion.enabled}/>:<div className={"render-catalogue-grid home-rhythm-grid"+(index%2?" render-catalogue-mirror":"")} data-count={row.length}>{row.map(tile=><Still key={tile.src} tile={tile}/>)}</div>}
    {row.length===3&&reels[index]&&<MotionPanel entry={reels[index]}/>}
   </div>)}
  </section>;

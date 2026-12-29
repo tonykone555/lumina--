@@ -1,3 +1,4 @@
+import {marbellaRailStock} from "../content/home-rail-visuals";
 import Link from "next/link";
 import {site,type Media} from "../content/config";
 import type {ReactNode} from "react";
@@ -101,6 +102,6 @@ export function ProductionProcess({compact=false,shortPreview=false,heading="Fro
   </ul>
 
   {!compact&&<div className="production-cta"><div><p className="eyebrow">YOUR PROJECT · YOUR BRAND</p><h2>Let's build your digital presentation.</h2><p>Tell us what you already have and what you want to achieve. We will define the right production workflow for your project.</p></div><Link className="production-cta-link" href="/project-studio">Start a project</Link></div>}
-  {!compact&&<details className="production-credit-details"><summary>Image and project credits</summary><p>Examples of different deliverables, not consecutive stages of one commission. Supplied imagery is shown with permission; original authorship is retained. The people and studio workplaces in stock photographs are illustrative, not YNOT team or client portraits.</p><ul>{productionStages.map(stage=><li key={stage.title}>{stage.title}: {stage.caption}</li>)}</ul><p>Home workflow photographs:</p><ul>{[...new Map([...homeWorkflowGroups.flatMap(group=>group.tiles),...Object.values(additionalWorkflowPhotos)].map(photo=>[photo.src,photo])).values()].map(photo=><li key={photo.src}><a href={photo.url} target="_blank" rel="noopener noreferrer">{photo.title} · {photo.author} / Pexels</a></li>)}</ul></details>}
+  {!compact&&<details className="production-credit-details"><summary>Image and project credits</summary><p>Examples of different deliverables, not consecutive stages of one commission. Supplied imagery is shown with permission; original authorship is retained. The people and studio workplaces in stock photographs are illustrative, not YNOT team or client portraits.</p><ul>{productionStages.map(stage=><li key={stage.title}>{stage.title}: {stage.caption}</li>)}</ul><p>Home workflow photographs:</p><ul>{[...new Map([...homeWorkflowGroups.flatMap(group=>group.tiles),...Object.values(additionalWorkflowPhotos)].map(photo=>[photo.src,photo])).values()].map(photo=><li key={photo.src}><a href={photo.url} target="_blank" rel="noopener noreferrer">{photo.title} · {photo.author} / Pexels</a></li>)}</ul><p>Marbella editorial slider photography:</p><ul>{marbellaRailStock.map(photo=><li key={photo.src}><a href={photo.url} target="_blank" rel="noopener noreferrer">{photo.title} · {photo.author} / Pexels</a></li>)}</ul></details>}
  </section>
 }

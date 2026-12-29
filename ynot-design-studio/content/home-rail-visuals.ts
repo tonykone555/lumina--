@@ -1,0 +1,4 @@
+export const marbellaRailStock=[
+ {src:"/studio-aerials/marbella-villa.webp",alt:"A contemporary white villa with a pool and terrace in Marbella",title:"A villa from above",author:"David Pickup",url:"https://www.pexels.com/photo/modern-luxury-villa-aerial-view-with-pool-28449020/",credit:"David Pickup / Pexels — licensed Marbella stock photography; not a YNOT project.",focus:"center" as const,href:"/visualisation",subtitle:"Marbella · stock photography"},
+ {src:"/studio-aerials/marbella-pool.webp",alt:"Sunlit turquoise swimming pool and palm trees in Marbella",title:"Poolside in Marbella",author:"Alexandru Caprariu",url:"https://www.pexels.com/photo/green-palm-trees-near-the-swimming-pool-fence-7226215/",credit:"Alexandru Caprariu / Pexels — licensed Marbella stock photography; not a YNOT project.",focus:"bottom" as const,href:"/visualisation",subtitle:"Marbella · stock photography"}
+];
