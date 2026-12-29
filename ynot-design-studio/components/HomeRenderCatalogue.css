@@ -30,3 +30,21 @@ body[data-motion="on"] #main .render-catalogue-card:focus-within .render-catalog
 @media(prefers-reduced-motion:reduce){
  body[data-motion="on"] #main .render-catalogue-card[data-mosaic-flip]>img,body[data-motion="on"] #main .render-catalogue-card[data-mosaic-entrance="true"] .render-catalogue-caption{animation:none!important;transform:none!important;opacity:1!important;translate:none!important}
 }
+
+/* Shorter villa puzzles leave room for human-led reference stories. */
+.render-catalogue-grid[data-count="4"]{grid-template-areas:"a a b c" "a a b d";grid-template-rows:19vw 19vw}
+.render-catalogue-grid.render-catalogue-mirror[data-count="4"]{grid-template-areas:"c b a a" "d b a a"}
+.render-catalogue-grid[data-count="3"]{grid-template-areas:"a a b b" "a a c c";grid-template-rows:17vw 17vw}
+.render-catalogue-grid.render-catalogue-mirror[data-count="3"]{grid-template-areas:"b b a a" "c c a a"}
+.render-catalogue-grid:is([data-count="3"],[data-count="4"])>.render-catalogue-card:nth-child(1){grid-area:a}
+.render-catalogue-grid:is([data-count="3"],[data-count="4"])>.render-catalogue-card:nth-child(2){grid-area:b}
+.render-catalogue-grid:is([data-count="3"],[data-count="4"])>.render-catalogue-card:nth-child(3){grid-area:c}
+.render-catalogue-grid[data-count="4"]>.render-catalogue-card:nth-child(4){grid-area:d}
+body #main#main#main .workflow-mosaic .workflow-credit{font-size:9px!important;opacity:.85!important}
+@media(max-width:767px){
+ .render-catalogue-grid[data-count="4"]{grid-template-areas:"a a" "b c" "b d";grid-template-rows:52vw 31vw 45vw}
+ .render-catalogue-grid.render-catalogue-mirror[data-count="4"]{grid-template-areas:"a a" "c b" "d b"}
+ .render-catalogue-grid[data-count="3"],.render-catalogue-grid.render-catalogue-mirror[data-count="3"]{grid-template-areas:"a a" "b c";grid-template-rows:56vw 52vw}
+ body #main#main#main .workflow-mosaic .full-glass-copy{gap:4px!important}
+ body #main#main#main .workflow-mosaic .full-glass-copy nav a{min-height:28px!important}
+}
