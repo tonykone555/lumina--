@@ -6,7 +6,11 @@ export function ScrollTileMotion(){
  const path=usePathname();
  useEffect(()=>{
   const tiles=Array.from(document.querySelectorAll<HTMLElement>("#main .scroll-caption-tile"));
-  let frame=0;
+  let frame=0,timer=0,nextTurnAt=0,turn=0;
+  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const thresholds=[.28,.41,.32,.38,.26,.35,.30,.43];
+  const cadence=[650,820,570,740,610];
+  const ranks=new Map<HTMLElement,number>();
   // Each mosaic starts in ivory, passes through sand and wood and
   // ends in deep charcoal; colours follow the image group sequence.
   const groups=new Map<Element,HTMLElement[]>();
@@ -16,6 +20,7 @@ export function ScrollTileMotion(){
   }
   const glassEntrances=new Set<HTMLElement>();
   for(const list of groups.values())list.forEach((el,i)=>{
+   ranks.set(el,i);
    const tone=list.length===1?2:Math.round(5*i/(list.length-1));
    el.dataset.reverseTone=String(tone);
    // About one in three cells keeps its photography and receives a glass
@@ -30,18 +35,40 @@ export function ScrollTileMotion(){
   });
   const near=new Set<HTMLElement>();
   const update=()=>{
-   frame=0;
-   const h=innerHeight;
-   const changes=Array.from(near).map(el=>{
+   frame=0;window.clearTimeout(timer);timer=0;
+   const h=innerHeight,now=performance.now(),reduced=preference.matches;
+   let recheck=Infinity;
+   const turns:{el:HTMLElement;back:boolean;top:number;rank:number}[]=[];
+   for(const el of near){
     const r=el.getBoundingClientRect(),panel=el.closest<HTMLElement>("[data-deck-panel]");
-    const parent=el.parentElement;const i=parent?Array.prototype.indexOf.call(parent.children,el):0;
-    const edge=h*(.34+(i%3)*.035);
+    const rank=ranks.get(el)??0;
     const visible=panel?.dataset.active!=="false"&&r.width>0&&r.height>0&&r.left<innerWidth&&r.right>0&&r.bottom>30&&r.top<h;
-    // The picture remains clean on entry. Only after passing the upper
-    // reading area does its title turn over, then it reverses on scroll up.
-    return {el,back:visible&&r.top+Math.min(r.height*.5,h*.45)<edge};
-   });
-   for(const {el,back} of changes){if(back)el.dataset.scrollFace="back";else delete el.dataset.scrollFace}
+    if(!visible){delete el.dataset.scrollFace;continue}
+    const back=r.top+Math.min(r.height*.5,h*.45)<h*thresholds[rank%thresholds.length];
+    const current=el.dataset.scrollFace==="back";
+    if(current===back)continue;
+    if(reduced){if(back)el.dataset.scrollFace="back";else delete el.dataset.scrollFace;continue}
+    if(back){
+     const root=el.closest<HTMLElement>("[data-mosaic-state]");
+     const entered=Number(root?.dataset.mosaicEnteredAt??"0");
+     // Never reveal a title before its photograph gets a chance to enter.
+     if(root?.dataset.mosaicState==="waiting"){recheck=Math.min(recheck,180);continue}
+     if(entered>0&&now-entered<1250){recheck=Math.min(recheck,1250-(now-entered));continue}
+    }
+    turns.push({el,back,top:r.top,rank});
+   }
+   if(turns.length){
+    // Use staggered thresholds plus an actual time gate. A fast scroll or
+    // a large desktop viewport can no longer turn a whole row at once.
+    turns.sort((a,b)=>Math.floor(a.top/100)-Math.floor(b.top/100)||((a.rank*5)%9)-((b.rank*5)%9));
+    if(now>=nextTurnAt){
+     const first=turns.shift()!;
+     if(first.back)first.el.dataset.scrollFace="back";else delete first.el.dataset.scrollFace;
+     nextTurnAt=now+cadence[turn++%cadence.length];
+    }
+    if(turns.length)recheck=Math.min(recheck,Math.max(1,nextTurnAt-now));
+   }
+   if(Number.isFinite(recheck)){timer=window.setTimeout(()=>{timer=0;schedule()},Math.max(16,Math.ceil(recheck)))}
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
   const observer=new IntersectionObserver(entries=>{
@@ -52,7 +79,8 @@ export function ScrollTileMotion(){
   window.addEventListener("scroll",schedule,{capture:true,passive:true});
   window.addEventListener("resize",schedule);
   window.addEventListener("studio:chapterchange",schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone;delete el.dataset.reverseStyle}for(const el of glassEntrances)delete el.dataset.mosaicGlass}
+  preference.addEventListener("change",schedule);
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.clearTimeout(timer);preference.removeEventListener("change",schedule);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone;delete el.dataset.reverseStyle}for(const el of glassEntrances)delete el.dataset.mosaicGlass}
  },[path]);
  return null;
 }
