@@ -30,9 +30,10 @@ function villaImages(project:PortfolioProject){
  const images=[...varied,...candidates.filter(t=>!chosen.has(t.photo.src))].slice(0,2);
  return toneOrder(images,t=>t.photo);
 }
-function WorkflowMosaic({group,index}:{group:typeof homeWorkflowGroups[number];index:number}){
- return <div id={"workflow-"+group.id} aria-label={group.title} data-workflow={group.id} className={"render-catalogue-grid workflow-mosaic"+(index%2?" render-catalogue-mirror":"")} data-count={group.tiles.length}>
-  {group.tiles.map((entry,i)=>i===0?<article key={entry.src} className="render-catalogue-card catalogue-full-glass workflow-intro" data-header-tone="dark">
+function WorkflowMosaic({group,index,limit=group.tiles.length}:{group:typeof homeWorkflowGroups[number];index:number;limit?:number}){
+ const tiles=group.tiles.slice(0,limit);
+ return <div id={"workflow-"+group.id} aria-label={group.title} data-workflow={group.id} className={"render-catalogue-grid workflow-mosaic"+(index%2?" render-catalogue-mirror":"")} data-count={tiles.length}>
+  {tiles.map((entry,i)=>i===0?<article key={entry.src} className="render-catalogue-card catalogue-full-glass workflow-intro" data-header-tone="dark">
    <img src={entry.src} alt={entry.alt} title={entry.credit} loading="lazy" decoding="async"/>
    <Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile">
     <div className="full-glass-copy"><p className="eyebrow">{group.eyebrow}</p><h3>{group.title}</h3><p>{group.description}</p><nav aria-label={group.title}><Link href={group.href}>{group.action}</Link></nav><span className="workflow-credit">Illustrative stock photography</span></div>
@@ -44,12 +45,15 @@ function WorkflowMosaic({group,index}:{group:typeof homeWorkflowGroups[number];i
  </div>
 }
 export function HomeRenderCatalogue(){
- const villas=toneOrder(portfolio.filter(project=>project.slug!=="selected-visuals"),p=>p.cover);
+ // The homepage is a short editorial preview; the full eight galleries remain in /portfolio.
+ const featured=new Set(["villa-amaya","villa-albinoni-sierra-blanca","oasis-villa-riyadh"]);
+ const villas=toneOrder(portfolio.filter(project=>featured.has(project.slug)),p=>p.cover);
+ const workflows=[{index:0,limit:3},{index:4,limit:2},{index:1,limit:3}];
  const seenTitles=new Map<string,number>();
  const titleFor=(label:string)=>{const i=seenTitles.get(label)??0;seenTitles.set(label,i+1);return editorialTitle(label,i)};
  return <section id="render-catalogue" className="home-render-catalogue" aria-labelledby="render-catalogue-title" data-header-tone="light">
   <h2 id="render-catalogue-title" className="full-tile-visually-hidden">Render catalogue.</h2>
-  {villas.map((project,index)=>{const group=villaImages(project);const workflowIndex=[0,4,1,5,2,6,3][index]??-1;return <Fragment key={project.slug}><div aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")+(index===0?" opening-render-group":"")} data-count={group.length}>
+  {villas.map((project,index)=>{const group=villaImages(project);const workflow=workflows[index];return <Fragment key={project.slug}><div aria-label={project.title} data-villa={project.slug} className={"render-catalogue-grid"+(index%2?" render-catalogue-mirror":"")+(index===0?" opening-render-group":"")} data-count={group.length}>
     {group.map(({photo,label},i)=>{const editorial=titleFor(label);const intro=index===0&&i===0;const image=<img src={photo.src} alt={photo.alt} title={photo.credit} loading="lazy" decoding="async" style={{objectPosition:photo.focus}}/>;return intro?<article className="render-catalogue-card catalogue-full-glass" key={photo.src} data-header-tone="dark">
      {image}<Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile">
       <div className="full-glass-copy"><p className="eyebrow">SELECTED VISUALS</p><h3>Render catalogue.</h3>
@@ -58,6 +62,7 @@ export function HomeRenderCatalogue(){
     </article>:<Link className="render-catalogue-card scroll-caption-tile" key={photo.src} href={"/portfolio/"+project.slug} aria-label={project.title+" — "+label} data-header-tone="dark">
       {image}<div className="render-catalogue-caption scroll-caption-face"><h3>{editorial}</h3><span>{project.title}</span></div>
     </Link>})}
-   </div>{workflowIndex>=0&&<WorkflowMosaic group={homeWorkflowGroups[workflowIndex]} index={workflowIndex}/>}</Fragment>})}
+   </div>{workflow&&<WorkflowMosaic group={homeWorkflowGroups[workflow.index]} index={index} limit={workflow.limit}/>}</Fragment>})}
+  <WorkflowMosaic group={homeWorkflowGroups[6]} index={3} limit={2}/>
  </section>
 }

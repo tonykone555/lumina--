@@ -60,3 +60,10 @@ body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-c
  body #main#main#main #render-catalogue .render-catalogue-grid[data-villa][data-count="2"]{grid-template-rows:51vw!important}
  body #main#main#main #render-catalogue .opening-render-group[data-villa][data-count="2"]{grid-template-columns:1fr!important;grid-template-areas:"a" "b"!important;grid-template-rows:52vw 48vw!important}
 }
+
+/* Home editorial preview: two-image workflow rows keep the glass copy readable. */
+body #main#main#main #render-catalogue .workflow-mosaic[data-count="2"]{grid-template-columns:58fr 42fr!important;grid-template-areas:"a b"!important;grid-template-rows:32vw!important}
+body #main#main#main #render-catalogue .workflow-mosaic.render-catalogue-mirror[data-count="2"]{grid-template-columns:42fr 58fr!important;grid-template-areas:"b a"!important}
+body #main#main#main #render-catalogue .workflow-mosaic[data-count="2"]>.render-catalogue-card:nth-child(1){grid-area:a!important}
+body #main#main#main #render-catalogue .workflow-mosaic[data-count="2"]>.render-catalogue-card:nth-child(2){grid-area:b!important}
+@media(max-width:767px){body #main#main#main #render-catalogue .workflow-mosaic[data-count="2"]{grid-template-rows:62vw!important}body #main#main#main #render-catalogue .workflow-mosaic[data-count="2"] .full-glass-tile{padding:12px!important}}

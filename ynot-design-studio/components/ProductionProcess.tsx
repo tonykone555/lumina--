@@ -80,14 +80,15 @@ function StageVisual({stage,index,pane}:{stage:ProductionStage;index:number;pane
  </figure>
 }
 
-export function ProductionProcess({compact=false,heading="From concept to experience."}:{compact?:boolean;heading?:string}) {
- return <section id="production-process" className={"production-process"+(compact?" production-process-compact":"")} data-header-tone="light" aria-labelledby="process-title">
+export function ProductionProcess({compact=false,shortPreview=false,heading="From concept to experience."}:{compact?:boolean;shortPreview?:boolean;heading?:string}) {
+ const stages=shortPreview&&compact?productionStages.map((stage,index)=>({...stage,variant:"frame" as const,media:index===3?[{...stage.media[0],src:additionalWorkflowPhotos.edit.src,alt:additionalWorkflowPhotos.edit.alt,credit:additionalWorkflowPhotos.edit.credit}]:stage.media.slice(0,1),caption:index===3?additionalWorkflowPhotos.edit.credit:stage.caption})):productionStages;
+ return <section id="production-process" className={"production-process"+(compact?" production-process-compact":"")+(shortPreview&&compact?" production-process-short":"")} data-header-tone="light" aria-labelledby="process-title">
   {compact?<h2 id="process-title" className="full-tile-visually-hidden">{heading}</h2>:<header className="production-heading">
    <div><p className="eyebrow">HOW WE WORK</p><h2 id="process-title">{heading}</h2></div>
    <div><p>Our visual workflow turns your reference material into a cohesive, brand-led digital presentation. You can commission an individual service or the complete experience.</p></div>
   </header>}
   <ul className="production-grid">
-   {productionStages.map((stage,index)=><li className="production-card" key={stage.title}>
+   {stages.map((stage,index)=><li className="production-card" key={stage.title}>
     <StageVisual stage={stage} index={index} pane={compact?<Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile process-full-glass" delay={index%2*100}>
      <div className="full-glass-copy">{index===0&&<p className="eyebrow">HOW WE WORK</p>}<h3>{stage.title}</h3><p>{stage.summary}</p><nav aria-label={stage.title}><Link href={stage.href}>{stage.action}</Link>{index===0&&<Link href="/process">Full process</Link>}</nav></div>
     </Reveal>:undefined}/>

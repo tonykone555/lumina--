@@ -29,17 +29,14 @@ function ServiceTile({entry}:{entry:typeof services[number]}){
 export function HomeDigitalCapabilities(){
  return <section id="digital-capabilities" className="home-render-catalogue home-digital-capabilities" aria-labelledby="digital-capabilities-title">
   <h2 id="digital-capabilities-title" className="full-tile-visually-hidden">What we create for you</h2>
-  <div className="render-catalogue-grid digital-capability-grid" data-count="6">
+  <div className="render-catalogue-grid digital-capability-grid" data-count="4">
    <article className="render-catalogue-card catalogue-full-glass digital-capability-intro" data-header-tone="dark">
     <img src={extra.homeLead.src} alt={extra.homeLead.alt} title={extra.homeLead.credit} loading="lazy" decoding="async"/>
     <Reveal kind="media" enabled={site.motion.enabled} className="full-glass-tile">
      <div className="full-glass-copy"><p className="eyebrow">WHAT WE CREATE FOR YOU</p><h3>Digital design for your brand.</h3><p>From plans and photographs to renders, films and interactive experiences.</p><nav aria-label="Studio services"><Link href="/digital-design">Explore services</Link><Link href="/project-studio">Start a project</Link></nav><span className="digital-stock-credit">Illustrative studio photography</span></div>
     </Reveal>
    </article>
-   {services.slice(0,5).map(entry=><ServiceTile key={entry.href} entry={entry}/>)}
-  </div>
-  <div className="render-catalogue-grid digital-capability-pair" data-count="2">
-   {services.slice(5).map(entry=><ServiceTile key={entry.href} entry={entry}/>)}
+   {[services[3],services[0],services[2]].map(entry=><ServiceTile key={entry.href} entry={entry}/>)}
   </div>
  </section>
 }
