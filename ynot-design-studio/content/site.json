@@ -1835,8 +1835,8 @@
         "title": "Interior visions",
         "description": "Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
         "media": {
-          "src": "/films/showreels/interior-visions.mp4",
-          "poster": "/films/showreels/interior-visions.webp",
+          "src": "/films/showreels/interior-visions-dolly.mp4",
+          "poster": "/films/showreels/interior-visions-dolly.webp",
           "kind": "video",
           "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
           "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
@@ -1847,8 +1847,8 @@
         "title": "Details in motion",
         "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
         "media": {
-          "src": "/films/showreels/details-and-living.mp4",
-          "poster": "/films/showreels/details-and-living.webp",
+          "src": "/films/showreels/details-and-living-dolly.mp4",
+          "poster": "/films/showreels/details-and-living-dolly.webp",
           "kind": "video",
           "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
           "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
@@ -2916,8 +2916,8 @@
           "label": "Cinematic editorial · 16 views",
           "href": "/showreels#interior-visions",
           "media": {
-            "src": "/films/showreels/interior-visions.mp4",
-            "poster": "/films/showreels/interior-visions.webp",
+            "src": "/films/showreels/interior-visions-dolly.mp4",
+            "poster": "/films/showreels/interior-visions-dolly.webp",
             "kind": "video",
             "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
             "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
@@ -4372,8 +4372,8 @@
     "statement": "We make your designs something people can explore.",
     "highlightRows": true,
     "featureFilm": {
-      "src": "/films/showreels/studio-perspectives.mp4",
-      "poster": "/films/showreels/studio-perspectives.webp",
+      "src": "/films/showreels/studio-perspectives-dolly.mp4",
+      "poster": "/films/showreels/studio-perspectives-dolly.webp",
       "kind": "video",
       "alt": "A cinematic selection of terraces, sculptural interiors, kitchens, wellness spaces and evening architecture",
       "credit": "YNOT Studio editorial film from approved portfolio visual references; original project and visualisation authorship retained. Full credits in showreels.",
