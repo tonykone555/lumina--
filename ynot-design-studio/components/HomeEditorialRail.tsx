@@ -14,11 +14,11 @@ export function HomeEditorialRail({images,copy,motionEnabled=true}:{images:RailI
   const el=viewport.current,first=cycle.current;
   if(!el||!first||!motionEnabled||!("IntersectionObserver"in window))return;
   const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let visible=false,frame=0,last=0,position=el.scrollLeft;
-  const tick=(now:number)=>{
-   frame=0;
+  let visible=false,timer=0,last=0,position=el.scrollLeft;
+  const tick=()=>{
    if(!visible||preference.matches)return;
-   const width=first.getBoundingClientRect().width,dt=last?Math.min(50,now-last):0;
+   const now=performance.now();
+   const width=first.getBoundingClientRect().width,dt=last?Math.min(1000,now-last):0;
    last=now;
    const active=el.closest<HTMLElement>("[data-deck-panel]")?.dataset.active!=="false";
    if(active&&!document.hidden&&!pointer.current&&!hover.current&&!focused.current&&!pausedRef.current&&now>=hold.current&&width>0){
@@ -28,12 +28,12 @@ export function HomeEditorialRail({images,copy,motionEnabled=true}:{images:RailI
     if(position>=width)position%=width;
     el.scrollLeft=position;
    }else position=el.scrollLeft;
-   frame=requestAnimationFrame(tick);
   };
-  const sync=()=>{cancelAnimationFrame(frame);frame=0;last=0;position=el.scrollLeft;if(visible&&!preference.matches)frame=requestAnimationFrame(tick)};
+  // Use elapsed time rather than frame count so the rail also advances on slower devices.
+  const sync=()=>{window.clearInterval(timer);timer=0;last=performance.now();position=el.scrollLeft;if(visible&&!preference.matches&&!document.hidden)timer=window.setInterval(tick,32)};
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.08});
-  io.observe(el);preference.addEventListener("change",sync);
-  return()=>{io.disconnect();preference.removeEventListener("change",sync);cancelAnimationFrame(frame)};
+  io.observe(el);preference.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
+  return()=>{io.disconnect();preference.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);window.clearInterval(timer)};
  },[motionEnabled]);
  const toggle=()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);delay()};
  const copyCell=(clone:boolean)=><div className={"home-rail-cell home-rail-copy home-rail-"+copy.tone} data-header-tone={copy.tone}>
