@@ -42,3 +42,17 @@
  .service-visual-detail span{font-size:10px}
  .service-visual-detail small{font-size:9px}
 }
+
+/* Project gallery mobile mosaic rules must not convert an intentional rail
+   into a grid; keep every slide in one continuous horizontal track. */
+body #main .vp-gallery-group .project-image-rail .gallery-grid.gallery-slide,
+body #main .quiet-render-rail .gallery-grid.gallery-slide{
+ display:flex!important;flex-wrap:nowrap!important;grid-template:none!important;grid-auto-flow:unset!important;
+ overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;align-items:stretch!important;gap:4px!important;
+}
+body #main .quiet-render-rail .gallery-grid.gallery-slide[data-auto-sliding="true"]{scroll-snap-type:none!important}
+body #main .vp-gallery-group .project-image-rail .gallery-grid.gallery-slide>figure{grid-column:auto!important;grid-row:auto!important}
+.service-visual-detail{padding-top:32px;gap:0}
+.service-visual-credits{padding:10px 20px 20px;color:#686865;font-size:11px;line-height:1.55;background:white}
+.service-visual-credits summary{cursor:pointer;width:fit-content}
+.service-visual-credits p{margin:8px 0}
