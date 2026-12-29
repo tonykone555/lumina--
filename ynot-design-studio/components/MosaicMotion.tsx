@@ -22,7 +22,7 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
    return right-left>4&&bottom-top>Math.min(14,r.height*.06);
   };
   const show=(el:HTMLElement,instant=false)=>{
-   if(instant)el.style.setProperty("--mosaic-delay","0ms");
+   if(instant){el.style.setProperty("--mosaic-delay","0ms");delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip}
    el.dataset.mosaicState="shown";pending.delete(el);observer.unobserve(el);
   };
   const observer=new IntersectionObserver(entries=>{
@@ -33,6 +33,11 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
    const i=Math.max(0,siblings.indexOf(el));
    el.style.setProperty("--mosaic-delay",(stagger[i%stagger.length]+Math.floor(Math.random()*45))+"ms");
    if(visible(el)){el.dataset.mosaicState="shown";return}
+   el.dataset.mosaicEntrance="true";
+   // Only selected still-image tiles turn. Keep the grid itself stationary.
+   if((i%5===1||i%5===3)&&el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile")&&!el.querySelector("video")&&el.querySelector("img")){
+    el.dataset.mosaicFlip=i%2===0?"left":"right";
+   }
    el.dataset.mosaicState="waiting";pending.add(el);observer.observe(el);
   });
   const flush=()=>{frame=0;for(const el of pending)if(visible(el))show(el)};
@@ -42,7 +47,7 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
   window.addEventListener("studio:chapterchange",chapter);
   document.addEventListener("focusin",focus);
   preference.addEventListener("change",onPreference);
-  return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("studio:chapterchange",chapter);document.removeEventListener("focusin",focus);preference.removeEventListener("change",onPreference);tiles.forEach(el=>{delete el.dataset.mosaicState;el.style.removeProperty("--mosaic-delay")})}
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("studio:chapterchange",chapter);document.removeEventListener("focusin",focus);preference.removeEventListener("change",onPreference);tiles.forEach(el=>{delete el.dataset.mosaicState;delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip;el.style.removeProperty("--mosaic-delay")})}
  },[enabled,path]);
  return null;
 }

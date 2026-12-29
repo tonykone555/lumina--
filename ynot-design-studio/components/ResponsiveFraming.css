@@ -818,3 +818,78 @@ body:has(.header.light-surface) .deck-slider .deck-dock-tab[aria-current="locati
   .studio-deck .studio-deck-panel[data-deck-panel="opening"]{padding-bottom:var(--chrome-space)!important}
  }
 }
+
+/* Quiet editorial photo labels: small white text on the image itself.
+   No card, dark strip, uppercase display heading or caption background. */
+body #main :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption,
+body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card-copy{
+ position:absolute!important;inset:0 0 auto!important;z-index:3!important;
+ display:flex!important;flex-direction:column-reverse!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:3px!important;padding:clamp(12px,1.35vw,22px)!important;
+ color:#fff!important;background:transparent!important;box-shadow:none!important;border:0!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 7px rgba(0,0,0,.2)!important;pointer-events:none;
+}
+body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card-copy{flex-direction:column!important}
+body #main :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption h3,
+body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card-copy h2{
+ font-size:clamp(14px,1.35vw,20px)!important;line-height:1.28!important;
+ font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;
+ overflow-wrap:anywhere!important;margin:0!important;text-wrap:pretty!important;
+}
+body #main :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption p,
+body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card-copy :is(p,small){
+ display:block!important;font-size:clamp(11px,.95vw,13px)!important;line-height:1.35!important;
+ font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;
+ opacity:.88!important;margin:0!important;
+}
+@media(max-width:767px){
+ body #main :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles>.chapter-tile.chapter-picture:nth-child(n):nth-last-child(n) .chapter-picture-caption,
+ body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card-copy{padding:10px 11px!important;gap:3px!important}
+}
+/* An occasional soft turn of the image, never of its grid cell. Captions
+   appear after the first part of the reveal, leaving the photograph in view. */
+@keyframes mosaic-image-turn{
+ from{transform:perspective(900px) rotateY(var(--tile-turn,20deg)) scale(1.13)}
+ 60%{transform:perspective(900px) rotateY(3deg) scale(1.035)}
+ to{transform:perspective(900px) rotateY(0deg) scale(1)}
+}
+@keyframes mosaic-caption-emerge{
+ from{opacity:0;translate:0 5px}
+ to{opacity:1;translate:0 0}
+}
+body[data-motion="on"] #main [data-mosaic-flip="left"]{--tile-turn:-20deg}
+body[data-motion="on"] #main [data-mosaic-flip="right"]{--tile-turn:20deg}
+body[data-motion="on"] #main [data-mosaic-state="shown"][data-mosaic-flip] :is(.chapter-picture-link>.media,.card-media,.preview-main,.vp-index-card>img){
+ animation:mosaic-image-turn 1.65s cubic-bezier(.22,.67,.23,1) var(--mosaic-delay,0ms) backwards!important;
+ transform-origin:center!important;
+}
+body[data-motion="on"] #main .vp-index-card[data-mosaic-state="shown"][data-mosaic-flip]>img{
+ animation:mosaic-image-turn 1.65s cubic-bezier(.22,.67,.23,1) var(--mosaic-delay,0ms) backwards!important;
+}
+body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){opacity:0!important}
+body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){
+ animation:mosaic-caption-emerge .9s ease-out calc(var(--mosaic-delay,0ms) + 620ms) both!important;
+}
+body[data-motion="on"] #main [data-mosaic-entrance="true"]:focus-within :is(.chapter-picture-caption,.vp-card-copy,.card-caption){animation:none!important;opacity:1!important;translate:none!important}
+@media(prefers-reduced-motion:reduce){
+ body[data-motion="on"] #main [data-mosaic-flip] :is(.chapter-picture-link>.media,.card-media,.preview-main,.vp-index-card>img),
+ body[data-motion="on"] #main .vp-index-card[data-mosaic-flip]>img{animation:none!important;transform:none!important}
+ body[data-motion="on"] #main [data-mosaic-entrance="true"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){animation:none!important;opacity:1!important;translate:none!important}
+}
+
+/* Consistent quiet captions on photographic project grids, without
+   changing the full-page project opening or editorial text panels. */
+[data-presentation="cinematic"] #main :is(.collection-project-grid,.project-puzzle,.project-mosaic) :is(.collection-project-tile,.puzzle-tile,.project-card) .card-caption{
+ inset:0 0 auto!important;right:0!important;align-items:flex-start!important;justify-content:flex-start!important;
+ flex-direction:column!important;gap:3px!important;padding:clamp(12px,1.35vw,22px)!important;
+ background:transparent!important;box-shadow:none!important;border:0!important;color:#fff!important;
+ text-shadow:0 1px 3px #000a,0 0 7px #0004!important;
+}
+[data-presentation="cinematic"] #main :is(.collection-project-grid,.project-puzzle,.project-mosaic) :is(.collection-project-tile,.puzzle-tile,.project-card) .card-caption h3{
+ font-size:clamp(14px,1.35vw,20px)!important;font-weight:400!important;letter-spacing:0!important;line-height:1.28!important;
+ text-transform:none!important;color:#fff!important;
+}
+[data-presentation="cinematic"] #main :is(.collection-project-grid,.project-puzzle,.project-mosaic) :is(.collection-project-tile,.puzzle-tile,.project-card) .card-caption :is(p,.card-category){
+ font-size:clamp(11px,.95vw,13px)!important;letter-spacing:0!important;font-weight:400!important;text-transform:none!important;color:#fff!important;opacity:.88!important;margin:0!important;
+}
+[data-presentation="cinematic"] #main :is(.collection-project-grid,.project-puzzle,.project-mosaic) :is(.collection-project-tile,.puzzle-tile,.project-card) :is(.card-media,.preview-main)::after{background:none!important}
