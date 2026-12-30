@@ -111,3 +111,63 @@ body.embedded .experience{min-height:0}body.embedded .experience .intro{top:18px
 @media(max-width:820px){body.embedded .level-controls,body.embedded .view-controls{top:105px}body.embedded .scene{margin-top:-28px}body.embedded .experience .intro{top:14px}body.embedded .intro h1{font-size:30px}}
 
 @media (max-width:820px){body.embedded #planCanvas{margin-top:146px;height:calc(100% - 319px)}}
+
+
+/* More breathing room for architectural controls. Give small screens
+   separate level/view rows rather than squeezing five targets into one. */
+.level-controls,.view-controls{gap:22px}
+.level-controls button,.view-controls button{min-height:44px;padding-inline:8px}
+@media(min-width:821px){
+ .view-controls{top:calc(clamp(75px,11vh,120px) + 60px)}
+ .detail-actions{gap:22px 28px}
+ #roomNav{gap:22px}
+ #roomNav button{min-height:44px;padding-inline:4px}
+ .experience[data-mode="plan"] #planCanvas{margin-top:110px;height:calc(100% - 360px)}
+}
+@media(max-width:820px){
+ .experience:not([data-mode="plan"]){height:max(740px,100svh);min-height:max(740px,100svh)}
+ .experience header{height:auto;min-height:58px;align-items:center;padding-top:max(24px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:0}
+ .experience header a{min-height:44px;line-height:1.15}
+ .experience .intro{top:max(86px,calc(env(safe-area-inset-top,0px) + 66px));left:20px;right:20px}
+ .experience .intro-note{margin-top:2px}
+ .level-controls,.view-controls{left:20px;right:20px;width:auto;gap:14px;display:grid;align-items:center}
+ .level-controls{top:max(174px,calc(env(safe-area-inset-top,0px) + 154px));grid-template-columns:repeat(3,minmax(0,1fr))}
+ .view-controls{top:calc(max(174px,calc(env(safe-area-inset-top,0px) + 154px)) + 58px);grid-template-columns:repeat(2,minmax(0,1fr))}
+ .level-controls button,.view-controls button{font-size:11px;min-height:44px;text-align:center;padding:7px 3px;letter-spacing:.065em;white-space:nowrap}
+ .scene{margin-top:10px}
+ .detail{left:20px;right:20px;gap:8px;bottom:max(66px,calc(env(safe-area-inset-bottom,0px) + 47px))}
+ #roomNav{gap:22px;padding-block:4px 6px}
+ #roomNav button{min-height:44px;padding:8px 3px;white-space:nowrap}
+ .detail-actions{gap:10px 24px;flex-wrap:wrap;align-items:center}
+ .action,.action.walk{min-height:46px;padding:10px 3px;line-height:1.2}
+ .finish-demo{margin-top:3px;display:block;min-height:44px;padding:9px 0;line-height:1.45}
+ .finish-demo span{margin-left:7px}
+ .caption{left:20px;right:20px;gap:12px}
+ .caption .replay{min-height:44px;padding-inline:6px}
+ /* The plan and its selected room information should never overlap.
+    Use normal page flow here, with the caption at the end of the plate. */
+ .experience[data-mode="plan"]{height:auto;min-height:100svh;display:block;overflow:visible;padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 52px))}
+ .experience[data-mode="plan"] header{position:relative;inset:auto;min-height:58px;padding-inline:20px}
+ .experience[data-mode="plan"] .intro{position:static;padding:13px 20px 20px;gap:8px}
+ .experience[data-mode="plan"] .visual{position:static;inset:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:visible}
+ .experience[data-mode="plan"] .level-controls,.experience[data-mode="plan"] .view-controls{position:static;inset:auto;margin:0 20px;gap:14px;width:auto}
+ .experience[data-mode="plan"] .view-controls{margin-top:11px}
+ .experience[data-mode="plan"] #planCanvas{align-self:center;display:block;position:relative;margin:20px auto 0;width:calc(100% - 24px);height:auto;aspect-ratio:16.4 / 11;min-height:0;padding:8px 5px 6px;max-width:640px;overflow:visible}
+ .experience[data-mode="plan"] .detail{position:relative;inset:auto;bottom:auto;margin:22px 20px 0;width:auto;padding:0;gap:10px}
+ .experience[data-mode="plan"] .detail p{line-height:1.5}
+ .experience[data-mode="plan"] .caption{bottom:max(10px,env(safe-area-inset-bottom,0px))}
+ .experience[data-mode="plan"] .detail .note{margin-top:5px}
+ body.embedded .experience:not([data-mode="plan"]){height:max(610px,100svh);min-height:max(610px,100svh)}
+ body.embedded .experience .intro{top:15px}
+ body.embedded .experience .level-controls{top:99px}
+ body.embedded .experience .view-controls{top:153px}
+ body.embedded .experience:not([data-mode="plan"]) .scene{margin-top:9px}
+ body.embedded .experience[data-mode="plan"] .intro{position:static;padding:15px 20px 17px}
+ body.embedded .experience[data-mode="plan"] #planCanvas{margin-top:18px;height:auto;aspect-ratio:16.4 / 11}
+}
+@media(max-width:360px){
+ .level-controls,.view-controls{left:14px;right:14px;gap:10px}
+ .level-controls button,.view-controls button{font-size:10px}
+ .experience[data-mode="plan"] .level-controls,.experience[data-mode="plan"] .view-controls{margin-inline:14px}
+ .detail-actions{column-gap:17px}
+}
