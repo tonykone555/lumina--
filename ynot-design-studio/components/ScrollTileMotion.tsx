@@ -19,6 +19,10 @@ export function ScrollTileMotion(){
    if(group){const list=groups.get(group)??[];list.push(el);groups.set(group,list)}
   }
   const glassEntrances=new Set<HTMLElement>();
+  // Keep the cadence, but mix opaque flips with planar slides. Carry
+  // the pattern across short mosaic groups so both directions appear.
+  const colourMotions=["flip","slide-left","flip","slide-right"] as const;
+  let colourIndex=0;
   for(const list of groups.values())list.forEach((el,i)=>{
    ranks.set(el,i);
    const tone=list.length===1?2:Math.round(5*i/(list.length-1));
@@ -28,6 +32,7 @@ export function ScrollTileMotion(){
    // changes or extra media are needed when the user revisits a chapter.
    const glass=el.dataset.storyFace!=="true"&&list.length>=2&&i%3===1;
    el.dataset.reverseStyle=glass?"glass":"colour";
+   if(!glass)el.dataset.reverseMotion=colourMotions[colourIndex++%colourMotions.length];
    if(glass){
     const mosaic=el.closest<HTMLElement>(".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card,.render-catalogue-grid>.render-catalogue-card,.service-visual-grid>.service-visual-card");
     if(mosaic){mosaic.dataset.mosaicGlass="true";delete mosaic.dataset.mosaicFlip;glassEntrances.add(mosaic)}
@@ -88,7 +93,7 @@ export function ScrollTileMotion(){
   window.addEventListener("resize",schedule);
   window.addEventListener("studio:chapterchange",schedule);
   preference.addEventListener("change",schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.clearTimeout(timer);preference.removeEventListener("change",schedule);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone;delete el.dataset.reverseStyle}for(const el of glassEntrances)delete el.dataset.mosaicGlass}
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.clearTimeout(timer);preference.removeEventListener("change",schedule);window.removeEventListener("scroll",schedule,true);window.removeEventListener("resize",schedule);window.removeEventListener("studio:chapterchange",schedule);for(const el of tiles){delete el.dataset.scrollFace;delete el.dataset.reverseTone;delete el.dataset.reverseStyle;delete el.dataset.reverseMotion}for(const el of glassEntrances)delete el.dataset.mosaicGlass}
  },[path]);
  return null;
 }

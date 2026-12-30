@@ -626,3 +626,19 @@ body[data-presentation][data-motion] #main#main#main #digital-design .scroll-cap
  body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-caption h3{font-size:clamp(17px,5vw,25px)!important;}
  body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-body{font-size:clamp(12px,3.35vw,15px)!important;line-height:1.32!important;}
 }
+
+/* Alternate flat, full-cell opaque colour slides with existing slow flips.
+   The same scroll gate reveals both variants; no layout or image changes. */
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion="slide-left"]{--reverse-travel:-101%}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion="slide-right"]{--reverse-travel:101%}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion^="slide-"] .scroll-caption-face.scroll-caption-face{
+ transform:translate3d(var(--reverse-travel),0,0)!important;transform-origin:center!important;
+ visibility:hidden;transition:transform 2.4s cubic-bezier(.36,.05,.22,1),background-color 2.1s ease,visibility 0s linear 2.4s!important;
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion^="slide-"]:is([data-scroll-face="back"],:focus-within) .scroll-caption-face.scroll-caption-face{
+ transform:translate3d(0,0,0)!important;visibility:visible;
+ transition:transform 2.4s cubic-bezier(.36,.05,.22,1),background-color 2.1s ease,visibility 0s!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion^="slide-"] .scroll-caption-face.scroll-caption-face{transition:none!important}
+}

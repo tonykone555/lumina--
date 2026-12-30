@@ -1,5 +1,5 @@
 {
-  "method": "Monocular depth-estimated forward camera movement from previously approved source stills, no lateral pan. Original shot ordering retained. Each shot retimed separately to exactly two seconds with frame interpolation, no blending between pictures.",
+  "method": "Monocular depth-estimated forward, lateral and shallow diagonal camera motion from previously approved render stills. Existing forward shots retained, alternating shots use depth-dependent camera trucking from the source shot's first frame with safe optical crop. Original shot order retained, 48 frames (two seconds) per picture at 24fps. Gentle cosine-eased 12-frame dissolves into the next picture including final-to-first wrap; simulated camera movements, not filmed footage.",
   "model": "Depth Anything V2 Small (Apache-2.0), onnx-community quantized ONNX conversion. Local inference.",
   "sources": {
     "studio-perspectives": [
@@ -7,85 +7,99 @@
         "label": "Selected visual studies · Exterior & terraces",
         "path": "/portfolio/selected-visuals/exterior-and-terraces-b510c4817e70.webp",
         "score": 0.964,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Zagaleta A-14 · Exterior & terraces",
         "path": "/portfolio/zagaleta-a-14/details-and-other-views-7a1321954b04.webp",
         "score": 0.902,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Zagaleta A-14 · Exterior & terraces",
         "path": "/portfolio/zagaleta-a-14/exterior-and-terraces-ea5938eb9532.webp",
         "score": 0.924,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Curved Villa · Arrival & living spaces",
         "path": "/portfolio/curved-villa/details-and-other-views-3404a141d5cd.webp",
         "score": 0.93,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Curved Villa · Arrival & living spaces",
         "path": "/portfolio/curved-villa/details-and-other-views-7475268a3b1b.webp",
         "score": 0.936,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Oasis Villa Riyadh · Arrival & living spaces",
         "path": "/portfolio/oasis-villa-riyadh/arrival-and-living-spaces-5a99e04994a4.webp",
         "score": 0.913,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       },
       {
         "label": "Villa Amaya · Dining & kitchens",
         "path": "/portfolio/villa-amaya/dining-and-kitchens-d155bf1ef932.webp",
         "score": 0.962,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Amaya · Dining & kitchens",
         "path": "/portfolio/villa-amaya/dining-and-kitchens-315e4de709ad.webp",
         "score": 0.934,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Villa Amaya · Private interiors & bathrooms",
         "path": "/portfolio/villa-amaya/private-interiors-and-bathrooms-b8387dad4225.webp",
         "score": 0.963,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
         "path": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-c9c91148dfb4.webp",
         "score": 0.934,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Oasis Villa Riyadh · Entertainment & wellness",
         "path": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-a41924effcd9.webp",
         "score": 0.921,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
         "path": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e814e9e7bad5.webp",
         "score": 0.956,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Selected visual studies · Exterior & terraces",
         "path": "/portfolio/selected-visuals/exterior-and-terraces-b58b8694016c.webp",
         "score": 0.906,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Selected visual studies · Exterior & terraces",
         "path": "/portfolio/selected-visuals/exterior-and-terraces-4140286ccdcc.webp",
         "score": 0.981,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       }
     ],
     "details-and-living": [
@@ -93,97 +107,113 @@
         "label": "Villa Amaya · Private interiors & bathrooms",
         "path": "/portfolio/villa-amaya/private-interiors-and-bathrooms-8a2903090bc2.webp",
         "score": 0.944,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Amaya · Dining & kitchens",
         "path": "/portfolio/villa-amaya/dining-and-kitchens-32656074bb48.webp",
         "score": 0.948,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Zagaleta A-14 · Private interiors & bathrooms",
         "path": "/portfolio/zagaleta-a-14/private-interiors-and-bathrooms-d852148fd5a3.webp",
         "score": 0.961,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Curved Villa · Dining & kitchens",
         "path": "/portfolio/curved-villa/dining-and-kitchens-963a6498da60.webp",
         "score": 0.94,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Private interiors & bathrooms",
         "path": "/portfolio/villa-albinoni-sierra-blanca/private-interiors-and-bathrooms-99a151bd003c.webp",
         "score": 0.963,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Private interiors & bathrooms",
         "path": "/portfolio/villa-albinoni-sierra-blanca/private-interiors-and-bathrooms-2d47a72142f9.webp",
         "score": 0.899,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       },
       {
         "label": "Riyadh Villa · Dining & kitchens",
         "path": "/portfolio/riyadh-villa/dining-and-kitchens-abaa2b886f01.webp",
         "score": 0.963,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Curved Villa · Arrival & living spaces",
         "path": "/portfolio/curved-villa/arrival-and-living-spaces-6cae0a2c316e.webp",
         "score": 0.983,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
         "path": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-e33e787c513f.webp",
         "score": 0.945,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
         "path": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-a7d5b3b41438.webp",
         "score": 0.949,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Curved Villa · Entertainment & wellness",
         "path": "/portfolio/curved-villa/entertainment-and-wellness-f257def9d5a6.webp",
         "score": 0.966,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Oasis Villa Riyadh · Arrival & living spaces",
         "path": "/portfolio/oasis-villa-riyadh/arrival-and-living-spaces-5c8b577c7cd5.webp",
         "score": 0.962,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Oasis Villa Riyadh · Dining & kitchens",
         "path": "/portfolio/oasis-villa-riyadh/dining-and-kitchens-b0f4fcfb3791.webp",
         "score": 0.923,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Oasis Villa Riyadh · Details & other views",
         "path": "/portfolio/oasis-villa-riyadh/details-and-other-views-9298bbd703d0.webp",
         "score": 0.963,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       },
       {
         "label": "Oasis Villa Riyadh · Entertainment & wellness",
         "path": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-5d7f93b2bb75.webp",
         "score": 0.917,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Selected visual studies · Dining & kitchens",
         "path": "/portfolio/selected-visuals/dining-and-kitchens-c7c2fc3d09f0.webp",
         "score": 0.957,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       }
     ],
     "interior-visions": [
@@ -191,97 +221,113 @@
         "label": "Villa Amaya · Arrival & living spaces",
         "path": "/portfolio/villa-amaya/arrival-and-living-spaces-c305882de400.webp",
         "score": 0.924,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Arrival & living spaces",
         "path": "/portfolio/villa-albinoni-sierra-blanca/arrival-and-living-spaces-b771f87dbd09.webp",
         "score": 0.959,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Curved Villa · Dining & kitchens",
         "path": "/portfolio/curved-villa/dining-and-kitchens-abe0dd079141.webp",
         "score": 0.958,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Zagaleta A-14 · Arrival & living spaces",
         "path": "/portfolio/zagaleta-a-14/arrival-and-living-spaces-62853ce84526.webp",
         "score": 0.954,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Curved Villa · Arrival & living spaces",
         "path": "/portfolio/curved-villa/details-and-other-views-3404a141d5cd.webp",
         "score": 0.973,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Riyadh Villa · Dining & kitchens",
         "path": "/portfolio/riyadh-villa/dining-and-kitchens-93b16e214022.webp",
         "score": 0.969,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       },
       {
         "label": "Oasis Villa Riyadh · Private interiors & bathrooms",
         "path": "/portfolio/oasis-villa-riyadh/private-interiors-and-bathrooms-9fb756866391.webp",
         "score": 0.968,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Private interiors & bathrooms",
         "path": "/portfolio/villa-albinoni-sierra-blanca/private-interiors-and-bathrooms-a9c86bdae210.webp",
         "score": 0.938,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Villa Amaya · Dining & kitchens",
         "path": "/portfolio/villa-amaya/dining-and-kitchens-315e4de709ad.webp",
         "score": 0.953,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Curved Villa · Arrival & living spaces",
         "path": "/portfolio/curved-villa/arrival-and-living-spaces-7d8849eee5ab.webp",
         "score": 0.957,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "left"
       },
       {
         "label": "Oasis Villa Riyadh · Arrival & living spaces",
         "path": "/portfolio/oasis-villa-riyadh/arrival-and-living-spaces-d8d6c3b8f411.webp",
         "score": 0.924,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Villa Albinoni — Sierra Blanca · Entertainment & wellness",
         "path": "/portfolio/villa-albinoni-sierra-blanca/entertainment-and-wellness-1a0560d0e8a9.webp",
         "score": 0.937,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       },
       {
         "label": "Zagaleta A-14 · Private interiors & bathrooms",
         "path": "/portfolio/zagaleta-a-14/private-interiors-and-bathrooms-91f102e4d530.webp",
         "score": 0.975,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Curved Villa · Entertainment & wellness",
         "path": "/portfolio/curved-villa/entertainment-and-wellness-ad68087cc9e4.webp",
         "score": 0.967,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "diagonal-left"
       },
       {
         "label": "Oasis Villa Riyadh · Entertainment & wellness",
         "path": "/portfolio/oasis-villa-riyadh/entertainment-and-wellness-15af10b0ea21.webp",
         "score": 0.946,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "forward"
       },
       {
         "label": "Selected visual studies · Arrival & living spaces",
         "path": "/portfolio/selected-visuals/arrival-and-living-spaces-63317d9340a3.webp",
         "score": 0.964,
-        "depthRange": 1
+        "depthRange": 1,
+        "cameraMotion": "right"
       }
     ]
   }
