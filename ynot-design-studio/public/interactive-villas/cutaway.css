@@ -188,3 +188,10 @@ body.embedded .experience{min-height:0}body.embedded .experience .intro{top:18px
    margin:110px clamp(22px,4vw,60px) 0 0;padding:12px;
  }
 }
+
+@media(min-width:821px){
+ .experience[data-mode="plan"] #planCanvas{
+   position:absolute;inset:max(210px,24vh) clamp(22px,4vw,60px) auto auto;
+   margin:0;
+ }
+}
