@@ -3,9 +3,9 @@ import {NextRequest,NextResponse} from "next/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
-// The Global Catalog exposes sale pricing when the search intent includes a
-// sale/clearance term. The response's canonical field is `list_price`.
-const DEFAULT_STREAMS=["fashion sale","beauty skincare sale","home furniture sale","tech electronics sale","fitness sale","outdoor furniture sale"];
+// Deals starts with the same interior world as Studio. The Global Catalog
+// exposes sale pricing when the search intent includes a sale/clearance term.
+const DEFAULT_STREAMS=["armchair sale","pendant light sale","designer lighting sale","home decor sale","outdoor living sale","sofa sale"];
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
@@ -39,18 +39,23 @@ function originalPrice(product:any,variants:any[],current:number|null){
  const original=Math.max(...values,0);
  return current&&original>current?original:null;
 }
-function classify(title:string){const s=title.toLowerCase();if(/dress|shirt|shoe|sneaker|bag|jewel|fashion|clothing|hoodie|jeans/.test(s))return"fashion";if(/skin|beauty|serum|cream|makeup|hair|shampoo|perfume/.test(s))return"beauty";if(/tech|phone|audio|headphone|charger|gaming|laptop|camera|electronic/.test(s))return"tech";if(/fitness|gym|running|sport|yoga|dumbbell/.test(s))return"fitness";if(/outdoor|garden|patio|camping/.test(s))return"outdoor";return"home"}
+function classify(title:string){const s=title.toLowerCase();if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/lamp|light|pendant|chandelier|sconce|lighting|lantern/.test(s))return"lighting";if(/mirror|vase|rug|carpet|cushion|throw|decor|decoration|sculpture|wall art|clock/.test(s))return"decor";if(/sofa|couch|armchair|chair|table|desk|bed|dresser|cabinet|sideboard|shelf|stool|bench|ottoman|furniture|lounge|dining/.test(s))return"furniture";return"furniture"}
+function lowQualityDeal(title:string,brand:string,domain:string){
+ const text=`${title} ${brand} ${domain}`.toLowerCase();
+ return title.length>112||/td\s*[®™]?\b|hot\s*sale|last\s*day|buy\s*1|get\s*1|50k\+|multi-functional|body sculpting|wholesale|dropship|unbranded|free shipping|motion sensor|night light|rgb magnetic|thermometer|zesteur|accessoire|machine.*brûle|resistance band|sit-up training|mystery box/i.test(text)||/[\u{1f300}-\u{1faff}]/u.test(title)||/confozen|norbbshop|whitestitchs|smartpicksworld|mavrolert|onisly|aneed|hosinvest/i.test(text);
+}
 function toDeal(x:any,country:string):Deal|null{
  const variants=Array.isArray(x?.variants)?x.variants:[];
  const current=money(x?.price_range?.min||x?.priceRange?.min||variants[0]?.price);
  const original=originalPrice(x,variants,current);
  const images=media([x?.media,x?.images,x?.image_urls,x?.image,x?.featured_image,x?.featuredImage,...variants.map(v=>[v?.image,v?.images])]);
- const title=clean(x?.title),url=clean(x?.url||variants.find((v:any)=>v?.url||v?.checkout_url)?.url||variants.find((v:any)=>v?.checkout_url)?.checkout_url);
+ const title=clean(x?.title),seller=clean(x?.seller?.name||x?.merchant?.name||variants[0]?.seller?.name),domain=clean(x?.seller?.domain||x?.merchant?.domain||variants[0]?.seller?.domain),url=clean(x?.url||variants.find((v:any)=>v?.url||v?.checkout_url)?.url||variants.find((v:any)=>v?.checkout_url)?.checkout_url);
  if(!title||!url||!/^https?:\/\//i.test(url)||!images[0]||!current||!original||original<=current)return null;
+ if(lowQualityDeal(title,seller,domain))return null;
  const discount=Math.round((1-current/original)*100);
  if(discount<5)return null;
  return{
-  id:String(x?.id||url),title,brand:clean(x?.seller?.name||x?.merchant?.name||variants[0]?.seller?.name||"Independent retailer"),
+  id:String(x?.id||url),title,brand:seller||"Independent retailer",
   price:current,originalPrice:original,discountPercent:discount,currency:x?.price_range?.min?.currency||x?.priceRange?.min?.currency||CURRENCY[country]||"EUR",
   image:images[0],images,url,description:clean(x?.description||x?.descriptionHtml),category:classify(title),source:"shopify-global-catalog",
   rating:Number(x?.rating??x?.average_rating??x?.review_rating??x?.aggregateRating?.ratingValue)||undefined,
@@ -86,7 +91,8 @@ function encodeCursor(streams:Stream[]){return Buffer.from(JSON.stringify({v:1,s
 
 export async function GET(req:NextRequest){
  const s=req.nextUrl.searchParams,country=(s.get("country")||"FR").toUpperCase().slice(0,2),query=clean(s.get("q"));
- const queries=query?[query]:DEFAULT_STREAMS.slice(0,4);
+ const dealQuery=query&&(!/\b(?:sale|clearance|discount|deal|outlet)\b/i.test(query))?`${query} sale`:query;
+ const queries=dealQuery?[dealQuery]:DEFAULT_STREAMS;
  let streams:Stream[];
  try{streams=decodeCursor(s.get("cursor")||"",queries)}catch{return NextResponse.json({products:[],error:"Invalid Deals continuation"},{status:400})}
  try{
