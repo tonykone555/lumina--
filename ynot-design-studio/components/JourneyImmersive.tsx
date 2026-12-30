@@ -24,12 +24,21 @@ export function JourneyImmersive(){
   // Hold the authorized preview through the iframe's initial decode.
   try{
    const doc=target.contentDocument;
+   if(doc&&doc.location.pathname!==new URL(target.src,location.href).pathname)return;
+   const end=performance.now()+8000;
+   // The existing property demo initialises asynchronously after fetching its
+   // room manifest. An iframe load event alone doesn't mean its buttons work.
+   const interactive=()=>{
+    if(!doc)return false;
+    const ground=doc.querySelector<HTMLButtonElement>("button[data-level=ground]");
+    if(ground)return typeof ground.onclick==="function";
+    if(doc.getElementById("pano"))return !!doc.getElementById("tour")?.classList.contains("room-loaded");
+    if(doc.getElementById("hotspots"))return !!doc.querySelector("#hotspots button");
+    return doc.readyState==="complete";
+   };
    const image=doc?.querySelector<HTMLImageElement>("#render,#aerial");
    if(image)await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2200))]);
-   else if(doc?.getElementById("pano")){
-    const end=performance.now()+2400;
-    while(performance.now()<end&&!doc.getElementById("tour")?.classList.contains("room-loaded"))await new Promise(r=>setTimeout(r,100));
-   }
+   while(frame.current===target&&performance.now()<end&&!interactive())await new Promise(r=>setTimeout(r,100));
   }catch{}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(frame.current===target)setReady(true)}));
  };
@@ -37,17 +46,17 @@ export function JourneyImmersive(){
   <div ref={stage} className="journey-immersive-stage" data-live={launched?"true":"false"} data-ready={ready?"true":"false"} data-header-tone="dark">
    {demos.map((d,i)=><img key={d.id} src={d.preview} alt={d.id===mode?d.alt:""} aria-hidden={d.id!==mode} data-preview-selected={d.id===mode} data-preview-base={i===0} width={900} height={540} loading={i===0?"eager":"lazy"} fetchPriority="low" decoding="async"/>)}
    {launched&&<><iframe key={mode} ref={frame} src={current.src} title={current.label+" working demonstration"} allow="fullscreen" allowFullScreen onLoad={e=>void loaded(e.currentTarget)} tabIndex={ready?0:-1}/>{!ready&&<span className="journey-live-loading" role="status">Opening the experience…</span>}<button type="button" className="journey-live-exit" onClick={close}>Return to image</button></>}
-   {!launched&&<span className="journey-stage-caption">CASA LUMA · YNOT CONCEPT</span>}
+   {!launched&&<span className="journey-stage-caption">{mode==="masterplan"?"COASTAL TERRACES · CONCEPT MASTERPLAN":mode==="panorama"?"CASA LUMA · PANORAMIC CONCEPT":"CASA LUMA · YNOT CONCEPT"}</span>}
   </div>
   <div className="journey-panel journey-dark" data-header-tone="dark">
    <p className="journey-kicker">IMMERSIVE ARCHITECTURE</p>
    <h2 id="journey-immersive-title" className="journey-title">Space,<br/>made explorable.</h2>
    <p>Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website.</p>
    <nav className="journey-demo-options" aria-label="Choose a live architectural demonstration">
-    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{d.label}<span aria-hidden="true">↗</span></button>)}
+    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{d.label}</button>)}
    </nav>
    <p className="journey-demo-description" aria-live="polite">{current.description}</p>
-   <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?"Return to image":"Start exploring"}</button><a className="journey-link" href={current.link}>Full screen ↗</a></div>
+   <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?"Return to image":"Start exploring"}</button><a className="journey-link" href={current.link}>Full screen</a></div>
   </div>
  </section>
 }

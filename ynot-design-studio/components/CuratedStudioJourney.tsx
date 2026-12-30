@@ -4,7 +4,7 @@ import {HomeConfigurator} from "./HomeConfigurator";
 import {JourneyImmersive} from "./JourneyImmersive";
 import {FeaturedRenderSlideshow} from "./FeaturedRenderSlideshow";
 import {FilmPlayer} from "./FilmPlayer";
-import {additionalWorkflowPhotos as extra, homeWorkflowGroups} from "../content/home-workflow";
+import {additionalWorkflowPhotos as extra} from "../content/home-workflow";
 import showreels from "../content/showreels.json";
 import "./HomeRenderCatalogue.css";
 import "./CuratedStudioJourney.css";
@@ -35,7 +35,7 @@ const materials:Mat[]=[
  {area:"e",...craft,label:"Furniture craft study",href:"/studio"},
  {area:"f",...extra.wood,label:"Wood and fabrics",href:"/configurator"},
  {area:"h",...library,label:"A palette of materials",href:"/process"},
- {area:"i",...homeWorkflowGroups[1].tiles[0],label:"Reviewing upholstery",href:"/process"},
+ {area:"i",src:"/studio/studio-materials.webp",alt:"Illustrative material study with hands arranging stone, timber and woven fabrics",credit:"Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",label:"Building the material palette",href:"/process"},
  {area:"j",src:"/studio-workflow/plan-work.webp",alt:"Hands developing an architectural plan using drawings, materials and a tablet",credit:"Tima Miroshnichenko / Pexels — licensed illustrative workflow photograph; not YNOT staff, clients or commission. https://www.pexels.com/photo/an-architect-making-designs-and-layouts-6614757/",label:"From the drawing board",href:"/process"}
 ];
 const plans=[
@@ -74,7 +74,7 @@ export function CuratedStudioJourney(){
    <p className="journey-credit"><Link href="/process">Image and project credits</Link> · Independent photographic references and illustrative design studies.</p>
   </section>
   <section id="render-catalogue" className="journey-feature journey-dark" aria-labelledby="journey-feature-title" data-header-tone="dark">
-   <header className="journey-feature-heading"><div><p className="journey-kicker">FEATURED CONCEPT / CASA LUMA</p><h2 className="journey-title" id="journey-feature-title">From the outside in.</h2></div><div><p>A Mediterranean residence, presented as a complete digital experience: cinematic movement, architectural levels and connected interior views.</p><a className="journey-link" href="/interactive-villas/cutaway.html">Explore the residence ↗</a></div></header>
+   <header className="journey-feature-heading"><div><p className="journey-kicker">FEATURED CONCEPT / CASA LUMA</p><h2 className="journey-title" id="journey-feature-title">From the outside in.</h2></div><div><p>A Mediterranean residence, presented as a complete digital experience: cinematic movement, architectural levels and connected interior views.</p><a className="journey-link" href="/interactive-villas/cutaway.html">Explore the residence</a></div></header>
    {feature&&<div className="journey-feature-film" data-header-tone="dark"><FilmPlayer media={feature.media as Media} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/><a href="/showreels#casa-luma" className="journey-film-label">Casa Luma · in motion</a></div>}
    <div className="render-catalogue-grid journey-plan-grid" aria-label="Casa Luma architectural levels and floor plan">
     {plans.map((p,i)=><a key={p.src} href="/interactive-villas/cutaway.html" className={"render-catalogue-card journey-plan-tile journey-plan-"+i} data-header-tone={i===2?"light":"dark"} aria-label={p.title+" – explore the interactive residence"}><img src={p.src} alt={p.title+" of the Casa Luma concept residence"} title={conceptualCredit} loading="lazy" decoding="async"/><div><strong>{p.title}</strong><span>{p.detail}</span></div></a>)}
@@ -83,7 +83,7 @@ export function CuratedStudioJourney(){
   </section>
   <section id="production-process" className="journey-services journey-dark" aria-labelledby="journey-services-title" data-header-tone="dark">
    <div className="journey-services-intro"><p className="journey-kicker">OUR SERVICES</p><h2 className="journey-title" id="journey-services-title">What we create.</h2><p>Digital production that complements the work of architects, interior designers and CGI teams.</p></div>
-   <div className="journey-offers">{offers.map(o=><Link key={o.href} href={o.href} className="journey-offer"><span><strong>{o.name}</strong><small>{o.desc}</small></span><i aria-hidden="true">↗</i></Link>)}</div>
+   <div className="journey-offers">{offers.map(o=><Link key={o.href} href={o.href} className="journey-offer"><span><strong>{o.name}</strong><small>{o.desc}</small></span></Link>)}</div>
   </section>
   <section id="home-contact" className="journey-contact journey-split journey-ivory" aria-labelledby="journey-contact-title">
    <div className="journey-panel journey-ivory" data-header-tone="light"><p className="journey-kicker">LET’S WORK TOGETHER</p><h2 id="journey-contact-title" className="journey-title">Your vision<br/>starts here.</h2><p>Share your plans, photography or ideas. We can develop a tailored, immersive digital presentation around your project's visual language.</p><div className="journey-actions"><Link className="journey-link" href="/contact">Start a conversation</Link><Link className="journey-link" href="/project-studio">Prepare a project brief</Link></div></div>

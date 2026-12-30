@@ -178,3 +178,19 @@ body #main#main#main .curated-studio-journey .journey-offer{display:flex;align-i
 @media(prefers-reduced-motion:reduce){
  .journey-immersive-stage>img,.journey-immersive-stage iframe{transition:none!important;}
 }
+
+body #main#main#main .journey-demo-options button[aria-pressed=true]{border-bottom-color:var(--journey-taupe);}
+
+@media(min-width:768px){
+ body[data-presentation] #main#main#main .curated-studio-journey .journey-panel .journey-title{font-size:clamp(31px,3.55vw,52px)!important;}
+}
+
+/* The full-page configurator uses a sticky desktop visualization. In this
+   compact split editorial section it must scroll in ordinary document flow,
+   so the feature tabs and finish choices cannot overlap. */
+body #main#main#main .journey-config-view{align-self:stretch;}
+body #main#main#main .journey-config-view .config-editorial .configurator-visual{
+ position:relative!important;top:auto!important;inset:auto!important;min-height:0!important;align-self:stretch;width:100%;height:auto!important;
+}
+body #main#main#main .journey-config-view .config-editorial .configurator-groups{position:relative!important;inset:auto!important;display:flex!important;min-height:48px;flex-shrink:0;}
+body #main#main#main .journey-config-view .config-editorial .configurator-options{position:relative!important;inset:auto!important;}
