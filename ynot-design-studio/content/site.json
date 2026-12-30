@@ -60,6 +60,10 @@
         "href": "/"
       },
       {
+        "label": "Websites",
+        "href": "/websites"
+      },
+      {
         "label": "Visualisations",
         "href": "/visualisation"
       },
@@ -68,16 +72,12 @@
         "href": "/immersive-services"
       },
       {
-        "label": "Digital",
-        "href": "/digital-design"
-      },
-      {
         "label": "Projects",
         "href": "/portfolio"
       },
       {
-        "label": "Contact",
-        "href": "/contact"
+        "label": "Work with us",
+        "href": "/work-with-us"
       }
     ],
     "menuLabel": "Menu",
@@ -98,6 +98,17 @@
     },
     "visuals": [
       {
+        "label": "See a live website",
+        "href": "/websites",
+        "media": {
+          "src": "/experience-previews/websites.webp",
+          "kind": "image",
+          "alt": "Illustrative digital property presentation",
+          "credit": "YNOT Studio concept",
+          "focus": "center"
+        }
+      },
+      {
         "label": "Explore Casa Luma",
         "href": "/interactive-villas/cutaway.html",
         "media": {
@@ -105,28 +116,6 @@
           "kind": "image",
           "alt": "Aerial view of the Casa Luma concept residence",
           "credit": "Original YNOT Studio concept visualisation; not a completed building.",
-          "focus": "center"
-        }
-      },
-      {
-        "label": "Material and furniture choices",
-        "href": "/configurator",
-        "media": {
-          "src": "/configurator/villa-base.webp",
-          "kind": "image",
-          "alt": "Original concept of a Mediterranean villa living room with selectable sofa, coffee table, pendant light, optional floor lamp and side table",
-          "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
-          "focus": "center"
-        }
-      },
-      {
-        "label": "Our process",
-        "href": "/process",
-        "media": {
-          "src": "/studio/journal-sketch.webp",
-          "kind": "image",
-          "alt": "Illustrative close-up of a hand sketching an architectural layout beside a miniature model",
-          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
           "focus": "center"
         }
       },
@@ -146,7 +135,7 @@
   "hero": {
     "eyebrow": "YNOT / DIGITAL EXPERIENCE STUDIO",
     "title": "DESIGN BEYOND\nTHE RENDER.",
-    "subtitle": "Digital experiences for architecture and interiors.",
+    "subtitle": "Websites, visualisations and immersive experiences for architecture and real estate.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -177,8 +166,8 @@
       }
     ],
     "cta": {
-      "label": "Explore live experiences",
-      "href": "#live-experiences"
+      "label": "Explore our work",
+      "href": "#website-showcase"
     },
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
@@ -1634,24 +1623,28 @@
     "description": "Immersive digital experiences, visualisations and cinematography that complement your architecture and CGI team.",
     "links": [
       {
-        "label": "Our process",
-        "href": "/process"
+        "label": "Work with us",
+        "href": "/work-with-us"
       },
       {
-        "label": "Website integration",
+        "label": "Website design & integration",
         "href": "/websites"
+      },
+      {
+        "label": "Our process",
+        "href": "/process"
       },
       {
         "label": "Cinematic showreels",
         "href": "/showreels"
       },
       {
-        "label": "Client project studio",
-        "href": "/project-studio"
+        "label": "Contact",
+        "href": "/contact"
       },
       {
-        "label": "About YNOT Studio",
-        "href": "/studio"
+        "label": "Client project studio",
+        "href": "/project-studio"
       }
     ],
     "social": [],
@@ -1692,8 +1685,8 @@
       }
     ],
     "contact": {
-      "label": "Start a project",
-      "href": "/project-studio"
+      "label": "Work with us",
+      "href": "/work-with-us"
     }
   },
   "labels": {
@@ -2668,8 +2661,8 @@
   "homeChapters": [
     {
       "id": "digital-design",
-      "title": "Digital Design & Websites",
-      "description": "Bespoke websites and interactive experiences that extend your architectural and visual identity.",
+      "title": "Websites & Digital",
+      "description": "Build a tailored website or integrate immersive features into the one you already have.",
       "tone": "light",
       "layout": "mosaic",
       "opening": {
@@ -2679,24 +2672,16 @@
       },
       "links": [
         {
-          "label": "Digital design services",
-          "href": "/digital-design"
+          "label": "Live website example",
+          "href": "/website-demo/casa-luma.html"
         },
         {
           "label": "Website design & integration",
           "href": "/websites"
         },
         {
-          "label": "Our process",
-          "href": "/process"
-        },
-        {
-          "label": "Cinematic showreels",
-          "href": "/showreels"
-        },
-        {
-          "label": "Start a project",
-          "href": "/project-studio"
+          "label": "Work with us",
+          "href": "/work-with-us"
         }
       ],
       "tiles": [

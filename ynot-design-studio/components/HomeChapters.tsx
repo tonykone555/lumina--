@@ -13,6 +13,7 @@ import {ChapterNavigation} from "./ChapterNavigation";
 import {HomePanorama} from "./HomePanorama";
 import {ScrollStatement} from "./ScrollStatement";
 import "./ChapterFeature.css";
+import {WebsiteShowcase,StudioFilm,AgencyCollaboration} from "./AgencyStudio";
 import {villaOrderStills} from "../content/visual-tone";
 type Chapter=NonNullable<Site["homeChapters"]>[number];
 // The widest and tallest visual cells tell a short, service-led story
@@ -41,7 +42,7 @@ function ChapterOpening({chapter,lead}:{chapter:Chapter;lead:NonNullable<Chapter
 export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];opening?:ReactNode;closing?:ReactNode}){
  const panorama=chapters.flatMap(chapter=>chapter.links??[]).find(link=>link.href==="/interactive-villas/panorama.html");
  const panoramaAfter=site.homeFilmInterludes?.find(entry=>entry.title.trim().toLowerCase()==="places in motion");
- const chapterNodes=chapters.map(chapter=>{const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const remaining=lead?chapter.tiles?.slice(1):chapter.tiles;const tiles=remaining?villaOrderStills(remaining,t=>t.media):remaining;const fullGlass=lead&&chapter.opening&&chapter.id!=="digital-design"?tiles?.find(t=>t.media?.kind==="image"):undefined;const storyAt=(i:number)=>chapter.id==="digital-design"?digitalStories[i]:undefined;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
+ const chapterNodes=chapters.map(chapter=>{if(chapter.id==="digital-design")return <section key={chapter.id} id={chapter.id} className="agency-page home-chapter" aria-label="Websites and digital design"><WebsiteShowcase id="chapter-website-showcase"/><StudioFilm slug="people-in-motion" label="Digital production" title="From concept to delivery." description="Visual direction, websites and interactive experiences developed together." href="/websites" action="Explore website services"/><AgencyCollaboration id="chapter-agency-contact"/></section>;const palette=chapter.palette?site.editorialPalettes?.[chapter.palette]:undefined;const lead=chapter.opening&&chapter.tiles?.[0]?.media?chapter.tiles[0]:undefined;const remaining=lead?chapter.tiles?.slice(1):chapter.tiles;const tiles=remaining?villaOrderStills(remaining,t=>t.media):remaining;const fullGlass=lead&&chapter.opening&&chapter.id!=="digital-design"?tiles?.find(t=>t.media?.kind==="image"):undefined;const storyAt=(i:number)=>chapter.id==="digital-design"?digitalStories[i]:undefined;return <Fragment key={chapter.id}><section id={chapter.id} aria-labelledby={chapter.id+"-title"} className={"home-chapter chapter-tone-"+chapter.tone}>
   {lead?<ChapterOpening chapter={chapter} lead={lead}/>:<div className="chapter-heading" data-header-tone={chapter.tone==="light"?"light":"dark"}>
    <Reveal kind="text" enabled={site.motion.enabled} className="chapter-heading-copy"><h2 id={chapter.id+"-title"}>{chapter.title}</h2></Reveal>
    <div className="chapter-heading-detail"><Reveal kind="text" enabled={site.motion.enabled} className="chapter-description"><p>{chapter.description}</p></Reveal>

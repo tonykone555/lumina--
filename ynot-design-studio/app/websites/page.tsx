@@ -1,9 +1,10 @@
-import {DigitalServicePage} from "../../components/DigitalServicePage";
-import {examples as x,workflow as w} from "../../content/service-examples";
-export const metadata={title:"Website design & immersive experiences",description:"Premium websites for real estate, interior design and furniture brands, with visual portfolios, property tours, configurators and client project workspaces."};
-export default function Websites(){return <DigitalServicePage eyebrow="DIGITAL EXPERIENCES BUILT FOR YOUR BRAND" title="WEBSITES THAT PEOPLE CAN EXPLORE." description="Full-bleed portfolios and interactive experiences, made around your brand." blocks={[
- {title:"Editorial property websites",eyebrow:"Website design",description:"Immersive galleries and cinematic project pages.",media:w.ui,href:"/",action:"Explore our live website",note:w.ui.credit},
- {title:"Product & material configurators",eyebrow:"Interactive design",description:"Change furniture, lighting and finishes directly in the room.",media:x.configurator,href:"/configurator",action:"Try the configurator"},
- {title:"Interactive 360° room tours",eyebrow:"Virtual tour",description:"Look around the space and explore each room.",media:x.tour,href:"/interactive-villas/panorama.html",action:"Enter the virtual tour"},
- {title:"Client design workspaces",eyebrow:"Project studio",description:"Upload your references and explore new furniture and design ideas.",media:w.team,href:"/room-designer",action:"Explore the room designer",note:w.team.credit}
- ]}/>}
+import Link from "../../components/StudioLink";
+import {WebsiteShowcase,StudioFilm,AgencyCollaboration} from "../../components/AgencyStudio";
+export const metadata={title:"Websites & digital design",description:"Premium websites, property presentations and interactive integrations for architecture studios, developers and real estate agencies."};
+export default function Websites(){return <article className="agency-page">
+ <header className="agency-editorial agency-page-heading" data-header-tone="light"><p className="agency-kicker">YNOT Studio / Websites</p><div><h1>Digital design, built around your brand.</h1><p>We design and build websites that present your properties, spaces and work through cinematic visuals and real interactive experiences.</p><Link className="agency-primary" href="/work-with-us?service=website">Let's build your website</Link></div></header>
+ <WebsiteShowcase heading="A working example, not a mock-up."/>
+ <section className="agency-services" data-header-tone="light"><div className="agency-editorial"><p className="agency-kicker">Choose what you need</p><div><h2>A new website. Or a better one.</h2><p>We can build the complete project or integrate individual digital experiences into your current site.</p></div></div><div className="agency-service-list"><Link href="/work-with-us?service=website"><h3>Bespoke websites</h3><p>Responsive editorial portfolios, project pages and inquiry experiences.</p><span>Start</span></Link><Link href="/work-with-us?service=integration"><h3>Website integration</h3><p>Add tours, interactive plans, videos and configurators without a full redesign.</p><span>Start</span></Link><Link href="/work-with-us?service=ongoing"><h3>Agency production partner</h3><p>Support your ongoing client work under an agreed delivery and branding arrangement.</p><span>Start</span></Link></div></section>
+ <StudioFilm slug="people-in-motion" label="Digital production" title="From visual direction to the web." description="Design, renders, films and interactive experiences developed together." href="/process" action="See our process"/>
+ <AgencyCollaboration/>
+ </article>}
