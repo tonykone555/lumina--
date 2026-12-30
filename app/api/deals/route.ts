@@ -3,9 +3,11 @@ import {NextRequest,NextResponse} from "next/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
-// Deals starts with the same interior world as Studio. The Global Catalog
-// exposes sale pricing when the search intent includes a sale/clearance term.
-const DEFAULT_STREAMS=["armchair sale","pendant light sale","designer lighting sale","home decor sale","outdoor living sale","sofa sale"];
+// Deals uses the same Studio interaction model, but searches the full retail
+// world: clothing, beauty, home, tech, fitness and outdoor products.
+// The Global Catalog exposes sale pricing when the search intent includes a
+// sale/clearance term.
+const DEFAULT_STREAMS=["fashion sale","beauty skincare sale","home furniture sale","tech electronics sale","fitness sale","outdoor living sale"];
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
@@ -39,7 +41,7 @@ function originalPrice(product:any,variants:any[],current:number|null){
  const original=Math.max(...values,0);
  return current&&original>current?original:null;
 }
-function classify(title:string){const s=title.toLowerCase();if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/lamp|light|pendant|chandelier|sconce|lighting|lantern/.test(s))return"lighting";if(/mirror|vase|rug|carpet|cushion|throw|decor|decoration|sculpture|wall art|clock/.test(s))return"decor";if(/sofa|couch|armchair|chair|table|desk|bed|dresser|cabinet|sideboard|shelf|stool|bench|ottoman|furniture|lounge|dining/.test(s))return"furniture";return"furniture"}
+function classify(title:string){const s=title.toLowerCase();if(/dress|shirt|shoe|sneaker|bag|jewel|fashion|clothing|hoodie|jeans|apparel/.test(s))return"fashion";if(/skin|beauty|serum|cream|makeup|hair|shampoo|perfume|fragrance/.test(s))return"beauty";if(/tech|phone|audio|headphone|charger|gaming|laptop|camera|electronic|tablet|computer/.test(s))return"tech";if(/fitness|gym|running|sport|yoga|dumbbell|training/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/jewel|necklace|earring|bracelet|watch/.test(s))return"jewelry";if(/travel|luggage|suitcase|backpack/.test(s))return"travel";return"home"}
 function lowQualityDeal(title:string,brand:string,domain:string){
  const text=`${title} ${brand} ${domain}`.toLowerCase();
  return title.length>112||/td\s*[®™]?\b|hot\s*sale|last\s*day|buy\s*1|get\s*1|50k\+|multi-functional|body sculpting|wholesale|dropship|unbranded|free shipping|motion sensor|night light|rgb magnetic|thermometer|zesteur|accessoire|machine.*brûle|resistance band|sit-up training|mystery box/i.test(text)||/[\u{1f300}-\u{1faff}]/u.test(title)||/confozen|norbbshop|whitestitchs|smartpicksworld|mavrolert|onisly|aneed|hosinvest/i.test(text);
