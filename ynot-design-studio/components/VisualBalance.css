@@ -599,12 +599,12 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-r
 body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-state]{
  opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important
 }
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-entrance="true"][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{
+body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
+body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{
  transform:translate3d(-100%,0,0)!important
 }
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-entrance="true"][data-mosaic-state="shown"]:is(.render-catalogue-card,.vp-index-card)>img{
+body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
+body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="shown"]:is(.render-catalogue-card,.vp-index-card)>img{
  animation:mosaic-glass-photo-slide 2.4s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important
 }
 @media(prefers-reduced-motion:reduce){
@@ -641,4 +641,21 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-r
 }
 @media(prefers-reduced-motion:reduce){
  body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion^="slide-"] .scroll-caption-face.scroll-caption-face{transition:none!important}
+}
+
+/* A quiet, stationary photographic dissolve on selected mosaic cells.
+   The existing observer and queue stagger starts as the visitor scrolls. */
+body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]{
+ transform:none!important;animation:none!important;clip-path:none!important;
+ transition:opacity 2.2s cubic-bezier(.27,.18,.28,1)!important;
+}
+body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state="waiting"]{
+ opacity:.12!important;transition:none!important;
+}
+body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state="shown"]{opacity:1!important}
+body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]:focus-within{
+ opacity:1!important;transition:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]{opacity:1!important;transition:none!important}
 }

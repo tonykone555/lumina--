@@ -14,7 +14,8 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
   const tiles=Array.from(document.querySelectorAll<HTMLElement>(SELECTOR));
   const pending=new Set<HTMLElement>(),queued=new Set<HTMLElement>();
   const priority=new Map<HTMLElement,number>();
-  let frame=0,timer=0,nextAt=0,step=0;
+  let frame=0,timer=0,nextAt=0,step=0,stillIndex=0;
+  const entrancePattern=["turn","fade","turn","turn","fade","turn","turn","turn","fade"];
   const active=(el:HTMLElement)=>el.closest<HTMLElement>("[data-deck-panel]")?.dataset.active!=="false";
   const visible=(el:HTMLElement)=>{
    if(!active(el))return false;
@@ -25,7 +26,7 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
   };
   const show=(el:HTMLElement,instant=false)=>{
    el.style.setProperty("--mosaic-delay","0ms");
-   if(instant){delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip;delete el.dataset.mosaicEnteredAt}
+   if(instant){delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip;delete el.dataset.mosaicFade;delete el.dataset.mosaicEnteredAt}
    else el.dataset.mosaicEnteredAt=String(performance.now());
    el.dataset.mosaicState="shown";pending.delete(el);queued.delete(el);observer.unobserve(el);
   };
@@ -54,9 +55,11 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
    el.style.setProperty("--mosaic-delay","0ms");
    if(visible(el)){el.dataset.mosaicState="shown";return}
    el.dataset.mosaicEntrance="true";
-   // Every incoming still turns into place. Keep the grid itself stationary.
+   // Mix gentle dissolves with the existing picture turns and glass slides.
+   // The global pattern continues across even the shortest mosaic groups.
    if(el.matches(".chapter-picture,.vp-index-card,.collection-project-tile,.puzzle-tile,.render-catalogue-card,.gallery-mosaic>figure")&&!el.querySelector("video")&&el.querySelector("img")){
-    el.dataset.mosaicFlip=i%2===0?"left":"right";
+    if(entrancePattern[stillIndex++%entrancePattern.length]==="fade")el.dataset.mosaicFade="true";
+    else el.dataset.mosaicFlip=i%2===0?"left":"right";
    }
    el.dataset.mosaicState="waiting";pending.add(el);observer.observe(el);
   });
@@ -67,7 +70,7 @@ export function MosaicMotion({enabled}:{enabled:boolean}){
   window.addEventListener("studio:chapterchange",chapter);
   document.addEventListener("focusin",focus);
   preference.addEventListener("change",onPreference);
-  return()=>{cancelAnimationFrame(frame);window.clearTimeout(timer);observer.disconnect();window.removeEventListener("studio:chapterchange",chapter);document.removeEventListener("focusin",focus);preference.removeEventListener("change",onPreference);tiles.forEach(el=>{delete el.dataset.mosaicState;delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip;delete el.dataset.mosaicEnteredAt;el.style.removeProperty("--mosaic-delay")})}
+  return()=>{cancelAnimationFrame(frame);window.clearTimeout(timer);observer.disconnect();window.removeEventListener("studio:chapterchange",chapter);document.removeEventListener("focusin",focus);preference.removeEventListener("change",onPreference);tiles.forEach(el=>{delete el.dataset.mosaicState;delete el.dataset.mosaicEntrance;delete el.dataset.mosaicFlip;delete el.dataset.mosaicFade;delete el.dataset.mosaicEnteredAt;el.style.removeProperty("--mosaic-delay")})}
  },[enabled,path]);
  return null;
 }

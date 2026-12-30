@@ -35,7 +35,7 @@ export function ScrollTileMotion(){
    if(!glass)el.dataset.reverseMotion=colourMotions[colourIndex++%colourMotions.length];
    if(glass){
     const mosaic=el.closest<HTMLElement>(".chapter-tiles>.chapter-tile,.gallery-mosaic>figure,.collection-project-grid>.collection-project-tile,.project-puzzle>.puzzle-tile,.vp-index-grid>.vp-index-card,.render-catalogue-grid>.render-catalogue-card,.service-visual-grid>.service-visual-card");
-    if(mosaic){mosaic.dataset.mosaicGlass="true";delete mosaic.dataset.mosaicFlip;glassEntrances.add(mosaic)}
+    if(mosaic&&mosaic.dataset.mosaicFade!=="true"){mosaic.dataset.mosaicGlass="true";delete mosaic.dataset.mosaicFlip;glassEntrances.add(mosaic)}
    }
   });
   const near=new Set<HTMLElement>();
@@ -66,7 +66,8 @@ export function ScrollTileMotion(){
      const entered=Number(root?.dataset.mosaicEnteredAt??"0");
      // Never reveal a title before its photograph gets a chance to enter.
      if(root?.dataset.mosaicState==="waiting"){recheck=Math.min(recheck,180);continue}
-     if(entered>0&&now-entered<1250){recheck=Math.min(recheck,1250-(now-entered));continue}
+     const pictureTime=root?.dataset.mosaicFade==="true"?2200:1250;
+     if(entered>0&&now-entered<pictureTime){recheck=Math.min(recheck,pictureTime-(now-entered));continue}
     }
     turns.push({el,back,top:r.top,rank});
    }
