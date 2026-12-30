@@ -1835,7 +1835,7 @@
         "title": "Interior visions",
         "description": "Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
         "media": {
-          "src": "/films/showreels/interior-visions-dolly.mp4",
+          "src": "/films/showreels/interior-visions-2s.mp4",
           "poster": "/films/showreels/interior-visions-dolly.webp",
           "kind": "video",
           "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
@@ -1845,12 +1845,12 @@
       },
       {
         "title": "Details in motion",
-        "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+        "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into two-second edits.",
         "media": {
-          "src": "/films/showreels/details-and-living-dolly.mp4",
+          "src": "/films/showreels/details-and-living-2s.mp4",
           "poster": "/films/showreels/details-and-living-dolly.webp",
           "kind": "video",
-          "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+          "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into two-second edits.",
           "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels.",
           "focus": "center"
         }
@@ -2916,7 +2916,7 @@
           "label": "Cinematic editorial · 16 views",
           "href": "/showreels#interior-visions",
           "media": {
-            "src": "/films/showreels/interior-visions-dolly.mp4",
+            "src": "/films/showreels/interior-visions-2s.mp4",
             "poster": "/films/showreels/interior-visions-dolly.webp",
             "kind": "video",
             "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
@@ -4372,7 +4372,7 @@
     "statement": "We make your designs something people can explore.",
     "highlightRows": true,
     "featureFilm": {
-      "src": "/films/showreels/studio-perspectives-dolly.mp4",
+      "src": "/films/showreels/studio-perspectives-2s.mp4",
       "poster": "/films/showreels/studio-perspectives-dolly.webp",
       "kind": "video",
       "alt": "A cinematic selection of terraces, sculptural interiors, kitchens, wellness spaces and evening architecture",

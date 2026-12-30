@@ -1,5 +1,5 @@
 {
-  "method": "Monocular depth-estimated forward camera movement from previously approved source stills, no lateral pan. Original shot ordering and durations retained.",
+  "method": "Monocular depth-estimated forward camera movement from previously approved source stills, no lateral pan. Original shot ordering retained. Each shot retimed separately to exactly two seconds with frame interpolation, no blending between pictures.",
   "model": "Depth Anything V2 Small (Apache-2.0), onnx-community quantized ONNX conversion. Local inference.",
   "sources": {
     "studio-perspectives": [

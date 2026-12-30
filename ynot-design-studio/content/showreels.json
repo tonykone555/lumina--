@@ -144,8 +144,8 @@
   {
     "slug": "interior-visions",
     "title": "Interior visions",
-    "description": "Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders. Re-edited with simulated depth-aware forward camera movement.",
-    "seconds": 16,
+    "description": "Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders. Re-edited with simulated depth-aware forward camera movement. Each render remains on screen for two seconds.",
+    "seconds": 32,
     "shots": [
       {
         "label": "Villa Amaya · Arrival & living spaces",
@@ -229,7 +229,7 @@
       }
     ],
     "media": {
-      "src": "/films/showreels/interior-visions-dolly.mp4",
+      "src": "/films/showreels/interior-visions-2s.mp4",
       "poster": "/films/showreels/interior-visions-dolly.webp",
       "kind": "video",
       "alt": "Interior visions — Rooms, materials, light and lifestyle in an editorial sequence of supplied portfolio renders.",
@@ -240,8 +240,8 @@
   {
     "slug": "details-and-living",
     "title": "Details in motion",
-    "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits. Re-edited with simulated depth-aware forward camera movement.",
-    "seconds": 16,
+    "description": "Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into two-second edits. Re-edited with simulated depth-aware forward camera movement.",
+    "seconds": 32,
     "shots": [
       {
         "label": "Villa Amaya · Private interiors & bathrooms",
@@ -325,10 +325,10 @@
       }
     ],
     "media": {
-      "src": "/films/showreels/details-and-living-dolly.mp4",
+      "src": "/films/showreels/details-and-living-2s.mp4",
       "poster": "/films/showreels/details-and-living-dolly.webp",
       "kind": "video",
-      "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into one-second edits.",
+      "alt": "Details in motion — Material, sculptural lighting, kitchens, bathrooms, furniture and wellness references curated into two-second edits.",
       "credit": "YNOT Studio editorial montage. See shot-by-shot credits on /showreels. Depth-layered camera motion from supplied render stills; not filmed footage.",
       "focus": "center"
     }
@@ -397,8 +397,8 @@
   {
     "slug": "studio-perspectives",
     "title": "Spaces in perspective",
-    "description": "A fresh selection of approved villa, furniture, kitchen and lifestyle render references, edited for an immersive editorial presentation. Re-edited with simulated depth-aware forward camera movement.",
-    "seconds": 17.5,
+    "description": "A fresh selection of approved villa, furniture, kitchen and lifestyle render references, edited for an immersive editorial presentation. Re-edited with simulated depth-aware forward camera movement. Each render remains on screen for two seconds.",
+    "seconds": 28,
     "shots": [
       {
         "label": "Selected visual studies · Exterior & terraces",
@@ -472,7 +472,7 @@
       }
     ],
     "media": {
-      "src": "/films/showreels/studio-perspectives-dolly.mp4",
+      "src": "/films/showreels/studio-perspectives-2s.mp4",
       "poster": "/films/showreels/studio-perspectives-dolly.webp",
       "kind": "video",
       "alt": "A cinematic selection of terraces, sculptural interiors, kitchens, wellness spaces and evening architecture",
