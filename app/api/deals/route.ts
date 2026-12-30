@@ -3,7 +3,9 @@ import {NextRequest,NextResponse} from "next/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
-const DEFAULT_STREAMS=["fashion","beauty skincare","home furniture","tech electronics","fitness","outdoor furniture"];
+// The Global Catalog exposes sale pricing when the search intent includes a
+// sale/clearance term. The response's canonical field is `list_price`.
+const DEFAULT_STREAMS=["fashion sale","beauty skincare sale","home furniture sale","tech electronics sale","fitness sale","outdoor furniture sale"];
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
@@ -31,7 +33,8 @@ function originalPrice(product:any,variants:any[],current:number|null){
   product?.compare_at_price,product?.compareAtPrice,product?.compare_at_price_range?.max,
   product?.compareAtPriceRange?.maxVariantPrice,product?.price_range?.compare_at_price,
   product?.priceRange?.compareAtPriceRange?.maxVariantPrice,
-  ...variants.flatMap(v=>[v?.compare_at_price,v?.compareAtPrice,v?.original_price,v?.originalPrice,v?.price?.compare_at_price,v?.price?.compareAtPrice])
+  product?.list_price,product?.listPrice,product?.price_range?.list_price,
+  ...variants.flatMap(v=>[v?.compare_at_price,v?.compareAtPrice,v?.original_price,v?.originalPrice,v?.list_price,v?.listPrice,v?.price?.compare_at_price,v?.price?.compareAtPrice,v?.price?.list_price,v?.price?.listPrice])
  ].map(money).filter((v):v is number=>typeof v==="number"&&Number.isFinite(v));
  const original=Math.max(...values,0);
  return current&&original>current?original:null;
