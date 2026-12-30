@@ -19,3 +19,8 @@
 .featured-render-accessible-control:focus-visible{clip-path:none;z-index:4;width:auto;height:auto;left:12px;bottom:12px;color:white;background:#171613;padding:10px}
 @media(max-width:767px){.featured-render-slideshow{padding:16px 0}.featured-render-stage{aspect-ratio:4/3;max-height:55svh}.featured-render-thumbnails .image-thumbnail-list .image-thumbnail{width:62px;height:44px;flex-basis:62px}.featured-render-caption{padding-top:10px}.featured-render-caption small{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.featured-render-stage>img{transition:none}}
+
+/* Crossfade onto a decoded image, retaining the outgoing picture underneath. */
+.featured-render-stage>img[data-previous=true]{opacity:1;z-index:1;transition:none}
+.featured-render-stage>img[data-active=true]{opacity:1;z-index:2;transition:opacity 1.15s ease}
+@media(prefers-reduced-motion:reduce){.featured-render-stage>img[data-active=true],.featured-render-stage>img[data-previous=true]{transition:none}}

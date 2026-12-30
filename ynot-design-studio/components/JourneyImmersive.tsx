@@ -1,0 +1,53 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+const demos=[
+ {id:"residence",label:"Interactive residence",description:"Casa Luma · concept residence. Select a building level and enter a room.",link:"/interactive-villas/cutaway.html",src:"/interactive-villas/cutaway.html?embed=1",preview:"/experience-previews/cinematic.webp",alt:"Aerial exterior of the original Casa Luma concept"},
+ {id:"panorama",label:"Panoramic interiors",description:"Casa Luma · select 180° or 360°, look around and explore the rooms.",link:"/interactive-villas/cutaway-tour.html?room=ground-living",src:"/interactive-villas/cutaway-tour.html?room=ground-living&embed=1",preview:"/experience-previews/panorama.webp",alt:"Perspective view from the Casa Luma living room panorama"},
+ {id:"masterplan",label:"Aerial masterplans",description:"Coastal Terraces · a separate concept masterplan with selectable villas.",link:"/interactive-villas/index.html",src:"/interactive-villas/index.html",preview:"/experience-previews/masterplan.webp",alt:"Illustrative aerial masterplan of the Coastal Terraces concept"}
+] as const;
+type Mode=typeof demos[number]["id"];
+export function JourneyImmersive(){
+ const [mode,setMode]=useState<Mode>("residence"),[launched,setLaunched]=useState(false),[ready,setReady]=useState(false);
+ const current=demos.find(d=>d.id===mode)!;
+ const stage=useRef<HTMLDivElement>(null),frame=useRef<HTMLIFrameElement>(null),button=useRef<HTMLButtonElement>(null);
+ const choose=(id:Mode)=>{
+  if(id===mode&&launched)return;
+  setReady(false);setMode(id);setLaunched(true);
+  if(matchMedia("(max-width:767px)").matches)requestAnimationFrame(()=>stage.current?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
+ };
+ const close=()=>{setLaunched(false);setReady(false);requestAnimationFrame(()=>button.current?.focus({preventScroll:true}))};
+ useEffect(()=>{
+  const receive=(e:MessageEvent)=>{if(e.origin===location.origin&&e.source===frame.current?.contentWindow&&e.data?.type==="ynot-panorama-exit")close()};
+  window.addEventListener("message",receive);return()=>window.removeEventListener("message",receive);
+ },[]);
+ const loaded=async(target:HTMLIFrameElement)=>{
+  // Hold the authorized preview through the iframe's initial decode.
+  try{
+   const doc=target.contentDocument;
+   const image=doc?.querySelector<HTMLImageElement>("#render,#aerial");
+   if(image)await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2200))]);
+   else if(doc?.getElementById("pano")){
+    const end=performance.now()+2400;
+    while(performance.now()<end&&!doc.getElementById("tour")?.classList.contains("room-loaded"))await new Promise(r=>setTimeout(r,100));
+   }
+  }catch{}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(frame.current===target)setReady(true)}));
+ };
+ return <section id="live-experiences" className="journey-immersive journey-split" aria-labelledby="journey-immersive-title">
+  <div ref={stage} className="journey-immersive-stage" data-live={launched?"true":"false"} data-ready={ready?"true":"false"} data-header-tone="dark">
+   {demos.map((d,i)=><img key={d.id} src={d.preview} alt={d.id===mode?d.alt:""} aria-hidden={d.id!==mode} data-preview-selected={d.id===mode} data-preview-base={i===0} width={900} height={540} loading={i===0?"eager":"lazy"} fetchPriority="low" decoding="async"/>)}
+   {launched&&<><iframe key={mode} ref={frame} src={current.src} title={current.label+" working demonstration"} allow="fullscreen" allowFullScreen onLoad={e=>void loaded(e.currentTarget)} tabIndex={ready?0:-1}/>{!ready&&<span className="journey-live-loading" role="status">Opening the experience…</span>}<button type="button" className="journey-live-exit" onClick={close}>Return to image</button></>}
+   {!launched&&<span className="journey-stage-caption">CASA LUMA · YNOT CONCEPT</span>}
+  </div>
+  <div className="journey-panel journey-dark" data-header-tone="dark">
+   <p className="journey-kicker">IMMERSIVE ARCHITECTURE</p>
+   <h2 id="journey-immersive-title" className="journey-title">Space,<br/>made explorable.</h2>
+   <p>Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website.</p>
+   <nav className="journey-demo-options" aria-label="Choose a live architectural demonstration">
+    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{d.label}<span aria-hidden="true">↗</span></button>)}
+   </nav>
+   <p className="journey-demo-description" aria-live="polite">{current.description}</p>
+   <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?"Return to image":"Start exploring"}</button><a className="journey-link" href={current.link}>Full screen ↗</a></div>
+  </div>
+ </section>
+}
