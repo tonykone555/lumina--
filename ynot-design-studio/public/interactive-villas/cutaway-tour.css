@@ -1,0 +1,12 @@
+/* Casa Luma only: an uninterrupted panorama while the next room decodes. */
+#previous-room,#previous-fallback{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#previous-fallback{background-repeat:repeat-x}
+.vignette{z-index:2}
+#room-heading{z-index:3;top:max(76px,calc(env(safe-area-inset-top) + 60px))}
+#room-heading h1{font-size:clamp(28px,4vw,62px);letter-spacing:.025em}
+#loading{background:#11131094}
+#tour.room-loaded #loading{inset:auto 0 95px;padding:12px;background:none;text-shadow:0 1px 5px #000;text-align:center}
+.controls #view-mode{min-width:44px;font-size:11px;letter-spacing:.08em;font-weight:600}
+.controls #view-mode[aria-pressed=true]{border-bottom:1px solid currentColor}
+@media(max-width:500px){#room-heading h1{font-size:32px}.controls{gap:2px}.controls button{padding-inline:9px}}
+@media(prefers-reduced-motion:reduce){#previous-room,#previous-fallback{display:none!important}}

@@ -28,3 +28,86 @@
 @media(max-width:480px){.caption .replay{font-size:9px}.caption{font-size:8px;align-items:center}}
 
 .luma-cinematic{background:#111;color:#fff;width:100%;margin:0}.luma-film-copy{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end;padding:clamp(35px,6vw,85px) clamp(20px,6vw,90px)}.luma-film-copy>.eyebrow{grid-column:1/-1}.luma-film-copy h2{font-size:clamp(34px,6.5vw,82px);font-weight:300;line-height:1.04;letter-spacing:-.02em;margin:0}.luma-film-copy p{font-size:clamp(15px,1.5vw,20px);line-height:1.6;color:#ddd;margin:0;max-width:48ch}.luma-film-copy a{grid-column:1/-1;color:#fff;font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;min-height:44px;align-items:center}.luma-film-frame{width:100%;aspect-ratio:16/9;overflow:hidden}.luma-film-frame video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#111}@media(max-width:820px){.luma-film-copy{grid-template-columns:1fr;gap:15px}.luma-film-copy h2{font-size:37px}}
+
+/* Immersive architectural plate, not a split dashboard. The framed render
+   keeps the original 6:5 projection, with its exact matching room geometry. */
+:root{--charcoal:#111310;--limestone:#F2EFE8;--sand:#D8CFC0;--taupe:#928675;--olive:#777D6C}
+html{background:var(--charcoal);color:var(--limestone);font-family:Arial,Helvetica,sans-serif}
+.experience{position:relative;display:block;min-height:100vh;min-height:100svh;height:100vh;height:100svh;min-height:650px;isolation:isolate;overflow:hidden;background:var(--charcoal)}
+.experience header{position:absolute;inset:0 0 auto;z-index:8;padding:max(17px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));height:58px;pointer-events:none;text-shadow:0 1px 5px #000b}
+.experience header a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px}
+.experience header a:first-child{font-size:clamp(16px,1.8vw,22px);font-weight:600;letter-spacing:-.02em}
+.experience .intro{position:absolute;top:clamp(68px,10vh,110px);left:clamp(22px,4vw,60px);padding:0;gap:6px;display:grid;z-index:6;pointer-events:none;text-shadow:0 1px 9px #1119}
+.experience .intro .eyebrow{font-size:10px;color:inherit;opacity:.9}
+.experience h1{font-size:clamp(40px,6.2vw,86px);font-weight:300;letter-spacing:.015em}
+.experience .intro-note{font-size:12px;color:inherit;letter-spacing:.03em;opacity:.82}
+.visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:transparent}
+.visual-background{position:absolute;inset:-1px;background-image:var(--scene-image,url('cutaway/roof.webp'));background-position:center;background-size:cover;filter:blur(14px) brightness(.65);transform:scale(1.035);z-index:0}
+.visual::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,#111310c2 0%,#11131025 23%,transparent 42%,transparent 65%,#111310c4 100%)}
+.scene{width:min(100vw,calc(100svh * 1.44));aspect-ratio:6/5;margin:0;height:auto;position:relative;z-index:1;align-self:center;justify-self:center;overflow:hidden}
+.scene #render,.scene .lift-overlay,.scene #openingFilm{object-fit:fill}
+.scene img{display:block;width:100%;height:100%}
+.scene #openingFilm{opacity:0;transition:opacity .55s ease;background:none}.scene.film-ready #openingFilm{opacity:1}
+.scene .lift-overlay{z-index:2}
+.scene.arriving{animation:none}
+.scene.busy #zones,.scene.busy .markers{pointer-events:none}
+.marker{background:#11131055;padding:7px 9px;min-height:35px;border:0;border-radius:0;text-shadow:0 1px 4px #000,0 1px 12px #000;box-shadow:none;font-size:clamp(10px,1vw,12px);letter-spacing:.04em}
+.marker:hover,.marker:focus-visible,.marker.active{background:#111310b3;color:var(--limestone)}
+.scene svg polygon:hover,.scene svg polygon:focus-visible,.scene svg polygon.active{fill:#F2EFE824;stroke:#F2EFE8}
+.level-controls,.view-controls{top:clamp(75px,11vh,120px);right:max(22px,env(safe-area-inset-right));left:auto;background:none;border:0;backdrop-filter:none;border-radius:0;padding:0;gap:14px;z-index:6}
+.view-controls{top:calc(clamp(75px,11vh,120px) + 47px)}
+.level-controls button,.view-controls button{border-radius:0;padding:5px 0;min-height:44px;font-size:11px;letter-spacing:.1em;opacity:.72;text-shadow:0 1px 8px #000a}
+.level-controls button[aria-pressed=true],.view-controls button[aria-pressed=true]{background:none;color:inherit;border-bottom:1px solid currentColor;font-weight:600;opacity:1}
+.level-controls button:hover,.view-controls button:hover{opacity:1}
+.enter{bottom:15%;border:0;border-bottom:1px solid currentColor;background:#1113106b;color:var(--limestone);font-size:12px;text-transform:uppercase;letter-spacing:.08em;padding:12px 16px;min-height:44px}
+.caption{position:absolute;z-index:5;right:max(22px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;white-space:nowrap;padding:0;color:inherit;font-size:9px;letter-spacing:.12em;text-shadow:0 1px 5px #000}
+.caption .replay{min-height:44px;padding:0;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+.detail{position:absolute;z-index:5;left:clamp(22px,4vw,60px);bottom:max(35px,calc(env(safe-area-inset-bottom) + 22px));padding:0;width:min(550px,54vw);background:none;min-height:0;gap:9px;text-shadow:0 1px 7px #0008;pointer-events:none}
+.detail>*{pointer-events:auto}.detail .eyebrow{font-size:10px;color:inherit;opacity:.8}.detail h2{font-size:clamp(23px,3vw,42px);line-height:1.04;font-weight:300;letter-spacing:.01em}.detail p{font-size:12px;color:inherit;opacity:.88;line-height:1.4}.note{font-size:10px;line-height:1.4;color:inherit;opacity:.75}
+#roomNav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:0 2px;gap:15px;scrollbar-width:none;scroll-snap-type:x proximity}#roomNav::-webkit-scrollbar{display:none}#roomNav button{flex:0 0 auto;min-height:39px;border:0;padding:7px 0;font-size:11px;color:inherit;opacity:.65;text-shadow:inherit;scroll-snap-align:start}
+#roomNav button[aria-pressed=true]{background:none;color:inherit;opacity:1;font-weight:600;border-bottom:1px solid currentColor}
+.detail-actions{gap:20px;align-items:center}
+.action,.action.walk{border:0;border-bottom:1px solid currentColor;padding:6px 0;min-height:40px;color:inherit;background:none;text-transform:uppercase;font-size:11px;letter-spacing:.09em;text-shadow:inherit}
+.finish-demo{align-self:start;font-size:11px;color:inherit;line-height:1.35;min-height:30px;text-decoration:underline;text-underline-offset:4px}
+.finish-demo span{font-size:9px;opacity:.75;text-decoration:none;display:inline-block;margin-left:7px}
+.experience[data-mode="plan"]{color:var(--charcoal);background:var(--limestone)}
+.experience[data-mode="plan"] .visual-background,.experience[data-mode="plan"] .visual::after{display:none}
+.experience[data-mode="plan"] :is(header,.intro,.detail,.caption,.level-controls button,.view-controls button){text-shadow:none}
+.experience[data-mode="plan"] :is(a,button):focus-visible{outline-color:var(--charcoal)}
+#planCanvas{position:relative;z-index:1;width:min(100%,calc((100svh - 165px)*1.23));height:calc(100% - 180px);max-width:1050px;aspect-ratio:auto;min-height:0;background:var(--limestone);padding:30px 35px 75px;overflow:visible}
+#planCanvas rect.room{fill:#F5F2EC;stroke:#585b52;stroke-width:.075}
+#planCanvas rect.room.active,#planCanvas rect.room:hover,#planCanvas rect.room:focus-visible{fill:var(--sand);stroke:#111310;stroke-width:.12}
+#planCanvas text{font-size:.29px;letter-spacing:.012em;fill:#282b24;pointer-events:none}#planCanvas .north-label{font-size:.24px;letter-spacing:.04em}
+.luma-cinematic{background:var(--charcoal);color:var(--limestone)}.luma-film-copy{gap:10px 24px}.luma-film-copy h2{font-size:clamp(32px,5vw,70px)}.luma-film-copy p{font-size:16px}.luma-film-copy a{text-decoration:underline;text-underline-offset:5px}
+.end{background:var(--limestone);color:var(--charcoal);padding:clamp(32px,6vw,80px) clamp(22px,6vw,90px)}.end p,.end .eyebrow,.end .tour,.end .tour span{color:inherit}.end a,.end .tour{border:0;border-bottom:1px solid currentColor;padding:8px 0;background:none;color:inherit}
+#tourDialog{background-color:var(--charcoal);background-image:var(--dialog-scene);background-position:center;background-size:cover}
+#tourFrame{opacity:0;transition:opacity .5s ease}#tourDialog.room-ready #tourFrame{opacity:1}
+#closeTour{border:0;padding:12px 0;background:none;backdrop-filter:none;text-shadow:0 1px 7px #000;min-height:44px}
+@media(min-width:821px){.scene{clip-path:none}#planCanvas{align-self:start;margin-top:100px;height:calc(100% - 315px);padding:12px 25px 20px}}
+@media(max-width:820px){
+ .experience{min-height:620px}
+ .experience .intro{top:max(62px,calc(env(safe-area-inset-top) + 53px));left:18px}
+ .experience h1{font-size:40px}.experience header{padding-inline:18px}
+ .level-controls,.view-controls{top:max(156px,calc(env(safe-area-inset-top) + 141px));gap:13px;left:18px;right:auto}
+ .view-controls{right:18px;left:auto;gap:12px}
+ .level-controls button,.view-controls button{font-size:10px;letter-spacing:.04em}
+ .scene{width:min(142vw,calc((100svh - 130px)*1.2));margin-top:-55px}
+ .marker{font-size:9px;padding:4px 5px;min-height:30px}
+ .detail{left:18px;right:18px;width:auto;bottom:max(54px,calc(env(safe-area-inset-bottom) + 43px));gap:5px}
+ .detail h2{font-size:25px}.detail p{font-size:11px;max-width:46ch}.detail-actions{gap:15px}.detail .note{font-size:9px}
+ #roomNav{gap:13px}#roomNav button{min-height:35px;padding:5px 0}
+ .caption{left:18px;right:18px;bottom:max(9px,env(safe-area-inset-bottom));justify-content:space-between;font-size:8px;gap:5px}
+ .caption .replay{font-size:9px;min-height:40px}
+ #planCanvas{width:100%;align-self:start;margin-top:203px;height:calc(100% - 380px);padding:2px 6px 10px}
+ .experience[data-mode="plan"] .detail p{max-width:40ch}
+ .finish-demo{font-size:10px;min-height:24px}.finish-demo span{margin-left:5px}
+}
+@media(max-width:360px){.level-controls,.view-controls{gap:8px}.level-controls button,.view-controls button{font-size:9px}.level-controls{left:12px}.view-controls{right:12px}}
+@media(prefers-reduced-motion:reduce){.scene #openingFilm,#tourFrame{transition:none!important}}
+
+/* The proposal can embed the same working experience without a global site header. */
+body.embedded .experience header,body.embedded .luma-cinematic,body.embedded .end{display:none}
+body.embedded .experience{min-height:0}body.embedded .experience .intro{top:18px}body.embedded .level-controls{top:24px}body.embedded .view-controls{top:70px}
+@media(max-width:820px){body.embedded .level-controls,body.embedded .view-controls{top:105px}body.embedded .scene{margin-top:-28px}body.embedded .experience .intro{top:14px}body.embedded .intro h1{font-size:30px}}
+
+@media (max-width:820px){body.embedded #planCanvas{margin-top:146px;height:calc(100% - 319px)}}

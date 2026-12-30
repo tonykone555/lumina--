@@ -40,7 +40,7 @@ function Still({tile}:{tile:Tile}){
 function workflowTiles(index:number,limit:number):Tile[]{
  const group=homeWorkflowGroups[index];
  // Use varied creative-work imagery instead of repeating several near-identical portraits from one shoot.
- const entries=index===0?[group.tiles[0],extra.mood,homeWorkflowGroups[3].tiles[0]]:group.tiles.slice(0,limit);
+ const entries=index===0?[extra.mood,homeWorkflowGroups[3].tiles[0],group.tiles[1]]:index===5?[group.tiles[0],group.tiles[2]]:group.tiles.slice(0,limit);
  return entries.map((entry,i)=>i===0?{
   ...entry,id:"workflow-"+group.id,title:group.title,eyebrow:group.eyebrow,summary:group.description,href:group.href,
   links:[{href:group.href,label:group.action}],glass:true,note:"Illustrative stock photography"
@@ -51,12 +51,12 @@ function homeStills():Tile[]{
  const capability:Tile[]=[
   {...photos.render,title:"Digital design for your brand.",id:"digital-capabilities",href:"/digital-design",glass:true,eyebrow:"WHAT WE CREATE FOR YOU",summary:"Renders, films and interactive experiences.",links:[{href:"/digital-design",label:"Explore services"},{href:"/project-studio",label:"Start a project"}]},
   {...services[2].media,title:services[2].title,subtitle:services[2].detail,href:services[2].href},
-  {...services[3].media,title:services[3].title,subtitle:services[3].detail,href:services[3].href},
-  {...extra.homeLead,title:"Photorealistic renders",subtitle:"Digital visualisation and virtual staging",href:"/visualisation"}
+  {...site.editorialPalettes!.horizonte.detail!.media,title:"Digital design, from the model.",subtitle:"Bespoke architectural websites",href:"/websites"},
+  {...site.editorialPalettes!.furniture.detail!.media,title:"Material and craftsmanship",subtitle:"Design studies · illustrative imagery",href:"/interior-studies"}
  ];
  const featured=new Set(["villa-amaya","villa-albinoni-sierra-blanca","oasis-villa-riyadh"]);
  const villas=toneOrder(portfolio.filter(project=>featured.has(project.slug)),p=>p.cover);
- const workflow=[{index:0,limit:3},{index:4,limit:2},{index:1,limit:3}];
+ const workflow=[{index:0,limit:3},{index:5,limit:2},{index:1,limit:3}];
  const seenTitles=new Map<string,number>();
  const catalogue=villas.flatMap((project,index)=>{
   const group:Tile[]=villaImages(project).map(({photo,label},i)=>{
@@ -68,10 +68,10 @@ function homeStills():Tile[]{
  });
  const process:Tile[]=productionStages.map((stage,index)=>{
   const m=stage.media[0];
-  const photo=index===3?extra.edit:{src:m.kind==="video"?(m.poster??m.src):m.src,alt:m.alt,credit:m.credit,focus:m.focus};
+  const photo=index===3?site.editorialPalettes!.films.detail!.media:{src:m.kind==="video"?(m.poster??m.src):m.src,alt:m.alt,credit:m.credit,focus:m.focus};
   return {...photo,id:index===0?"production-process":undefined,title:stage.title,eyebrow:index===0?"HOW WE WORK":undefined,summary:stage.summary,href:stage.href,glass:true,links:[{href:stage.href,label:stage.action},...(index===0?[{href:"/process",label:"Full process"}]:[])]};
  });
- return [...capability,...catalogue,...workflowTiles(6,2),...process];
+ return [...capability,...catalogue,...workflowTiles(2,2),...process];
 }
 
 function reel(slug:string):Reel{

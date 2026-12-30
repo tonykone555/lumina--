@@ -712,24 +712,6 @@
  }
 }
 
-/* Editorial picture mosaic: no moving grid or layout shifts. Each tile
-   starts as a faint preview and quietly resolves in a deliberately mixed
-   order, rather than fading row by row. */
-body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]{
- transform:none!important;clip-path:none!important;animation:none!important;
- transition:opacity 2s cubic-bezier(.3,.18,.23,1)!important;
- transition-delay:var(--mosaic-delay,0ms)!important;
-}
-body[data-motion="on"][data-reveal-style] main [data-mosaic-state="waiting"][data-mosaic-state]{
- opacity:.19!important;transition:none!important;
-}
-body[data-motion="on"][data-reveal-style] main [data-mosaic-state="shown"][data-mosaic-state]{opacity:1!important}
-body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]:focus-within{
- opacity:1!important;transition:none!important;
-}
-@media(prefers-reduced-motion:reduce){
- body[data-motion="on"][data-reveal-style] main [data-mosaic-state][data-mosaic-state]{opacity:1!important;transition:none!important}
-}
 /* Narrow white seams, with no outside page gutters. The title appears
    directly on the top-left of each photograph, with no caption box. */
 :is(.studio-deck,.curated-home) .home-chapter:not(#materials) .chapter-tiles{
@@ -848,34 +830,11 @@ body #main .visual-portfolio .vp-index-grid .vp-index-card:nth-child(n) .vp-card
 }
 /* An occasional soft turn of the image, never of its grid cell. Captions
    appear after the first part of the reveal, leaving the photograph in view. */
-@keyframes mosaic-image-turn{
- from{transform:perspective(900px) rotateY(var(--tile-turn,20deg)) scale(1.13)}
- 60%{transform:perspective(900px) rotateY(3deg) scale(1.035)}
- to{transform:perspective(900px) rotateY(0deg) scale(1)}
-}
 @keyframes mosaic-caption-emerge{
  from{opacity:0;translate:0 5px}
  to{opacity:1;translate:0 0}
 }
-body[data-motion="on"] #main [data-mosaic-flip="left"]{--tile-turn:-20deg}
-body[data-motion="on"] #main [data-mosaic-flip="right"]{--tile-turn:20deg}
-body[data-motion="on"] #main [data-mosaic-state="shown"][data-mosaic-flip] :is(.chapter-picture-link>.media,.card-media,.preview-main,.vp-index-card>img){
- animation:mosaic-image-turn 2.8s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important;
- transform-origin:center!important;
-}
-body[data-motion="on"] #main .vp-index-card[data-mosaic-state="shown"][data-mosaic-flip]>img{
- animation:mosaic-image-turn 2.8s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important;
-}
-body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){opacity:0!important}
-body[data-motion="on"] #main [data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){
- animation:mosaic-caption-emerge .9s ease-out calc(var(--mosaic-delay,0ms) + 620ms) both!important;
-}
-body[data-motion="on"] #main [data-mosaic-entrance="true"]:focus-within :is(.chapter-picture-caption,.vp-card-copy,.card-caption){animation:none!important;opacity:1!important;translate:none!important}
-@media(prefers-reduced-motion:reduce){
- body[data-motion="on"] #main [data-mosaic-flip] :is(.chapter-picture-link>.media,.card-media,.preview-main,.vp-index-card>img),
- body[data-motion="on"] #main .vp-index-card[data-mosaic-flip]>img{animation:none!important;transform:none!important}
- body[data-motion="on"] #main [data-mosaic-entrance="true"] :is(.chapter-picture-caption,.vp-card-copy,.card-caption){animation:none!important;opacity:1!important;translate:none!important}
-}
+
 
 /* Consistent quiet captions on photographic project grids, without
    changing the full-page project opening or editorial text panels. */

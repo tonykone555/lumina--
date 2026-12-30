@@ -4,17 +4,17 @@
   "brand": {
     "name": "YNOT Design Studio",
     "wordmark": "YNOT / STUDIO",
-    "descriptor": "Websites · Digital renders · Interactive experiences",
+    "descriptor": "Digital experiences for architecture and interiors.",
     "conceptNotice": "Architectural visualisations are illustrative, not photographs of completed buildings.",
-    "metaDescription": "YNOT Studio creates digital renders, cinematic content, immersive virtual tours and premium websites for interior design, real estate, hospitality and furniture brands."
+    "metaDescription": "YNOT Studio creates immersive property experiences, interactive configurators, architectural visualisations, cinematic films and bespoke websites for architecture firms, interior studios and luxury property developers."
   },
   "theme": {
-    "background": "#000000",
-    "ink": "#f5f5f5",
-    "muted": "#b5b5b5",
-    "surface": "#0b0b0b",
-    "accent": "#b8b8b8",
-    "heroInk": "#ffffff",
+    "background": "#111310",
+    "ink": "#F2EFE8",
+    "muted": "#D8CFC0",
+    "surface": "#171916",
+    "accent": "#777D6C",
+    "heroInk": "#F2EFE8",
     "headingFont": "system",
     "bodyFont": "system",
     "gutter": 52,
@@ -24,7 +24,7 @@
     "headingScale": 1,
     "presentation": "cinematic",
     "mediaGutter": 0,
-    "mediaGap": 3,
+    "mediaGap": 0,
     "projectPreview": "mosaic",
     "galleryNavigation": "thumbnails",
     "headerStyle": "transparent",
@@ -56,116 +56,24 @@
   "nav": {
     "links": [
       {
-        "label": "Digital Design & Websites",
-        "href": "/digital-design",
-        "children": [
-          {
-            "label": "Digital production",
-            "href": "/digital-design"
-          },
-          {
-            "label": "Website design & integration",
-            "href": "/websites"
-          }
-        ]
+        "label": "Studio",
+        "href": "/"
       },
       {
-        "label": "Our process",
-        "href": "/process"
-      },
-      {
-        "label": "Visual renders",
+        "label": "Visualisations",
         "href": "/visualisation"
       },
       {
-        "label": "Immersive experiences",
-        "href": "/immersive-services",
-        "children": [
-          {
-            "label": "Immersive services",
-            "href": "/immersive-services"
-          },
-          {
-            "label": "Interactive interiors",
-            "href": "/experience"
-          },
-          {
-            "label": "360° room tours",
-            "href": "/interactive-villas/panorama.html"
-          },
-          {
-            "label": "Interactive villas",
-            "href": "/interactive-villas/index.html"
-          },
-          {
-            "label": "Villa floor plans",
-            "href": "/interactive-villas/cutaway.html"
-          },
-          {
-            "label": "Furniture configurator",
-            "href": "/configurator"
-          },
-          {
-            "label": "Room Designer",
-            "href": "/room-designer"
-          },
-          {
-            "label": "Walkthrough films",
-            "href": "/films"
-          }
-        ]
+        "label": "Immersive",
+        "href": "/immersive-services"
       },
       {
-        "label": "Cinematic showreels",
-        "href": "/showreels"
+        "label": "Digital",
+        "href": "/digital-design"
       },
       {
-        "label": "Visual portfolio",
+        "label": "Projects",
         "href": "/portfolio"
-      },
-      {
-        "label": "Visual collections",
-        "href": "/collections/interiors",
-        "children": [
-          {
-            "label": "Interior design",
-            "href": "/collections/interiors"
-          },
-          {
-            "label": "Villas & residences",
-            "href": "/collections/residences"
-          },
-          {
-            "label": "Hospitality",
-            "href": "/collections/hospitality"
-          },
-          {
-            "label": "Concept projects",
-            "href": "/projects"
-          },
-          {
-            "label": "Interior studies",
-            "href": "/interior-studies"
-          }
-        ]
-      },
-      {
-        "label": "Client Project Studio",
-        "href": "/project-studio"
-      },
-      {
-        "label": "Studio",
-        "href": "/studio",
-        "children": [
-          {
-            "label": "Philosophy",
-            "href": "/studio"
-          },
-          {
-            "label": "Services",
-            "href": "/studio#services"
-          }
-        ]
       },
       {
         "label": "Contact",
@@ -174,7 +82,7 @@
     ],
     "menuLabel": "Menu",
     "closeLabel": "Close",
-    "homeLabel": "Home",
+    "homeLabel": "Studio",
     "contactLabel": "Get in touch",
     "ariaLabel": "Primary navigation",
     "feature": {
@@ -190,24 +98,24 @@
     },
     "visuals": [
       {
-        "label": "Digital Design & Websites",
-        "href": "/digital-design",
+        "label": "Explore Casa Luma",
+        "href": "/interactive-villas/cutaway.html",
         "media": {
-          "src": "/studio-workflow/website-work.webp",
+          "src": "/interactive-villas/cutaway/roof.webp",
           "kind": "image",
-          "alt": "A designer creating a digital interface on a desktop computer",
-          "credit": "Zayed Hossain / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/young-designer-at-work-creating-ui-on-desktop-36747234/",
+          "alt": "Aerial view of the Casa Luma concept residence",
+          "credit": "Original YNOT Studio concept visualisation; not a completed building.",
           "focus": "center"
         }
       },
       {
-        "label": "Visual renders",
-        "href": "/visualisation",
+        "label": "Material and furniture choices",
+        "href": "/configurator",
         "media": {
-          "src": "/portfolio/selected-visuals/exterior-and-terraces-f689ea57eff4.webp",
+          "src": "/configurator/villa-base.webp",
           "kind": "image",
-          "alt": "Selected visual studies — exterior & terraces, view 3",
-          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+          "alt": "Original concept of a Mediterranean villa living room with selectable sofa, coffee table, pendant light, optional floor lamp and side table",
+          "credit": "Original AI-generated fictional villa concept by YNOT Design Studio. Furnishings are illustrative, not exact catalogue product photographs.",
           "focus": "center"
         }
       },
@@ -215,30 +123,30 @@
         "label": "Our process",
         "href": "/process",
         "media": {
-          "src": "/studio-workflow/plan-work.webp",
+          "src": "/studio/journal-sketch.webp",
           "kind": "image",
-          "alt": "An overhead view of someone developing plans with drawings, materials and a tablet",
-          "credit": "Tima Miroshnichenko / Pexels — licensed illustrative stock photography, not a photograph of YNOT staff, clients or commissioned work. https://www.pexels.com/photo/an-architect-making-designs-and-layouts-6614757/",
+          "alt": "Illustrative close-up of a hand sketching an architectural layout beside a miniature model",
+          "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
           "focus": "center"
         }
       },
       {
-        "label": "Immersive experiences",
-        "href": "/immersive-services",
+        "label": "Cinematic presentations",
+        "href": "/showreels",
         "media": {
-          "src": "/portfolio/zagaleta-a-14/details-and-other-views-8f473f1a4064.webp",
-          "alt": "Zagaleta A-14 — arrival & living spaces, view 4",
+          "src": "/films/showreels/interior-visions-dolly.webp",
           "kind": "image",
-          "credit": "Project imagery supplied by Jason and cleared for portfolio display; original design and visualisation authorship is retained by its creators.",
+          "alt": "Frame from the Interior Visions cinematic render study",
+          "credit": "Approved supplied portfolio reference; original design and visualisation authorship retained.",
           "focus": "center"
         }
       }
     ]
   },
   "hero": {
-    "eyebrow": "Digital render & design studio",
-    "title": "Design,\nexperienced differently.",
-    "subtitle": "We create renders, films, 360° tours and immersive websites for property and design brands.",
+    "eyebrow": "YNOT / DIGITAL EXPERIENCE STUDIO",
+    "title": "DESIGN BEYOND\nTHE RENDER.",
+    "subtitle": "Digital experiences for architecture and interiors.",
     "alignment": "left",
     "height": "viewport",
     "slides": [
@@ -269,8 +177,8 @@
       }
     ],
     "cta": {
-      "label": "Explore what we create",
-      "href": "#digital-capabilities"
+      "label": "Explore live experiences",
+      "href": "#live-experiences"
     },
     "pauseLabel": "Pause slideshow",
     "playLabel": "Play slideshow",
@@ -1721,29 +1629,29 @@
     ]
   },
   "footer": {
-    "eyebrow": "Let’s create something",
-    "title": "Let’s bring your brand to life.",
-    "description": "Premium digital design, visual storytelling and interactive experiences for architecture, interiors, hospitality and furniture brands.",
+    "eyebrow": "YOUR DESIGN. YOUR AUDIENCE.",
+    "title": "Let’s bring your spaces to life.",
+    "description": "Immersive digital experiences, visualisations and cinematography that complement your architecture and CGI team.",
     "links": [
       {
-        "label": "Digital Design & Websites",
-        "href": "/digital-design"
+        "label": "Our process",
+        "href": "/process"
       },
       {
-        "label": "Visualisation",
-        "href": "/visualisation"
+        "label": "Website integration",
+        "href": "/websites"
       },
       {
-        "label": "Immersive services",
-        "href": "/immersive-services"
+        "label": "Cinematic showreels",
+        "href": "/showreels"
       },
       {
-        "label": "Visual portfolio",
-        "href": "/portfolio"
+        "label": "Client project studio",
+        "href": "/project-studio"
       },
       {
-        "label": "Concept projects",
-        "href": "/projects"
+        "label": "About YNOT Studio",
+        "href": "/studio"
       }
     ],
     "social": [],
@@ -2013,8 +1921,8 @@
   },
   "studioPages": {
     "eyebrow": "YNOT / Studio",
-    "title": "DIGITAL PRODUCTION FOR DESIGN BRANDS",
-    "description": "We create interior and property visualisations, cinematic content, interactive experiences and bespoke websites that help design-led businesses present their projects and products online.",
+    "title": "DESIGN BEYOND THE RENDER.",
+    "description": "A digital experience studio for architecture, interiors and property. We work with your existing plans, imagery, CGI and brand to create interactive presentations, cinematic content and bespoke websites.",
     "hero": {
       "src": "/studio/studio-collaboration.mp4",
       "poster": "/studio/studio-collaboration.webp",
@@ -2761,7 +2669,7 @@
     {
       "id": "digital-design",
       "title": "Digital Design & Websites",
-      "description": "We create visual content, premium websites and interactive experiences for your brand.",
+      "description": "Bespoke websites and interactive experiences that extend your architectural and visual identity.",
       "tone": "light",
       "layout": "mosaic",
       "opening": {
@@ -2793,14 +2701,14 @@
       ],
       "tiles": [
         {
-          "title": "Digital architecture",
-          "label": "Floor plan development · stock photography",
+          "title": "From the drawing board",
+          "label": "Architecture · concept illustration",
           "href": "/visualisation",
           "media": {
-            "src": "/studio-workflow/architect-workstation.webp",
+            "src": "/studio/journal-sketch.webp",
             "kind": "image",
-            "alt": "A designer looking at an architectural floor plan on a desktop computer",
-            "credit": "Kaboompics / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/crop-estate-agent-working-with-computer-in-office-4491459/",
+            "alt": "Illustrative close-up of a hand sketching an architectural layout beside a miniature model",
+            "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
             "focus": "center"
           }
         },
@@ -2865,14 +2773,14 @@
           }
         },
         {
-          "title": "Visual direction",
-          "label": "Digital creative work · stock photography",
-          "href": "/room-designer",
+          "title": "Tactile visual direction",
+          "label": "Materials · concept illustration",
+          "href": "/process",
           "media": {
-            "src": "/studio-workflow/creative-designer.webp",
+            "src": "/studio/studio-fabrics.webp",
             "kind": "image",
-            "alt": "A designer at a desk working on plans and creative references",
-            "credit": "Antoni Shkraba Studio / Pexels — licensed illustrative workflow photography. The people and locations are not YNOT staff, clients or commissioned work. https://www.pexels.com/photo/focused-woman-working-in-office-6322364/",
+            "alt": "Illustrative scene of designers exploring fabric and furniture samples",
+            "credit": "Original fictional design-process imagery generated for YNOT Design Studio; not photographs of staff, clients or commissioned work.",
             "focus": "center"
           }
         },
@@ -3176,12 +3084,12 @@
     {
       "id": "immersive-experiences",
       "title": "Immersive experiences",
-      "description": "360° property tours, interactive floor plans and product configurators for your website.",
+      "description": "Explore rooms, compare furniture and finishes, navigate plans and select villas. Working digital experiences, made to fit your existing website.",
       "tone": "dark",
       "layout": "experience",
       "links": [
         {
-          "label": "Design your space",
+          "label": "Try the live configurator",
           "href": "/#home-configurator"
         },
         {
@@ -4312,13 +4220,13 @@
     }
   },
   "homeServices": {
-    "eyebrow": "For interiors, real estate, hospitality & design-led brands",
+    "eyebrow": "FOR ARCHITECTS, INTERIOR DESIGNERS & PROPERTY DEVELOPERS",
     "title": "What we do for you.",
-    "description": "Renders, motion and interactive websites, made for your brand.",
+    "description": "Digital experiences that complement your design and CGI team. Built around your brand, your spaces and the way you present them.",
     "services": [
       {
         "title": "Website design & development",
-        "description": "Premium responsive sites and integration with your existing website."
+        "description": "Bespoke architectural websites or seamlessly integrated experiences on your existing site."
       },
       {
         "title": "Interior renders & property visualisation",
@@ -4342,7 +4250,7 @@
       },
       {
         "title": "Ongoing digital production",
-        "description": "New project pages, fresh renders and ongoing digital content."
+        "description": "A digital production partner for new projects, evolving visual libraries and ongoing content."
       }
     ],
     "processTitle": "How we work with you",

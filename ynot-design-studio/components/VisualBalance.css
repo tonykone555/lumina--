@@ -199,58 +199,30 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scrol
  max-width:none!important;margin:0!important;box-sizing:border-box!important;z-index:6!important;
  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
  gap:8px!important;padding:clamp(12px,2.4vw,36px)!important;
- color:var(--reverse-ink,#29231e)!important;background:var(--reverse-bg,#f1e9dc)!important;background-color:color-mix(in srgb,var(--reverse-bg,#f1e9dc) 95%,#f1e9dc)!important;text-shadow:none!important;box-shadow:none!important;border:0!important;
+ color:var(--reverse-ink,#111310)!important;background:var(--reverse-bg,#F2EFE8)!important;background-color:color-mix(in srgb,var(--reverse-bg,#F2EFE8) 95%,#F2EFE8)!important;text-shadow:none!important;box-shadow:none!important;border:0!important;
  pointer-events:none!important;animation:none!important;opacity:1!important;translate:none!important;
  transform:perspective(1000px) rotateY(90deg)!important;transform-origin:center!important;
  visibility:hidden;transition:transform 2.1s cubic-bezier(.36,.05,.22,1),background-color 2.1s ease,visibility 0s linear 2.1s!important;
  overflow:hidden!important;
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile:is([data-scroll-face="back"],:focus-within) .scroll-caption-face.scroll-caption-face{
- visibility:visible;transform:perspective(1000px) rotateY(0deg)!important;background-color:var(--reverse-bg,#f1e9dc)!important;transition:transform 2.1s cubic-bezier(.36,.05,.22,1),background-color 2.1s ease,visibility 0s!important
+ visibility:visible;transform:perspective(1000px) rotateY(0deg)!important;background-color:var(--reverse-bg,#F2EFE8)!important;transition:transform 2.1s cubic-bezier(.36,.05,.22,1),background-color 2.1s ease,visibility 0s!important
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3,p,small,span){
- color:var(--reverse-ink,#29231e)!important;text-shadow:none!important;animation:none!important;opacity:1!important;translate:none!important;
+ color:var(--reverse-ink,#111310)!important;text-shadow:none!important;animation:none!important;opacity:1!important;translate:none!important;
 }
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(h2,h3){font-size:clamp(15px,2vw,34px)!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important}
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face :is(p,small,span){font-size:clamp(10px,1vw,15px)!important;line-height:1.35!important}
 body[data-presentation] #main#main#main .scroll-caption-tile .image-statement{display:none!important}
 body[data-presentation] #main#main#main .quiet-render-rail .gallery-slide figcaption{display:none!important}
-body[data-motion="on"] #main#main#main [data-mosaic-flip="left"]{--tile-turn:-76deg!important}
-body[data-motion="on"] #main#main#main [data-mosaic-flip="right"]{--tile-turn:76deg!important}
-@keyframes mosaic-image-turn{
- from{transform:perspective(1200px) rotateY(var(--tile-turn,76deg)) scale(.98)}
- to{transform:perspective(1200px) rotateY(0) scale(1)}
-}
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state]{opacity:1!important;transform:none!important;animation:none!important}
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"].render-catalogue-card>img,
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"].vp-index-card>img{
- animation:mosaic-image-turn 2.8s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important;
- transform-origin:center!important
-}
-@media(prefers-reduced-motion:reduce){
- body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{transition:none!important}
- body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
- body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="shown"]:is(.render-catalogue-card,.vp-index-card)>img{animation:none!important;transform:none!important}
-}
-
-/* Flip from an edge, not from a fading card; no flashes before observation. */
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
-body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{transform:perspective(1200px) rotateY(var(--tile-turn,76deg)) scale(.98)!important}
-body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{box-shadow:none!important}
-@media(prefers-reduced-motion:reduce){
- body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media,.preview-main),
- body[data-motion="on"] #main#main#main [data-mosaic-flip][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{transform:none!important}
-}
-
 /* Architectural reverse palette, with readable ink on each material tone. */
-#main .scroll-caption-tile{--reverse-bg:#f1e9dc;--reverse-ink:#29231e}
-#main .scroll-caption-tile[data-reverse-tone="0"]{--reverse-bg:#f1e9dc;--reverse-ink:#29231e}
-#main .scroll-caption-tile[data-reverse-tone="1"]{--reverse-bg:#ddcbb5;--reverse-ink:#29231e}
-#main .scroll-caption-tile[data-reverse-tone="2"]{--reverse-bg:#bfa186;--reverse-ink:#251d16}
-#main .scroll-caption-tile[data-reverse-tone="3"]{--reverse-bg:#83654e;--reverse-ink:#fff7eb}
-#main .scroll-caption-tile[data-reverse-tone="4"]{--reverse-bg:#4e392d;--reverse-ink:#fff7eb}
-#main .scroll-caption-tile[data-reverse-tone="5"]{--reverse-bg:#161515;--reverse-ink:#fff7eb}
+#main .scroll-caption-tile{--reverse-bg:#F2EFE8;--reverse-ink:#111310}
+#main .scroll-caption-tile[data-reverse-tone="0"]{--reverse-bg:#F2EFE8;--reverse-ink:#111310}
+#main .scroll-caption-tile[data-reverse-tone="1"]{--reverse-bg:#D8CFC0;--reverse-ink:#111310}
+#main .scroll-caption-tile[data-reverse-tone="2"]{--reverse-bg:#928675;--reverse-ink:#111310}
+#main .scroll-caption-tile[data-reverse-tone="3"]{--reverse-bg:#777D6C;--reverse-ink:#080A08}
+#main .scroll-caption-tile[data-reverse-tone="4"]{--reverse-bg:#555B4D;--reverse-ink:#F2EFE8}
+#main .scroll-caption-tile[data-reverse-tone="5"]{--reverse-bg:#111310;--reverse-ink:#F2EFE8}
 
 /* Editorial navigation bands between full-bleed visuals. Keep the larger
    text scale for standalone pages, opening heroes and the service offer. */
@@ -595,31 +567,13 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-r
 body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="glass"] .scroll-caption-face :is(h2,h3){
  font-size:clamp(14px,1.8vw,25px)!important
 }
-@keyframes mosaic-glass-photo-slide{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-state]{
- opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important
-}
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="waiting"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="waiting"]:is(.render-catalogue-card,.vp-index-card)>img{
- transform:translate3d(-100%,0,0)!important
-}
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="shown"] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
-body[data-motion="on"] #main#main#main [data-mosaic-glass="true"]:not([data-mosaic-fade="true"])[data-mosaic-entrance="true"][data-mosaic-state="shown"]:is(.render-catalogue-card,.vp-index-card)>img{
- animation:mosaic-glass-photo-slide 2.4s cubic-bezier(.36,.05,.22,1) var(--mosaic-delay,0ms) backwards!important
-}
-@media(prefers-reduced-motion:reduce){
- body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="glass"] .scroll-caption-face.scroll-caption-face{transition:none!important}
- body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-state] :is(.gallery-tile>.media,.gallery-tile>img,.chapter-picture-link>.media,.card-media),
- body[data-motion="on"] #main#main#main [data-mosaic-glass="true"][data-mosaic-state]:is(.render-catalogue-card,.vp-index-card)>img{transform:none!important;animation:none!important}
-}
-
 /* Service-led reverse faces: readable on the actual wide and tall mosaic cells. */
 body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-caption.scroll-caption-face{
  justify-content:center!important;align-items:flex-start!important;gap:clamp(7px,1vw,14px)!important;padding:clamp(15px,3vw,40px)!important;text-align:left!important;
 }
 body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-caption h3{font-size:clamp(20px,2.4vw,36px)!important;line-height:1.13!important;margin:0!important;}
 body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-label{font-size:clamp(10px,1vw,13px)!important;line-height:1.18!important;letter-spacing:.08em!important;margin:0!important;}
-body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-body{color:var(--reverse-ink,#29231e)!important;font-size:clamp(13px,1.3vw,18px)!important;line-height:1.38!important;max-width:640px!important;text-align:left!important;}
+body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-body{color:var(--reverse-ink,#111310)!important;font-size:clamp(13px,1.3vw,18px)!important;line-height:1.38!important;max-width:640px!important;text-align:left!important;}
 body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-action{font-size:clamp(10px,1vw,13px)!important;line-height:1.18!important;letter-spacing:.04em!important;opacity:.8!important;}
 @media(max-width:767px){
  body[data-presentation][data-motion] #main#main#main #digital-design .scroll-caption-tile[data-story-face="true"] .digital-story-caption.scroll-caption-face{gap:7px!important;padding:14px 16px!important;}
@@ -643,19 +597,64 @@ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-r
  body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-style="colour"][data-reverse-motion^="slide-"] .scroll-caption-face.scroll-caption-face{transition:none!important}
 }
 
-/* A quiet, stationary photographic dissolve on selected mosaic cells.
-   The existing observer and queue stagger starts as the visitor scrolls. */
-body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]{
- transform:none!important;animation:none!important;clip-path:none!important;
- transition:opacity 2.2s cubic-bezier(.27,.18,.28,1)!important;
+
+/* Architectural mosaic: retain the original picture as a stationary frame.
+   Animate only a decoded photograph; no opacity/transform on grid geometry. */
+body[data-motion="on"] #main#main#main [data-mosaic-state]{
+ opacity:1!important;transform:none!important;animation:none!important;
+ clip-path:none!important;transition:none!important;visibility:visible!important;
 }
-body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state="waiting"]{
- opacity:.12!important;transition:none!important;
+body[data-motion="on"] #main#main#main [data-mosaic-backing="true"]{
+ background-image:linear-gradient(rgba(17,19,16,.14),rgba(17,19,16,.14)),var(--mosaic-backing-image)!important;
+ background-position:center,var(--mosaic-backing-position,center)!important;
+ background-size:cover,var(--mosaic-backing-size,cover)!important;
+ background-repeat:no-repeat!important;
 }
-body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state="shown"]{opacity:1!important}
-body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]:focus-within{
- opacity:1!important;transition:none!important;
+@keyframes mosaic-photo-dissolve{
+ from{opacity:.08;transform:none}
+ to{opacity:1;transform:none}
 }
+@keyframes mosaic-photo-slide-left{
+ from{opacity:.18;transform:translateX(-11%)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes mosaic-photo-slide-right{
+ from{opacity:.18;transform:translateX(11%)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes mosaic-photo-zoom{
+ from{opacity:.34;transform:scale(1.09)}
+ to{opacity:1;transform:scale(1)}
+}
+@keyframes mosaic-photo-flip{
+ from{opacity:.18;transform:perspective(1300px) rotateY(var(--mosaic-photo-turn,24deg)) scale(1.02)}
+ to{opacity:1;transform:perspective(1300px) rotateY(0deg) scale(1)}
+}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion]{
+ transform-origin:center!important;transition:none!important;scale:1!important;will-change:opacity,transform;
+}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion="fade"]{animation:mosaic-photo-dissolve 1.8s cubic-bezier(.27,.18,.28,1) both!important}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion="slide-left"]{animation:mosaic-photo-slide-left 1.8s cubic-bezier(.27,.18,.28,1) both!important}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion="slide-right"]{animation:mosaic-photo-slide-right 1.8s cubic-bezier(.27,.18,.28,1) both!important}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion="zoom"]{animation:mosaic-photo-zoom 1.9s cubic-bezier(.27,.18,.28,1) both!important}
+body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion="flip"]{animation:mosaic-photo-flip 1.65s cubic-bezier(.27,.18,.28,1) both!important}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-motion="fade"] .scroll-caption-face.scroll-caption-face,
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-motion="zoom"] .scroll-caption-face.scroll-caption-face{
+ opacity:0!important;transform:none!important;visibility:hidden;
+ transition:opacity 1.65s ease,transform 1.65s cubic-bezier(.36,.05,.22,1),visibility 0s linear 1.65s!important;
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile[data-reverse-motion="zoom"] .scroll-caption-face.scroll-caption-face{transform:scale(1.045)!important}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile:is([data-reverse-motion="fade"],[data-reverse-motion="zoom"]):is([data-scroll-face="back"],:focus-within) .scroll-caption-face.scroll-caption-face{
+ opacity:1!important;transform:none!important;visibility:visible;
+ transition:opacity 1.65s ease,transform 1.65s cubic-bezier(.36,.05,.22,1),visibility 0s!important;
+}
+body[data-presentation][data-motion] #main#main#main .scroll-caption-tile:focus-within .scroll-caption-face.scroll-caption-face{transition:none!important}
 @media(prefers-reduced-motion:reduce){
- body[data-motion="on"] #main#main#main [data-mosaic-fade="true"][data-mosaic-state]{opacity:1!important;transition:none!important}
+ body[data-motion="on"] #main#main#main img[data-mosaic-photo-motion]{animation:none!important;transform:none!important;opacity:1!important}
+ body[data-presentation][data-motion] #main#main#main .scroll-caption-tile .scroll-caption-face.scroll-caption-face{transition:none!important}
+}
+
+/* One motion system owns mosaic stills; don't restart the generic photo breath. */
+body[data-motion="on"] #main#main#main [data-mosaic-state] img[data-photo-motion]:not([data-mosaic-photo-motion]){
+ animation:none!important;scale:1!important;
 }
