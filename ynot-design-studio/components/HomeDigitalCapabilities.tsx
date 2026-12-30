@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./StudioLink";
 import {site} from "../content/config";
 import {additionalWorkflowPhotos as extra} from "../content/home-workflow";
 import {Reveal} from "./Motion";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./StudioLink";
 import {site,type Media} from "../content/config";
 import {portfolio} from "../content/portfolio";
 import {toneOrder} from "../content/visual-tone";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./StudioLink";
 import type {ReactNode} from "react";
 import type {Media} from "../content/config";
 import {RenderImageRail} from "./RenderImageRail";

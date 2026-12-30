@@ -3,7 +3,7 @@ import {HomeFilmInterlude} from "./HomeFilmInterlude";
 import {Fragment,type ReactNode} from "react";
 import {StudioDeck} from "./StudioDeck";
 import {LiquidGlass} from "./LiquidGlass";
-import Link from "next/link";
+import Link from "./StudioLink";
 import {site,type Site} from "../content/config";
 import {Reveal} from "./Motion";
 import {MediaView} from "./MediaView";

@@ -1,5 +1,5 @@
 import {marbellaRailStock} from "../content/home-rail-visuals";
-import Link from "next/link";
+import Link from "./StudioLink";
 import {site,type Media} from "../content/config";
 import type {ReactNode} from "react";
 import {Reveal} from "./Motion";
