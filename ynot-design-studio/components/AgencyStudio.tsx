@@ -5,13 +5,13 @@ import showreels from "../content/showreels.json";
 import "./AgencyStudio.css";
 import {WebsiteWindow} from "./WebsiteWindow";
 
-export function StudioFilm({slug,label,title,description,href="/showreels",action="Explore films"}:{slug:string;label:string;title:string;description:string;href?:string;action?:string}){
+export function StudioFilm({slug,label,title,description,href="/showreels",action="Explore films",locale="en"}:{locale?:"en"|"fr";slug:string;label:string;title:string;description:string;href?:string;action?:string}){
  const film=showreels.find(f=>f.slug===slug);
  if(!film)return null;
  return <section className="agency-film" data-header-tone="dark" aria-label={title}>
   <FilmPlayer media={film.media as Media} labels={site.filmLabels} automatic motionEnabled={site.motion.enabled} interactive={false}/>
   <div className="agency-film-shade" aria-hidden="true"/>
-  <div className="agency-film-copy"><p className="agency-kicker">{label}</p><h2>{title}</h2><p>{description}</p>{slug==="people-in-motion"&&<span className="agency-footage-credit">Illustrative licensed footage</span>}<Link className="agency-link" href={href}>{action}</Link></div>
+  <div className="agency-film-copy"><p className="agency-kicker">{label}</p><h2>{title}</h2><p>{description}</p>{slug==="people-in-motion"&&<span className="agency-footage-credit">{locale==="fr"?"Séquences illustratives sous licence":"Illustrative licensed footage"}</span>}<Link className="agency-link" href={href}>{action}</Link></div>
  </section>
 }
 

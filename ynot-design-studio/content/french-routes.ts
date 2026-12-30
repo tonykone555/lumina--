@@ -1,0 +1,6 @@
+import type {Site} from "./config";
+export const isFrench=(path:string)=>path==="/fr"||path.startsWith("/fr/");
+const pairs:Record<string,string>={"/":"/fr","/websites":"/fr/sites-web","/digital-design":"/fr/sites-web","/visualisation":"/fr/visualisation","/immersive-services":"/fr/immersif","/portfolio":"/fr/projets","/work-with-us":"/fr/contact","/contact":"/fr/contact","/project-studio":"/fr/contact","/process":"/fr/processus","/showreels":"/fr/films","/configurator":"/fr/configurateur"};
+export const frenchPath=(path:string)=>pairs[path]??(path.startsWith("/portfolio/")?"/fr/projets":"/fr");
+export const englishPath=(path:string)=>Object.entries(pairs).find(([,v])=>v===path)?.[0]??"/";
+export const frenchNav=(nav:Site["nav"]):Site["nav"]=>({...nav,ariaLabel:"Navigation principale",menuLabel:"Menu",closeLabel:"Fermer",homeLabel:"Studio",contactLabel:"Nous contacter",links:[{label:"Studio",href:"/fr"},{label:"Sites web",href:"/fr/sites-web"},{label:"Visualisation",href:"/fr/visualisation"},{label:"Expériences",href:"/fr/immersif"},{label:"Projets",href:"/fr/projets"},{label:"Nous contacter",href:"/fr/contact"}],visuals:nav.visuals?.map((v,i)=>({...v,label:["Voir un site en direct","Explorer Casa Luma","Films architecturaux"][i]??v.label,href:i===1?"/fr/immersif":frenchPath(v.href)}))});

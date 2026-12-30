@@ -17,7 +17,8 @@ function ChapterDock({panels,active,onChoose}:{panels:Panel[];active:number;onCh
  };
  useEffect(()=>{activeRef.current=active;manual.current=false;window.clearTimeout(timer.current);center(active)},[active]);
  useEffect(()=>{const node=ref.current;if(!node)return;const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(()=>center(activeRef.current));ro?.observe(node);return()=>{ro?.disconnect();window.clearTimeout(timer.current)}},[]);
- return <nav className="deck-control deck-slider" aria-label="Swipe to choose a chapter">
+ const fr=panels[0]?.title==="Accueil";
+ return <nav className="deck-control deck-slider" aria-label={fr?"Faites glisser pour choisir un chapitre":"Swipe to choose a chapter"}>
   <div ref={ref} className="deck-dock-track" onScroll={e=>{if(!manual.current)return;const node=e.currentTarget;window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{if(!drag.current){const i=indexAt(node);manual.current=false;choose(i);}},150)}}
   onPointerDown={e=>{manual.current=true;ignoreClick.current=false;if(e.pointerType==="mouse"&&e.button===0)drag.current={x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
   onPointerMove={e=>{const d=drag.current;if(!d||e.pointerType!=="mouse")return;if(e.buttons===0){drag.current=null;delete e.currentTarget.dataset.dragging;return}const delta=e.clientX-d.x;if(Math.abs(delta)>6){d.moved=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.dataset.dragging="true";e.currentTarget.scrollLeft=d.left-delta;}}}
@@ -25,7 +26,7 @@ function ChapterDock({panels,active,onChoose}:{panels:Panel[];active:number;onCh
   onPointerCancel={e=>{drag.current=null;delete e.currentTarget.dataset.dragging;}}
   onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))manual.current=true}}
   onClickCapture={e=>{if(ignoreClick.current){e.preventDefault();e.stopPropagation();ignoreClick.current=false}}}
-  >{panels.map((panel,i)=><button type="button" className="deck-dock-tab" key={panel.id} aria-current={i===active?"location":undefined} aria-label={"Go to "+panel.title+" chapter"} onClick={()=>choose(i)}>{panel.title}</button>)}</div>
+  >{panels.map((panel,i)=><button type="button" className="deck-dock-tab" key={panel.id} aria-current={i===active?"location":undefined} aria-label={fr?"Ouvrir "+panel.title:"Go to "+panel.title+" chapter"} onClick={()=>choose(i)}>{panel.title}</button>)}</div>
  </nav>
 }
 
@@ -241,7 +242,7 @@ export function StudioDeck({panels}:{panels:Panel[]}){
   return()=>{clearAdvance();cancelAdvance.current=()=>{};cancelAnimationFrame(initial);cancelAnimationFrame(frame.current);frame.current=0;ro?.disconnect();el.removeEventListener("scroll",schedule);el.removeEventListener("scroll",panelScroll,true);el.removeEventListener("wheel",wheel);el.removeEventListener("touchstart",touchStart);el.removeEventListener("touchmove",touchMove);el.removeEventListener("touchend",touchEnd);el.removeEventListener("touchcancel",touchCancel);window.removeEventListener("resize",resize);window.removeEventListener("hashchange",hashChange);window.removeEventListener("popstate",hashChange);document.removeEventListener("click",links,true);document.removeEventListener("keydown",key);sections.forEach(s=>s.inert=false)};
  },[panels,nativeMode]);
  return <div id="work" className="studio-deck curated-home" data-native-scroll={nativeMode===true?"true":undefined} data-active-chapter={panels[active]?.id}>
- <div className="studio-deck-track" ref={rail} aria-label="Scroll vertically or swipe sideways between Studio chapters">{panels.map((panel,i)=><section key={panel.id} id={"deck-"+panel.id} data-deck-panel={panel.id} data-active={i===active?"true":"false"} className="studio-deck-panel" aria-label={panel.title}>{panel.content}</section>)}</div>
+ <div className="studio-deck-track" ref={rail} aria-label={panels[0]?.title==="Accueil"?"Défilement vertical ou latéral des chapitres":"Scroll vertically or swipe sideways between Studio chapters"}>{panels.map((panel,i)=><section key={panel.id} id={"deck-"+panel.id} data-deck-panel={panel.id} data-active={i===active?"true":"false"} className="studio-deck-panel" aria-label={panel.title}>{panel.content}</section>)}</div>
  <ChapterDock panels={panels} active={active} onChoose={go}/>
  </div>
 }

@@ -6,7 +6,11 @@ const demos=[
  {id:"masterplan",label:"Aerial masterplans",description:"Coastal Terraces · a separate concept masterplan with selectable villas.",link:"/interactive-villas/index.html",src:"/interactive-villas/index.html",preview:"/experience-previews/masterplan.webp",alt:"Illustrative aerial masterplan of the Coastal Terraces concept"}
 ] as const;
 type Mode=typeof demos[number]["id"];
-export function JourneyImmersive(){
+export function JourneyImmersive({locale="en"}:{locale?:"en"|"fr"}={}){
+ const fr=locale==="fr";
+ const french=[{label:"Résidence interactive",description:"Casa Luma · résidence conceptuelle. Sélectionnez un étage et entrez dans une pièce."},{label:"Intérieurs panoramiques",description:"Casa Luma · choisissez 180° ou 360°, regardez autour de vous et explorez les pièces."},{label:"Plans-masses aériens",description:"Coastal Terraces · concept distinct de résidence avec villas sélectionnables."}];
+ const label=(d:typeof demos[number])=>fr?french[demos.indexOf(d)].label:d.label;
+ const description=(d:typeof demos[number])=>fr?french[demos.indexOf(d)].description:d.description;
  const [mode,setMode]=useState<Mode>("residence"),[launched,setLaunched]=useState(false),[ready,setReady]=useState(false);
  const current=demos.find(d=>d.id===mode)!;
  const stage=useRef<HTMLDivElement>(null),frame=useRef<HTMLIFrameElement>(null),button=useRef<HTMLButtonElement>(null);
@@ -45,18 +49,18 @@ export function JourneyImmersive(){
  return <section id="live-experiences" className="journey-immersive journey-split" aria-labelledby="journey-immersive-title">
   <div ref={stage} className="journey-immersive-stage" data-live={launched?"true":"false"} data-ready={ready?"true":"false"} data-header-tone="dark">
    {demos.map((d,i)=><img key={d.id} src={d.preview} alt={d.id===mode?d.alt:""} aria-hidden={d.id!==mode} data-preview-selected={d.id===mode} data-preview-base={i===0} width={900} height={540} loading={i===0?"eager":"lazy"} fetchPriority="low" decoding="async"/>)}
-   {launched&&<><iframe key={mode} ref={frame} src={current.src} title={current.label+" working demonstration"} allow="fullscreen" allowFullScreen onLoad={e=>void loaded(e.currentTarget)} tabIndex={ready?0:-1}/>{!ready&&<span className="journey-live-loading" role="status">Opening the experience…</span>}<button type="button" className="journey-live-exit" onClick={close}>Return to image</button></>}
+   {launched&&<><iframe key={mode} ref={frame} src={current.src} title={label(current)+(fr?" · démonstration interactive en anglais":" working demonstration")} allow="fullscreen" allowFullScreen onLoad={e=>void loaded(e.currentTarget)} tabIndex={ready?0:-1}/>{!ready&&<span className="journey-live-loading" role="status">{fr?"Chargement de l’expérience…":"Opening the experience…"}</span>}<button type="button" className="journey-live-exit" onClick={close}>{fr?"Retour à l’image":"Return to image"}</button></>}
    {!launched&&<span className="journey-stage-caption">{mode==="masterplan"?"COASTAL TERRACES · CONCEPT MASTERPLAN":mode==="panorama"?"CASA LUMA · PANORAMIC CONCEPT":"CASA LUMA · YNOT CONCEPT"}</span>}
   </div>
   <div className="journey-panel journey-dark" data-header-tone="dark">
-   <p className="journey-kicker">IMMERSIVE ARCHITECTURE</p>
-   <h2 id="journey-immersive-title" className="journey-title">Space,<br/>made explorable.</h2>
-   <p>Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website.</p>
-   <nav className="journey-demo-options" aria-label="Choose a live architectural demonstration">
-    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{d.label}</button>)}
+   <p className="journey-kicker">{fr?"ARCHITECTURE IMMERSIVE":"IMMERSIVE ARCHITECTURE"}</p>
+   <h2 id="journey-immersive-title" className="journey-title">{fr?<>L’espace,<br/>à explorer.</>:<>Space,<br/>made explorable.</>}</h2>
+   <p>{fr?"Invitez vos visiteurs à aller au-delà de l’image. Des étages aux pièces, jusqu’aux programmes immobiliers entiers : une expérience intégrée à votre site.":"Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website."}</p>
+   <nav className="journey-demo-options" aria-label={fr?"Choisir une démonstration interactive":"Choose a live architectural demonstration"}>
+    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{label(d)}</button>)}
    </nav>
-   <p className="journey-demo-description" aria-live="polite">{current.description}</p>
-   <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?"Return to image":"Start exploring"}</button><a className="journey-link" href={current.link}>Full screen</a></div>
+   <p className="journey-demo-description" aria-live="polite">{description(current)}</p>
+   <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?(fr?"Retour à l’image":"Return to image"):(fr?"Explorer":"Start exploring")}</button><a className="journey-link" href={current.link}>{fr?"Plein écran (EN)":"Full screen"}</a></div>
   </div>
  </section>
 }

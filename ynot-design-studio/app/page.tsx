@@ -12,6 +12,7 @@ import {CategorySection,StudioIntro,EditorialInterlude} from "../components/Edit
 import {FilmCollection,ArchiveFeature} from "../components/Films";
 import {Journal} from "../components/Journal";
 import {HomeMaterials,HomeBathrooms,HomeReferences} from "../components/HomeEditorial";
+export const metadata={alternates:{languages:{"en":"https://ynot-design-studio.vercel.app/","fr":"https://ynot-design-studio.vercel.app/fr"}}};
 export default function Home(){
  const hero=site.hero.walkthrough?.playback==="normal"?<CinematicOpening hero={site.hero} motion={site.motion} media={site.hero.walkthrough.media}/>:site.hero.walkthrough?<ScrollWalkthroughHero hero={site.hero} motion={site.motion}/>:<Hero hero={site.hero} motion={site.motion} navigation={site.theme.galleryNavigation} previewLabel={site.labels.imagePreviews}/>;
  const opening=<>{hero}<CuratedStudioJourney/></>;
