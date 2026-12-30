@@ -88,3 +88,10 @@ body[data-presentation] #main#main#main :is(.agency-editorial,.agency-page-headi
 @media(max-width:767px){#main#main#main .agency-service-visuals{grid-template-columns:1fr;padding:44px 22px}}
 
 .agency-footage-credit{font-size:10px;opacity:.85;letter-spacing:.03em}
+
+/* Keep the embedded residence exit outside the targetable floor controls. */
+@media(min-width:768px){
+ #main#main#main .agency-home .journey-immersive-stage[data-live=true] iframe{inset:52px 0 0!important;height:calc(100% - 52px)!important}
+ #main#main#main .agency-home .journey-live-exit{top:4px!important;right:12px!important;min-height:44px!important;height:44px!important}
+ #main#main#main .agency-home .journey-immersive-stage[data-live=true]::after{content:"";position:absolute;inset:0 0 auto;height:52px;background:#121310;pointer-events:none;z-index:3}
+}
