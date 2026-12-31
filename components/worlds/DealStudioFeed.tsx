@@ -24,6 +24,7 @@ export default function DealStudioFeed(){
  const [category,setCategory]=useState<Category>("all");
  const [index,setIndex]=useState(0);
  const [flipped,setFlipped]=useState(false);
+ const [imageIndex,setImageIndex]=useState(0);
  const [gridView,setGridView]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
@@ -45,7 +46,7 @@ export default function DealStudioFeed(){
  const loadMore=useCallback(async(reset=false)=>{
   if(loadingRef.current&&!reset)return;
   if(!reset&&!hasMore)return;
-  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setFlipped(false);setHasMore(true);setRetryAfterMs(250)}
+  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setFlipped(false);setImageIndex(0);setHasMore(true);setRetryAfterMs(250)}
   const version=requestVersion.current;
   loadingRef.current=true;setLoading(true);setError("");
   try{
@@ -79,7 +80,8 @@ export default function DealStudioFeed(){
   return()=>window.clearTimeout(timer);
  },[products.length,index,loading,hasMore,error,loadMore,retryAfterMs]);
  const current=products[Math.min(index,Math.max(0,products.length-1))];
- const move=(delta:number)=>{setFlipped(false);setIndex(v=>Math.max(0,Math.min(products.length-1,v+delta)))};
+ const gallery=useMemo(()=>current?[...new Set([current.image,...(current.images||[])].filter((url):url is string=>typeof url==="string"&&/^https?:\/\//i.test(url)))].slice(0,24):[],[current]);
+ const move=(delta:number)=>{setFlipped(false);setImageIndex(0);setIndex(v=>Math.max(0,Math.min(products.length-1,v+delta)))};
  const toggleSave=(p:Deal)=>setSaved(previous=>{
   const next=previous.includes(p.id)?previous.filter(id=>id!==p.id):[p.id,...previous];
   try{localStorage.setItem("ynot-deal-saves",JSON.stringify(next))}catch{}
@@ -93,7 +95,7 @@ export default function DealStudioFeed(){
   const dx=e.clientX-start.x,dy=e.clientY-start.y;
   if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){move(dy<0?1:-1);return}
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){move(dx<0?1:-1);return}
-  if(Math.hypot(dx,dy)<12)setFlipped(v=>!v);
+  // The card itself owns click-to-open. Tapping the page background does not flip it.
  };
  return <main className="deal-stage" aria-label="YNOT Deals" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointer.current=null}}
   onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowRight"||e.key==="ArrowDown")move(1);if(e.key==="ArrowLeft"||e.key==="ArrowUp")move(-1);if(e.key==="Escape")setFlipped(false)}} tabIndex={0}>
@@ -104,7 +106,7 @@ export default function DealStudioFeed(){
   </header>
   {searchOpen&&<form className="deal-search" onSubmit={submitSearch}><Search size={18}/><input ref={inputRef} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Search products on sale" aria-label="Search discounted products"/><button type="button" onClick={()=>setSearchOpen(false)} aria-label="Close search"><X size={18}/></button></form>}
   {categoriesOpen&&<nav className="deal-tabs" aria-label="Deal categories">{categories.map(item=><button type="button" key={item.key} aria-pressed={category===item.key}
-   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false);setCategoriesOpen(false)}}>{item.label}</button>)}</nav>}
+   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false);setImageIndex(0);setCategoriesOpen(false)}}>{item.label}</button>)}</nav>}
   <div className="deal-content">
    {current?(
    !gridView?<div className="deal-single">
@@ -114,14 +116,27 @@ export default function DealStudioFeed(){
        <img src={current.image} alt={current.title} draggable={false}/>
        <span className="deal-off">−{current.discountPercent}%</span>
        <span className="deal-seller">{current.brand}</span>
+       <button type="button" className="deal-card-open" tabIndex={flipped?-1:0} onClick={()=>{setImageIndex(0);setFlipped(true)}} aria-label={`Open details and photos for ${current.title}`}/>
       </div>
       <section className="deal-back" aria-hidden={!flipped}>
-       <button type="button" onClick={()=>setFlipped(false)} aria-label="Back to image"><ArrowLeft size={20}/></button>
-       <small>YNOT DEALS / {current.brand}</small>
-       <h2>{current.title}</h2>
-       <p>{current.description||"Listed price reduction. Final price and shipping are confirmed by the retailer."}</p>
-       {current.deliveryDaysMin&&current.deliveryDaysMax&&<p>Estimated delivery: {current.deliveryDaysMin}–{current.deliveryDaysMax} days</p>}
-       <a href={current.url} target="_blank" rel="noopener noreferrer">Visit retailer <ArrowUpRight size={17}/></a>
+       <div className="deal-reverse-heading">
+        <button type="button" onClick={()=>setFlipped(false)} tabIndex={flipped?0:-1} aria-label="Return to product front"><ArrowLeft size={20}/></button>
+        <span>YNOT DEALS · {current.brand}</span>
+       </div>
+       <div className="deal-reverse-body">
+        <h2>{current.title}</h2>
+        <div className="deal-reverse-prices"><strong>{money(current.price,current.currency)}</strong><del>{money(current.originalPrice,current.currency)}</del><span>−{current.discountPercent}%</span></div>
+        <p>{current.description||"Listed price reduction. Check the retailer for product specifications, current availability and shipping."}</p>
+        {current.deliveryDaysMin&&current.deliveryDaysMax&&<p>Estimated delivery: {current.deliveryDaysMin}–{current.deliveryDaysMax} days</p>}
+       </div>
+       <div className="deal-gallery" aria-label="Product images">
+        <div className="deal-gallery-main">
+         {gallery.length>0&&<img src={gallery[Math.min(imageIndex,gallery.length-1)]} alt={`${current.title}, photo ${imageIndex+1} of ${gallery.length}`}/>}
+         {gallery.length>1&&<div className="deal-gallery-count">{imageIndex+1} / {gallery.length}</div>}
+        </div>
+        {gallery.length>1&&<div className="deal-gallery-thumbnails">{gallery.map((image,i)=><button type="button" key={image} tabIndex={flipped?0:-1} aria-label={`View product photo ${i+1}`} aria-pressed={i===imageIndex} onClick={()=>setImageIndex(i)}><img src={image} loading="lazy" alt=""/></button>)}</div>}
+       </div>
+       <a className="deal-reverse-link" href={current.url} target="_blank" rel="noopener noreferrer" tabIndex={flipped?0:-1}>View at retailer <ArrowUpRight size={17}/></a>
       </section>
      </div>
     </div>
@@ -131,10 +146,10 @@ export default function DealStudioFeed(){
     </div>
     <div className="deal-product-actions">
      <a href={current.url} target="_blank" rel="noopener noreferrer">View deal <ArrowUpRight size={16}/></a>
-     <button type="button" onClick={()=>setFlipped(v=>!v)}>Details</button>
+     <button type="button" onClick={()=>{setImageIndex(0);setFlipped(v=>!v)}}>Details</button>
      <button type="button" aria-label={saved.includes(current.id)?"Remove saved deal":"Save deal"} onClick={()=>toggleSave(current)}>{saved.includes(current.id)?<Check size={18}/>:<Bookmark size={18}/>}</button>
     </div>
-   </div>:<div className="deal-grid">{products.map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setFlipped(false)}}>
+   </div>:<div className="deal-grid">{products.map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setImageIndex(0);setFlipped(true)}}>
     <div className="deal-grid-image"><img src={p.image} alt="" loading={i<6?"eager":"lazy"}/><b>−{p.discountPercent}%</b></div>
     <span>{p.title}</span><strong>{money(p.price,p.currency)}</strong>
    </button>)}</div>
