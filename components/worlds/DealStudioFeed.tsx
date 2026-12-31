@@ -42,11 +42,11 @@ export default function DealStudioFeed(){
  // Keep several pages ahead of the swipe position. The first provider page
  // often contains only a handful of real price drops after quality filtering.
  useEffect(()=>{
-  if(!hasMore||loading||!filtered.length)return;
-  const nearEnd=index>=Math.max(0,filtered.length-4),initialBatch=products.length<16;
-  if(!nearEnd&&!initialBatch)return;
+  if(!hasMore||loading)return;
+  const nearEnd=Boolean(filtered.length&&index>=Math.max(0,filtered.length-4)),initialBatch=products.length<16,sparseCategory=category!=="all"&&filtered.length<8;
+  if(!nearEnd&&!initialBatch&&!sparseCategory)return;
   void loadMore(false);
- },[index,filtered.length,products.length,hasMore,loading,loadMore]);
+ },[index,filtered.length,products.length,category,hasMore,loading,loadMore]);
  useEffect(()=>{if(index>=filtered.length&&filtered.length)setIndex(filtered.length-1)},[filtered.length,index]);
  const move=(delta:number)=>{if(!filtered.length)return;setFlipped(false);setIndex(value=>Math.max(0,Math.min(filtered.length-1,value+delta)))};
  const toggleSave=(p:Deal)=>{setSaved(previous=>{const next=previous.includes(p.id)?previous.filter(id=>id!==p.id):[p.id,...previous];try{localStorage.setItem("ynot-deal-saves",JSON.stringify(next))}catch{};return next})};
