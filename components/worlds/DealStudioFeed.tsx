@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,ArrowUpRight,Bookmark,Check,Grid2X2,Search,Square,X} from "lucide-react";
+import {ArrowLeft,Grid2X2,Search,Square,X} from "lucide-react";
 import "./DealStudioFeed.css";
 
 type Deal={
@@ -19,6 +19,15 @@ const categories:{key:Category;label:string}[]=[
 const valid=(p:any):p is Deal=>Boolean(p&&typeof p.id==="string"&&p.title&&p.image&&p.url&&Number(p.price)>0&&Number(p.originalPrice)>Number(p.price)&&Number(p.discountPercent)>0);
 const money=(value:number,currency="EUR")=>{try{return new Intl.NumberFormat("en-GB",{style:"currency",currency,maximumFractionDigits:2}).format(value)}catch{return `${value} ${currency}`}};
 
+function DealProductImage({urls,alt,className}:{urls:string[];alt:string;className?:string}){
+ const [candidate,setCandidate]=useState(0);
+ const unique=useMemo(()=>[...new Set(urls.filter(url=>typeof url==="string"&&/^https?:\\/\\//i.test(url)))],[urls.join("|")]);
+ useEffect(()=>setCandidate(0),[unique.join("|")]);
+ return candidate<unique.length?
+   <img className={className} src={unique[candidate]} alt={alt} draggable={false} onError={()=>setCandidate(i=>i+1)}/>:
+   <div className="deal-image-unavailable" role="img" aria-label={alt}>Product image unavailable</div>;
+}
+
 export default function DealStudioFeed(){
  const [products,setProducts]=useState<Deal[]>([]);
  const [category,setCategory]=useState<Category>("all");
@@ -30,7 +39,6 @@ export default function DealStudioFeed(){
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [draft,setDraft]=useState("");
  const [query,setQuery]=useState("");
- const [saved,setSaved]=useState<string[]>([]);
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState("");
  const [hasMore,setHasMore]=useState(true);
@@ -41,7 +49,6 @@ export default function DealStudioFeed(){
  const requestVersion=useRef(0);
  const pointer=useRef<{x:number;y:number}|null>(null);
  const inputRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{try{const stored=JSON.parse(localStorage.getItem("ynot-deal-saves")||"[]");if(Array.isArray(stored))setSaved(stored.filter((x:unknown):x is string=>typeof x==="string"))}catch{}},[]);
  useEffect(()=>{if(searchOpen)inputRef.current?.focus()},[searchOpen]);
  const loadMore=useCallback(async(reset=false)=>{
   if(loadingRef.current&&!reset)return;
@@ -82,11 +89,6 @@ export default function DealStudioFeed(){
  const current=products[Math.min(index,Math.max(0,products.length-1))];
  const gallery=useMemo(()=>current?[...new Set([current.image,...(current.images||[])].filter((url):url is string=>typeof url==="string"&&/^https?:\/\//i.test(url)))].slice(0,24):[],[current]);
  const move=(delta:number)=>{setFlipped(false);setImageIndex(0);setIndex(v=>Math.max(0,Math.min(products.length-1,v+delta)))};
- const toggleSave=(p:Deal)=>setSaved(previous=>{
-  const next=previous.includes(p.id)?previous.filter(id=>id!==p.id):[p.id,...previous];
-  try{localStorage.setItem("ynot-deal-saves",JSON.stringify(next))}catch{}
-  return next;
- });
  const submitSearch=(e:React.FormEvent)=>{e.preventDefault();setQuery(draft.trim());setSearchOpen(false)};
  const onPointerDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input"))return;pointer.current={x:e.clientX,y:e.clientY}};
  const onPointerUp=(e:React.PointerEvent<HTMLElement>)=>{
@@ -113,7 +115,7 @@ export default function DealStudioFeed(){
     <div className="deal-square" data-flipped={flipped}>
      <div className="deal-square-inner">
       <div className="deal-front" aria-hidden={flipped}>
-       <img src={current.image} alt={current.title} draggable={false}/>
+       <DealProductImage urls={[current.image,...(current.images||[])]} alt={current.title}/>
        <span className="deal-off">−{current.discountPercent}%</span>
        <span className="deal-seller">{current.brand}</span>
        <button type="button" className="deal-card-open" tabIndex={flipped?-1:0} onClick={()=>{setImageIndex(0);setFlipped(true)}} aria-label={`Open details and photos for ${current.title}`}/>
@@ -131,12 +133,12 @@ export default function DealStudioFeed(){
        </div>
        <div className="deal-gallery" aria-label="Product images">
         <div className="deal-gallery-main">
-         {gallery.length>0&&<img src={gallery[Math.min(imageIndex,gallery.length-1)]} alt={`${current.title}, photo ${imageIndex+1} of ${gallery.length}`}/>}
+         {gallery.length>0&&<DealProductImage urls={[gallery[Math.min(imageIndex,gallery.length-1)],...gallery]} alt={`${current.title}, photo ${imageIndex+1} of ${gallery.length}`}/>}
          {gallery.length>1&&<div className="deal-gallery-count">{imageIndex+1} / {gallery.length}</div>}
         </div>
-        {gallery.length>1&&<div className="deal-gallery-thumbnails">{gallery.map((image,i)=><button type="button" key={image} tabIndex={flipped?0:-1} aria-label={`View product photo ${i+1}`} aria-pressed={i===imageIndex} onClick={()=>setImageIndex(i)}><img src={image} loading="lazy" alt=""/></button>)}</div>}
+        {gallery.length>1&&<div className="deal-gallery-thumbnails">{gallery.map((image,i)=><button type="button" key={image} tabIndex={flipped?0:-1} aria-label={`View product photo ${i+1}`} aria-pressed={i===imageIndex} onClick={()=>setImageIndex(i)}><DealProductImage urls={[image]} alt={`Photo ${i+1}`}/></button>)}</div>}
        </div>
-       <a className="deal-reverse-link" href={current.url} target="_blank" rel="noopener noreferrer" tabIndex={flipped?0:-1}>View at retailer <ArrowUpRight size={17}/></a>
+       
       </section>
      </div>
     </div>
@@ -144,13 +146,8 @@ export default function DealStudioFeed(){
      <div><small>{current.brand}</small><h1>{current.title}</h1></div>
      <div className="deal-price"><strong>{money(current.price,current.currency)}</strong><del>{money(current.originalPrice,current.currency)}</del></div>
     </div>
-    <div className="deal-product-actions">
-     <a href={current.url} target="_blank" rel="noopener noreferrer">View deal <ArrowUpRight size={16}/></a>
-     <button type="button" onClick={()=>{setImageIndex(0);setFlipped(v=>!v)}}>Details</button>
-     <button type="button" aria-label={saved.includes(current.id)?"Remove saved deal":"Save deal"} onClick={()=>toggleSave(current)}>{saved.includes(current.id)?<Check size={18}/>:<Bookmark size={18}/>}</button>
-    </div>
    </div>:<div className="deal-grid">{products.map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setImageIndex(0);setFlipped(true)}}>
-    <div className="deal-grid-image"><img src={p.image} alt="" loading={i<6?"eager":"lazy"}/><b>−{p.discountPercent}%</b></div>
+    <div className="deal-grid-image"><DealProductImage urls={[p.image,...(p.images||[])]} alt={p.title}/><b>−{p.discountPercent}%</b></div>
     <span>{p.title}</span><strong>{money(p.price,p.currency)}</strong>
    </button>)}</div>
    ):<div className="deal-empty"><h2>{loading?"Finding more deals…":error?"Search temporarily unavailable":"No matching deals found"}</h2>
