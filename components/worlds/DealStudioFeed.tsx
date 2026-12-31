@@ -39,6 +39,7 @@ export default function DealStudioFeed(){
  const [flipped,setFlipped]=useState(false);
  const [imageIndex,setImageIndex]=useState(0);
  const [gridView,setGridView]=useState(false);
+ const [openedFromGrid,setOpenedFromGrid]=useState(false);
  const [gridLimit,setGridLimit]=useState(GRID_CHUNK);
  const [searchOpen,setSearchOpen]=useState(false);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
@@ -54,11 +55,13 @@ export default function DealStudioFeed(){
  const requestVersion=useRef(0);
  const pointer=useRef<{x:number;y:number}|null>(null);
  const inputRef=useRef<HTMLInputElement>(null);
+ const gridScrollRef=useRef<HTMLDivElement>(null);
+ const gridScrollPosition=useRef(0);
  useEffect(()=>{if(searchOpen)inputRef.current?.focus()},[searchOpen]);
  const loadMore=useCallback(async(reset=false)=>{
   if(loadingRef.current&&!reset)return;
   if(!reset&&!hasMore)return;
-  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setGridLimit(GRID_CHUNK);setFlipped(false);setImageIndex(0);setHasMore(true);setRetryAfterMs(250)}
+  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setGridLimit(GRID_CHUNK);setOpenedFromGrid(false);gridScrollPosition.current=0;setFlipped(false);setImageIndex(0);setHasMore(true);setRetryAfterMs(250)}
   const version=requestVersion.current;
   loadingRef.current=true;setLoading(true);setError("");
   try{
@@ -95,6 +98,19 @@ export default function DealStudioFeed(){
  },[products.length,index,loading,hasMore,error,loadMore,retryAfterMs]);
  const current=products[Math.min(index,Math.max(0,products.length-1))];
  const gallery=useMemo(()=>current?[...new Set([current.image,...(current.images||[])].filter((url):url is string=>typeof url==="string"&&/^https?:\/\//i.test(url)))].slice(0,24):[],[current]);
+ const openFromGrid=(selected:number)=>{
+  gridScrollPosition.current=gridScrollRef.current?.scrollTop||0;
+  setIndex(selected);setImageIndex(0);setFlipped(false);
+  setOpenedFromGrid(true);setGridView(false);
+ };
+ const returnToGrid=()=>{
+  setFlipped(false);setImageIndex(0);setOpenedFromGrid(false);setGridView(true);
+ };
+ useEffect(()=>{
+  if(!gridView)return;
+  const frame=requestAnimationFrame(()=>{if(gridScrollRef.current)gridScrollRef.current.scrollTop=gridScrollPosition.current});
+  return()=>cancelAnimationFrame(frame);
+ },[gridView]);
  const move=(delta:number)=>{setFlipped(false);setImageIndex(0);setIndex(v=>Math.max(0,Math.min(products.length-1,v+delta)))};
  const submitSearch=(e:React.FormEvent)=>{e.preventDefault();setQuery(draft.trim());setSearchOpen(false)};
  const onPointerDown=(e:React.PointerEvent<HTMLElement>)=>{if((e.target as HTMLElement).closest("button,a,input"))return;pointer.current={x:e.clientX,y:e.clientY}};
@@ -109,13 +125,13 @@ export default function DealStudioFeed(){
  return <main className="deal-stage" aria-label="YNOT Deals" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointer.current=null}}
   onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowRight"||e.key==="ArrowDown")move(1);if(e.key==="ArrowLeft"||e.key==="ArrowUp")move(-1);if(e.key==="Escape")setFlipped(false)}} tabIndex={0}>
   <header className="deal-header">
-   <Link href="/worlds" aria-label="Back to Worlds" className="deal-round"><ArrowLeft size={23}/></Link>
+   {openedFromGrid&&!gridView?<button type="button" className="deal-round" onClick={returnToGrid} aria-label="Back to deal grid"><ArrowLeft size={23}/></button>:<Link href="/worlds" aria-label="Back to Worlds" className="deal-round"><ArrowLeft size={23}/></Link>}
    <button type="button" className="deal-wordmark" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(v=>!v)}>{category==="all"?"YNOT DEALS":categories.find(item=>item.key===category)?.label||"YNOT DEALS"}</button>
    <button type="button" className="deal-round" onClick={()=>setSearchOpen(v=>!v)} aria-label="Search"><Search size={22}/></button>
   </header>
   {searchOpen&&<form className="deal-search" onSubmit={submitSearch}><Search size={18}/><input ref={inputRef} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Search products on sale" aria-label="Search discounted products"/><button type="button" onClick={()=>setSearchOpen(false)} aria-label="Close search"><X size={18}/></button></form>}
   {categoriesOpen&&<nav className="deal-tabs" aria-label="Deal categories">{categories.map(item=><button type="button" key={item.key} aria-pressed={category===item.key}
-   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false);setImageIndex(0);setCategoriesOpen(false)}}>{item.label}</button>)}</nav>}
+   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false);setOpenedFromGrid(false);setImageIndex(0);setCategoriesOpen(false)}}>{item.label}</button>)}</nav>}
   <div className="deal-content">
    {current?(
    !gridView?<div className="deal-single">
@@ -153,7 +169,7 @@ export default function DealStudioFeed(){
      <div><small>{current.brand}</small><h1>{current.title}</h1></div>
      <div className="deal-price"><strong>{money(current.price,current.currency)}</strong><del>{money(current.originalPrice,current.currency)}</del></div>
     </div>
-   </div>:<div className="deal-grid" onScroll={e=>{const el=e.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<600){setGridLimit(n=>Math.min(products.length+GRID_CHUNK,n+GRID_CHUNK));if(hasMore&&!loading&&gridLimit>=products.length-24)void loadMore()}}}>{products.slice(0,gridLimit).map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setImageIndex(0);setFlipped(true)}}>
+   </div>:<div className="deal-grid" ref={gridScrollRef} onScroll={e=>{gridScrollPosition.current=e.currentTarget.scrollTop;const el=e.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<600){setGridLimit(n=>Math.min(products.length+GRID_CHUNK,n+GRID_CHUNK));if(hasMore&&!loading&&gridLimit>=products.length-24)void loadMore()}}}>{products.slice(0,gridLimit).map((p,i)=><button type="button" key={p.id} onClick={()=>openFromGrid(i)} aria-label={`Open ${p.title} product card`}>
     <div className="deal-grid-image"><DealProductImage urls={[p.image,...(p.images||[])]} alt={p.title}/><b>−{p.discountPercent}%</b></div>
     <span>{p.title}</span><strong>{money(p.price,p.currency)}</strong>
    </button>)}{products.length>gridLimit&&<button type="button" className="deal-grid-more" onClick={()=>setGridLimit(n=>n+GRID_CHUNK)}>Show more products</button>}{hasMore&&<button type="button" className="deal-grid-more" onClick={()=>void loadMore()} disabled={loading}>{loading?"Finding deals…":"Discover more deals"}</button>}</div>
@@ -163,12 +179,12 @@ export default function DealStudioFeed(){
    </div>}
   </div>
   <footer className="deal-footer">
-   <div className="deal-modes"><button type="button" aria-pressed={!gridView} onClick={()=>setGridView(false)}>Browse</button><button type="button" onClick={()=>setCategoriesOpen(v=>!v)}>Categories</button><button type="button" onClick={()=>setSearchOpen(true)}>Find deals</button></div>
+   <div className="deal-modes"><button type="button" aria-pressed={!gridView} onClick={()=>{setGridView(false);setOpenedFromGrid(false)}}>Browse</button><button type="button" onClick={()=>setCategoriesOpen(v=>!v)}>Categories</button><button type="button" onClick={()=>setSearchOpen(true)}>Find deals</button></div>
    <div className="deal-scrub">
    <span>{products.length?index+1:0} / {products.length}{hasMore?"+":""}</span>
    <input type="range" min={0} max={Math.max(0,products.length-1)} value={Math.min(index,Math.max(0,products.length-1))}
     onChange={e=>{setIndex(Number(e.target.value));setFlipped(false)}} aria-label="Browse deals" disabled={!products.length}/>
-   <button type="button" onClick={()=>{setGridView(v=>!v);setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button></div>
+   <button type="button" onClick={()=>{if(gridView){setOpenedFromGrid(false);setGridView(false)}else{setOpenedFromGrid(false);setGridView(true)}setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button></div>
   </footer>
   {loading&&<span className="deal-loading" role="status">{products.length.toLocaleString("en-GB")} verified deals found · discovering more</span>}
  </main>;
