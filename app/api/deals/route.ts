@@ -30,9 +30,34 @@ const BROAD_SEARCHES:Record<string,string[]>={
  travel:["carry on luggage","suitcase","backpack","weekender bag","travel accessories"]
 };
 const CATEGORY_KEYS=Object.keys(CATEGORY_SEARCHES);
-const DEFAULT_STREAMS=Array.from({length:12},(_,i)=>CATEGORY_SEARCHES[CATEGORY_KEYS[i%CATEGORY_KEYS.length]][Math.floor(i/CATEGORY_KEYS.length)]).filter(Boolean);
-const ALL_SEARCHES=CATEGORY_KEYS.flatMap(k=>[...CATEGORY_SEARCHES[k],...BROAD_SEARCHES[k]]).filter((x,i,a)=>a.indexOf(x)===i);
-function queryPool(category:string,query:string){if(query)return [query,query+" sale",query+" clearance",query+" discount",query+" outlet",query+" reduced price",query+" deals"];return category&&CATEGORY_SEARCHES[category]?[...CATEGORY_SEARCHES[category],...BROAD_SEARCHES[category]]:ALL_SEARCHES}
+// Long-tail product discovery. This is a query bank, not a 100/10,000 result
+// limit; results continue with each provider cursor while one exists.
+// Round-robin categories so All Deals does not exhaust Fashion before Home.
+const SEARCH_VARIATIONS=["","outlet","clearance","discount","reduced","seasonal sale","online sale","promotion","under 50","under 100","sale 30 percent","sale 50 percent"];
+function searchBank(category:string){
+ const seeds=[...new Set([...(CATEGORY_SEARCHES[category]||[]),...(BROAD_SEARCHES[category]||[])])];
+ const result:string[]=[];
+ for(const suffix of SEARCH_VARIATIONS){
+  for(const seed of seeds){
+   const basic=seed.replace(/\\s+(sale|clearance|discount|outlet)$/i,"").trim();
+   const phrase=suffix?basic+" "+suffix:seed;
+   if(!result.includes(phrase))result.push(phrase);
+  }
+ }
+ return result;
+}
+const CATEGORY_POOLS=Object.fromEntries(CATEGORY_KEYS.map(k=>[k,searchBank(k)])) as Record<string,string[]>;
+function allSearches(){
+ const results:string[]=[];
+ const max=Math.max(...CATEGORY_KEYS.map(k=>CATEGORY_POOLS[k].length));
+ for(let i=0;i<max;i++)for(const key of CATEGORY_KEYS){const value=CATEGORY_POOLS[key][i];if(value&&!results.includes(value))results.push(value)}
+ return results;
+}
+const ALL_SEARCHES=allSearches();
+function queryPool(category:string,query:string){
+ if(query)return [...new Set([query,...SEARCH_VARIATIONS.map(s=>s?query+" "+s:query)])];
+ return category&&CATEGORY_POOLS[category]?CATEGORY_POOLS[category]:ALL_SEARCHES;
+}
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
