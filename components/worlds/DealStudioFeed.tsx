@@ -17,6 +17,7 @@ const categories:{key:Category;label:string}[]=[
  {key:"outdoor",label:"Outdoor"},{key:"jewelry",label:"Jewellery"},{key:"travel",label:"Travel"}
 ];
 const valid=(p:any):p is Deal=>Boolean(p&&typeof p.id==="string"&&p.title&&p.image&&p.url&&Number(p.price)>0&&Number(p.originalPrice)>Number(p.price)&&Number(p.discountPercent)>0);
+const INITIAL_DEALS_TARGET=100;
 const money=(value:number,currency="EUR")=>{try{return new Intl.NumberFormat("en-GB",{style:"currency",currency,maximumFractionDigits:2}).format(value)}catch{return `${value} ${currency}`}};
 
 function DealProductImage({urls,alt,className}:{urls:string[];alt:string;className?:string}){
@@ -82,7 +83,9 @@ export default function DealStudioFeed(){
  // merely because the user swipes into a different product.
  useEffect(()=>{
   if(loading||!hasMore||error)return;
-  if(products.length>=24&&index<Math.max(0,products.length-7))return;
+  // Fill the first 100 actual discounted listings proactively, even if the
+  // visitor never swipes. Once filled, continue discovery near the end.
+  if(products.length>=INITIAL_DEALS_TARGET&&index<Math.max(0,products.length-15))return;
   const timer=window.setTimeout(()=>void loadMore(),retryAfterMs);
   return()=>window.clearTimeout(timer);
  },[products.length,index,loading,hasMore,error,loadMore,retryAfterMs]);
@@ -163,6 +166,6 @@ export default function DealStudioFeed(){
     onChange={e=>{setIndex(Number(e.target.value));setFlipped(false)}} aria-label="Browse deals" disabled={!products.length}/>
    <button type="button" onClick={()=>{setGridView(v=>!v);setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button></div>
   </footer>
-  {loading&&products.length>0&&<span className="deal-loading" role="status">Discovering more deals…</span>}
+  {loading&&<span className="deal-loading" role="status">Finding verified deals · {Math.min(products.length,INITIAL_DEALS_TARGET)}/{INITIAL_DEALS_TARGET} loaded</span>}
  </main>;
 }
