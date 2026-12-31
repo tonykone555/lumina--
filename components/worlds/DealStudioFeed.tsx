@@ -26,6 +26,7 @@ export default function DealStudioFeed(){
  const [flipped,setFlipped]=useState(false);
  const [gridView,setGridView]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
+ const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [draft,setDraft]=useState("");
  const [query,setQuery]=useState("");
  const [saved,setSaved]=useState<string[]>([]);
@@ -94,12 +95,12 @@ export default function DealStudioFeed(){
   onKeyDown={e=>{if((e.target as HTMLElement).closest("button,a,input"))return;if(e.key==="ArrowRight"||e.key==="ArrowDown")move(1);if(e.key==="ArrowLeft"||e.key==="ArrowUp")move(-1);if(e.key==="Escape")setFlipped(false)}} tabIndex={0}>
   <header className="deal-header">
    <Link href="/worlds" aria-label="Back to Worlds" className="deal-round"><ArrowLeft size={23}/></Link>
-   <span className="deal-wordmark">YNOT DEALS</span>
+   <button type="button" className="deal-wordmark" aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(v=>!v)}>{category==="all"?"YNOT DEALS":categories.find(item=>item.key===category)?.label||"YNOT DEALS"}</button>
    <button type="button" className="deal-round" onClick={()=>setSearchOpen(v=>!v)} aria-label="Search"><Search size={22}/></button>
   </header>
   {searchOpen&&<form className="deal-search" onSubmit={submitSearch}><Search size={18}/><input ref={inputRef} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Search products on sale" aria-label="Search discounted products"/><button type="button" onClick={()=>setSearchOpen(false)} aria-label="Close search"><X size={18}/></button></form>}
-  <nav className="deal-tabs" aria-label="Deal categories">{categories.map(item=><button type="button" key={item.key} aria-pressed={category===item.key}
-   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false)}}>{item.label}</button>)}</nav>
+  {categoriesOpen&&<nav className="deal-tabs" aria-label="Deal categories">{categories.map(item=><button type="button" key={item.key} aria-pressed={category===item.key}
+   onClick={()=>{setCategory(item.key);setIndex(0);setFlipped(false);setCategoriesOpen(false)}}>{item.label}</button>)}</nav>}
   <div className="deal-content">
    {current?(
    !gridView?<div className="deal-single">
@@ -139,10 +140,12 @@ export default function DealStudioFeed(){
    </div>}
   </div>
   <footer className="deal-footer">
+   <div className="deal-modes"><button type="button" aria-pressed={!gridView} onClick={()=>setGridView(false)}>Browse</button><button type="button" onClick={()=>setCategoriesOpen(v=>!v)}>Categories</button><button type="button" onClick={()=>setSearchOpen(true)}>Find deals</button></div>
+   <div className="deal-scrub">
    <span>{products.length?index+1:0} / {products.length}{hasMore?"+":""}</span>
    <input type="range" min={0} max={Math.max(0,products.length-1)} value={Math.min(index,Math.max(0,products.length-1))}
     onChange={e=>{setIndex(Number(e.target.value));setFlipped(false)}} aria-label="Browse deals" disabled={!products.length}/>
-   <button type="button" onClick={()=>{setGridView(v=>!v);setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button>
+   <button type="button" onClick={()=>{setGridView(v=>!v);setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button></div>
   </footer>
   {loading&&products.length>0&&<span className="deal-loading" role="status">Discovering more deals…</span>}
  </main>;
