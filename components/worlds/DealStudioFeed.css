@@ -47,3 +47,30 @@
 @media(max-height:700px){.deal-header{padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:4px}.deal-tabs{min-height:45px;padding-bottom:5px}.deal-content{padding-top:4px}.deal-single{gap:7px}.deal-square{width:min(46dvh,92vw);max-height:46dvh}.deal-footer{padding-top:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.deal-product-actions a,.deal-product-actions button{height:34px}}
 @media(max-width:390px){.deal-header{grid-template-columns:46px minmax(0,1fr) 46px;gap:5px;padding-inline:12px}.deal-round{width:44px;height:44px}.deal-wordmark{height:44px;font-size:11px}.deal-tabs{padding-inline:12px}.deal-product-meta{gap:8px}.deal-product-actions a,.deal-product-actions button{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.deal-square-inner{transition:none}}
+
+/* Studio parity: no horizontal rules, centred pill title and independent overlay navigation. */
+.deal-header{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 9px) 12px 8px}
+.deal-round{width:44px;height:44px;border:1px solid #ffffff38;background:#23242733;border-radius:999px}
+.deal-wordmark{justify-self:center;display:flex;align-items:center;justify-content:center;width:min(100%,184px);height:44px;border:1px solid #ffffff38;border-radius:999px;background:#23242733;color:#fff;letter-spacing:.19em;font-family:inherit;font-weight:600;font-size:12px;padding:0 12px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;backdrop-filter:blur(16px)}
+.deal-tabs{position:absolute;z-index:11;top:calc(env(safe-area-inset-top,0px) + 65px);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));max-height:min(46vh,380px);min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:12px;border:1px solid #ffffff35;border-radius:20px;background:#1f2020f5;backdrop-filter:blur(20px);box-shadow:0 14px 40px #000b}
+.deal-tabs button{font-size:12px;white-space:normal;min-height:42px}
+.deal-content{padding:10px 15px 4px;align-items:center}
+.deal-single{gap:10px}
+.deal-product-meta{display:block;text-align:center;max-width:95%;align-self:center}
+.deal-product-meta small{display:none}
+.deal-product-meta h1{font-size:clamp(15px,4vw,20px);line-height:1.28;max-height:2.6em;font-weight:400;letter-spacing:0;text-wrap:balance}
+.deal-price{margin-top:5px;flex-direction:row;align-items:baseline;justify-content:center;gap:10px}
+.deal-price strong{font-size:16px;font-weight:600}.deal-price del{font-size:12px}
+.deal-product-actions{gap:8px;margin:0 auto}
+.deal-product-actions a,.deal-product-actions button{background:#1c1c1c50;border:1px solid #ffffff3b;color:#f5f5f5;font-weight:400;min-height:38px}
+.deal-product-actions a{background:#1c1c1c50;color:#fff;border-color:#ffffff3b;font-weight:400}
+.deal-footer{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 15px);border:0;background:transparent}
+.deal-modes{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0}
+.deal-modes button{min-width:0;height:auto;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#aaa;font-size:12px;white-space:nowrap}
+.deal-modes button[aria-pressed=true]{background:#222;color:#fff}
+.deal-scrub{width:100%;display:flex;align-items:center;gap:12px;min-height:34px}
+.deal-scrub span{min-width:44px;text-align:center;font-size:12px;color:#dedede}
+.deal-scrub input{flex:1}
+.deal-scrub>button{width:34px;height:34px}
+.deal-loading{bottom:calc(env(safe-area-inset-bottom,0px) + 106px)}
+@media(max-height:700px){.deal-content{padding-top:2px}.deal-footer{gap:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 7px)}.deal-modes button{padding:5px 10px}.deal-product-meta h1{font-size:14px}.deal-square{width:min(47dvh,90vw);max-height:47dvh}}
