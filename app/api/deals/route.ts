@@ -40,7 +40,7 @@ type Deal={
  image:string;images:string[];url:string;description?:string;category?:string;source:string;rating?:number;reviewCount?:number;
  shipFromCountry?:string;deliveryDaysMin?:number;deliveryDaysMax?:number;available?:boolean;
 };
-type Stream={query:string;cursor:string;done:boolean};
+type Stream={query:string;cursor:string;done:boolean;failures?:number};
 
 function clean(value:any){return typeof value==="string"?value.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim():""}
 function money(value:any):number|null{
@@ -122,7 +122,7 @@ function decodeCursor(value:string,poolKey:string):SearchCursor{
  if(!value)return{v:2,offset:0,streams:[],poolKey};
  try{const parsed=JSON.parse(Buffer.from(value,"base64url").toString("utf8"));
  if(parsed?.v!==2||parsed.poolKey!==poolKey||!Array.isArray(parsed.streams)||!Number.isInteger(parsed.offset))throw Error("invalid");
- return{v:2,offset:parsed.offset,streams:parsed.streams.filter((s:any)=>s&&typeof s.query==="string"&&typeof s.cursor==="string").map((s:any)=>({query:s.query,cursor:s.cursor,done:s.done===true})),poolKey};
+ return{v:2,offset:parsed.offset,streams:parsed.streams.filter((s:any)=>s&&typeof s.query==="string"&&typeof s.cursor==="string").map((s:any)=>({query:s.query,cursor:s.cursor,done:s.done===true,failures:Number(s.failures)||0})),poolKey};
  }catch{throw Error("INVALID_DEALS_CURSOR")}
 }
 function encodeCursor(state:SearchCursor){return Buffer.from(JSON.stringify(state)).toString("base64url")}
@@ -144,7 +144,14 @@ export async function GET(req:NextRequest){
  const nextStreams:Stream[]=[];
  settled.forEach((result,i)=>{
    const stream=active[i];
-   if(result.status!=="fulfilled"){failures++;return}
+   if(result.status!=="fulfilled"){
+     failures++;
+     // Keep the upstream cursor and retry after backoff instead of discarding
+     // the rest of an otherwise valid catalog search when Shopify throttles.
+     const retries=(stream.failures||0)+1;
+     if(retries<=5)nextStreams.push({...stream,failures:retries});
+     return;
+   }
    products.push(...result.value.deals);
    if(!result.value.done&&result.value.next&&result.value.next!==stream.cursor)nextStreams.push({...stream,cursor:result.value.next});
  });
@@ -158,10 +165,13 @@ export async function GET(req:NextRequest){
  const unique=[...byUrl.values()].sort((a,b)=>b.discountPercent-a.discountPercent);
  state.streams=nextStreams;
  const hasMore=state.offset<pool.length||nextStreams.length>0;
+ // Slow the client down if all active provider calls failed. Do not mask a
+ // provider outage as an exhausted catalogue or return a blank 503 page.
+ const retryAfterMs=failures===active.length&&active.length?Math.min(60000,5000*Math.max(1,...nextStreams.map(st=>st.failures||1))):failures?2500:250;
  return NextResponse.json({
    source:"shopify-global-deals",country,category:category||"all",query,
    products:unique,hasMore,nextCursor:hasMore?encodeCursor(state):"",
-   searchesCompleted:state.offset,searchesTotal:pool.length,
-   ...(failures===active.length&&active.length?{error:"Shopify catalogue search temporarily unavailable"}:{})
- },{status:failures===active.length&&active.length?503:200,headers:{"Cache-Control":"no-store"}});
+   searchesCompleted:state.offset,searchesTotal:pool.length,retryAfterMs,
+   ...(failures===active.length&&active.length?{warning:"Shopify search temporarily paused; retrying"}:{})
+ },{headers:{"Cache-Control":"no-store"}});
 }
