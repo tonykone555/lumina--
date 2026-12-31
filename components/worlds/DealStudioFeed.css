@@ -74,3 +74,29 @@
 .deal-scrub>button{width:34px;height:34px}
 .deal-loading{bottom:calc(env(safe-area-inset-bottom,0px) + 106px)}
 @media(max-height:700px){.deal-content{padding-top:2px}.deal-footer{gap:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 7px)}.deal-modes button{padding:5px 10px}.deal-product-meta h1{font-size:14px}.deal-square{width:min(47dvh,90vw);max-height:47dvh}}
+
+/* Studio-style product flip. The whole front face is the tap target;
+   controls behind the inactive face are never clickable. */
+.deal-front{cursor:pointer}
+.deal-card-open{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;border:0;background:transparent;color:transparent;cursor:pointer;border-radius:inherit}
+.deal-card-open:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.deal-square[data-flipped="false"] .deal-back,.deal-square[data-flipped="true"] .deal-front{pointer-events:none}
+.deal-back{padding:14px;gap:8px;overflow:hidden}
+.deal-reverse-heading{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
+.deal-reverse-heading button{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid #ffffff3d;border-radius:50%;background:#ffffff0c;color:#fff;padding:0}
+.deal-reverse-heading span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b9b9b9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal-reverse-body{min-height:0;flex:0 1 auto;overflow-y:auto;scrollbar-width:none}
+.deal-reverse-body h2{font-size:clamp(16px,3.8vw,22px);line-height:1.13;font-weight:500;letter-spacing:-.02em;margin:0 0 7px}
+.deal-reverse-body p{font-size:11px;line-height:1.42;max-height:6.1em;overflow-y:auto;margin:7px 0 0;color:#d4d4d4}
+.deal-reverse-prices{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.deal-reverse-prices strong{font-size:15px}.deal-reverse-prices del{color:#999}.deal-reverse-prices span{font-size:11px;color:#dcf7ab}
+.deal-gallery{display:flex;flex-direction:column;flex:1 1 36%;min-height:70px;gap:5px}
+.deal-gallery-main{position:relative;min-height:0;flex:1;overflow:hidden;border-radius:12px;background:#ededed}
+.deal-gallery-main img{width:100%;height:100%;object-fit:contain;display:block}
+.deal-gallery-count{position:absolute;right:8px;bottom:7px;padding:4px 7px;border-radius:999px;background:#181818bc;color:#fff;font-size:10px}
+.deal-gallery-thumbnails{display:flex;align-items:center;gap:6px;max-width:100%;flex:none;min-height:47px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
+.deal-gallery-thumbnails button{flex:none;width:48px;height:45px;padding:2px;border:1px solid #ffffff55;border-radius:9px;background:#f8f8f7;overflow:hidden}
+.deal-gallery-thumbnails button[aria-pressed=true]{border:2px solid #dff3af}
+.deal-gallery-thumbnails img{width:100%;height:100%;object-fit:contain}
+.deal-back .deal-reverse-link{margin:0;flex:none;min-height:36px;border-radius:999px;padding:8px 14px;background:#f1f1ee;color:#171717;text-decoration:none;font-size:12px;font-weight:650}
+@media(max-height:700px){.deal-back{padding:10px}.deal-gallery-thumbnails{min-height:36px}.deal-gallery-thumbnails button{width:40px;height:35px}.deal-reverse-heading button{width:28px;height:28px}.deal-reverse-body h2{font-size:15px}.deal-reverse-body p{max-height:4em}}
