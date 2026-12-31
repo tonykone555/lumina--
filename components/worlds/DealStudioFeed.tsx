@@ -21,7 +21,7 @@ const money=(value:number,currency="EUR")=>{try{return new Intl.NumberFormat("en
 
 function DealProductImage({urls,alt,className}:{urls:string[];alt:string;className?:string}){
  const [candidate,setCandidate]=useState(0);
- const unique=useMemo(()=>[...new Set(urls.filter(url=>typeof url==="string"&&/^https?:\\/\\//i.test(url)))],[urls.join("|")]);
+ const unique=useMemo(()=>[...new Set(urls.filter(url=>typeof url==="string"&&(url.startsWith("https://")||url.startsWith("http://"))))],[urls.join("|")]);
  useEffect(()=>setCandidate(0),[unique.join("|")]);
  return candidate<unique.length?
    <img className={className} src={unique[candidate]} alt={alt} draggable={false} onError={()=>setCandidate(i=>i+1)}/>:
