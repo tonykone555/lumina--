@@ -100,3 +100,11 @@
 .deal-gallery-thumbnails img{width:100%;height:100%;object-fit:contain}
 .deal-back .deal-reverse-link{margin:0;flex:none;min-height:36px;border-radius:999px;padding:8px 14px;background:#f1f1ee;color:#171717;text-decoration:none;font-size:12px;font-weight:650}
 @media(max-height:700px){.deal-back{padding:10px}.deal-gallery-thumbnails{min-height:36px}.deal-gallery-thumbnails button{width:40px;height:35px}.deal-reverse-heading button{width:28px;height:28px}.deal-reverse-body h2{font-size:15px}.deal-reverse-body p{max-height:4em}}
+
+/* Unframed editorial text: keep the square only for the photo, not copy. */
+.deal-product-meta,.deal-product-meta>div,.deal-product-meta h1,.deal-product-meta small,.deal-price,.deal-price strong,.deal-price del{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important}
+.deal-product-meta{padding:0 6px!important}
+.deal-product-meta h1{font-weight:400!important;letter-spacing:0!important}
+.deal-reverse-body,.deal-reverse-body h2,.deal-reverse-body p,.deal-reverse-prices,.deal-reverse-prices strong,.deal-reverse-prices del,.deal-reverse-heading span{background:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important}
+.deal-back{border-color:transparent!important;box-shadow:none!important}
+.deal-back::after,.deal-reverse-body::after,.deal-product-meta::after{display:none!important}
