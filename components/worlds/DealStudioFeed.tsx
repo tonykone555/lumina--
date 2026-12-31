@@ -17,7 +17,10 @@ const categories:{key:Category;label:string}[]=[
  {key:"outdoor",label:"Outdoor"},{key:"jewelry",label:"Jewellery"},{key:"travel",label:"Travel"}
 ];
 const valid=(p:any):p is Deal=>Boolean(p&&typeof p.id==="string"&&p.title&&p.image&&p.url&&Number(p.price)>0&&Number(p.originalPrice)>Number(p.price)&&Number(p.discountPercent)>0);
+// Initial prefetch is deliberately bounded for mobile performance. Pagination
+// remains open well beyond 10,000 products as discovery finds genuine deals.
 const INITIAL_DEALS_TARGET=100;
+const GRID_CHUNK=72;
 const money=(value:number,currency="EUR")=>{try{return new Intl.NumberFormat("en-GB",{style:"currency",currency,maximumFractionDigits:2}).format(value)}catch{return `${value} ${currency}`}};
 
 function DealProductImage({urls,alt,className}:{urls:string[];alt:string;className?:string}){
@@ -36,6 +39,7 @@ export default function DealStudioFeed(){
  const [flipped,setFlipped]=useState(false);
  const [imageIndex,setImageIndex]=useState(0);
  const [gridView,setGridView]=useState(false);
+ const [gridLimit,setGridLimit]=useState(GRID_CHUNK);
  const [searchOpen,setSearchOpen]=useState(false);
  const [categoriesOpen,setCategoriesOpen]=useState(false);
  const [draft,setDraft]=useState("");
@@ -54,7 +58,7 @@ export default function DealStudioFeed(){
  const loadMore=useCallback(async(reset=false)=>{
   if(loadingRef.current&&!reset)return;
   if(!reset&&!hasMore)return;
-  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setFlipped(false);setImageIndex(0);setHasMore(true);setRetryAfterMs(250)}
+  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setGridLimit(GRID_CHUNK);setFlipped(false);setImageIndex(0);setHasMore(true);setRetryAfterMs(250)}
   const version=requestVersion.current;
   loadingRef.current=true;setLoading(true);setError("");
   try{
@@ -149,10 +153,10 @@ export default function DealStudioFeed(){
      <div><small>{current.brand}</small><h1>{current.title}</h1></div>
      <div className="deal-price"><strong>{money(current.price,current.currency)}</strong><del>{money(current.originalPrice,current.currency)}</del></div>
     </div>
-   </div>:<div className="deal-grid">{products.map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setImageIndex(0);setFlipped(true)}}>
+   </div>:<div className="deal-grid" onScroll={e=>{const el=e.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<600){setGridLimit(n=>Math.min(products.length+GRID_CHUNK,n+GRID_CHUNK));if(hasMore&&!loading&&gridLimit>=products.length-24)void loadMore()}}}>{products.slice(0,gridLimit).map((p,i)=><button type="button" key={p.id} onClick={()=>{setIndex(i);setGridView(false);setImageIndex(0);setFlipped(true)}}>
     <div className="deal-grid-image"><DealProductImage urls={[p.image,...(p.images||[])]} alt={p.title}/><b>−{p.discountPercent}%</b></div>
     <span>{p.title}</span><strong>{money(p.price,p.currency)}</strong>
-   </button>)}</div>
+   </button>)}{products.length>gridLimit&&<button type="button" className="deal-grid-more" onClick={()=>setGridLimit(n=>n+GRID_CHUNK)}>Show more products</button>}{hasMore&&<button type="button" className="deal-grid-more" onClick={()=>void loadMore()} disabled={loading}>{loading?"Finding deals…":"Discover more deals"}</button>}</div>
    ):<div className="deal-empty"><h2>{loading?"Finding more deals…":error?"Search temporarily unavailable":"No matching deals found"}</h2>
     <p>{error||"YNOT is checking discounted products across Shopify merchants. Only products with a listed price reduction are shown."}</p>
     {!loading&&<button type="button" onClick={()=>void loadMore(true)}>Search again</button>}
@@ -166,6 +170,6 @@ export default function DealStudioFeed(){
     onChange={e=>{setIndex(Number(e.target.value));setFlipped(false)}} aria-label="Browse deals" disabled={!products.length}/>
    <button type="button" onClick={()=>{setGridView(v=>!v);setFlipped(false)}} aria-label={gridView?"Single product view":"Grid view"}>{gridView?<Square size={20}/>:<Grid2X2 size={20}/>}</button></div>
   </footer>
-  {loading&&<span className="deal-loading" role="status">Finding verified deals · {Math.min(products.length,INITIAL_DEALS_TARGET)}/{INITIAL_DEALS_TARGET} loaded</span>}
+  {loading&&<span className="deal-loading" role="status">{products.length.toLocaleString("en-GB")} verified deals found · discovering more</span>}
  </main>;
 }
