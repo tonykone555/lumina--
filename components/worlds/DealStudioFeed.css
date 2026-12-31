@@ -133,3 +133,7 @@
 .deal-stage .deal-off,.deal-stage .deal-seller{border:0!important;box-shadow:none!important}
 .deal-image-unavailable{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:16px;text-align:center;background:#e8e8e8;color:#606060;font-size:12px;letter-spacing:.03em}
 .deal-gallery-main .deal-image-unavailable,.deal-gallery-thumbnails .deal-image-unavailable{font-size:10px}
+
+/* Large-catalogue grid window: reveal results without heavy DOM lists. */
+.deal-stage .deal-grid-more{grid-column:1/-1;display:block;width:100%;margin:12px auto;padding:13px 15px;border:0!important;outline:0!important;background:#222!important;color:#fff;text-align:center;border-radius:12px;font-size:13px}
+.deal-stage .deal-grid-more:disabled{opacity:.55}
