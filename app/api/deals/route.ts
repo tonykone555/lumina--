@@ -7,7 +7,20 @@ export const dynamic="force-dynamic";
 // world: clothing, beauty, home, tech, fitness and outdoor products.
 // The Global Catalog exposes sale pricing when the search intent includes a
 // sale/clearance term.
-const DEFAULT_STREAMS=["fashion sale","beauty skincare sale","home furniture sale","tech electronics sale","fitness sale","outdoor living sale"];
+const CATEGORY_SEARCHES:Record<string,string[]>={
+ fashion:["women dresses sale","women sneakers sale","women jackets sale","women jeans sale","men sneakers sale","men jackets sale","activewear clothing sale","handbags sale","women skirts sale","designer clothing clearance","men shirts sale","winter coats sale"],
+ beauty:["skincare serum sale","makeup cosmetics sale","hair styling tools sale","perfume fragrance sale","beauty gift sets sale","face moisturizer sale","shampoo conditioner sale","lipstick makeup sale"],
+ home:["sofa furniture sale","dining chairs sale","pendant lights sale","table lamps sale","home decor sale","area rugs sale","coffee tables sale","outdoor furniture sale","mirrors home decor sale","bedroom furniture clearance"],
+ tech:["headphones sale","wireless earbuds sale","smart watches sale","laptops sale","phone accessories sale","gaming accessories sale","speakers sale","tablets sale"],
+ fitness:["running shoes fitness sale","yoga mats sale","fitness apparel sale","exercise equipment sale","gym bags sale","sports clothing sale","fitness accessories sale"],
+ outdoor:["patio furniture sale","garden sofa sale","outdoor lighting sale","garden dining table sale","outdoor lounge chairs sale","camping gear sale"],
+ jewelry:["necklaces jewelry sale","earrings jewelry sale","bracelets jewelry sale","watches jewelry sale","rings jewelry sale","fine jewelry sale"],
+ travel:["luggage sale","travel bags sale","suitcases sale","travel backpacks sale","carry-on luggage sale","travel accessories sale"]
+};
+const CATEGORY_KEYS=Object.keys(CATEGORY_SEARCHES);
+const DEFAULT_STREAMS=Array.from({length:12},(_,i)=>CATEGORY_SEARCHES[CATEGORY_KEYS[i%CATEGORY_KEYS.length]][Math.floor(i/CATEGORY_KEYS.length)]).filter(Boolean);
+const ALL_SEARCHES=[...DEFAULT_STREAMS,...CATEGORY_KEYS.flatMap(k=>CATEGORY_SEARCHES[k])].filter((x,i,a)=>a.indexOf(x)===i);
+function queryPool(category:string,query:string){if(query)return [query+" sale",query+" clearance",query+" discount",query+" outlet",query+" reduced price",query+" deals"];return category&&CATEGORY_SEARCHES[category]?CATEGORY_SEARCHES[category]:ALL_SEARCHES}
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
@@ -41,7 +54,7 @@ function originalPrice(product:any,variants:any[],current:number|null){
  const original=Math.max(...values,0);
  return current&&original>current?original:null;
 }
-function classify(title:string){const s=title.toLowerCase();if(/dress|shirt|shoe|sneaker|bag|jewel|fashion|clothing|hoodie|jeans|apparel/.test(s))return"fashion";if(/skin|beauty|serum|cream|makeup|hair|shampoo|perfume|fragrance/.test(s))return"beauty";if(/tech|phone|audio|headphone|charger|gaming|laptop|camera|electronic|tablet|computer/.test(s))return"tech";if(/fitness|gym|running|sport|yoga|dumbbell|training/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/jewel|necklace|earring|bracelet|watch/.test(s))return"jewelry";if(/travel|luggage|suitcase|backpack/.test(s))return"travel";return"home"}
+function classify(title:string,details=""){const s=(title+" "+details).toLowerCase();if(/necklace|earring|bracelet|jewel|pendant necklace|wristwatch|ring jewelry/.test(s))return"jewelry";if(/luggage|suitcase|travel bag|travel backpack/.test(s))return"travel";if(/dress|skirt|blouse|shirt|shoe|sneaker|handbag|hoodie|jeans|apparel|clothing|coat|jacket|trousers|legging|swimwear/.test(s))return"fashion";if(/skin|beauty|serum|cosmetic|makeup|shampoo|perfume|fragrance|lipstick|moisturiz/.test(s))return"beauty";if(/headphone|earbud|charger|gaming|laptop|camera|electronic|tablet|computer|smartphone|speaker/.test(s))return"tech";if(/fitness|gym|sport|yoga|dumbbell|exercise equipment/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|camping|weatherproof|sun lounger/.test(s))return"outdoor";if(/sofa|chair|table|desk|bed|cabinet|mirror|rug|lamp|lighting|decor|furniture|vase|cushion|shelf|stool|bench|ottoman|dining/.test(s))return"home";return"other"}
 function lowQualityDeal(title:string,brand:string,domain:string){
  const text=`${title} ${brand} ${domain}`.toLowerCase();
  return title.length>112||/td\s*[®™]?\b|hot\s*sale|last\s*day|buy\s*1|get\s*1|50k\+|multi-functional|body sculpting|wholesale|dropship|unbranded|free shipping|motion sensor|night light|rgb magnetic|thermometer|zesteur|accessoire|machine.*brûle|resistance band|sit-up training|mystery box/i.test(text)||/[\u{1f300}-\u{1faff}]/u.test(title)||/confozen|norbbshop|whitestitchs|smartpicksworld|mavrolert|onisly|aneed|hosinvest/i.test(text);
@@ -59,7 +72,7 @@ function toDeal(x:any,country:string):Deal|null{
  return{
   id:String(x?.id||url),title,brand:seller||"Independent retailer",
   price:current,originalPrice:original,discountPercent:discount,currency:x?.price_range?.min?.currency||x?.priceRange?.min?.currency||CURRENCY[country]||"EUR",
-  image:images[0],images,url,description:clean(x?.description||x?.descriptionHtml),category:classify(title),source:"shopify-global-catalog",
+  image:images[0],images,url,description:clean(x?.description||x?.descriptionHtml),category:classify(title,clean(x?.product_type||x?.productType||x?.category?.name||x?.category||"")),source:"shopify-global-catalog",
   rating:Number(x?.rating??x?.average_rating??x?.review_rating??x?.aggregateRating?.ratingValue)||undefined,
   reviewCount:Number(x?.review_count??x?.reviews_count??x?.rating_count??x?.aggregateRating?.reviewCount??x?.aggregateRating?.ratingCount)||undefined,
   shipFromCountry:clean(x?.ship_from_country||x?.shipping_origin_country||x?.origin_country||x?.seller?.country||x?.merchant?.country),
@@ -85,27 +98,52 @@ async function searchStream(stream:Stream,country:string,signal:AbortSignal):Pro
  const next=typeof content?.pagination?.cursor==="string"?content.pagination.cursor:"";
  return{deals,next,done:content?.pagination?.has_next_page!==true||!next};
 }
-function decodeCursor(value:string,queries:string[]):Stream[]{
- if(!value)return queries.map(query=>({query,cursor:"",done:false}));
- try{const parsed=JSON.parse(Buffer.from(value,"base64url").toString("utf8"));if(parsed?.v!==1||!Array.isArray(parsed.streams))throw Error("invalid");return parsed.streams.map((s:any,i:number)=>({query:queries[i]||clean(s.query),cursor:typeof s.cursor==="string"?s.cursor:"",done:s.done===true}));}catch{throw Error("INVALID_DEALS_CURSOR")}
+
+type SearchCursor={v:2;offset:number;streams:Stream[];poolKey:string};
+function decodeCursor(value:string,poolKey:string):SearchCursor{
+ if(!value)return{v:2,offset:0,streams:[],poolKey};
+ try{const parsed=JSON.parse(Buffer.from(value,"base64url").toString("utf8"));
+ if(parsed?.v!==2||parsed.poolKey!==poolKey||!Array.isArray(parsed.streams)||!Number.isInteger(parsed.offset))throw Error("invalid");
+ return{v:2,offset:parsed.offset,streams:parsed.streams.filter((s:any)=>s&&typeof s.query==="string"&&typeof s.cursor==="string").map((s:any)=>({query:s.query,cursor:s.cursor,done:s.done===true})),poolKey};
+ }catch{throw Error("INVALID_DEALS_CURSOR")}
 }
-function encodeCursor(streams:Stream[]){return Buffer.from(JSON.stringify({v:1,streams})).toString("base64url")}
+function encodeCursor(state:SearchCursor){return Buffer.from(JSON.stringify(state)).toString("base64url")}
 
 export async function GET(req:NextRequest){
- const s=req.nextUrl.searchParams,country=(s.get("country")||"FR").toUpperCase().slice(0,2),query=clean(s.get("q"));
- const dealQuery=query&&(!/\b(?:sale|clearance|discount|deal|outlet)\b/i.test(query))?`${query} sale`:query;
- const queries=dealQuery?[dealQuery]:DEFAULT_STREAMS;
- let streams:Stream[];
- try{streams=decodeCursor(s.get("cursor")||"",queries)}catch{return NextResponse.json({products:[],error:"Invalid Deals continuation"},{status:400})}
- try{
-  const active=streams.map((stream,index)=>({stream,index})).filter(x=>!x.stream.done);
-  const settled=await Promise.allSettled(active.map(x=>searchStream(x.stream,country,req.signal)));
-  const products:Deal[]=[];
-  settled.forEach((result,i)=>{const entry=active[i];if(result.status!=="fulfilled")return;entry.stream.cursor=result.value.next;entry.stream.done=result.value.done;products.push(...result.value.deals)});
-  const unique=[...new Map(products.map(p=>[p.id,p])).values()].sort((a,b)=>b.discountPercent-a.discountPercent);
-  const hasMore=streams.some(stream=>!stream.done);
-  return NextResponse.json({source:"shopify-global-deals",country,query,products:unique,hasMore,nextCursor:hasMore?encodeCursor(streams):"",streams:streams.map(stream=>({query:stream.query,done:stream.done}))},{headers:{"Cache-Control":"no-store"}});
- }catch(error){
-  return NextResponse.json({source:"shopify-global-deals",products:[],hasMore:false,error:error instanceof Error?error.message:"Deals catalogue unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});
+ const s=req.nextUrl.searchParams,country=(s.get("country")||"FR").toUpperCase().slice(0,2);
+ const query=clean(s.get("q")).slice(0,100),category=clean(s.get("category")).toLowerCase();
+ const pool=queryPool(category,query),poolKey=category+"|"+query;
+ let state:SearchCursor;
+ try{state=decodeCursor(s.get("cursor")||"",poolKey)}catch{return NextResponse.json({products:[],error:"Invalid Deals continuation"},{status:400})}
+ // A batch is at most four concurrent requests. Finished streams are replaced
+ // with new specific searches; a provider returning no next cursor is NOT the
+ // end of the entire Deals catalogue.
+ const active=state.streams.filter(st=>!st.done);
+ while(active.length<4&&state.offset<pool.length)active.push({query:pool[state.offset++],cursor:"",done:false});
+ const settled=await Promise.allSettled(active.map(st=>searchStream(st,country,req.signal)));
+ let failures=0;
+ const products:Deal[]=[];
+ const nextStreams:Stream[]=[];
+ settled.forEach((result,i)=>{
+   const stream=active[i];
+   if(result.status!=="fulfilled"){failures++;return}
+   products.push(...result.value.deals);
+   if(!result.value.done&&result.value.next&&result.value.next!==stream.cursor)nextStreams.push({...stream,cursor:result.value.next});
+ });
+ const byUrl=new Map<string,Deal>();
+ for(const deal of products){
+   if(deal.category==="other")continue;
+   if(category&&category!=="all"&&deal.category!==category)continue;
+   const key=deal.url.split("?")[0].toLowerCase();
+   if(!byUrl.has(key))byUrl.set(key,deal);
  }
+ const unique=[...byUrl.values()].sort((a,b)=>b.discountPercent-a.discountPercent);
+ state.streams=nextStreams;
+ const hasMore=state.offset<pool.length||nextStreams.length>0;
+ return NextResponse.json({
+   source:"shopify-global-deals",country,category:category||"all",query,
+   products:unique,hasMore,nextCursor:hasMore?encodeCursor(state):"",
+   searchesCompleted:state.offset,searchesTotal:pool.length,
+   ...(failures===active.length&&active.length?{error:"Shopify catalogue search temporarily unavailable"}:{})
+ },{status:failures===active.length&&active.length?503:200,headers:{"Cache-Control":"no-store"}});
 }
