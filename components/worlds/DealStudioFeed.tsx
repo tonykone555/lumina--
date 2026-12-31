@@ -33,6 +33,7 @@ export default function DealStudioFeed(){
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState("");
  const [hasMore,setHasMore]=useState(true);
+ const [retryAfterMs,setRetryAfterMs]=useState(250);
  const [country]=useState("FR");
  const cursorRef=useRef("");
  const loadingRef=useRef(false);
@@ -44,7 +45,7 @@ export default function DealStudioFeed(){
  const loadMore=useCallback(async(reset=false)=>{
   if(loadingRef.current&&!reset)return;
   if(!reset&&!hasMore)return;
-  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setFlipped(false);setHasMore(true)}
+  if(reset){requestVersion.current++;cursorRef.current="";setProducts([]);setIndex(0);setFlipped(false);setHasMore(true);setRetryAfterMs(250)}
   const version=requestVersion.current;
   loadingRef.current=true;setLoading(true);setError("");
   try{
@@ -64,6 +65,7 @@ export default function DealStudioFeed(){
    const next=typeof data.nextCursor==="string"?data.nextCursor:"";
    cursorRef.current=next;
    setHasMore(Boolean(data.hasMore&&next));
+   setRetryAfterMs(Math.max(250,Math.min(60000,Number(data.retryAfterMs)||250)));
   }catch(e){if(version===requestVersion.current)setError(e instanceof Error?e.message:"Deals search unavailable")}
   finally{if(version===requestVersion.current){loadingRef.current=false;setLoading(false)}}
  },[category,country,query,hasMore]);
@@ -72,8 +74,10 @@ export default function DealStudioFeed(){
  // merely because the user swipes into a different product.
  useEffect(()=>{
   if(loading||!hasMore||error)return;
-  if(products.length<24||index>=Math.max(0,products.length-7))void loadMore();
- },[products.length,index,loading,hasMore,error,loadMore]);
+  if(products.length>=24&&index<Math.max(0,products.length-7))return;
+  const timer=window.setTimeout(()=>void loadMore(),retryAfterMs);
+  return()=>window.clearTimeout(timer);
+ },[products.length,index,loading,hasMore,error,loadMore,retryAfterMs]);
  const current=products[Math.min(index,Math.max(0,products.length-1))];
  const move=(delta:number)=>{setFlipped(false);setIndex(v=>Math.max(0,Math.min(products.length-1,v+delta)))};
  const toggleSave=(p:Deal)=>setSaved(previous=>{
