@@ -17,10 +17,22 @@ const CATEGORY_SEARCHES:Record<string,string[]>={
  jewelry:["necklaces jewelry sale","earrings jewelry sale","bracelets jewelry sale","watches jewelry sale","rings jewelry sale","fine jewelry sale"],
  travel:["luggage sale","travel bags sale","suitcases sale","travel backpacks sale","carry-on luggage sale","travel accessories sale"]
 };
+// Include the broad discovery phrases Studio searches, not just listings
+// already labelled "sale". A discount must still pass variant price checks.
+const BROAD_SEARCHES:Record<string,string[]>={
+ fashion:["women dress","sneakers","women fashion","mens clothing","jeans","shoes","coats","skirts","handbags","shirts","trainers","streetwear","jumpsuit","sweater"],
+ beauty:["skincare","serum","perfume","makeup","haircare","face cream","beauty gift sets","cosmetics"],
+ home:["sofa","dining table","table lamp","pendant lighting","furniture","armchair","home decor","mirror","side table","rug","floor lamp"],
+ tech:["headphones","wireless earbuds","laptop","smartwatch","camera","portable speaker","gaming keyboard","tablet"],
+ fitness:["running shoes","gym clothing","fitness equipment","yoga","sportswear","exercise bike"],
+ outdoor:["garden furniture","patio sofa","outdoor dining set","garden lighting","camping gear"],
+ jewelry:["gold necklace","silver earrings","bracelet","rings","jewellery","watch"],
+ travel:["carry on luggage","suitcase","backpack","weekender bag","travel accessories"]
+};
 const CATEGORY_KEYS=Object.keys(CATEGORY_SEARCHES);
 const DEFAULT_STREAMS=Array.from({length:12},(_,i)=>CATEGORY_SEARCHES[CATEGORY_KEYS[i%CATEGORY_KEYS.length]][Math.floor(i/CATEGORY_KEYS.length)]).filter(Boolean);
-const ALL_SEARCHES=[...DEFAULT_STREAMS,...CATEGORY_KEYS.flatMap(k=>CATEGORY_SEARCHES[k])].filter((x,i,a)=>a.indexOf(x)===i);
-function queryPool(category:string,query:string){if(query)return [query+" sale",query+" clearance",query+" discount",query+" outlet",query+" reduced price",query+" deals"];return category&&CATEGORY_SEARCHES[category]?CATEGORY_SEARCHES[category]:ALL_SEARCHES}
+const ALL_SEARCHES=CATEGORY_KEYS.flatMap(k=>[...CATEGORY_SEARCHES[k],...BROAD_SEARCHES[k]]).filter((x,i,a)=>a.indexOf(x)===i);
+function queryPool(category:string,query:string){if(query)return [query,query+" sale",query+" clearance",query+" discount",query+" outlet",query+" reduced price",query+" deals"];return category&&CATEGORY_SEARCHES[category]?[...CATEGORY_SEARCHES[category],...BROAD_SEARCHES[category]]:ALL_SEARCHES}
 const CURRENCY:Record<string,string>={US:"USD",GB:"GBP",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",BE:"EUR",CA:"CAD",AU:"AUD",CH:"CHF"};
 
 type Deal={
