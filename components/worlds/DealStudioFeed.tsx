@@ -15,7 +15,7 @@ type Category="all"|"fashion"|"beauty"|"home"|"tech"|"fitness"|"outdoor"|"jewelr
 const categories:{key:Category;label:string}[]=[{key:"all",label:"All deals"},{key:"fashion",label:"Fashion"},{key:"beauty",label:"Beauty"},{key:"home",label:"Home"},{key:"tech",label:"Tech"},{key:"fitness",label:"Fitness"},{key:"outdoor",label:"Outdoor"},{key:"jewelry",label:"Jewelry"},{key:"travel",label:"Travel"}];
 const valid=(p:any):p is Deal=>Boolean(p&&typeof p.id==="string"&&p.title&&p.image&&p.url&&Number(p.price)>0&&Number(p.originalPrice)>Number(p.price)&&Number(p.discountPercent)>0);
 const money=(value:number,currency="EUR")=>{try{return new Intl.NumberFormat("en-GB",{style:"currency",currency,maximumFractionDigits:2}).format(value)}catch{return `${value} ${currency}`}};
-const categoryOf=(p:Deal):Category=>{if(categories.some(c=>c.key===p.category&&c.key!=="all"))return p.category as Category;const s=`${p.title} ${p.description||""}`.toLowerCase();if(/dress|shirt|shoe|sneaker|bag|fashion|clothing|hoodie|jeans|apparel/.test(s))return"fashion";if(/skin|beauty|serum|cream|makeup|hair|shampoo|perfume|fragrance/.test(s))return"beauty";if(/tech|phone|audio|headphone|charger|gaming|laptop|camera|electronic|tablet|computer/.test(s))return"tech";if(/fitness|gym|running|sport|yoga|dumbbell|training/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/jewel|necklace|earring|bracelet|watch/.test(s))return"jewelry";if(/travel|luggage|suitcase|backpack/.test(s))return"travel";return"home"};
+const categoryOf=(p:Deal):Category=>{const s=`${p.title} ${p.description||""}`.toLowerCase();if(/dress|skirt|shirt|shoe|sneaker|bag|fashion|clothing|hoodie|jeans|apparel/.test(s))return"fashion";if(/skin|beauty|serum|cream|makeup|hair|shampoo|perfume|fragrance/.test(s))return"beauty";if(/tech|phone|audio|headphone|charger|gaming|laptop|camera|electronic|tablet|computer/.test(s))return"tech";if(/fitness|gym|running|sport|yoga|dumbbell|training/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|weatherproof|sun lounger|bistro/.test(s))return"outdoor";if(/jewel|necklace|earring|bracelet|watch/.test(s))return"jewelry";if(/travel|luggage|suitcase|backpack/.test(s))return"travel";if(categories.some(c=>c.key===p.category&&c.key!=="all"))return p.category as Category;return"home"};
 
 export default function DealStudioFeed(){
  const [products,setProducts]=useState<Deal[]>([]),[category,setCategory]=useState<Category>("all"),[index,setIndex]=useState(0),[flipped,setFlipped]=useState(false),[gridView,setGridView]=useState(false),[searchOpen,setSearchOpen]=useState(false),[draft,setDraft]=useState(""),[query,setQuery]=useState(""),[saved,setSaved]=useState<string[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(""),[hasMore,setHasMore]=useState(true),[country,setCountry]=useState("FR");
@@ -37,9 +37,16 @@ export default function DealStudioFeed(){
   finally{loadingRef.current=false;setLoading(false)}
  },[hasMore]);
  useEffect(()=>{void loadMore(true)},[query,country]);
- useEffect(()=>{if(!hasMore||loading||!products.length||index<products.length-8)return;void loadMore(false)},[index,products.length,hasMore,loading,loadMore]);
  const filtered=useMemo(()=>products.filter(p=>category==="all"||categoryOf(p)===category).sort((a,b)=>b.discountPercent-a.discountPercent),[products,category]);
  const current=filtered[Math.min(index,Math.max(0,filtered.length-1))];
+ // Keep several pages ahead of the swipe position. The first provider page
+ // often contains only a handful of real price drops after quality filtering.
+ useEffect(()=>{
+  if(!hasMore||loading||!filtered.length)return;
+  const nearEnd=index>=Math.max(0,filtered.length-4),initialBatch=products.length<16;
+  if(!nearEnd&&!initialBatch)return;
+  void loadMore(false);
+ },[index,filtered.length,products.length,hasMore,loading,loadMore]);
  useEffect(()=>{if(index>=filtered.length&&filtered.length)setIndex(filtered.length-1)},[filtered.length,index]);
  const move=(delta:number)=>{if(!filtered.length)return;setFlipped(false);setIndex(value=>Math.max(0,Math.min(filtered.length-1,value+delta)))};
  const toggleSave=(p:Deal)=>{setSaved(previous=>{const next=previous.includes(p.id)?previous.filter(id=>id!==p.id):[p.id,...previous];try{localStorage.setItem("ynot-deal-saves",JSON.stringify(next))}catch{};return next})};
