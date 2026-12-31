@@ -137,3 +137,17 @@
 /* Large-catalogue grid window: reveal results without heavy DOM lists. */
 .deal-stage .deal-grid-more{grid-column:1/-1;display:block;width:100%;margin:12px auto;padding:13px 15px;border:0!important;outline:0!important;background:#222!important;color:#fff;text-align:center;border-radius:12px;font-size:13px}
 .deal-stage .deal-grid-more:disabled{opacity:.55}
+
+/* Seamless Studio grid: two image-led columns with no artificial square
+   canvas, card outline, tile background or letterbox. Tiles flow naturally. */
+.deal-stage .deal-grid{display:block;column-count:2;column-gap:12px;align-self:stretch;width:min(100%,980px);padding:4px 2px 24px;overflow-y:auto;scrollbar-width:none}
+.deal-stage .deal-grid>button:not(.deal-grid-more){display:block;width:100%;margin:0 0 17px;padding:0;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;overflow:hidden;text-align:left;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.deal-stage .deal-grid-image{position:relative;width:100%;height:auto;aspect-ratio:auto!important;background:transparent!important;overflow:hidden;border:0!important;border-radius:10px!important;line-height:0}
+.deal-stage .deal-grid-image img{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;object-position:center;background:transparent!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+.deal-stage .deal-grid-image .deal-image-unavailable{aspect-ratio:1/1;border-radius:10px}
+.deal-stage .deal-grid-image b{top:8px;left:8px;font-size:10px;line-height:1.2;border:0;box-shadow:none}
+.deal-stage .deal-grid>button>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 4px;line-height:1.3;font-size:12px;color:#ddd}
+.deal-stage .deal-grid>button>strong{display:block;font-size:13px;font-weight:600;line-height:1.2}
+.deal-stage .deal-grid-more{display:block;width:100%;margin:6px 0 14px;break-inside:avoid;white-space:normal}
+@media(min-width:800px){.deal-stage .deal-grid{column-count:4;column-gap:17px}}
+@media(prefers-reduced-motion:no-preference){.deal-stage .deal-single{animation:ynot-deal-detail-enter .23s ease-out both}@keyframes ynot-deal-detail-enter{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
