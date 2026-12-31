@@ -99,12 +99,26 @@ function toDeal(x:any,country:string):Deal|null{
   available:true
  };
 }
-async function token(){
+let catalogToken:{value:string;expiresAt:number}|null=null;
+let catalogTokenPending:Promise<string|null>|null=null;
+async function token():Promise<string|null>{
  const id=process.env.SHOPIFY_CATALOG_CLIENT_ID,secret=process.env.SHOPIFY_CATALOG_CLIENT_SECRET;
  if(!id||!secret)return null;
- const response=await fetch("https://api.shopify.com/auth/access_token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:id,client_secret:secret,grant_type:"client_credentials"}),cache:"no-store",signal:AbortSignal.timeout(8000)});
- if(!response.ok)return null;
- const data=await response.json().catch(()=>null);return typeof data?.access_token==="string"?data.access_token:null;
+ if(catalogToken&&catalogToken.expiresAt>Date.now()+60000)return catalogToken.value;
+ if(!catalogTokenPending){
+  catalogTokenPending=(async()=>{
+   const response=await fetch("https://api.shopify.com/auth/access_token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:id,client_secret:secret,grant_type:"client_credentials"}),cache:"no-store",signal:AbortSignal.timeout(8000)});
+   if(!response.ok)throw Error("SHOPIFY_DEALS_AUTH_UNAVAILABLE");
+   const data=await response.json().catch(()=>null);
+   if(typeof data?.access_token!=="string")throw Error("SHOPIFY_DEALS_AUTH_UNAVAILABLE");
+   let expiresAt=Date.now()+45*60000;
+   if(Number.isFinite(data?.expires_in))expiresAt=Date.now()+Math.max(60000,Number(data.expires_in)*1000);
+   else{try{const claims=JSON.parse(Buffer.from(data.access_token.split(".")[1],"base64url").toString("utf8"));if(Number.isFinite(claims.exp))expiresAt=claims.exp*1000}catch{}}
+   catalogToken={value:data.access_token,expiresAt};
+   return data.access_token as string;
+  })().finally(()=>{catalogTokenPending=null});
+ }
+ return catalogTokenPending;
 }
 async function searchStream(stream:Stream,country:string,signal:AbortSignal):Promise<{deals:Deal[];next:string;done:boolean}>{
  const payload={jsonrpc:"2.0",method:"tools/call",id:1,params:{name:"search_catalog",arguments:{meta:{"ucp-agent":{profile:process.env.SHOPIFY_CATALOG_PROFILE_URL||"https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"}},catalog:{query:stream.query,filters:{available:true,ships_to:{country}},context:{address_country:country,currency:CURRENCY[country]||"EUR",intent:`${stream.query} deals`},pagination:{limit:50,...(stream.cursor?{cursor:stream.cursor}:{})}}}}};
