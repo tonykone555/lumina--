@@ -44,15 +44,21 @@ function media(value:any):string[]{
  return [...new Set(out)].filter(url=>!(/\.(mp4|webm|mov|m4v)(?:\?|$)/i.test(url))).slice(0,24);
 }
 function originalPrice(product:any,variants:any[],current:number|null){
- const values=[
-  product?.compare_at_price,product?.compareAtPrice,product?.compare_at_price_range?.max,
-  product?.compareAtPriceRange?.maxVariantPrice,product?.price_range?.compare_at_price,
-  product?.priceRange?.compareAtPriceRange?.maxVariantPrice,
-  product?.list_price,product?.listPrice,product?.price_range?.list_price,
-  ...variants.flatMap(v=>[v?.compare_at_price,v?.compareAtPrice,v?.original_price,v?.originalPrice,v?.list_price,v?.listPrice,v?.price?.compare_at_price,v?.price?.compareAtPrice,v?.price?.list_price,v?.price?.listPrice])
- ].map(money).filter((v):v is number=>typeof v==="number"&&Number.isFinite(v));
- const original=Math.max(...values,0);
- return current&&original>current?original:null;
+ if(!current)return null;
+ // Compare the exact variant that supplied the displayed price; don't pair
+ // the cheapest variant with the most expensive variant's original price.
+ const priced=variants.map(v=>({sale:money(v?.price),original:money(v?.list_price??v?.listPrice??v?.compare_at_price??v?.compareAtPrice??v?.original_price??v?.originalPrice)}));
+ const same=priced.filter(v=>v.sale!==null&&Math.abs(v.sale-current)/current<0.015);
+ if(same.length){
+  const valid=same.filter(v=>v.original!==null&&v.original>current&&v.original/current<10).map(v=>v.original as number);
+  return valid.length?Math.min(...valid):null;
+ }
+ if(priced.some(v=>v.sale!==null))return null;
+ const direct=[
+  product?.list_price,product?.listPrice,product?.compare_at_price,product?.compareAtPrice,
+  product?.price_range?.list_price,product?.price_range?.compare_at_price
+ ].map(money).filter((v):v is number=>v!==null&&v>current&&v/current<10);
+ return direct.length?Math.min(...direct):null;
 }
 function classify(title:string,details=""){const s=(title+" "+details).toLowerCase();if(/necklace|earring|bracelet|jewel|pendant necklace|wristwatch|ring jewelry/.test(s))return"jewelry";if(/luggage|suitcase|travel bag|travel backpack/.test(s))return"travel";if(/dress|skirt|blouse|shirt|shoe|sneaker|handbag|hoodie|jeans|apparel|clothing|coat|jacket|trousers|legging|swimwear/.test(s))return"fashion";if(/skin|beauty|serum|cosmetic|makeup|shampoo|perfume|fragrance|lipstick|moisturiz/.test(s))return"beauty";if(/headphone|earbud|charger|gaming|laptop|camera|electronic|tablet|computer|smartphone|speaker/.test(s))return"tech";if(/fitness|gym|sport|yoga|dumbbell|exercise equipment/.test(s))return"fitness";if(/outdoor|garden|patio|terrace|balcony|camping|weatherproof|sun lounger/.test(s))return"outdoor";if(/sofa|chair|table|desk|bed|cabinet|mirror|rug|lamp|lighting|decor|furniture|vase|cushion|shelf|stool|bench|ottoman|dining/.test(s))return"home";return"other"}
 function lowQualityDeal(title:string,brand:string,domain:string){
