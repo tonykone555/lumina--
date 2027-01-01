@@ -92,16 +92,23 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
  if(globalReadyAt>now&&focusReadyAt<=now)return "focus";
  return focusRounds<3?"focus":"global";
 }
-export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>):SectionLayout<T>{
- const groups=mosaicSectionGroups(products),tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
- // Pack one continuous catalogue into a two-row serpentine grid. Object kinds
- // follow each other in order, not separate rectangular reservations. Every
- // completed band is fully tiled, so no shorter category leaves an empty lane.
- // Odd column count allows the path to turn continuously into the next band.
- // Grow in coarse steps rather than changing the width for every new page.
+type SavedOrder={ids:readonly string[];columns:number};
+export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>,saved?:SavedOrder,refreshIds?:ReadonlySet<string>):SectionLayout<T>{
+ const tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
+ // The grid geometry is immutable after the first real catalogue appears.
+ // Group the initial selection, and append each incoming batch in object-kind
+ // order rather than inserting it before already visible products.
  const pairs=Math.max(4,Math.ceil(Math.max(viewportWidth/(2*CELL),Math.sqrt(products.length/3.25)*.68)/4)*4);
- const columns=Math.max(previous?.columns||0,pairs*2+1);
- const entries=groups.flatMap(g=>g.entries.map(e=>({p:e.product,section:g.key})));
+ const savedColumns=saved?.columns||0;
+ const columns=(previous?.tiles.length?previous.columns:undefined)||(Number.isInteger(savedColumns)&&savedColumns>=9&&savedColumns%2===1&&savedColumns<=1001?savedColumns:pairs*2+1);
+ const current=new Map(products.map(p=>[p.id,p]));
+ const orderedIds=previous?.tiles.map(t=>t.p.id)||saved?.ids||[];
+ const entries:{p:T;section:string}[]=[],seen=new Set<string>();
+ for(const id of orderedIds){const latest=current.get(id),old=previous?.byId.get(id);if(latest&&!seen.has(id)){seen.add(id);const p=old&&!refreshIds?.has(id)?old.p:latest;entries.push({p,section:old?.section||mosaicSectionProfile(p).key})}}
+ const groups=mosaicSectionGroups(products.filter(p=>!seen.has(p.id)));
+ for(const g of groups)for(const e of g.entries){if(!seen.has(e.product.id)){seen.add(e.product.id);entries.push({p:e.product,section:g.key})}}
+ const profiles=new Map<string,ReturnType<typeof mosaicSectionProfile>>();
+ for(const {p,section} of entries)if(!profiles.has(section))profiles.set(section,mosaicSectionProfile(p));
  const columnBottoms=Array<number>(columns).fill(0);
  const bounds=new Map<string,{left:number;right:number;top:number;bottom:number;count:number}>();
  let cursor=0,width=0,height=0;
@@ -123,12 +130,12 @@ export function mosaicSectionLayout<T extends Product>(products:readonly T[],vie
    const first=forward?i*2:columns-1-i*2,second=first+(forward?1:-1);
    // One larger image in every four pairs. The surrounding four-cell
    // pattern is complete and consecutive; no duplicate or decorative tiles.
-   if((i+band)%4===1||entries.length-cursor===1){add(Math.min(first,second),y,2);continue}
+   if((i+band)%4===1){add(Math.min(first,second),y,2);continue}
    for(const [x,dy] of [[first,0],[first,1],[second,1],[second,0]]){if(cursor>=entries.length)break;add(x,y+dy,1)}
   }
   if(cursor<entries.length){const x=forward?columns-1:0;add(x,y,1);if(cursor<entries.length)add(x,y+1,1)}
  }
- for(const g of groups){const b=bounds.get(g.key);if(b)zones.push({key:g.key,section:g.section,label:g.label,...b,width:b.right-b.left})}
+ for(const [key,b] of bounds){const profile=profiles.get(key)!;zones.push({key,section:profile.section,label:profile.label,...b,width:b.right-b.left})}
  return {zones,tiles,byId,rows,width,height,columns,columnBottoms};
 }
 export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport,padding=220):SectionTile<T>[] {
@@ -150,6 +157,12 @@ export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<
  let bottom=0;
  for(let i=first;i<=last;i++)bottom=Math.max(bottom,layout.columnBottoms[i]||0);
  return {z,x,y:clamp(c.y,2,bottom||layout.height,v.h)};
+}
+// Start inside the populated wall, with real products above and below.
+export function mosaicSectionStart<T>(layout:SectionLayout<T>,v:Viewport,z=1.1):Camera{
+ const x=-Math.min(v.w*.7,Math.max(0,(layout.width*z-v.w)/2));
+ const y=-Math.min(v.h*.75,Math.max(0,(layout.height*z-v.h)/2));
+ return mosaicSectionCamera({x,y,z},v,layout);
 }
 export function mosaicSectionJump<T>(layout:SectionLayout<T>,key:string,c:Camera,v:Viewport):Camera{
  const contents=layout.tiles.filter(t=>t.section===key);

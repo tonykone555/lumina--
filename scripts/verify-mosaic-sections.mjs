@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionAnchor,mosaicSectionJump,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "../lib/visual/mosaic-section-layout.ts";
+import {mosaicSectionLayout,mosaicSectionVisible,mosaicSectionCamera,mosaicSectionStart,mosaicSectionAnchor,mosaicSectionJump,mosaicSectionProfile,mosaicFocusPlan,mosaicFocusTurn} from "../lib/visual/mosaic-section-layout.ts";
 import {appendMosaicClusters} from "../lib/visual/mosaic-clusters.ts";
 import {classifyProduct} from "../lib/visual/product-classification.ts";
 import {MOSAIC_CELL as CELL} from "../lib/visual/mosaic-viewport.ts";
@@ -22,7 +22,7 @@ for(const zone of b.zones){
 assert.equal(b.zones.length,new Set(b.zones.map(z=>z.key)).size);
 // Unlike the old sparse rectangular lanes, these sections can wrap. Test
 // actual cells (not overlapping zone bounding boxes), and their connectivity.
-function verifyPacked(layout){
+function verifyPacked(layout,connected=true){
  const cells=new Map(),bySection=new Map();
  for(const t of layout.tiles){
   const x=Math.floor(t.x/CELL),y=Math.floor(t.y/CELL),n=Math.round((t.size+4)/CELL);
@@ -34,7 +34,7 @@ function verifyPacked(layout){
  const bottomRow=Math.floor(layout.height/CELL);
  // All bands except the final (partially loaded) one must be full.
  for(let y=0;y<Math.floor(bottomRow/2)*2;y++)for(let x=0;x<layout.columns;x++)assert(cells.has(x+":"+y),"empty interior cell "+x+":"+y);
- for(const [section,set] of bySection){
+ if(connected)for(const [section,set] of bySection){
   const remaining=new Set(set),start=remaining.values().next().value,stack=[start];remaining.delete(start);
   while(stack.length){const [x,y]=stack.pop().split(":").map(Number);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+dx)+":"+(y+dy);if(remaining.delete(k))stack.push(k)}}
   assert.equal(remaining.size,0,section+" is disconnected");
@@ -43,7 +43,28 @@ function verifyPacked(layout){
 verifyPacked(a);verifyPacked(b);
 const grown=mosaicSectionLayout(appended,390,a);
 assert.equal(grown.tiles.length,appended.length);assert.equal(grown.byId.size,appended.length);
-verifyPacked(grown);
+verifyPacked(grown,false);
+const pose=t=>[t.x,t.y,t.size,t.section];
+assert.equal(grown.columns,a.columns);
+for(const t of a.tiles)assert.deepEqual(pose(grown.byId.get(t.p.id)),pose(t),"existing tile changed position or size");
+// More than one incoming page, including category mixes, duplicate images,
+// and a viewport width change. Every already mounted position stays fixed.
+let stream=mosaicSectionLayout(first.slice(0,81),390);
+for(let n=81;n<2000;n+=37){
+ const next=mosaicSectionLayout(first.slice(0,Math.min(n+37,2000)),n%2?390:1440,stream);
+ for(const t of stream.tiles)assert.deepEqual(pose(next.byId.get(t.p.id)),pose(t));
+ stream=next;
+}
+verifyPacked(stream,false);
+const returned=mosaicSectionLayout(first,390,undefined,{ids:stream.tiles.map(t=>t.p.id),columns:stream.columns});
+for(const t of stream.tiles)assert.deepEqual(pose(returned.byId.get(t.p.id)),pose(t));
+const old=stream.tiles[0].p,updated={...old,images:["https://cdn.shopify.com/extra.jpg"]};
+const enrichedStable=mosaicSectionLayout(first.map(p=>p.id===old.id?updated:p),390,stream);
+assert.equal(enrichedStable.byId.get(old.id).p,old,"healthy tile must not reload on duplicate photo enrichment");
+const repairedInPlace=mosaicSectionLayout(first.map(p=>p.id===old.id?updated:p),390,stream,undefined,new Set([old.id]));
+assert.equal(repairedInPlace.byId.get(old.id).p,updated);
+assert.deepEqual(pose(repairedInPlace.byId.get(old.id)),pose(stream.byId.get(old.id)));
+console.log("Repeated discovery, resize, product return and photo repair preserve every existing tile position and size.");
 console.log("Mosaic dense section expansion: 12,001 products, no overlapping tiles, no interior holes, connected object sections.");
 const categories=b.zones.map(z=>z.key.split(":")[0]);for(const c of new Set(categories)){assert(categories.slice(categories.indexOf(c),categories.lastIndexOf(c)+1).every(x=>x===c))}
 const v={w:390,h:760},target=a.zones.at(-2),camera=mosaicSectionCamera({x:-target.left,y:-target.top,z:1},v,a);
@@ -94,8 +115,15 @@ for(const zone of packed.zones){
  const jump=mosaicSectionJump(packed,zone.key,{x:0,y:0,z:1.1},v);
  assert(mosaicSectionVisible(packed,jump,v,0).some(t=>t.section===zone.key),"section jump missed "+zone.key);
 }
-const broken=new Set(uneven.filter((_,i)=>i%11===0).map(p=>p.id));
-const repairedLayout=mosaicSectionLayout(uneven.filter(p=>!broken.has(p.id)),390,packed);
-verifyPacked(repairedLayout);
-assert(repairedLayout.tiles.every(t=>!broken.has(t.p.id)));
-console.log("Uneven mobile sections, zoom/pan boundaries, actual section jumps and failed-image compaction passed.");
+for(const v of [{w:390,h:760},{w:430,h:932},{w:1440,h:900}]){
+ const start=mosaicSectionStart(packed,v);
+ const up=mosaicSectionCamera({...start,y:start.y+180},v,packed);
+ const down=mosaicSectionCamera({...start,y:start.y-180},v,packed);
+ assert(up.y>start.y,"upwards movement blocked at entrance");
+ assert(down.y<start.y,"downwards movement blocked at entrance");
+ const more=mosaicSectionLayout([...uneven,...items.slice(3000,3500)],v.w,packed);
+ assert.deepEqual(mosaicSectionCamera(start,v,more),start,"background discovery changed entrance camera");
+ const before=mosaicSectionVisible(packed,start,v,0).map(t=>t.p.id);
+ assert.deepEqual(mosaicSectionVisible(more,start,v,0).map(t=>t.p.id),before);
+}
+console.log("Uneven mobile sections, zoom/pan boundaries, section jumps and upward/downward entrance navigation passed.");
