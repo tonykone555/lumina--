@@ -25,7 +25,7 @@ function repairPhotos(p:Product):Promise<string[]>{
  const entry={promise:work,expires:Date.now()+60000};recoveredPhotos.set(repairKey,entry);void work.then(images=>{entry.expires=Date.now()+(images.length?600000:60000)});if(recoveredPhotos.size>1000){const oldest=recoveredPhotos.keys().next().value;if(oldest)recoveredPhotos.delete(oldest)}
  return work;
 }
-function Photo({p,sources,width,loading,onUnavailable}:{p:Product;sources:string[];width:number;loading:"eager"|"lazy";onUnavailable?:()=>void}){
+function Photo({p,sources,width,loading,onUnavailable,photoOnly}:{p:Product;sources:string[];width:number;loading:"eager"|"lazy";onUnavailable?:()=>void;photoOnly?:boolean}){
  const key=p.id+":"+width+":"+cataloguePhotoSignature(p);const imageRef=useRef<HTMLImageElement>(null);
  const [ordered]=useState(()=>{const previous=recentSuccess.get(key);return previous?[previous,...sources.filter(s=>s!==previous)]:sources});
  const [attempt,setAttempt]=useState(0),[loaded,setLoaded]=useState(false),[recovered,setRecovered]=useState<string[]>([]),[checked,setChecked]=useState(false);
@@ -39,11 +39,11 @@ function Photo({p,sources,width,loading,onUnavailable}:{p:Product;sources:string
  // listener. Read the actual element state, not just the load event.
  useLayoutEffect(()=>{const img=imageRef.current;if(img?.complete&&img.naturalWidth>0)markLoaded(img)},[src]);
  useEffect(()=>{if(!src||loaded||loading==="lazy")return;const timer=window.setTimeout(()=>{const img=imageRef.current;if(img?.complete&&img.naturalWidth>0)markLoaded(img);else retry()},9000);return()=>window.clearTimeout(timer)},[src,loaded,loading]);
- if(!src&&onUnavailable)return <span aria-hidden="true" className="yn-catalogue-image-pending"/>;
+ if(!src&&(onUnavailable||photoOnly))return <span aria-hidden="true" className="yn-catalogue-image-pending"/>;
  if(!src)return <span className="yn-catalogue-image-missing" style={{display:"grid",placeItems:"center",height:"100%",padding:8,textAlign:"center",fontSize:12}}>{p.title}</span>;
  return <img ref={imageRef} key={src} src={src} alt={p.title} draggable={false} loading={loading} fetchPriority={loading==="eager"?"high":"low"} decoding="async" style={{opacity:loaded?1:0}} onLoad={e=>{if(!e.currentTarget.naturalWidth){retry();return}markLoaded(e.currentTarget)}} onError={retry}/>;
 }
-export default memo(function CatalogueImage({p,width,loading="eager",onUnavailable}:{p:Product;width:number;loading?:"eager"|"lazy";onUnavailable?:()=>void}){
+export default memo(function CatalogueImage({p,width,loading="eager",onUnavailable,photoOnly=false}:{p:Product;width:number;loading?:"eager"|"lazy";onUnavailable?:()=>void;photoOnly?:boolean}){
  const sources=useMemo(()=>candidates(p,width),[p.image,p.images,width]);
- return <Photo key={p.id+":"+width+":"+sources.join("|")} p={p} sources={sources} width={width} loading={loading} onUnavailable={onUnavailable}/>;
+ return <Photo key={p.id+":"+width+":"+sources.join("|")} p={p} sources={sources} width={width} loading={loading} onUnavailable={onUnavailable} photoOnly={photoOnly}/>;
 });

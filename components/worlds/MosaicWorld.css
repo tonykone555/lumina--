@@ -328,3 +328,6 @@ html:has(.ym-world:not([data-vision-wall="1"]):not([data-product-view="1"])) .yn
 
 /* Category labels double as a quick way to move to a loaded section. */
 .ym-world>.ym-status .ym-section-jump{pointer-events:auto;touch-action:manipulation;cursor:pointer;color:inherit;background:transparent;border:0;text-shadow:inherit;font:inherit;font-weight:600;max-width:min(320px,80vw);margin:0 auto 4px;line-height:1.3;text-align:center;color-scheme:dark;appearance:auto}.ym-section-jump option{color:#fff;background:#252525}.yn-catalogue-image-missing{overflow:hidden;overflow-wrap:anywhere;line-height:1.25;color:#fff;background:#424346;text-shadow:none}
+
+/* Keep the discovery wall image-only and prevent accidental logo selection. */
+.ym-world,.ym-tile,.ym-brand{-webkit-user-select:none;user-select:none}.ym-filter input{-webkit-user-select:text;user-select:text}.ym-tile .yn-catalogue-image-missing{display:none!important}.ym-tile .yn-catalogue-image-pending{padding:0;background:linear-gradient(110deg,#484a4d,#626366,#484a4d);background-size:220% 100%;animation:ym-photo-pulse 1.8s linear infinite}@keyframes ym-photo-pulse{to{background-position:-220% 0}}

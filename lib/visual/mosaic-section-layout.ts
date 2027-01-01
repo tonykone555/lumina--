@@ -93,7 +93,7 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
  return focusRounds<3?"focus":"global";
 }
 type SavedOrder={ids:readonly string[];columns:number};
-export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>,saved?:SavedOrder,refreshIds?:ReadonlySet<string>):SectionLayout<T>{
+export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>,saved?:SavedOrder,refreshIds?:ReadonlySet<string>,replacements?:ReadonlyMap<string,string>):SectionLayout<T>{
  const tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
  // The grid geometry is immutable after the first real catalogue appears.
  // Group the initial selection, and append each incoming batch in object-kind
@@ -104,8 +104,9 @@ export function mosaicSectionLayout<T extends Product>(products:readonly T[],vie
  const current=new Map(products.map(p=>[p.id,p]));
  const orderedIds=previous?.tiles.map(t=>t.p.id)||saved?.ids||[];
  const entries:{p:T;section:string}[]=[],seen=new Set<string>();
- for(const id of orderedIds){const latest=current.get(id),old=previous?.byId.get(id);if(latest&&!seen.has(id)){seen.add(id);const p=old&&!refreshIds?.has(id)?old.p:latest;entries.push({p,section:old?.section||mosaicSectionProfile(p).key})}}
+ for(const oldId of orderedIds){let id=oldId;for(let n=0;n<20&&replacements?.has(id);n++){const next=replacements.get(id)!;if(next===id)break;id=next}const latest=current.get(id),old=previous?.byId.get(oldId);if(latest&&!seen.has(id)){seen.add(id);const p=old&&id===oldId&&!refreshIds?.has(id)?old.p:latest;entries.push({p,section:old?.section||mosaicSectionProfile(p).key})}}
  const groups=mosaicSectionGroups(products.filter(p=>!seen.has(p.id)));
+ const tail=entries.at(-1)?.section;if(tail)groups.sort((a,b)=>Number(b.key===tail)-Number(a.key===tail));
  for(const g of groups)for(const e of g.entries){if(!seen.has(e.product.id)){seen.add(e.product.id);entries.push({p:e.product,section:g.key})}}
  const profiles=new Map<string,ReturnType<typeof mosaicSectionProfile>>();
  for(const {p,section} of entries)if(!profiles.has(section))profiles.set(section,mosaicSectionProfile(p));

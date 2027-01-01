@@ -14,6 +14,7 @@ import {studioCoverImage,isTechnicalStudioImage} from "@/lib/visual/studio-cover
 import {MOSAIC_COLORS,mosaicColor,mosaicTheme,mosaicSchedule,mosaicMatchesColor,mosaicMatchesTheme,mosaicColourIds} from "@/lib/visual/mosaic-themes";
 
 import {mosaicAudience,audienceSchedule,audienceScore,mosaicLanes,weaveMosaic,audienceSuitable,menCatalogueSchedule,mosaicLifestyleSuitable} from "@/lib/visual/mosaic-audience";
+import {mosaicPresentationSuitable} from "@/lib/visual/mosaic-presentation";
 import {mosaicFocusPlan,mosaicSectionProfile} from "@/lib/visual/mosaic-section-layout";
 import {NICHE_SEARCHES,clusterMetadata} from "@/lib/visual/mosaic-clusters";
 export const runtime="nodejs";
@@ -56,7 +57,7 @@ export async function GET(req:NextRequest){
  const room=req.nextUrl.searchParams.get("room")==="1",roomPalette=room?mosaicColourIds(req.nextUrl.searchParams.get("roomPalette")):[],roomTerms=room?(req.nextUrl.searchParams.get("roomTerms")||"").split("|").map(t=>t.trim().slice(0,100)).filter(Boolean).slice(0,24):[];
  const colourIds=roomPalette.length?roomPalette:color.id==="all"?[]:[color.id];
  const themed=theme.id!=="all"||colourIds.length>0;
- const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
+ const mosaic=req.nextUrl.searchParams.get("mosaic")==="1",presentation=mosaic&&req.nextUrl.searchParams.get("mosaicPresentation")==="1",audience=mosaicAudience(req.nextUrl.searchParams.get("audience"));
  const focusKey=req.nextUrl.searchParams.get("mosaicFocus")||"",focusSection=req.nextUrl.searchParams.get("mosaicFocusSection")||"";
  const focus=mosaic&&focusKey?mosaicFocusPlan(focusKey,focusSection):null;
  if(focusKey&&(!focus||(selected&&focus.category!==categoryParam)))return NextResponse.json({error:"Invalid Mosaic section focus",products:[]},{status:400});
@@ -156,7 +157,7 @@ export async function GET(req:NextRequest){
  const roomColourQueries=roomPalette.length?roomPalette.map(id=>mosaicSchedule(theme.id,id,selected?categoryParam:"all",term,discoverySchedule,searchVariants)):[];
  const roomSchedule=roomColourQueries.length?Array.from({length:Math.max(...roomColourQueries.map(q=>q.length))},(_,i)=>roomColourQueries.flatMap(q=>q[i]?[q[i]]:[])).flat():null;
  const baseSchedule:readonly (readonly [string,string])[]=roomSchedule?roomSchedule:focusQueries?focusQueries:collection?collectionResearchTerms(collection.id,term,searchVariants).map(q=>["all",q] as const):themed?mosaicSchedule(theme.id,color.id,selected?categoryParam:"all",term,discoverySchedule,searchVariants):categoryParam==="news"&&!search?newsSchedule:sectionQueries?sectionQueries:broadQueries?.length?broadQueries:search?[...new Set(searchVariants)].map(q=>[selected?categoryParam:"all",q] as const):selected?(term?[[categoryParam,term]]:(bulkDiscovery?discoverySchedule.filter(([c])=>c===categoryParam):categoryQueries[categoryParam].map(q=>[categoryParam,q] as const))):discoverySchedule;
- const audienceQueries=mosaic?audienceSchedule(baseSchedule,audience).filter(([c,q])=>explicitLifestyle||mosaicLifestyleSuitable(q,c)):baseSchedule;
+ const audienceQueries=mosaic?audienceSchedule(baseSchedule,audience).filter(([c,q])=>(explicitLifestyle||mosaicLifestyleSuitable(q,c))&&(!presentation||!/(?:light bulbs?|smart bulbs?|wifi bulbs?|led bulbs?|led strip|light strip|night light|mini light)/i.test(q))):baseSchedule;
  // Broad colour/theme lookups are kept, but Men's discovery leads with specific
  // object searches so an entire first screen cannot be filled by generic clothes.
  const schedule=mosaic&&audience==="men"&&themed&&!term?[...audienceQueries.filter(([c])=>c!=="all").slice(0,24),...audienceQueries.filter(([c])=>c==="all"),...audienceQueries.filter(([c])=>c!=="all").slice(24)]:audienceQueries;
@@ -200,7 +201,7 @@ export async function GET(req:NextRequest){
   const shopLanes=Math.min(6,shopQueries.length),secondaryLanes=Math.min(2,deepQueries.length);
   const lanes:{weight:number;queries:readonly SearchPair[]}[]=deepSearch?[...Array.from({length:shopLanes},(_,i)=>({weight:1,queries:shopQueries.filter((_,j)=>j%shopLanes===i)})),...Array.from({length:secondaryLanes},(_,i)=>({weight:1,queries:deepQueries.filter((_,j)=>j%secondaryLanes===i)}))]:balanced?mosaicLanes(enrichedSchedule,audience):Array.from({length:n},(_,i)=>({weight:1,queries:schedule.filter((_,j)=>j%n===i)}));weights=lanes.map(l=>l.weight);
   const cursorVersion=16;
-  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v3",sectionKey,...(room?["room-v1",roomPalette,roomTerms]:[]),...(focus?["mosaic-focus-v1",focus.key,focusSection]:[]),...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
+  const collectionScope=JSON.stringify([collection?.id||"",term,collectionPhase,categoryParam,theme.id,color.id,mosaic,audience,tagIds,"unified-v3",sectionKey,...(presentation?["presentation-v1"]:[]),...(room?["room-v1",roomPalette,roomTerms]:[]),...(focus?["mosaic-focus-v1",focus.key,focusSection]:[]),...(worldPlan?[worldId,worldCategory,worldSubcategory,worldPlan.facet,"worlds-v2"]:[])]);
   const identified=!!(process.env.SHOPIFY_CATALOG_CLIENT_ID&&process.env.SHOPIFY_CATALOG_CLIENT_SECRET),maxShopConcurrency=identified?4:1;
   let shopConcurrency=identified?3:1,cleanRounds=0,shopifyResumeAt=0;
   let savedOffset=0,savedDone=liveOnly,savedFailures=0,viewOffset=0,viewDone=liveOnly||!bulkDiscovery,viewFailures=0;
@@ -354,6 +355,7 @@ export async function GET(req:NextRequest){
     }
    }
    const classification=classifyProduct(candidate),category=classification.category;
+   if(presentation&&!mosaicPresentationSuitable({...candidate,...{category,productSection:classification.section,productKind:classification.kind,classificationVersion:CLASSIFICATION_VERSION}}))continue;
    if(selected&&category!==categoryParam)continue;
    if(sectionPlan&&classification.section!==sectionPlan.key)continue;
    if(focus&&mosaicSectionProfile(candidate).key!==focus.key)continue;
