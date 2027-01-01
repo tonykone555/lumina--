@@ -21,7 +21,7 @@ export default function LiveWelcome(){
  useEffect(()=>{setVisible(true);setPosition(null)},[path]);
  useEffect(()=>()=>cleanup.current(),[]);
  useEffect(()=>{
-  if(!visible||window.location.pathname==="/live"||!("speechSynthesis" in window))return;
+  if(!visible||window.location.pathname==="/live"||window.location.pathname.replace(/\/$/,"")==="/business/dropshipping"||!("speechSynthesis" in window))return;
   let done=false;
   const greet=()=>{
    if(done||busy.current)return;
@@ -114,7 +114,7 @@ export default function LiveWelcome(){
  useEffect(()=>{if(path==="/live")window.dispatchEvent(new CustomEvent("ynot:live-status",{detail:visible?status:"idle"}))},[path,status,visible]);
  function toggleVoice(){if(busy.current){cleanup.current();setStatus("idle")}else void start()}
  function dismiss(){window.speechSynthesis?.cancel();cleanup.current();setSpeaking(false);setVisible(false)}
- if(!visible)return null;
+ if(!visible||path.replace(/\/$/,"")==="/business/dropshipping")return null;
  const centered=path==="/worlds/vision"||path==="/worlds/mosaic";
  return <aside aria-label="YNOT Live" className={centered?"ynot-live-canvas-orb":undefined} data-auto-position={!position?"1":undefined} style={{position:"fixed",bottom:position?"auto":centered?"var(--ynot-canvas-orb-bottom,calc(16px + env(safe-area-inset-bottom,0px)))":"calc(96px + env(safe-area-inset-bottom))",right:position||centered?"auto":16,left:position?.x??(centered?"50%":undefined),transform:!position&&centered?"translateX(-50%)":undefined,top:position?.y,zIndex:path==="/worlds/mosaic"||path==="/worlds/vision"?2147483500:2147483000,display:"flex",alignItems:"center",gap:8}}>
  <button onPointerDown={e=>{if(e.pointerType==="mouse"&&e.button!==0)return;ignoreOrbClick.current=false;const b=e.currentTarget.getBoundingClientRect();drag.current={x:e.clientX,y:e.clientY,left:b.left,top:b.top,moved:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}} onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.hypot(dx,dy)>6)d.moved=true;if(d.moved)setPosition({x:Math.max(8,Math.min(window.innerWidth-68,d.left+dx)),y:Math.max(8,Math.min(window.innerHeight-68,d.top+dy))})}} onPointerUp={()=>{if(!drag.current)return;const moved=drag.current.moved;drag.current=null;ignoreOrbClick.current=true;if(!moved)toggleVoice()}} onPointerCancel={()=>{drag.current=null;ignoreOrbClick.current=true}} onClick={()=>{if(ignoreOrbClick.current){ignoreOrbClick.current=false;return}toggleVoice()}} aria-label={busy.current?"End YNOT conversation":"Talk to YNOT"} title={busy.current?"End conversation":"Talk to YNOT"} style={{width:60,height:60,borderRadius:"50%",border:"1px solid #ffffffaa",background:"radial-gradient(circle at 25% 18%,#ffffff50,transparent 35%),radial-gradient(circle at 80% 85%,#ffffff24,transparent 48%),#ffffff08",backdropFilter:"blur(3px)",WebkitBackdropFilter:"blur(3px)",boxShadow:(busy.current||speaking)?"0 0 20px #ffffff90,inset 0 0 12px #ffffff70":"0 3px 12px #0002,inset 0 1px 5px #ffffff60",color:"white",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",fontSize:12,fontWeight:600}}>
