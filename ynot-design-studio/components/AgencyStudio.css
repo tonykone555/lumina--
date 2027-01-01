@@ -95,3 +95,6 @@ body[data-presentation] #main#main#main :is(.agency-editorial,.agency-page-headi
  #main#main#main .agency-home .journey-live-exit{top:4px!important;right:12px!important;min-height:44px!important;height:44px!important}
  #main#main#main .agency-home .journey-immersive-stage[data-live=true]::after{content:"";position:absolute;inset:0 0 auto;height:52px;background:#121310;pointer-events:none;z-index:3}
 }
+
+#main#main#main .agency-demo-footer:has(+.digital-service-mosaic){padding-bottom:14px}
+#main#main#main .agency-web-showcase .digital-service-mosaic{margin:0;width:100%;}
