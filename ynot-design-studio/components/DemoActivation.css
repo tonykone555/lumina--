@@ -16,3 +16,13 @@ body #main#main#main .website-theme-strip button.website-theme-choice{display:bl
 .website-theme-choice img{width:100%;height:clamp(72px,12vw,165px);object-fit:cover;display:block;opacity:.72}
 .website-theme-choice[aria-pressed=true] img{opacity:1}.website-theme-choice span{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 14px;min-height:65px;border-bottom:2px solid transparent}.website-theme-choice[aria-pressed=true] span{border-bottom-color:#d4c9b9;background:#3e463a}.website-theme-choice b{font-size:clamp(12px,1.3vw,17px);font-weight:500;line-height:1.2;white-space:normal}.website-theme-choice small{font-size:11px;color:#d4c9b9;line-height:1.2}.website-theme-choice:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 @media(max-width:520px){.website-theme-choice span{min-height:68px;padding:9px 8px;gap:4px}.website-theme-choice img{height:74px}.website-theme-choice small{font-size:10px}}
+
+/* Distinct visual covers, echoing the working templates below. */
+.website-theme-art{height:clamp(115px,17vw,224px);position:relative;overflow:hidden;background:#272b23;}
+.website-theme-art img{height:100%;width:100%;object-fit:cover}
+.website-theme-art[data-cover=mosaic]{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:#121310}
+.website-theme-art[data-cover=mosaic] img:first-child{grid-row:span 2}
+.website-theme-art[data-cover=mosaic] img{min-height:0;min-width:0}
+.website-theme-glass-cover{position:absolute;left:8%;bottom:10%;width:72%;padding:8px 10px;background:linear-gradient(125deg,#ffffff38,#14161255);border:1px solid #ffffff78;border-radius:9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 12px #1213103d;color:#fff}
+.website-theme-glass-cover em{font-size:clamp(9px,1.3vw,16px);font-style:normal;font-weight:600;letter-spacing:-.02em;display:block}
+@media(max-width:520px){.website-theme-art{height:112px}.website-theme-art img{height:100%}.website-theme-glass-cover{padding:7px 5px;width:84%;left:8%;bottom:8%}}
