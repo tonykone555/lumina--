@@ -1,5 +1,6 @@
 import Link from "./StudioLink";
 import {site} from "../content/config";
+import {StorefrontFeature} from "./StorefrontFeature";
 import {HomeConfigurator} from "./HomeConfigurator";
 import {JourneyImmersive} from "./JourneyImmersive";
 import {SelectedProjectGrid} from "./SelectedProjectGrid";
@@ -11,6 +12,7 @@ export function CuratedStudioJourney(){
  return <div className="curated-studio-journey studio-editorial-arrangement agency-home" data-home-journey="true">
   <section id="digital-capabilities" className="agency-editorial agency-intro" data-header-tone="light"><p className="agency-kicker">YNOT Studio</p><div><h2>We create digital experiences for places worth discovering.</h2><p>Websites, architectural visualisation and immersive property experiences for real estate agencies, architects and interior designers.</p><div className="agency-actions"><a className="agency-link" href="#website-showcase">See what we build</a><Link className="agency-primary" href="/work-with-us">Work with us</Link></div></div></section>
   <WebsiteShowcase/>
+  <StorefrontFeature/>
   <StudioFilm slug="interior-visions" label="02 / Visualisation & film" title="See the possibilities." description="Architectural renders, interiors and cinematic presentations. From your plans or existing imagery to a visual story ready to share." href="/visualisation" action="Explore visualisation"/>
   <JourneyImmersive/>
   {site.configurator&&<section className="journey-config journey-split" aria-labelledby="journey-config-title">
