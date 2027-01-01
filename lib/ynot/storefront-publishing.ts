@@ -1,7 +1,6 @@
 import "server-only";
 import { z } from "zod";
 const endpoint=()=>String(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,"");
-const service=()=>String(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"");
 const anon=()=>String(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"");
 const image=z.string().url().max(1800).refine(u=>/^https:\/\//.test(u)&&!new URL(u).username&&!new URL(u).password);
 export const snapshotSchema=z.object({
@@ -14,9 +13,9 @@ export const snapshotSchema=z.object({
  products:z.array(z.object({id:z.string().regex(/^item-[0-9]+$/),title:z.string().trim().min(1).max(200),image,category:z.string().max(50).optional(),price:z.number().finite().min(.01).max(1000000),currency:z.string().regex(/^[A-Z]{3}$/),description:z.string().max(1200).optional(),images:z.array(image).max(3).optional()})).min(1).max(100)
 }).refine(x=>new Set(x.products.map(p=>p.id)).size===x.products.length);
 export const slugOk=(s:string)=>/^[a-z0-9][a-z0-9-]{2,78}[a-z0-9]$/.test(s);
-export async function storeRest(path:string,init:RequestInit={}){
- const key=service();if(!endpoint()||!key)throw new Error("Store service unavailable");
- return fetch(endpoint()+"/rest/v1/ynot_business_storefronts"+path,{...init,cache:"no-store",headers:{apikey:key,...(key.startsWith("sb_")?{}:{Authorization:"Bearer "+key}),"Content-Type":"application/json",...init.headers},signal:AbortSignal.timeout(10000)});
+export async function storeRest(token:string,path:string,init:RequestInit={}){
+ const key=anon();if(!endpoint()||!key||!token)throw new Error("Store service unavailable");
+ return fetch(endpoint()+"/rest/v1/ynot_business_storefronts"+path,{...init,cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",...init.headers},signal:AbortSignal.timeout(10000)});
 }
 export async function ownerFromToken(token:string){
  if(!token||!anon()||!endpoint())return null;
@@ -30,8 +29,8 @@ export async function ownerFromToken(token:string){
 }
 export async function readPublicStore(slug:string){
  if(!slugOk(slug))return null;
- const r=await storeRest("?slug=eq."+encodeURIComponent(slug)+"&published=eq.true&select=snapshot&limit=1");
- if(!r.ok)throw new Error("Unable to load store");
- const rows=await r.json();if(!rows[0])return null;
- const parsed=snapshotSchema.safeParse(rows[0].snapshot);return parsed.success?parsed.data:null;
+ const r=await fetch(endpoint()+"/rest/v1/rpc/ynot_read_storefront_preview",{method:"POST",headers:{apikey:anon(),"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug}),cache:"no-store",signal:AbortSignal.timeout(10000)});
+ if(!r.ok){console.error("Storefront reader status",r.status);throw new Error("Unable to load store")}
+ const snapshot=await r.json();if(!snapshot)return null;
+ const parsed=snapshotSchema.safeParse(snapshot);return parsed.success?parsed.data:null;
 }
