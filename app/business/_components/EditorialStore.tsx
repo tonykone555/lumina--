@@ -23,7 +23,7 @@ function Picture({url,alt,eager=false}:{url:string;alt:string;eager?:boolean}){
  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[url]);
  return !failed&&urlOk(url)?<img src={url} alt={alt} loading={eager?"eager":"lazy"} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className={styles.imageFallback} role="img" aria-label={`${alt}: image unavailable`}>{alt}</div>;
 }
-export default function EditorialStore({draft,illustrative=false,initialProductId,storeSlug}:{draft:EditorialDraft;illustrative?:boolean;initialProductId?:string;storeSlug?:string}){
+export default function EditorialStore({draft,illustrative=false,initialProductId,storeSlug,featureImage}:{draft:EditorialDraft;illustrative?:boolean;initialProductId?:string;storeSlug?:string;featureImage?:string}){
  const [active,setActive]=useState<EditorialProduct|null>(null),[photo,setPhoto]=useState(0),[filter,setFilter]=useState(""),[category,setCategory]=useState("All"),[sort,setSort]=useState("featured"),[cartReady,setCartReady]=useState(false);
  const [view,setView]=useState<"product"|"cart"|"checkout"|null>(null),[cart,setCart]=useState<Record<string,number>>({});
  const [method,setMethod]=useState<"Card"|"Digital wallet">("Card"),[delivery,setDelivery]=useState<"Standard"|"Express">("Standard");
@@ -33,6 +33,7 @@ export default function EditorialStore({draft,illustrative=false,initialProductI
  if(sort!=="featured")items.sort((a,b)=>{const ap=previewPrice(a,illustrative),bp=previewPrice(b,illustrative);return ap.currency.localeCompare(bp.currency)||(sort==="low"?ap.amount-bp.amount:bp.amount-ap.amount)});
  useEffect(()=>{if(!storeSlug)return;try{const raw=JSON.parse(localStorage.getItem("ynot-shop-cart:"+storeSlug)||"{}");const clean:Record<string,number>={};for(const p of list){const n=raw?.[p.id];if(Number.isInteger(n)&&n>0&&n<=99)clean[p.id]=n}setCart(clean)}catch{}setCartReady(true)},[storeSlug]);
  useEffect(()=>{if(storeSlug&&cartReady)try{localStorage.setItem("ynot-shop-cart:"+storeSlug,JSON.stringify(cart))}catch{}},[cart,storeSlug,cartReady]);
+ const backdrop=(template==="Mosaic"||template==="Glass")&&featureImage?featureImage:hero?.image;
  const galleries=active?Array.from(new Set([active.image,...(active.images||[])])):[];
  const entries=list.filter(p=>cart[p.id]>0).map(product=>({product,quantity:cart[product.id]})),count=entries.reduce((n,e)=>n+e.quantity,0),subtotal=previewTotal(entries,illustrative);
  const activePrice=active?previewPrice(active,illustrative):null;
@@ -45,10 +46,10 @@ export default function EditorialStore({draft,illustrative=false,initialProductI
  function quantity(id:string,delta:number){setCart(previous=>{const next={...previous};const value=Math.max(0,Math.min(99,(previous[id]||0)+delta));if(value)next[id]=value;else delete next[id];return next})}
  function close(){setView(null);setActive(null)}
  function remove(id:string){setCart(previous=>{const next={...previous};delete next[id];return next})}
- return <div className={styles.store} data-theme={draft.theme.toLowerCase()} data-template={template.toLowerCase()} style={{"--store-accent":draft.accent,...(template==="Glass"&&hero?{"--glass-image":`url(${JSON.stringify(hero.image)})`}:{})} as React.CSSProperties} aria-label={`${template} storefront preview`}>
+ return <div className={styles.store} data-theme={draft.theme.toLowerCase()} data-template={template.toLowerCase()} style={{"--store-accent":draft.accent,...(template==="Glass"&&backdrop?{"--glass-image":`url(${JSON.stringify(backdrop)})`}:{})} as React.CSSProperties} aria-label={`${template} storefront preview`}>
   <div className={styles.storeNav}><strong>{draft.name.trim()||"YOUR BRAND"}</strong><button onClick={()=>collection.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}>Collection</button><button className={styles.navCart} onClick={()=>setView("cart")} aria-label={`Open demo cart, ${count} items`}>Bag ({count})</button></div>
   {template!=="Catalogue"&&<section className={styles.hero} data-has-image={!!hero}>
-   {hero&&template!=="Boutique"&&<div className={styles.heroImage}><Picture url={hero.image} alt={hero.title} eager/></div>}
+   {hero&&template!=="Boutique"&&<div className={styles.heroImage}><Picture url={backdrop||hero.image} alt={backdrop===featureImage?"Concept interior with natural timber and woodland views":hero.title} eager/></div>}
    <div className={styles.heroText}><span>{template==="Gallery"?"THE GALLERY":template==="Boutique"?"THE SHOP":"THE COLLECTION"}</span><h2>{draft.name.trim()||(template==="Gallery"?"Designed to be discovered.":template==="Boutique"?"Find your next favourite.":"Objects, considered.")}</h2><p>{draft.about.trim()||"A considered collection for the way you live."}</p><button onClick={()=>collection.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}>{template==="Boutique"?"Browse the shop":template==="Gallery"?"View the gallery":"Explore the edit"}</button></div>
   </section>}
   <section ref={collection} className={styles.collection}><div className={styles.collectionIntro}><div><small>{illustrative?"ILLUSTRATIVE SHOWCASE":"YOUR SELECTED COLLECTION"}</small><h3>{template==="Boutique"?"Shop the collection.":template==="Gallery"||template==="Catalogue"?"The collection.":"Discover the details."}</h3></div><label className={styles.filter}>Search collection<input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Search objects"/></label></div>

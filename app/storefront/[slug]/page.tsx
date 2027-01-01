@@ -13,7 +13,7 @@ export default async function StorefrontPage({params,searchParams}:{params:Promi
  const draft=sample?{...catalogueStore,template}:await readPublicStore(slug);if(!draft)notFound();
  return <main style={{position:"fixed",inset:0,zIndex:10000,overflow:"auto",background:"#f4f1eb",color:"#121310",fontFamily:"Arial,sans-serif"}}>
  <div style={{padding:"10px 20px",textAlign:"center",fontSize:12,background:"#121310",color:"#f4f1eb"}}>{sample?"YNOT EDITIONS · Furniture store demonstration":"Store preview · Orders are not enabled"}</div>
- <EditorialStore draft={draft} illustrative initialProductId={typeof product==="string"?product:undefined} storeSlug={slug}/>
+ <EditorialStore draft={draft} illustrative initialProductId={typeof product==="string"?product:undefined} storeSlug={slug} featureImage={sample?"https://ynot-design-studio.vercel.app/architecture/pine-interior-01.webp":undefined}/>
  {sample&&<div style={{textAlign:"center",padding:"32px 20px 50px",background:"#f4f1eb"}}><a href="/business/dropshipping#store-editor" style={{color:"#121310",borderBottom:"1px solid",paddingBottom:5}}>Create your own store</a></div>}
  </main>
 }
