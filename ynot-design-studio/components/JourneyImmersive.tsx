@@ -7,7 +7,7 @@ const demos=[
  {id:"masterplan",label:"Aerial masterplans",description:"Coastal Terraces · a separate concept masterplan with selectable villas.",link:"/interactive-villas/index.html",src:"/interactive-villas/index.html",preview:"/experience-previews/masterplan.webp",alt:"Illustrative aerial masterplan of the Coastal Terraces concept"}
 ] as const;
 type Mode=typeof demos[number]["id"];
-export function JourneyImmersive({locale="en"}:{locale?:"en"|"fr"}={}){
+export function JourneyImmersive({locale="en",compact=false}:{locale?:"en"|"fr";compact?:boolean}={}){
  const fr=locale==="fr";
  const french=[{label:"Résidence interactive",description:"Casa Luma · résidence conceptuelle. Sélectionnez un étage et entrez dans une pièce."},{label:"Intérieurs panoramiques",description:"Casa Luma · choisissez 180° ou 360°, regardez autour de vous et explorez les pièces."},{label:"Plans-masses aériens",description:"Coastal Terraces · concept distinct de résidence avec villas sélectionnables."}];
  const label=(d:typeof demos[number])=>fr?french[demos.indexOf(d)].label:d.label;
@@ -57,7 +57,7 @@ export function JourneyImmersive({locale="en"}:{locale?:"en"|"fr"}={}){
   <div className="journey-panel journey-dark" data-header-tone="dark">
    <p className="journey-kicker">{fr?"ARCHITECTURE IMMERSIVE":"IMMERSIVE ARCHITECTURE"}</p>
    <h2 id="journey-immersive-title" className="journey-title">{fr?<>L’espace,<br/>à explorer.</>:<>Space,<br/>made explorable.</>}</h2>
-   <p>{fr?"Invitez vos visiteurs à aller au-delà de l’image. Des étages aux pièces, jusqu’aux programmes immobiliers entiers : une expérience intégrée à votre site.":"Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website."}</p>
+   <p>{compact?(fr?"Explorez les étages, les pièces et les résidences.":"Explore levels, rooms and entire developments."):(fr?"Invitez vos visiteurs à aller au-delà de l’image. Des étages aux pièces, jusqu’aux programmes immobiliers entiers : une expérience intégrée à votre site.":"Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website.")}</p>
    <nav className="journey-demo-options" aria-label={fr?"Choisir une démonstration interactive":"Choose a live architectural demonstration"}>
     {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}><img src={d.preview} alt="" width={900} height={540} loading="lazy" decoding="async"/><span>{label(d)}</span></button>)}
    </nav>

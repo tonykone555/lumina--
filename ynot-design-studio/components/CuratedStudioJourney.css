@@ -320,3 +320,48 @@ body #main#main#main #deck-opening .storefront-product{background:var(--home-can
  #main#main#main #deck-opening .homepage-product-caption{justify-content:center;}
  #main#main#main #deck-opening .journey-panel{padding-inline:var(--home-gutter);}
 }
+
+/* Home as a single visual publication: group the demonstrations into connected
+   editorial chapters. Compact copy stays attached to its own media. */
+#main#main#main #deck-opening{--home-section-pad:clamp(28px,3.8vw,56px);}
+#main#main#main #deck-opening .home-visual-chapter{display:flex;flex-direction:column;gap:0;min-width:0;background:var(--home-canvas);width:100%;margin:0;padding:0;}
+#main#main#main #deck-opening .curated-studio-journey>.agency-editorial{
+ padding:clamp(32px,4vw,60px) var(--home-gutter) clamp(18px,2.4vw,34px);gap:8px;
+}
+#main#main#main #deck-opening .agency-editorial>div{gap:9px;}
+#main#main#main #deck-opening .agency-editorial h2{font-size:clamp(27px,3.25vw,48px)!important;max-width:28ch;}
+#main#main#main #deck-opening .agency-web-showcase>.agency-editorial{padding:clamp(14px,2vw,28px) var(--home-gutter);}
+#main#main#main #deck-opening .agency-website-window{margin:0; width:100%;}
+#main#main#main #deck-opening .agency-demo-footer{padding:4px var(--home-gutter) 8px;flex-direction:row;gap:3px 20px;justify-content:center;}
+#main#main#main #deck-opening .storefront-heading{padding:clamp(22px,3vw,44px) var(--home-gutter);gap:5px;}
+#main#main#main #deck-opening .storefront-heading h2{font-size:clamp(28px,3.4vw,50px)!important;}
+#main#main#main #deck-opening .storefront-process{padding:12px var(--home-gutter) 18px;gap:0;}
+#main#main#main #deck-opening .journey-panel{padding-block:clamp(24px,3vw,46px);gap:13px;}
+#main#main#main #deck-opening .agency-film-copy{gap:6px;}
+#main#main#main #deck-opening .agency-film-copy h2{font-size:clamp(32px,4.2vw,62px)!important;}
+#main#main#main #deck-opening .studio-selected-work{padding:clamp(18px,2.2vw,32px) 0 0;}
+#main#main#main #deck-opening .studio-index-heading{padding-inline:var(--home-gutter);margin-bottom:12px;}
+#main#main#main #deck-opening .agency-project-shortlist{gap:0!important;}
+#main#main#main #deck-opening .agency-project-shortlist .studio-project-caption{padding:9px 14px 12px;}
+#main#main#main #deck-opening .studio-index-credit{padding:0 var(--home-gutter) 14px;margin:12px 0 0!important;}
+#main#main#main #deck-opening .agency-services .agency-editorial{padding:clamp(26px,3.5vw,50px) var(--home-gutter) 16px;}
+#main#main#main #deck-opening .agency-service-list>a{display:flex;flex-direction:column;gap:5px;padding:17px 0;border-top:0;}
+#main#main#main #deck-opening .agency-service-list h3{font-size:clamp(18px,2.2vw,30px)!important;}
+#main#main#main #deck-opening .agency-service-list p{font-size:13px!important;}
+#main#main#main #deck-opening .agency-service-more{padding-top:6px;padding-bottom:24px;}
+#main#main#main #deck-opening .agency-partner>.agency-editorial{padding:clamp(38px,5vw,82px) var(--home-gutter) clamp(110px,12vw,150px);}
+@media(max-width:767px){
+ #main#main#main #deck-opening .curated-studio-journey>.agency-editorial{padding:27px var(--home-gutter) 16px;}
+ #main#main#main #deck-opening .agency-web-showcase>.agency-editorial{padding:18px var(--home-gutter);}
+ #main#main#main #deck-opening .agency-editorial>div{gap:8px;}
+ #main#main#main #deck-opening .agency-demo-footer{font-size:10px!important;}
+ #main#main#main #deck-opening .agency-demo-footer>a{min-height:44px;}
+ #main#main#main #deck-opening .agency-selected .agency-project-shortlist{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #main#main#main #deck-opening .agency-project-shortlist .studio-project-entry:first-child{grid-column:1/-1!important;}
+ #main#main#main #deck-opening .agency-project-shortlist .studio-project-entry:first-child .studio-project-image{aspect-ratio:16/10!important;}
+ #main#main#main #deck-opening .agency-project-shortlist .studio-project-caption{padding:8px 12px 12px;}
+ #main#main#main #deck-opening .agency-service-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+ #main#main#main #deck-opening .agency-service-list>a{padding:10px 0;min-height:76px;}
+ #main#main#main #deck-opening .agency-service-list h3{font-size:18px!important;overflow-wrap:anywhere;}
+ #main#main#main #deck-opening .agency-service-list p{font-size:12px!important;}
+}
