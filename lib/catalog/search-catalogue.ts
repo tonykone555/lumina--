@@ -235,10 +235,10 @@ export async function searchCatalogue(req:NextRequest){const s=req.nextUrl.searc
  if(source==="ynot"){
   // Public YNOT catalogue surface. Serve our indexed records without requiring
   // a remote Shopify call. Optional discovery expansion follows the catalogue.
-  const expand=(s.get("expand")==="1"||!s.has("source"))&&!!q.trim(),category=s.get("category")||"all",limit=Math.max(1,Math.min(100,Number(s.get("limit"))||60));
+  const expand=(s.get("expand")==="1"||!s.has("source"))&&!!q.trim(),category=s.get("category")||"all",bulk=s.get("room")==="1",limit=Math.max(1,Math.min(bulk?300:100,Number(s.get("limit"))||60));
   try{
    if(!cursor?.startsWith("ynlive.")){
-    const page=await searchYnotCatalogue({query:q,country,category,limit,cursor,terms:q?[q,...queryVariants(q,6)]:[]});
+    const page=await searchYnotCatalogue({query:q,country,category,limit,cursor,bulk,terms:q?[q,...queryVariants(q,6)]:[]});
     const products=page.products.filter(p=>(i.min==null||p.price>=i.min)&&(i.max==null||p.price<=i.max)&&(!i.explicitCurrency||p.currency===i.currency));
     if(page.pagination.has_next_page||products.length||!expand){
      const continuation=page.pagination.cursor|| (expand?"ynlive.":"");

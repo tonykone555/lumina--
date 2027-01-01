@@ -64,8 +64,8 @@ const cachedRows=unstable_cache(async(terms:string[],category:string,offset:numb
 },["ynot-saved-discovery-v4"],{revalidate:180});
 export function searchSavedDiscovery(terms:string[],category:string,offset:number,limit=PAGE_SIZE){return cachedRows(terms,category,Math.max(0,Math.min(100000,Math.floor(offset))),"FR",size(limit),false);}
 
-export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number}){
- const query=input.query.trim().slice(0,300),country=(input.country||"FR").toUpperCase(),category=input.category||"all",limit=Math.min(100,size(input.limit??PAGE_SIZE));
+export async function searchYnotCatalogue(input:{query:string;terms?:string[];country?:string;category?:string;cursor?:string;limit?:number;bulk?:boolean}){
+ const query=input.query.trim().slice(0,300),country=(input.country||"FR").toUpperCase(),category=input.category||"all",limit=Math.min(input.bulk?300:100,size(input.limit??PAGE_SIZE));
  if(!CURRENCIES[country])throw Error("UNSUPPORTED_CATALOGUE_COUNTRY");
  let offset=0;
  if(input.cursor){try{
