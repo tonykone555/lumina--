@@ -26,3 +26,5 @@ body #main#main#main .website-theme-strip button.website-theme-choice{display:bl
 .website-theme-glass-cover{position:absolute;left:8%;bottom:10%;width:72%;padding:8px 10px;background:linear-gradient(125deg,#ffffff38,#14161255);border:1px solid #ffffff78;border-radius:9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 12px #1213103d;color:#fff}
 .website-theme-glass-cover em{font-size:clamp(9px,1.3vw,16px);font-style:normal;font-weight:600;letter-spacing:-.02em;display:block}
 @media(max-width:520px){.website-theme-art{height:112px}.website-theme-art img{height:100%}.website-theme-glass-cover{padding:7px 5px;width:84%;left:8%;bottom:8%}}
+
+.website-theme-strip{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:600px){.website-theme-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.website-theme-art{height:clamp(105px,29vw,165px)}.website-theme-choice span{min-height:54px}}
