@@ -202,3 +202,121 @@ body #main#main#main .journey-demo-options button img{width:100%!important;heigh
 body #main#main#main .journey-demo-options button span{font-size:11px!important;line-height:1.25;color:inherit!important;opacity:.85;white-space:normal;overflow-wrap:anywhere;letter-spacing:0!important}
 body #main#main#main .journey-demo-options button[aria-pressed=true]{border-bottom-color:#f4f1eb!important}
 body #main#main#main .journey-demo-options button[aria-pressed=true] span{opacity:1;font-weight:600}
+
+/* Home canvas: one limestone paper tone, one editorial inset, one CTA rhythm.
+   Keep the full-bleed films, sticky photography and live demos intact. */
+#main#main#main #deck-opening{
+ --home-canvas:#F2EFE8;--home-ink:#121310;--home-stone:#D4C9B9;
+ --home-gutter:clamp(22px,5vw,82px);--home-section-pad:clamp(44px,6.4vw,92px);
+ background:var(--home-canvas)!important;color:var(--home-ink);
+}
+#main#main#main #deck-opening .curated-studio-journey{
+ --agency-ivory:var(--home-canvas);--agency-ink:var(--home-ink);
+ --agency-pad:var(--home-gutter);--journey-ivory:var(--home-canvas);
+ --journey-gutter:var(--home-gutter);--editorial-paper:var(--home-canvas);
+ --editorial-margin:var(--home-gutter);
+ background:var(--home-canvas)!important;
+}
+body[data-presentation] #main#main#main #deck-opening :is(.agency-editorial,.agency-services,.agency-partner,.agency-web-showcase,.studio-selected-work,.storefront-feature,.storefront-heading,.storefront-process){
+ background:var(--home-canvas)!important;color:var(--home-ink)!important;
+}
+#main#main#main #deck-opening .storefront-feature{
+ --sf-paper:var(--home-canvas);--sf-ink:var(--home-ink);--sf-gutter:var(--home-gutter);
+}
+/* Standalone sections are composed as quiet editorial interludes. */
+#main#main#main #deck-opening .agency-editorial{
+ grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;
+ padding:var(--home-section-pad) var(--home-gutter);text-align:center;
+}
+#main#main#main #deck-opening .agency-editorial>div{
+ justify-items:center;gap:16px;width:100%;max-width:820px;
+}
+#main#main#main #deck-opening .agency-editorial h2{
+ font-size:clamp(32px,4vw,60px)!important;
+ line-height:1.07!important;max-width:23ch;margin-inline:auto!important;
+}
+#main#main#main #deck-opening .agency-editorial>div>p{max-width:54ch;text-align:center;}
+#main#main#main #deck-opening .agency-actions{
+ justify-content:center;align-items:center;width:100%;gap:8px 26px;margin-top:8px;
+}
+#main#main#main #deck-opening :is(.agency-actions,.journey-actions) :is(.agency-link,.agency-primary,.journey-link),
+#main#main#main #deck-opening .storefront-primary{
+ justify-content:center!important;align-items:center!important;text-align:center;
+ font-size:12px!important;font-weight:500!important;letter-spacing:.065em!important;
+ min-height:46px;line-height:1.35!important;border-radius:0!important;
+}
+#main#main#main #deck-opening .agency-primary,
+#main#main#main #deck-opening .storefront-primary{
+ padding:12px 25px!important;background:var(--home-ink)!important;color:var(--home-canvas)!important;
+}
+#main#main#main #deck-opening .agency-web-showcase>.agency-editorial{
+ padding-top:clamp(34px,4.2vw,64px);padding-bottom:clamp(24px,3vw,44px);
+}
+#main#main#main #deck-opening .agency-website-window{
+ margin:0 var(--home-gutter);border:0;
+}
+#main#main#main #deck-opening .agency-demo-footer{
+ padding:14px var(--home-gutter) var(--home-section-pad);
+ flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;
+}
+#main#main#main #deck-opening .agency-demo-footer>a{display:inline-flex;align-items:center;min-height:44px;}
+/* A compact storefront headline leads into the two-column product gallery. */
+#main#main#main #deck-opening .storefront-heading{
+ grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;
+ gap:16px;padding:var(--home-section-pad) var(--home-gutter);
+}
+#main#main#main #deck-opening .storefront-heading>div{
+ justify-items:center;gap:14px;max-width:760px;
+}
+#main#main#main #deck-opening .storefront-heading h2{
+ max-width:22ch!important;font-size:clamp(34px,4.3vw,64px)!important;
+}
+#main#main#main #deck-opening .storefront-heading .storefront-intro p{max-width:48ch;}
+#main#main#main #deck-opening .storefront-heading .storefront-primary{justify-self:center;}
+#main#main#main #deck-opening .storefront-stat{padding:clamp(30px,5vw,76px);align-items:center;text-align:center;}
+#main#main#main #deck-opening .storefront-stat small{margin-inline:auto;}
+#main#main#main #deck-opening .storefront-preview,
+#main#main#main #deck-opening .storefront-filters{background:var(--home-canvas);}
+#main#main#main #deck-opening .storefront-filters{justify-content:center;border-bottom:0;}
+body #main#main#main #deck-opening .storefront-product{background:var(--home-canvas)!important;}
+#main#main#main #deck-opening .storefront-process{
+ padding:clamp(34px,5vw,70px) var(--home-gutter);justify-items:center;text-align:center;gap:16px;
+}
+#main#main#main #deck-opening .storefront-process .storefront-cta{justify-content:center;align-items:center;}
+/* Cinematic captions and key actions align across the film series. */
+#main#main#main #deck-opening .agency-film-copy{
+ inset:auto var(--home-gutter) clamp(90px,9vw,125px);
+ margin-inline:auto;max-width:720px;justify-items:center;gap:11px;text-align:center;
+}
+#main#main#main #deck-opening .agency-film-copy h2{font-size:clamp(33px,4.6vw,67px)!important;}
+#main#main#main #deck-opening .agency-film-copy>a{justify-content:center;min-height:46px;text-decoration:underline!important;text-underline-offset:6px;}
+#main#main#main #deck-opening .journey-panel .journey-actions{
+ width:100%;justify-content:center;align-items:center;gap:8px 24px;
+}
+#main#main#main #deck-opening .journey-config-view{background:var(--home-canvas);}
+#main#main#main #deck-opening .studio-selected-work{
+ padding:var(--home-section-pad) var(--home-gutter);
+}
+#main#main#main #deck-opening .studio-index-heading{align-items:center;}
+#main#main#main #deck-opening .agency-service-more{
+ justify-content:center;align-items:center;gap:8px 28px;
+ padding:18px var(--home-gutter) var(--home-section-pad);
+}
+#main#main#main #deck-opening .agency-partner-steps{
+ padding-bottom:var(--home-section-pad);
+}
+@media(min-width:768px){
+ #main#main#main #deck-opening .agency-intro{padding-bottom:clamp(26px,3.8vw,52px);}
+}
+@media(max-width:767px){
+ #main#main#main #deck-opening .agency-website-window{margin:0;}
+ #main#main#main #deck-opening .agency-editorial{padding:44px var(--home-gutter);}
+ #main#main#main #deck-opening .agency-web-showcase>.agency-editorial{padding-top:30px;padding-bottom:24px;}
+ #main#main#main #deck-opening .storefront-stat{padding:36px var(--home-gutter);}
+ #main#main#main #deck-opening .agency-film-copy{bottom:94px;}
+ #main#main#main #deck-opening .homepage-product-story{align-items:center;}
+ #main#main#main #deck-opening .homepage-product-copy{text-align:center;}
+ #main#main#main #deck-opening .homepage-product-gallery{width:100%;}
+ #main#main#main #deck-opening .homepage-product-caption{justify-content:center;}
+ #main#main#main #deck-opening .journey-panel{padding-inline:var(--home-gutter);}
+}
