@@ -63,6 +63,12 @@ export function mosaicQuickSearchMatches(query:string,title:string,brand=""){
  const words=quickTokens(query),actual=new Set(quickTokens(title+" "+brand));
  return words.length>0&&words.every(word=>actual.has(word));
 }
+// Keep the selected department in the foreground, with a separate uncapped
+// catalogue cursor for warming every other department.
+export function mosaicBackgroundTurn(active:boolean,background:boolean,rounds:number,backgroundReadyAt:number,now:number){
+ if(!active)return background?"background":null;
+ return background&&rounds>=3&&backgroundReadyAt<=now?"background":"active";
+}
 export function mosaicColourNext(ids:readonly string[],pages:ReadonlyMap<string,{more:boolean;readyAt?:number}>,round:number,now:number){
  const ordered=ids.map((_,i)=>ids[(round+i)%ids.length]).filter(id=>pages.get(id)?.more!==false);
  return ordered.find(id=>(pages.get(id)?.readyAt||0)<=now)||ordered.sort((a,b)=>(pages.get(a)?.readyAt||0)-(pages.get(b)?.readyAt||0))[0];
