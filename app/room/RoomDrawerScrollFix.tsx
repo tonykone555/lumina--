@@ -26,7 +26,8 @@ export default function RoomDrawerScrollFix(){
  },[]);
  return <style jsx global>{`
   .yr-results{touch-action:pan-y;overscroll-behavior:contain}
-  .yr-results:not(.expanded){overflow:hidden}
+  .yr-results:not(.expanded){overflow:hidden;touch-action:pan-x pan-y}
+  .yr-results:not(.expanded) .yr-row{touch-action:pan-x;-webkit-overflow-scrolling:touch}
   .yr-results.expanded{overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .yr-results .yr-results-head,.yr-results .yr-drawer-hint{touch-action:pan-y}
  `}</style>
