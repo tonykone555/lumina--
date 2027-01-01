@@ -5,6 +5,7 @@ import {HomeConfigurator} from "./HomeConfigurator";
 import {JourneyImmersive} from "./JourneyImmersive";
 import {SelectedProjectGrid} from "./SelectedProjectGrid";
 import {WebsiteShowcase,StudioFilm,AgencyCollaboration} from "./AgencyStudio";
+import {RoomIntegrationShowcase} from "./RoomIntegrationShowcase";
 import "./HomeRenderCatalogue.css";
 import "./CuratedStudioJourney.css";
 import "./EditorialStudio.css";
@@ -17,6 +18,7 @@ export function CuratedStudioJourney(){
    <div className="journey-panel journey-stone" data-header-tone="light"><p className="journey-kicker">Furniture & materials</p><h2 className="journey-title" id="journey-config-title">Make the space your own.</h2><p>Change furniture, lighting and finishes.</p><div className="journey-actions"><Link className="journey-link" href="/configurator">Full configurator</Link><Link className="journey-link" href="/room-designer">Design your own room</Link></div><small>Interactive concept demonstration.</small></div>
    <div className="journey-config-view" data-header-tone="light"><HomeConfigurator data={site.configurator} editorial/></div>
   </section>}
+  <RoomIntegrationShowcase/>
   <section id="render-catalogue" className="agency-concept" aria-label="Featured concept residence"><div id="featured-render-slideshow"><StudioFilm slug="casa-luma" label="Casa Luma · Concept residence" title="From the outside in." description="Explore every level and room." href="/interactive-villas/cutaway.html" action="Explore Casa Luma"/></div></section></div>
   <div className="home-visual-chapter" aria-label="Visualisations and projects">
   <section id="selected-work" className="studio-selected-work agency-selected" data-header-tone="light" aria-labelledby="selected-work-title"><header className="studio-index-heading"><h2 id="selected-work-title">Selected visual references</h2><Link href="/portfolio">View all projects</Link></header><SelectedProjectGrid featured limit={3}/><p className="studio-index-credit">Casa Luma is a YNOT concept. Other project imagery is supplied for portfolio display; original design and visualisation credits remain with their creators.</p></section><StudioFilm slug="interior-visions" label="Visualisation & film" title="Architecture in motion." description="From plans to cinematic visuals." href="/visualisation" action="Explore visualisation"/></div>
