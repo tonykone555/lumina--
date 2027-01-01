@@ -139,3 +139,14 @@
 .dialog[data-view=product] .productPurchase>.note{font-size:11px;line-height:1.5;margin:12px 0}
 @media(min-width:1000px){.productPurchase{display:grid;grid-template-columns:1fr minmax(0,350px);gap:10px 28px;align-items:start}.dialog[data-view=product] .productActions{margin:0}.productPurchase>.note{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.dialog[data-view=product] .productGallery{position:relative;top:auto}.dialog[data-view=product] .productGallery:before{transform:none;will-change:auto}}
+
+/* The opening photograph is a true full-bleed viewport, not a bordered canvas.
+   A small close control overlays only the corner; the product information
+   remains on its own opaque panel further down the native scroll. */
+.dialog[data-view=product]{--product-photo-shift:0%}
+.dialog[data-view=product] .journeyNav{position:sticky;top:0;height:var(--product-nav);margin-bottom:calc(-1 * var(--product-nav));padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px;justify-content:flex-end;align-items:flex-start;background:transparent;pointer-events:none}
+.dialog[data-view=product] .journeyNav .close{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;background:#111310aa;color:#fff!important;font-size:26px!important;line-height:1!important;letter-spacing:0;border:0;border-radius:0;text-shadow:0 1px 5px #0005}
+.dialog[data-view=product] .productGallery{top:0;height:100dvh;padding:0;place-items:stretch}
+.dialog[data-view=product] .detailImage{width:100%;height:100%;max-width:none;min-height:0;position:relative;overflow:hidden}
+.dialog[data-view=product] .detailImage img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:translateY(var(--product-photo-shift,0%));will-change:transform}
+@media(prefers-reduced-motion:reduce){.dialog[data-view=product] .detailImage img{transform:none;will-change:auto}.dialog[data-view=product] .productGallery{top:auto}}

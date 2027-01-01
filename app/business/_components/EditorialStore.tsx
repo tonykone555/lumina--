@@ -20,20 +20,21 @@ function Picture({url,alt,eager=false}:{url:string;alt:string;eager?:boolean}){
  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[url]);
  return !failed&&urlOk(url)?<img src={url} alt={alt} loading={eager?"eager":"lazy"} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className={styles.imageFallback} role="img" aria-label={`${alt}: image unavailable`}>{alt}</div>;
 }
-export default function EditorialStore({draft,illustrative=false}:{draft:EditorialDraft;illustrative?:boolean}){
+export default function EditorialStore({draft,illustrative=false,initialProductId}:{draft:EditorialDraft;illustrative?:boolean;initialProductId?:string}){
  const [active,setActive]=useState<EditorialProduct|null>(null),[photo,setPhoto]=useState(0),[filter,setFilter]=useState("");
  const [view,setView]=useState<"product"|"cart"|"checkout"|null>(null),[cart,setCart]=useState<Record<string,number>>({});
  const [method,setMethod]=useState<"Card"|"Digital wallet">("Card"),[delivery,setDelivery]=useState<"Standard"|"Express">("Standard");
- const dialog=useRef<HTMLDialogElement>(null),collection=useRef<HTMLElement>(null);
+ const dialog=useRef<HTMLDialogElement>(null),collection=useRef<HTMLElement>(null),openedInitial=useRef(false);
  const template=normalizeStoreTemplate(draft.template),list=draft.products,items=list.filter(p=>p.title.toLowerCase().includes(filter.trim().toLowerCase())),hero=list[0];
  const galleries=active?Array.from(new Set([active.image,...(active.images||[])])):[];
  const entries=list.filter(p=>cart[p.id]>0).map(product=>({product,quantity:cart[product.id]})),count=entries.reduce((n,e)=>n+e.quantity,0),subtotal=previewTotal(entries,illustrative);
  const activePrice=active?previewPrice(active,illustrative):null;
- useEffect(()=>{if(view&&dialog.current&&!dialog.current.open)dialog.current.showModal();else if(!view&&dialog.current?.open)dialog.current.close();if(view&&dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%")}},[view]);
+ useEffect(()=>{if(!illustrative||!initialProductId||openedInitial.current)return;const product=list.find(p=>p.id===initialProductId);if(product){openedInitial.current=true;setPhoto(0);setActive(product);setView("product")}},[illustrative,initialProductId,list]);
+ useEffect(()=>{if(view&&dialog.current&&!dialog.current.open)dialog.current.showModal();else if(!view&&dialog.current?.open)dialog.current.close();if(view&&dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%");dialog.current.style.setProperty("--product-photo-shift","0%")}},[view]);
  useEffect(()=>{if(active&&!list.some(p=>p.id===active.id)){setActive(null);setView(v=>v==="product"?null:v)}},[list,active]);
  function open(p:EditorialProduct){setPhoto(0);setActive(p);setView("product")}
- function selectPhoto(i:number){setPhoto(i);if(dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%")}}
- function revealBackground(el:HTMLDialogElement){if(view!=="product")return;const p=Math.min(1,Math.max(0,el.scrollTop)/Math.max(1,el.clientHeight*.65));el.style.setProperty("--product-reveal",`${(1-p)*100}%`)}
+ function selectPhoto(i:number){setPhoto(i);if(dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%");dialog.current.style.setProperty("--product-photo-shift","0%")}}
+ function revealBackground(el:HTMLDialogElement){if(view!=="product")return;const p=Math.min(1,Math.max(0,el.scrollTop)/Math.max(1,el.clientHeight*.65));el.style.setProperty("--product-reveal",`${(1-p)*100}%`);el.style.setProperty("--product-photo-shift",`${-p*13}%`)}
  function quantity(id:string,delta:number){setCart(previous=>{const next={...previous};const value=Math.max(0,Math.min(99,(previous[id]||0)+delta));if(value)next[id]=value;else delete next[id];return next})}
  function close(){setView(null);setActive(null)}
  function remove(id:string){setCart(previous=>{const next={...previous};delete next[id];return next})}
@@ -50,7 +51,7 @@ export default function EditorialStore({draft,illustrative=false}:{draft:Editori
   <footer className={styles.storeFooter}><small>{draft.name.trim()||"YOUR BRAND"}</small><p>{draft.contact||"Designed with YNOT Business"}</p><span>{illustrative?"Illustrative store preview. Prices and checkout are demonstrations only.":"Private store draft · Product references only. Payments and fulfilment not enabled."}</span></footer>
   <dialog ref={dialog} className={styles.dialog} data-theme={draft.theme.toLowerCase()} data-view={view||undefined} onClose={close} onScroll={e=>revealBackground(e.currentTarget)} onClick={e=>{if(e.target===e.currentTarget)close()}} aria-label={view==="product"?(active?.title||"Product details"):view==="cart"?"Demo shopping bag":"Demo checkout"}>
    <div className={styles.dialogInner}>
-    <div className={styles.journeyNav}><span>{draft.name.trim()||"YOUR BRAND"} <small>STORE PREVIEW</small></span><button className={styles.close} onClick={close} aria-label="Close storefront preview">Close</button></div>
+    <div className={styles.journeyNav}><span>{draft.name.trim()||"YOUR BRAND"} <small>STORE PREVIEW</small></span><button className={styles.close} onClick={close} aria-label="Close storefront preview">{view==="product"?"×":"Close"}</button></div>
     {view==="product"&&active&&activePrice&&<div className={styles.productPage}>
      <div className={styles.productGallery} aria-label="Full product image"><div className={styles.detailImage}><Picture url={galleries[photo]||active.image} alt={active.title} eager/></div></div>
      <section className={styles.productStory} aria-label="Product information">
