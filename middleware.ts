@@ -199,7 +199,7 @@ export async function middleware(req: NextRequest) {
   const publicBuildAsset = /^\/_next\/static\/(?:chunks|css|media)\/[A-Za-z0-9_./%\[\]()-]+\.(?:js|css|woff2?|ttf|otf)$/.test(path) && !path.includes("..");
   // Explicit public screenshots from the guest storefront builder; do not expose catalogues or arbitrary files.
   const publicStoreExample = /^\/business\/store-examples\/(?:editorial-desktop|editorial-mobile|gallery-desktop|gallery-mobile|boutique-desktop|boutique-mobile|creation-editor|creation-collection|creation-product|creation-checkout)\.webp$/.test(path);
-  if ((req.method === "GET" || req.method === "HEAD") && (publicBuildAsset || publicStoreExample || publicDiscovery.has(path) || /^\/shopping\/[^/]+$/.test(path))) return NextResponse.next();
+  if ((req.method === "GET" || req.method === "HEAD") && (publicBuildAsset || publicStoreExample || publicDiscovery.has(path) || /^\/storefront\/[a-z0-9][a-z0-9-]{2,78}[a-z0-9]$/.test(path) || /^\/shopping\/[^/]+$/.test(path))) return NextResponse.next();
   const blocked=await privateGate(req);if(blocked)return blocked;
   if(req.nextUrl.pathname==="/"){
     const tracked=await captureCreatorReferral(req);

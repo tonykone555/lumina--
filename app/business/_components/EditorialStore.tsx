@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import styles from "./editorial-store.module.css";
 
-export type EditorialProduct={id:string;title:string;image:string;price?:number;currency?:string;description?:string;images?:string[]};
+export type EditorialProduct={id:string;title:string;image:string;category?:string;price?:number;currency?:string;description?:string;images?:string[]};
 export type StoreTemplate="Editorial"|"Gallery"|"Boutique";
 export const storeTemplates:readonly {id:StoreTemplate;label:string;description:string}[]=[
  {id:"Editorial",label:"Editorial",description:"Full-bleed imagery and an expressive mosaic."},
@@ -20,12 +20,16 @@ function Picture({url,alt,eager=false}:{url:string;alt:string;eager?:boolean}){
  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[url]);
  return !failed&&urlOk(url)?<img src={url} alt={alt} loading={eager?"eager":"lazy"} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className={styles.imageFallback} role="img" aria-label={`${alt}: image unavailable`}>{alt}</div>;
 }
-export default function EditorialStore({draft,illustrative=false,initialProductId}:{draft:EditorialDraft;illustrative?:boolean;initialProductId?:string}){
- const [active,setActive]=useState<EditorialProduct|null>(null),[photo,setPhoto]=useState(0),[filter,setFilter]=useState("");
+export default function EditorialStore({draft,illustrative=false,initialProductId,storeSlug}:{draft:EditorialDraft;illustrative?:boolean;initialProductId?:string;storeSlug?:string}){
+ const [active,setActive]=useState<EditorialProduct|null>(null),[photo,setPhoto]=useState(0),[filter,setFilter]=useState(""),[category,setCategory]=useState("All"),[sort,setSort]=useState("featured"),[cartReady,setCartReady]=useState(false);
  const [view,setView]=useState<"product"|"cart"|"checkout"|null>(null),[cart,setCart]=useState<Record<string,number>>({});
  const [method,setMethod]=useState<"Card"|"Digital wallet">("Card"),[delivery,setDelivery]=useState<"Standard"|"Express">("Standard");
  const dialog=useRef<HTMLDialogElement>(null),collection=useRef<HTMLElement>(null),openedInitial=useRef(false);
- const template=normalizeStoreTemplate(draft.template),list=draft.products,items=list.filter(p=>p.title.toLowerCase().includes(filter.trim().toLowerCase())),hero=list[0];
+ const template=normalizeStoreTemplate(draft.template),list=draft.products,groups=Array.from(new Set(list.map(p=>p.category).filter((x):x is string=>!!x))),hero=list[0];
+ const items=list.filter(p=>(category==="All"||p.category===category)&&p.title.toLowerCase().includes(filter.trim().toLowerCase()));
+ if(sort!=="featured")items.sort((a,b)=>{const ap=previewPrice(a,illustrative),bp=previewPrice(b,illustrative);return ap.currency.localeCompare(bp.currency)||(sort==="low"?ap.amount-bp.amount:bp.amount-ap.amount)});
+ useEffect(()=>{if(!storeSlug)return;try{const raw=JSON.parse(localStorage.getItem("ynot-shop-cart:"+storeSlug)||"{}");const clean:Record<string,number>={};for(const p of list){const n=raw?.[p.id];if(Number.isInteger(n)&&n>0&&n<=99)clean[p.id]=n}setCart(clean)}catch{}setCartReady(true)},[storeSlug]);
+ useEffect(()=>{if(storeSlug&&cartReady)try{localStorage.setItem("ynot-shop-cart:"+storeSlug,JSON.stringify(cart))}catch{}},[cart,storeSlug,cartReady]);
  const galleries=active?Array.from(new Set([active.image,...(active.images||[])])):[];
  const entries=list.filter(p=>cart[p.id]>0).map(product=>({product,quantity:cart[product.id]})),count=entries.reduce((n,e)=>n+e.quantity,0),subtotal=previewTotal(entries,illustrative);
  const activePrice=active?previewPrice(active,illustrative):null;
@@ -45,6 +49,7 @@ export default function EditorialStore({draft,illustrative=false,initialProductI
    <div className={styles.heroText}><span>{template==="Gallery"?"THE GALLERY":template==="Boutique"?"THE SHOP":"THE COLLECTION"}</span><h2>{draft.name.trim()||(template==="Gallery"?"Designed to be discovered.":template==="Boutique"?"Find your next favourite.":"Objects, considered.")}</h2><p>{draft.about.trim()||"A considered collection for the way you live."}</p><button onClick={()=>collection.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}>{template==="Boutique"?"Browse the shop":template==="Gallery"?"View the gallery":"Explore the edit"}</button></div>
   </section>
   <section ref={collection} className={styles.collection}><div className={styles.collectionIntro}><div><small>{illustrative?"ILLUSTRATIVE SHOWCASE":"YOUR SELECTED COLLECTION"}</small><h3>{template==="Boutique"?"Shop the collection.":template==="Gallery"?"The collection.":"Discover the details."}</h3></div><label className={styles.filter}>Search collection<input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Search objects"/></label></div>
+   {storeSlug&&<div className={styles.storeFilters}><div role="group" aria-label="Collections">{["All",...groups].map(g=><button type="button" key={g} aria-pressed={category===g} onClick={()=>setCategory(g)}>{g}</button>)}</div><label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>}
    <div className={styles.mosaic}>{items.map((p,i)=><button type="button" className={styles.tile} data-feature={template==="Editorial"&&i%5===0} key={p.id} onClick={()=>open(p)} aria-label={`View ${p.title}`}><div className={styles.tileImage}><Picture url={p.image} alt={p.title}/></div><div className={styles.tileCaption}><span>{p.title}</span><small>{money(previewPrice(p,illustrative).amount,previewPrice(p,illustrative).currency)} <span className={styles.priceLabel}>{previewPrice(p,illustrative).label}</span></small></div></button>)}</div>
    {!items.length&&<p className={styles.empty}>{list.length?"No objects match this search.":"Select products to create your collection."}</p>}
   </section>
@@ -58,7 +63,7 @@ export default function EditorialStore({draft,illustrative=false,initialProductI
       <div className={styles.detailCopy}><small>OBJECT DETAILS</small><h3>{active.title}</h3>
        <p>{active.description||"Explore this object in the collection. Product photography, specifications and customer-facing details can be tailored before launch."}</p>
        {galleries.length>1&&<div className={styles.additionalViews}><small>ADDITIONAL VIEWS</small><div className={styles.thumbs}>{galleries.map((u,i)=><button type="button" key={u} onClick={()=>selectPhoto(i)} aria-pressed={i===photo} aria-label={"Show full image "+(i+1)}><Picture url={u} alt={active.title+" view "+(i+1)}/></button>)}</div></div>}
-       <p className={styles.note}>{illustrative?"Illustrative example. Sign in to select real catalogue products.":"Discovery candidate. Check price, stock, supply and resale rights before offering it for sale."}</p>
+       <p className={styles.note}>{illustrative?"Illustrative example. Product details, availability and selling terms must be confirmed before launch.":"Discovery candidate. Check price, stock, supply and resale rights before offering it for sale."}</p>
       </div>
       <div className={styles.productPurchase}>
        <div className={styles.productPrice}><span>{activePrice.label}</span>{money(activePrice.amount,activePrice.currency)}</div>
