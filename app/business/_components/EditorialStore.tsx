@@ -29,9 +29,11 @@ export default function EditorialStore({draft,illustrative=false}:{draft:Editori
  const galleries=active?Array.from(new Set([active.image,...(active.images||[])])):[];
  const entries=list.filter(p=>cart[p.id]>0).map(product=>({product,quantity:cart[product.id]})),count=entries.reduce((n,e)=>n+e.quantity,0),subtotal=previewTotal(entries,illustrative);
  const activePrice=active?previewPrice(active,illustrative):null;
- useEffect(()=>{if(view&&dialog.current&&!dialog.current.open)dialog.current.showModal();else if(!view&&dialog.current?.open)dialog.current.close();if(view&&dialog.current)dialog.current.scrollTop=0},[view]);
+ useEffect(()=>{if(view&&dialog.current&&!dialog.current.open)dialog.current.showModal();else if(!view&&dialog.current?.open)dialog.current.close();if(view&&dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%")}},[view]);
  useEffect(()=>{if(active&&!list.some(p=>p.id===active.id)){setActive(null);setView(v=>v==="product"?null:v)}},[list,active]);
  function open(p:EditorialProduct){setPhoto(0);setActive(p);setView("product")}
+ function selectPhoto(i:number){setPhoto(i);if(dialog.current){dialog.current.scrollTop=0;dialog.current.style.setProperty("--product-reveal","100%")}}
+ function revealBackground(el:HTMLDialogElement){if(view!=="product")return;const p=Math.min(1,Math.max(0,el.scrollTop)/Math.max(1,el.clientHeight*.65));el.style.setProperty("--product-reveal",`${(1-p)*100}%`)}
  function quantity(id:string,delta:number){setCart(previous=>{const next={...previous};const value=Math.max(0,Math.min(99,(previous[id]||0)+delta));if(value)next[id]=value;else delete next[id];return next})}
  function close(){setView(null);setActive(null)}
  function remove(id:string){setCart(previous=>{const next={...previous};delete next[id];return next})}
@@ -46,16 +48,23 @@ export default function EditorialStore({draft,illustrative=false}:{draft:Editori
    {!items.length&&<p className={styles.empty}>{list.length?"No objects match this search.":"Select products to create your collection."}</p>}
   </section>
   <footer className={styles.storeFooter}><small>{draft.name.trim()||"YOUR BRAND"}</small><p>{draft.contact||"Designed with YNOT Business"}</p><span>{illustrative?"Illustrative store preview. Prices and checkout are demonstrations only.":"Private store draft · Product references only. Payments and fulfilment not enabled."}</span></footer>
-  <dialog ref={dialog} className={styles.dialog} data-theme={draft.theme.toLowerCase()} data-view={view||undefined} onClose={close} onClick={e=>{if(e.target===e.currentTarget)close()}} aria-label={view==="product"?(active?.title||"Product details"):view==="cart"?"Demo shopping bag":"Demo checkout"}>
+  <dialog ref={dialog} className={styles.dialog} data-theme={draft.theme.toLowerCase()} data-view={view||undefined} onClose={close} onScroll={e=>revealBackground(e.currentTarget)} onClick={e=>{if(e.target===e.currentTarget)close()}} aria-label={view==="product"?(active?.title||"Product details"):view==="cart"?"Demo shopping bag":"Demo checkout"}>
    <div className={styles.dialogInner}>
     <div className={styles.journeyNav}><span>{draft.name.trim()||"YOUR BRAND"} <small>STORE PREVIEW</small></span><button className={styles.close} onClick={close} aria-label="Close storefront preview">Close</button></div>
     {view==="product"&&active&&activePrice&&<div className={styles.productPage}>
-     <div className={styles.productGallery}><div className={styles.detailImage}><Picture url={galleries[photo]||active.image} alt={active.title} eager/></div>{galleries.length>1&&<div className={styles.thumbs}>{galleries.map((u,i)=><button key={u} onClick={()=>setPhoto(i)} aria-pressed={i===photo}><Picture url={u} alt={`${active.title} view ${i+1}`}/></button>)}</div>}</div>
-     <div className={styles.detailCopy}><small>OBJECT DETAILS</small><h3>{active.title}</h3><div className={styles.productPrice}>{money(activePrice.amount,activePrice.currency)} <span>{activePrice.label}</span></div>
-      <p>{active.description||"Explore this object in the collection. Product photography, specifications and customer-facing details can be tailored before launch."}</p>
-      <div className={styles.productActions}><button type="button" className={styles.primary} onClick={()=>{quantity(active.id,1);setView("cart")}}>Add to demo bag</button><button type="button" className={styles.secondary} onClick={()=>setView("cart")}>View bag ({count})</button></div>
-      <p className={styles.note}>{illustrative?"Illustrative example. Sign in to select real catalogue products.":"Discovery candidate. Check price, stock, supply and resale rights before offering it for sale."} No order is placed.</p>
-     </div>
+     <div className={styles.productGallery} aria-label="Full product image"><div className={styles.detailImage}><Picture url={galleries[photo]||active.image} alt={active.title} eager/></div></div>
+     <section className={styles.productStory} aria-label="Product information">
+      <div className={styles.detailCopy}><small>OBJECT DETAILS</small><h3>{active.title}</h3>
+       <p>{active.description||"Explore this object in the collection. Product photography, specifications and customer-facing details can be tailored before launch."}</p>
+       {galleries.length>1&&<div className={styles.additionalViews}><small>ADDITIONAL VIEWS</small><div className={styles.thumbs}>{galleries.map((u,i)=><button type="button" key={u} onClick={()=>selectPhoto(i)} aria-pressed={i===photo} aria-label={"Show full image "+(i+1)}><Picture url={u} alt={active.title+" view "+(i+1)}/></button>)}</div></div>}
+       <p className={styles.note}>{illustrative?"Illustrative example. Sign in to select real catalogue products.":"Discovery candidate. Check price, stock, supply and resale rights before offering it for sale."}</p>
+      </div>
+      <div className={styles.productPurchase}>
+       <div className={styles.productPrice}><span>{activePrice.label}</span>{money(activePrice.amount,activePrice.currency)}</div>
+       <div className={styles.productActions}><button type="button" className={styles.primary} onClick={()=>{quantity(active.id,1);setView("cart")}}>Add to demo bag</button><button type="button" className={styles.secondary} onClick={()=>setView("cart")}>View bag ({count})</button></div>
+       <p className={styles.note}>Preview only. No order is placed.</p>
+      </div>
+     </section>
     </div>}
     {view==="cart"&&<section className={styles.journeyPage}><small>YOUR COLLECTION</small><h3>Shopping bag.</h3><p className={styles.note}>Demo cart. Prices are illustrative or catalogue references, not final selling prices.</p>
      {!entries.length?<div className={styles.cartEmpty}><p>Your shopping bag is empty.</p><button className={styles.primary} onClick={close}>Continue browsing</button></div>:<>
