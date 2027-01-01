@@ -234,7 +234,11 @@ export async function GET(req:NextRequest){
    // Do not restrict the index by title, merchant category or a short term
    // list. Scan cached pages once, matching actual metadata below; all
    // filters share the exact same cache keys and can find misclassified items.
-   const terms:string[]=focus?focus.terms.slice(0,6):[],catalogueCategory="all",pageSize=focus?300:750;
+   // Vision's landing page already warms four 300-record index pages.
+   // Return those cached pages immediately for explicit filters, then switch
+   // back to larger continuation reads so no catalogue coverage is lost.
+   const warmStart=mosaic&&!focus&&(search||themed)&&savedOffset===0&&viewOffset===0;
+   const terms:string[]=focus?focus.terms.slice(0,6):[],catalogueCategory="all",pageSize=focus||warmStart?300:750;
    type IndexedPage=Awaited<ReturnType<typeof searchSavedDiscovery>>;
    // Four simultaneous indexed pages (up to 3,000 raw rows), without vendor API requests. Each
    // source's independent offset is advanced only for completed pages.
@@ -305,15 +309,10 @@ export async function GET(req:NextRequest){
   for(const p of result.value.products){
    let title=String(p.title||"").trim();const id=String(p.id||"");
    const candidate={...p,category:(p as any).category||""};
-   const classification=classifyProduct(candidate),category=classification.category;
    let price=Number(p.price),currency=String(p.currency||"EUR"),preferredImage=p.image,preferredImages:unknown[]=Array.isArray(p.images)?p.images:[],sourceUrl=p.url;let matchedVariant:any=null;let collectionEvidence:CollectionEvidence|undefined;
    if(worldPlan){if(!worldProductMatches(worldPlan,p,worldIndexAliases))continue}
    else if(term&&!catalogueSearchMatches(term,searchVariants,candidate))continue;
-   if(selected&&category!==categoryParam)continue;
-   if(sectionPlan&&classification.section!==sectionPlan.key)continue;
-   if(focus&&mosaicSectionProfile(candidate).key!==focus.key)continue;
    if(!id||!title||excludedStudioProduct({id,title})||(!search&&rejection.test(title))||![preferredImage,...preferredImages].some(u=>typeof u==="string"&&u.startsWith("https://"))||!/^https:\/\//.test(String(p.url||"")))continue;
-   if(mosaic&&(!audienceSuitable(title,category,audience)||(!explicitLifestyle&&!mosaicLifestyleSuitable(title,category))))continue;
    // Match an actual title or a pictured, available variant first. Otherwise
    // use explicit merchant colour descriptions, structured tags or the primary
    // photo's filename; do not borrow a different colour option's image.
@@ -349,6 +348,12 @@ export async function GET(req:NextRequest){
      if(hasColourOptions||(!mosaicMatchesColor(title,color.id)&&!catalogueColourEvidence({...p,title,image:preferredImage},color.id)))continue;
     }
    }
+   const classification=classifyProduct(candidate),category=classification.category;
+   if(selected&&category!==categoryParam)continue;
+   if(sectionPlan&&classification.section!==sectionPlan.key)continue;
+   if(focus&&mosaicSectionProfile(candidate).key!==focus.key)continue;
+   const originalTitle=String(p.title||"").trim();
+   if(mosaic&&(!audienceSuitable(originalTitle,category,audience)||(!explicitLifestyle&&!mosaicLifestyleSuitable(originalTitle,category))))continue;
    if(mosaic&&(!audienceSuitable(title,category,audience)||(!explicitLifestyle&&!mosaicLifestyleSuitable(title,category))))continue;
    if(themed&&theme.id!=="all"&&/\b(?:cookbooks?|e-bundle|e-book|meal plan|recipe book|diet plan)\b/i.test(title))continue;
    if(themed&&!mosaicMatchesTheme([title,p.description,...(p.tags||[]),...(Array.isArray(p.variants)?p.variants.map((v:any)=>String(v?.label||v?.title||"")):[])].join(" "),theme.id))continue;

@@ -53,6 +53,16 @@ export function mosaicColourLabel(value:unknown){return mosaicColourIds(value).m
 export function mosaicColourMatches(title:string,matched:string|undefined,value:unknown){
  const ids=mosaicColourIds(value);return !ids.length||(matched&&matched!=="all"?ids.includes(matched):ids.some(id=>mosaicMatchesColor(title,id)))
 }
+// The local instant-preview is deliberately conservative. It only uses
+// actual product names/brands; the full catalogue then expands using richer
+// metadata, variants, multilingual aliases and price constraints.
+function quickTokens(value:string){
+ return value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.map(w=>w.length>4&&w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w)||[];
+}
+export function mosaicQuickSearchMatches(query:string,title:string,brand=""){
+ const words=quickTokens(query),actual=new Set(quickTokens(title+" "+brand));
+ return words.length>0&&words.every(word=>actual.has(word));
+}
 export function mosaicColourNext(ids:readonly string[],pages:ReadonlyMap<string,{more:boolean;readyAt?:number}>,round:number,now:number){
  const ordered=ids.map((_,i)=>ids[(round+i)%ids.length]).filter(id=>pages.get(id)?.more!==false);
  return ordered.find(id=>(pages.get(id)?.readyAt||0)<=now)||ordered.sort((a,b)=>(pages.get(a)?.readyAt||0)-(pages.get(b)?.readyAt||0))[0];
