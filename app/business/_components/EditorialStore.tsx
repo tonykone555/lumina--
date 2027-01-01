@@ -3,13 +3,16 @@ import {useEffect,useRef,useState} from "react";
 import styles from "./editorial-store.module.css";
 
 export type EditorialProduct={id:string;title:string;image:string;category?:string;price?:number;currency?:string;description?:string;images?:string[]};
-export type StoreTemplate="Editorial"|"Gallery"|"Boutique";
+export type StoreTemplate="Editorial"|"Gallery"|"Boutique"|"Catalogue"|"Mosaic"|"Glass";
 export const storeTemplates:readonly {id:StoreTemplate;label:string;description:string}[]=[
  {id:"Editorial",label:"Editorial",description:"Full-bleed imagery and an expressive mosaic."},
  {id:"Gallery",label:"Gallery",description:"A split feature with an orderly product gallery."},
- {id:"Boutique",label:"Boutique",description:"A compact, product-first shop."}
+ {id:"Boutique",label:"Boutique",description:"A compact, product-first shop."},
+ {id:"Catalogue",label:"Catalogue",description:"Full-height furniture imagery with floating titles."},
+ {id:"Mosaic",label:"Mosaic",description:"Wide architectural features and paired image-led tiles."},
+ {id:"Glass",label:"Glass",description:"Translucent panels over a cinematic interior backdrop."}
 ];
-export function normalizeStoreTemplate(value:unknown):StoreTemplate{return value==="Gallery"||value==="Boutique"||value==="Editorial"?value:"Editorial"}
+export function normalizeStoreTemplate(value:unknown):StoreTemplate{return value==="Gallery"||value==="Boutique"||value==="Editorial"||value==="Catalogue"||value==="Mosaic"||value==="Glass"?value:"Editorial"}
 export type EditorialDraft={name:string;theme:"Silver"|"Sand"|"Noir";template?:StoreTemplate;accent:string;about:string;contact?:string;products:EditorialProduct[]};
 function money(value:number,currency="EUR"){try{return new Intl.NumberFormat("en-IE",{style:"currency",currency}).format(value)}catch{return `${value.toFixed(2)} ${currency}`}}
 function previewPrice(p:EditorialProduct,illustrative=false){const hasPrice=typeof p.price==="number"&&Number.isFinite(p.price)&&p.price>=0;return {amount:hasPrice?p.price!:89+([...p.id].reduce((n,c)=>n+c.charCodeAt(0),0)%8)*15,currency:hasPrice?(p.currency||"EUR"):"EUR",label:hasPrice&&!illustrative?"Catalogue reference price":"Demo price"}}
@@ -42,15 +45,15 @@ export default function EditorialStore({draft,illustrative=false,initialProductI
  function quantity(id:string,delta:number){setCart(previous=>{const next={...previous};const value=Math.max(0,Math.min(99,(previous[id]||0)+delta));if(value)next[id]=value;else delete next[id];return next})}
  function close(){setView(null);setActive(null)}
  function remove(id:string){setCart(previous=>{const next={...previous};delete next[id];return next})}
- return <div className={styles.store} data-theme={draft.theme.toLowerCase()} data-template={template.toLowerCase()} style={{"--store-accent":draft.accent} as React.CSSProperties} aria-label={`${template} storefront preview`}>
+ return <div className={styles.store} data-theme={draft.theme.toLowerCase()} data-template={template.toLowerCase()} style={{"--store-accent":draft.accent,...(template==="Glass"&&hero?{"--glass-image":`url(${JSON.stringify(hero.image)})`}:{})} as React.CSSProperties} aria-label={`${template} storefront preview`}>
   <div className={styles.storeNav}><strong>{draft.name.trim()||"YOUR BRAND"}</strong><button onClick={()=>collection.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}>Collection</button><button className={styles.navCart} onClick={()=>setView("cart")} aria-label={`Open demo cart, ${count} items`}>Bag ({count})</button></div>
-  <section className={styles.hero} data-has-image={!!hero}>
+  {template!=="Catalogue"&&<section className={styles.hero} data-has-image={!!hero}>
    {hero&&template!=="Boutique"&&<div className={styles.heroImage}><Picture url={hero.image} alt={hero.title} eager/></div>}
    <div className={styles.heroText}><span>{template==="Gallery"?"THE GALLERY":template==="Boutique"?"THE SHOP":"THE COLLECTION"}</span><h2>{draft.name.trim()||(template==="Gallery"?"Designed to be discovered.":template==="Boutique"?"Find your next favourite.":"Objects, considered.")}</h2><p>{draft.about.trim()||"A considered collection for the way you live."}</p><button onClick={()=>collection.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}>{template==="Boutique"?"Browse the shop":template==="Gallery"?"View the gallery":"Explore the edit"}</button></div>
-  </section>
-  <section ref={collection} className={styles.collection}><div className={styles.collectionIntro}><div><small>{illustrative?"ILLUSTRATIVE SHOWCASE":"YOUR SELECTED COLLECTION"}</small><h3>{template==="Boutique"?"Shop the collection.":template==="Gallery"?"The collection.":"Discover the details."}</h3></div><label className={styles.filter}>Search collection<input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Search objects"/></label></div>
-   {storeSlug&&<div className={styles.storeFilters}><div role="group" aria-label="Collections">{["All",...groups].map(g=><button type="button" key={g} aria-pressed={category===g} onClick={()=>setCategory(g)}>{g}</button>)}</div><label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>}
-   <div className={styles.mosaic}>{items.map((p,i)=><button type="button" className={styles.tile} data-feature={template==="Editorial"&&i%5===0} key={p.id} onClick={()=>open(p)} aria-label={`View ${p.title}`}><div className={styles.tileImage}><Picture url={p.image} alt={p.title}/></div><div className={styles.tileCaption}><span>{p.title}</span><small>{money(previewPrice(p,illustrative).amount,previewPrice(p,illustrative).currency)} <span className={styles.priceLabel}>{previewPrice(p,illustrative).label}</span></small></div></button>)}</div>
+  </section>}
+  <section ref={collection} className={styles.collection}><div className={styles.collectionIntro}><div><small>{illustrative?"ILLUSTRATIVE SHOWCASE":"YOUR SELECTED COLLECTION"}</small><h3>{template==="Boutique"?"Shop the collection.":template==="Gallery"||template==="Catalogue"?"The collection.":"Discover the details."}</h3></div><label className={styles.filter}>Search collection<input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Search objects"/></label></div>
+   {(storeSlug||template==="Catalogue"||template==="Mosaic"||template==="Glass")&&<div className={styles.storeFilters}><div role="group" aria-label="Collections">{["All",...groups].map(g=><button type="button" key={g} aria-pressed={category===g} onClick={()=>setCategory(g)}>{g}</button>)}</div><label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>}
+   <div className={styles.mosaic}>{items.map((p,i)=><button type="button" className={styles.tile} data-feature={(template==="Editorial"||template==="Mosaic")&&i%5===0} key={p.id} onClick={()=>open(p)} aria-label={`View ${p.title}`}><div className={styles.tileImage}><Picture url={p.image} alt={p.title}/></div><div className={styles.tileCaption}><span>{p.title}</span>{template==="Catalogue"||template==="Mosaic"?<small>{p.category||"Objects"}</small>:<small>{money(previewPrice(p,illustrative).amount,previewPrice(p,illustrative).currency)} <span className={styles.priceLabel}>{previewPrice(p,illustrative).label}</span></small>}</div></button>)}</div>
    {!items.length&&<p className={styles.empty}>{list.length?"No objects match this search.":"Select products to create your collection."}</p>}
   </section>
   <footer className={styles.storeFooter}><small>{draft.name.trim()||"YOUR BRAND"}</small><p>{draft.contact||"Designed with YNOT Business"}</p><span>{illustrative?"Illustrative store preview. Prices and checkout are demonstrations only.":"Private store draft · Product references only. Payments and fulfilment not enabled."}</span></footer>

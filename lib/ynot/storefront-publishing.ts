@@ -7,7 +7,7 @@ const image=z.string().url().max(1800).refine(u=>/^https:\/\//.test(u)&&!new URL
 export const snapshotSchema=z.object({
  name:z.string().trim().min(1).max(48),
  theme:z.enum(["Silver","Sand","Noir"]),
- template:z.enum(["Editorial","Gallery","Boutique"]),
+ template:z.enum(["Editorial","Gallery","Boutique","Catalogue","Mosaic","Glass"]),
  accent:z.string().regex(/^#[0-9a-f]{6}$/i),
  about:z.string().max(500),
  contact:z.string().max(160).optional(),

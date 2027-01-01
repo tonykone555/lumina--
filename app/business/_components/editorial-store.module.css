@@ -152,3 +152,48 @@
 @media(prefers-reduced-motion:reduce){.dialog[data-view=product] .detailImage img{transform:none;will-change:auto}.dialog[data-view=product] .productGallery{top:auto}}
 
 .storeFilters{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 22px}.storeFilters>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.storeFilters button{border:0;background:none;color:inherit;padding:5px 0;cursor:pointer;font:inherit}.storeFilters button[aria-pressed=true]{border-bottom:1px solid currentColor;font-weight:600}.storeFilters label{font-size:12px;display:flex;align-items:center;gap:10px}.storeFilters select{background:transparent;color:inherit;border:0;border-bottom:1px solid currentColor;padding:5px;font:inherit}.storeFilters option{background:#f4f1eb;color:#121310}
+
+/* Catalogue: original YNOT Studio product-film visual language. */
+.store[data-template=catalogue]{--store-bg:#121310;--store-ink:#f4f1eb;--store-panel:#20221f;--store-muted:#c6c5bd}
+.store[data-template=catalogue] .storeNav{border:0;background:#121310;padding:15px 4%;position:relative}
+.store[data-template=catalogue] .collectionIntro{padding:10px 4% 12px;align-items:center}
+.store[data-template=catalogue] .collectionIntro small{display:none}
+.store[data-template=catalogue] .collectionIntro h3{margin:0;font-size:clamp(20px,4cqw,30px);letter-spacing:-.02em}
+.store[data-template=catalogue] .storeFilters{padding:6px 4% 12px;font-size:12px}
+.store[data-template=catalogue] .mosaic{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#121310}
+.store[data-template=catalogue] .tileImage{aspect-ratio:9/16}
+.store[data-template=catalogue] .tileImage img{object-fit:cover}
+.store[data-template=catalogue] .tileCaption{position:absolute;inset:auto 0 0;padding:38% 6% 6%;background:linear-gradient(transparent,#121310b8);color:#fff;min-height:0;gap:4px;pointer-events:none}
+.store[data-template=catalogue] .tileCaption>span{font-size:clamp(16px,2.1cqw,30px);font-weight:300;text-transform:uppercase;letter-spacing:-.035em;line-height:1.04}
+.store[data-template=catalogue] .tileCaption small{color:#fff;font-size:clamp(11px,1.3cqw,15px)}
+.store[data-template=catalogue] .storeFooter{border-top:0}
+@container storePreview (max-width:760px){.store[data-template=catalogue] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.store[data-template=catalogue] .tileCaption>span{font-size:clamp(15px,4.1cqw,25px)}.store[data-template=catalogue] .storeFilters{gap:6px}.store[data-template=catalogue] .storeFilters>div{gap:12px;overflow:auto;flex-wrap:nowrap;max-width:100%;white-space:nowrap;scrollbar-width:none}.store[data-template=catalogue] .storeFilters label{font-size:11px}}
+
+.store[data-template=mosaic]{--store-bg:#121310;--store-ink:#f4f1eb;--store-panel:#20221f;--store-muted:#cac7be}
+.store[data-template=mosaic] .hero{min-height:clamp(245px,40cqw,500px)}
+.store[data-template=mosaic] .heroText{padding:5%}
+.store[data-template=mosaic] .heroText h2{font-weight:300;font-size:clamp(28px,6cqw,65px);letter-spacing:-.03em}
+.store[data-template=mosaic] .storeNav{border:0}
+.store[data-template=mosaic] .mosaic{gap:4px;background:#121310;grid-template-columns:repeat(4,minmax(0,1fr))}
+.store[data-template=mosaic] .tileImage{aspect-ratio:3/2}
+.store[data-template=mosaic] .tile[data-feature=true] .tileImage{aspect-ratio:2/1}
+.store[data-template=mosaic] .tileCaption{position:absolute;inset:auto 0 0;padding:16% 5% 5%;min-height:0;gap:4px;background:linear-gradient(transparent,#121310b8);color:#fff;pointer-events:none}
+.store[data-template=mosaic] .tileCaption>span{font-size:clamp(15px,2.1cqw,28px);font-weight:300;letter-spacing:-.025em;text-transform:uppercase;line-height:1.04}
+.store[data-template=mosaic] .tileCaption small{color:#fff}
+.store[data-template=mosaic] .storeFilters{padding:0 5% 18px}
+@container storePreview (max-width:760px){.store[data-template=mosaic] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}.store[data-template=mosaic] .tileCaption>span{font-size:clamp(13px,3.8cqw,23px)}}
+.store[data-template=glass]{--store-bg:#efebe2;--store-ink:#121310;--store-panel:#e8e2d7;--store-muted:#555650;background:linear-gradient(135deg,#d9d4c393,#f7f3e99e),var(--glass-image,#a6a296) center/cover fixed}
+.store[data-template=glass] .storeNav{background:#ffffff55;backdrop-filter:blur(16px);border:0}
+.store[data-template=glass] .hero{min-height:clamp(300px,54cqw,550px);padding:5%;align-items:center;background:transparent;overflow:hidden}
+.store[data-template=glass] .hero:after{background:linear-gradient(90deg,#18181240,transparent)}
+.store[data-template=glass] .heroText{width:min(86%,550px);padding:clamp(18px,4cqw,50px);background:#f7f4ed75;backdrop-filter:blur(22px) saturate(115%);border:1px solid #fff9;border-radius:20px;box-shadow:inset 0 1px 3px #fff8,0 12px 40px #0001;color:#121310}
+.store[data-template=glass] .heroText :is(h2,p,button){color:#121310;border-color:#121310}
+.store[data-template=glass] .heroText h2{font-size:clamp(32px,6.6cqw,70px)}
+.store[data-template=glass] .collection{padding:0 3% 3%}
+.store[data-template=glass] .mosaic{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:transparent}
+.store[data-template=glass] .tile{border:1px solid #ffffff99!important;border-radius:15px!important;background:#fff6;backdrop-filter:blur(12px);box-shadow:inset 0 1px 2px #fff9,0 8px 18px #0001}
+.store[data-template=glass] .tileImage{aspect-ratio:4/5}
+.store[data-template=glass] .tileCaption{background:#ffffff70;backdrop-filter:blur(18px)}
+.store[data-template=glass] .storeFilters{padding:5px 5% 16px}
+.store[data-template=glass] .storeFooter{background:#f7f4ed80;backdrop-filter:blur(14px);border-top:0}
+@container storePreview (max-width:760px){.store[data-template=glass] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.store[data-template=glass] .heroText{width:100%}.store[data-template=glass] .tile{border-radius:11px!important}}
