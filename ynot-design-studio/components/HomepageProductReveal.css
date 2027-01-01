@@ -1,0 +1,16 @@
+/* The full-bleed photograph remains pinned while the editorial background passes
+   in front of it. Native scroll is the only animation driver, including iOS. */
+.homepage-product-reveal{position:relative;isolation:isolate;width:100%;margin:0;padding:0;overflow:visible;background:#F4F1EB;color:#121310}
+.homepage-product-image{position:sticky;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:#D4C9B9;z-index:0}
+.homepage-product-image img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%}
+.homepage-product-story{position:relative;z-index:1;display:grid;align-items:center;min-height:74svh;padding:clamp(54px,9vw,140px) clamp(24px,8vw,130px) max(92px,calc(env(safe-area-inset-bottom,0px) + 72px));background:#F4F1EB;color:#121310}
+.homepage-product-copy{max-width:760px}
+.homepage-product-kicker{font-size:clamp(11px,1vw,14px);line-height:1.55;letter-spacing:.13em;text-transform:uppercase;margin:0 0 24px;color:#625b50}
+.homepage-product-copy h2{font-size:clamp(42px,8vw,112px);font-weight:400;line-height:.98;letter-spacing:-.045em;margin:0 0 clamp(24px,4vw,48px)}
+.homepage-product-copy>p:not(.homepage-product-kicker){font-size:clamp(16px,2vw,24px);line-height:1.55;max-width:620px;margin:0 0 28px;color:#504c44}
+.homepage-product-cta{display:inline-flex;align-items:center;min-height:44px;text-decoration:none!important;font-size:clamp(14px,1.3vw,18px);font-weight:500;line-height:1.4;border-bottom:1px solid currentColor;color:inherit;transition:opacity .2s}
+.homepage-product-cta:hover{opacity:.68}
+.homepage-product-cta:focus-visible{outline:2px solid #625b50;outline-offset:5px}
+.homepage-product-copy small{display:block;font-size:11px;line-height:1.5;color:#625b50;margin-top:22px}
+@media(max-width:767px){.homepage-product-image img{object-position:center center}.homepage-product-story{min-height:66svh;padding:48px 24px max(90px,calc(env(safe-area-inset-bottom,0px) + 72px))}}
+@media(prefers-reduced-motion:reduce){.homepage-product-image{position:relative;top:auto}.homepage-product-cta{transition:none}}
