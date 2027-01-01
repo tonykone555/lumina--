@@ -59,7 +59,7 @@ export function JourneyImmersive({locale="en"}:{locale?:"en"|"fr"}={}){
    <h2 id="journey-immersive-title" className="journey-title">{fr?<>L’espace,<br/>à explorer.</>:<>Space,<br/>made explorable.</>}</h2>
    <p>{fr?"Invitez vos visiteurs à aller au-delà de l’image. Des étages aux pièces, jusqu’aux programmes immobiliers entiers : une expérience intégrée à votre site.":"Let your audience move beyond the image. Explore levels, rooms and entire developments within an experience designed for your website."}</p>
    <nav className="journey-demo-options" aria-label={fr?"Choisir une démonstration interactive":"Choose a live architectural demonstration"}>
-    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}>{label(d)}</button>)}
+    {demos.map(d=><button type="button" key={d.id} aria-pressed={mode===d.id} onClick={()=>choose(d.id)}><img src={d.preview} alt="" width={900} height={540} loading="lazy" decoding="async"/><span>{label(d)}</span></button>)}
    </nav>
    <p className="journey-demo-description" aria-live="polite">{description(current)}</p>
    <div className="journey-actions"><button ref={button} type="button" className="journey-link" onClick={()=>launched?close():choose(mode)}>{launched?(fr?"Retour à l’image":"Return to image"):(fr?"Explorer":"Start exploring")}</button><a className="journey-link" href={current.link}>{fr?"Plein écran (EN)":"Full screen"}</a></div>

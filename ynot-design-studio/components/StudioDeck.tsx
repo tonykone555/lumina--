@@ -87,7 +87,7 @@ function setupNativeDeck(el:HTMLDivElement,panels:Panel[],activeRef:{current:num
  const touchCancel=()=>{const s=touch;touch=null;if(s?.dir&&!s.blockedY){mark(s.dir);advance()}else cancel()};
  const hash=(value:string)=>{
   let key:string;try{key=decodeURIComponent(value.replace(/^#/,""))}catch{return false}if(!key)return false;if(key==="digital-websites")key="digital-design";
-  const target=document.getElementById(key);let i=key==="work"?1:panels.findIndex(p=>p.id===key);
+  const target=document.getElementById(key);let i=key==="work"?Math.max(0,panels.findIndex(p=>p.id==="digital-design")):panels.findIndex(p=>p.id===key);
   if(i<0&&target)i=panes.indexOf(target.closest<HTMLElement>("[data-deck-panel]")!);if(i<0||!panes[i])return false;
   choose(i,"top",false);if(target&&panes[i].contains(target)&&target!==panes[i]){
     window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-(document.querySelector<HTMLElement>(".header-inner")?.getBoundingClientRect().height??64)-10),behavior:"instant"});lastY=y();
@@ -187,7 +187,7 @@ export function StudioDeck({panels}:{panels:Panel[]}){
   const resize=()=>{el.scrollTo({left:activeRef.current*el.clientWidth,behavior:"auto"});schedule()};
   const navigateHash=(hash:string,instant=false)=>{
    let key:string;try{key=decodeURIComponent(hash.replace(/^#/,""))}catch{return false}if(!key)return false;if(key==="digital-websites")key="digital-design";
-   let index=key==="work"?1:panels.findIndex(p=>p.id===key);
+   let index=key==="work"?Math.max(0,panels.findIndex(p=>p.id==="digital-design")):panels.findIndex(p=>p.id===key);
    let target=document.getElementById(key);
    if(index<0&&target){index=sections.indexOf(target.closest<HTMLElement>("[data-deck-panel]")!)}
    if(index<0||!sections[index])return false;

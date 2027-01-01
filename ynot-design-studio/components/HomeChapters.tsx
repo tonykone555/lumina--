@@ -2,6 +2,7 @@ import {MaterialPalette} from "./MaterialEditorial";
 import {HomeFilmInterlude} from "./HomeFilmInterlude";
 import {Fragment,type ReactNode} from "react";
 import {StudioDeck} from "./StudioDeck";
+import {SellWithYnot} from "./SellWithYnot";
 import {LiquidGlass} from "./LiquidGlass";
 import Link from "./StudioLink";
 import {site,type Site} from "../content/config";
@@ -62,7 +63,7 @@ export function HomeChapters({chapters,opening,closing}:{chapters:Chapter[];open
   </div>}
   
  </section> {site.homeFilmInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><Fragment key={entry.title}><HomeFilmInterlude entry={entry}/>{panorama&&entry===panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>}</Fragment>)}{site.homeGlassInterludes?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><LiquidGlass key={entry.title} entry={entry}/>)}{site.homeStatements?.filter(entry=>entry.afterChapter===chapter.id).map(entry=><ScrollStatement key={entry.eyebrow} eyebrow={entry.eyebrow} text={entry.text} tone={entry.tone} tags={entry.tags} motionEnabled={site.motion.enabled}/>)}</Fragment>});
- if(site.homeNavigation==="horizontal"&&opening)return <StudioDeck panels={[{id:"opening",title:"Home",content:opening},...chapters.map((chapter,i)=>({id:chapter.id,title:chapter.title,content:<>{i===0&&panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>} {chapterNodes[i]}</>})),...(closing?[{id:"what-we-do",title:"What we do",content:closing}]:[])]}/>;
+ if(site.homeNavigation==="horizontal"&&opening)return <StudioDeck panels={[{id:"opening",title:"Home",content:opening},{id:"sell-with-ynot",title:"Sell with YNOT",content:<SellWithYnot/>},...chapters.map((chapter,i)=>({id:chapter.id,title:chapter.title,content:<>{i===0&&panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>} {chapterNodes[i]}</>})),...(closing?[{id:"what-we-do",title:"What we do",content:closing}]:[])]}/>;
  return <div id="work" className="curated-home"><ChapterNavigation chapters={chapters.map(({id,title})=>({id,title}))}/>{panorama&&!panoramaAfter&&<HomePanorama href={panorama.href} label={panorama.label}/>} {chapterNodes}</div>;
 }
 

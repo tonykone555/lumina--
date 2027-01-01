@@ -8,6 +8,7 @@ import {StudioFilm} from "./AgencyStudio";
 import {WebsiteWindow} from "./WebsiteWindow";
 import {JourneyImmersive} from "./JourneyImmersive";
 import {StorefrontFeature} from "./StorefrontFeature";
+import {SellWithYnot} from "./SellWithYnot";
 import {HomeConfigurator} from "./HomeConfigurator";
 import {SelectedProjectGrid} from "./SelectedProjectGrid";
 import {AgencyBrief} from "./AgencyBrief";
@@ -70,6 +71,7 @@ return <article className="agency-page"><Heading page kicker={kicker} title={tit
 export function FrenchHome(){
 return <div className="french-studio" lang="fr"><StudioDeck panels={[
 {id:"opening",title:"Accueil",content:<MainOpening/>},
+{id:"sell-with-ynot",title:"Vendre avec YNOT",content:<SellWithYnot locale="fr"/>},
 {id:"digital-design",title:"Sites web & digital",content:<article className="agency-page"><Heading page kicker="Création digitale" title="Un site conçu pour votre activité." copy="Une présence indépendante, adaptée à votre marque et à votre clientèle."><Link className="agency-primary" href="/fr/sites-web">Découvrir nos sites web</Link></Heading><WebsiteShowcase id="website-showcase-chapter"/><Collaboration/></article>},
 {id:"interior-renders",title:"Rendus intérieurs",content:<ServiceTeaser kicker="Visualisation intérieure" title="Révélez l’âme de vos espaces." copy="Rendus, matériaux, mise en scène virtuelle et détails." tiles={interiors} href="/fr/visualisation"/>},
 {id:"property-renders",title:"Rendus immobiliers",content:<ServiceTeaser kicker="Visualisation immobilière" title="Présentez des biens inspirants." copy="Les vues extérieures, plans et détails nécessaires à votre présentation." tiles={exteriors} href="/fr/visualisation"/>},
