@@ -41,8 +41,8 @@ export function JourneyImmersive({locale="en"}:{locale?:"en"|"fr"}={}){
     if(doc.getElementById("hotspots"))return !!doc.querySelector("#hotspots button");
     return doc.readyState==="complete";
    };
-   const image=doc?.querySelector<HTMLImageElement>("#render,#aerial");
-   if(image)await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2200))]);
+   const image=doc?.querySelector<HTMLImageElement>("img#render,img#aerial");
+   if(image&&typeof image.decode==="function")await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2200))]);
    while(frame.current===target&&performance.now()<end&&!interactive())await new Promise(r=>setTimeout(r,100));
    if(frame.current===target){if(interactive())requestAnimationFrame(()=>requestAnimationFrame(()=>{if(frame.current===target)setReady(true)}));else setFailed(true)};
   }catch{if(frame.current===target)setFailed(true)}
