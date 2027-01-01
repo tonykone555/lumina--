@@ -73,3 +73,18 @@ body #main#main#main .storefront-steps p,.storefront-cta p{font-size:14px!import
 @media(min-width:900px){.theme-catalogue-grid .theme-visual-tile{aspect-ratio:4/5}.theme-glass-demo{aspect-ratio:1.12}}
 
 .studio-more-catalogue{background:#f2efe8;color:#121310}.studio-more-catalogue summary{cursor:pointer;padding:14px 5%;font-size:13px;border:0;text-align:center;list-style:none}.studio-more-catalogue summary::-webkit-details-marker{display:none}
+
+/* Editorial text tiles immediately beneath the interactive store mosaic. */
+.storefront-process-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#121310;width:100%;margin:0;padding:4px 0;min-width:0}
+body #main#main#main .storefront-process-mosaic .storefront-process-tile{min-width:0;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:clamp(22px,3vw,48px)!important;min-height:clamp(180px,19vw,300px);border:0!important;border-radius:0!important;text-decoration:none!important;box-shadow:none!important;text-align:left;background:#f4f1eb!important;color:#121310!important;overflow-wrap:anywhere;transition:filter .25s ease}
+body #main#main#main .storefront-process-mosaic .storefront-process-tile[data-tone=charcoal]{background:#121310!important;color:#f4f1eb!important}
+body #main#main#main .storefront-process-mosaic .storefront-process-tile[data-tone=stone]{background:#d4c9b9!important;color:#121310!important}
+body #main#main#main .storefront-process-mosaic .storefront-process-tile[data-tone=olive]{background:#3e463a!important;color:#f4f1eb!important}
+body #main#main#main .storefront-process-tile>small{font-size:10px!important;letter-spacing:.13em!important;font-weight:500;line-height:1.25;color:inherit!important;opacity:.72}
+body #main#main#main .storefront-process-tile>h3{font-size:clamp(24px,2.7vw,39px)!important;font-weight:400!important;letter-spacing:-.04em!important;line-height:1.04!important;max-width:15ch}
+body #main#main#main .storefront-process-tile>p{font-size:clamp(13px,1.2vw,17px)!important;font-weight:400;line-height:1.4!important;max-width:30ch}
+body #main#main#main .storefront-process-tile:hover{filter:brightness(.93)}
+body #main#main#main .storefront-process-tile:focus-visible{outline:2px solid currentColor!important;outline-offset:-5px}
+@media(max-width:850px){.storefront-process-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){body #main#main#main .storefront-process-mosaic .storefront-process-tile{min-height:clamp(155px,49vw,225px);gap:8px;padding:18px 14px!important}body #main#main#main .storefront-process-tile>h3{font-size:clamp(21px,5.6vw,29px)!important}body #main#main#main .storefront-process-tile>p{font-size:12px!important}body #main#main#main .storefront-process-tile>small{font-size:9px!important}}
+@media(prefers-reduced-motion:reduce){body #main#main#main .storefront-process-tile{transition:none!important}}
