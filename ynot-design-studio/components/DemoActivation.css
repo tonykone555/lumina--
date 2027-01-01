@@ -1,0 +1,12 @@
+.agency-website-screen{position:relative;min-width:0;isolation:isolate}
+body #main#main#main button.demo-image-activate{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;z-index:3;display:flex!important;align-items:flex-end;justify-content:center;padding:0 12px 46px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;touch-action:pan-y;color:#fff!important;cursor:pointer;text-transform:none!important}
+body #main#main#main button.demo-image-activate span{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;background:rgba(18,19,16,.82);color:white;padding:10px 18px;font-size:12px!important;font-weight:500;letter-spacing:.04em}
+body #main#main#main button.demo-image-activate:focus-visible{outline:2px solid #fff!important;outline-offset:-3px}
+body #main#main#main button.journey-image-activate{align-items:flex-start;justify-content:flex-end;padding:16px!important}
+.journey-stage-caption{pointer-events:none}
+.demo-image-status,.journey-demo-fallback{position:absolute;z-index:4;bottom:17px;left:12px;right:12px;background:#121310e8;color:#fff;padding:14px;font-size:13px;text-align:center}
+.demo-image-status{pointer-events:none}
+.journey-demo-fallback a,.journey-demo-fallback button{display:inline-flex;margin:5px 8px;align-items:center;min-height:44px;color:#fff!important;text-decoration:underline!important;background:transparent!important;border:0!important}
+.agency-website-hint{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:6px 12px;gap:8px;color:#f4f1eb;font-size:11px}
+body #main#main#main .agency-website-hint button{border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;text-decoration:underline!important;font-size:11px!important;min-height:44px;padding:4px 8px!important}
+@media(max-width:767px){body #main#main#main button.demo-image-activate{padding-bottom:54px!important}body #main#main#main button.journey-image-activate{padding:9px!important}}
