@@ -172,3 +172,26 @@ const updatedHome=mosaicSectionLayout(furniture,390,homeWall);
 assert(updatedHome.tiles.every(t=>classifyProduct(t.p).category==="home"));
 for(const t of homeWall.tiles)assert.deepEqual(pose(updatedHome.byId.get(t.p.id)),pose(t));
 console.log("Mosaic focused department: stable home wall, background round-robin, cooldown and exhaustion passed.");
+
+const {mosaicSpatialChunk,mosaicSpatialSlots,mosaicSpatialMissing}=await import("../lib/visual/mosaic-section-layout.ts");
+const {mosaicChunkIndex}=await import("../lib/visual/mosaic-viewport.ts");
+for(let i=0;i<1000;i++){const {x,y}=mosaicSpatialChunk(i);assert.equal(mosaicChunkIndex(x,y),i);const cells=new Set();for(const t of mosaicSpatialSlots(x,y))for(let dy=0;dy<t.size;dy++)for(let dx=0;dx<t.size;dx++){const k=(t.x+dx)+":"+(t.y+dy);assert(!cells.has(k));cells.add(k)}assert.equal(cells.size,16)}
+const spatial=(ps,prev)=>mosaicSectionLayout(ps,390,prev,undefined,undefined,undefined,true);
+const firstRing=spatial(items.slice(0,117)),largeRing=spatial(items.slice(0,325),firstRing),full=spatial(items.slice(0,637),largeRing);
+for(const t of firstRing.tiles)assert.deepEqual(pose(full.byId.get(t.p.id)),pose(t));
+assert(largeRing.minX<firstRing.minX&&largeRing.maxX>firstRing.maxX&&largeRing.minY<firstRing.minY&&largeRing.maxY>firstRing.maxY);
+const spatialView={w:390,h:760};
+const origin=mosaicSectionStart(largeRing,spatialView,1.1,true);
+for(const [dx,dy] of [[150,0],[-150,0],[0,150],[0,-150],[150,150],[-150,-150]]){
+ const next=mosaicSectionCamera({...origin,x:origin.x+dx,y:origin.y+dy},spatialView,largeRing,true);
+ if(dx)assert.equal(Math.sign(next.x-origin.x),Math.sign(dx));if(dy)assert.equal(Math.sign(next.y-origin.y),Math.sign(dy));
+}
+const small=spatial(items.slice(0,5)),smallStart=mosaicSectionStart(small,spatialView,1.1,true);
+for(const [dx,dy] of [[100,0],[-100,0],[0,100],[0,-100]]){
+ const next=mosaicSectionCamera({...smallStart,x:smallStart.x+dx,y:smallStart.y+dy},spatialView,small,true);
+ if(dx)assert.equal(Math.sign(next.x-smallStart.x),Math.sign(dx));if(dy)assert.equal(Math.sign(next.y-smallStart.y),Math.sign(dy));
+}
+assert(mosaicSpatialMissing(small,smallStart,spatialView).length>0);
+const exhausted=mosaicSectionCamera({x:-1e8,y:-1e8,z:1.1},spatialView,spatial(items.slice(0,160)),false);
+assert(mosaicSectionVisible(spatial(items.slice(0,160)),exhausted,spatialView,0).length);
+console.log("Mosaic outward spiral: exact chunk coverage, stable tile positions, four-direction mobile dragging during partial loading, and terminal bounds passed.");

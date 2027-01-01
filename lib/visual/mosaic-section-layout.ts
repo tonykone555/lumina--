@@ -1,11 +1,11 @@
 // Spatial catalogue zones: every object kind gets its own contiguous band,
 // even when later provider pages contain a mixture of departments and kinds.
 import {classifyProduct,categoryLabels,catalogueSections,type EvidenceProduct} from "./product-classification.ts";
-import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,type Camera,type Viewport} from "./mosaic-viewport.ts";
+import {MOSAIC_CELL as CELL,MOSAIC_CHUNK as CHUNK,MOSAIC_COUNT as COUNT,mosaicChunkIndex,mosaicBounds,type Camera,type Viewport} from "./mosaic-viewport.ts";
 type Product=EvidenceProduct&{id:string};
 export type SectionTile<T>={p:T;x:number;y:number;size:number;section:string};
 export type SectionZone={key:string;section:string;label:string;top:number;bottom:number;left:number;right:number;width:number;count:number};
-export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number;columnBottoms:number[]};
+export type SectionLayout<T>={zones:SectionZone[];tiles:SectionTile<T>[];byId:Map<string,SectionTile<T>>;rows:Map<number,SectionTile<T>[]>;width:number;height:number;columns:number;columnBottoms:number[];spatial?:boolean;minX?:number;minY?:number;maxX?:number;maxY?:number};
 export const SECTION_GAP=0;
 // Finer visual object types within the shared canonical catalogue category.
 // These affect the spatial presentation, not what the catalogue can discover.
@@ -92,8 +92,41 @@ export function mosaicFocusTurn(globalMore:boolean,focusMore:boolean,focusRounds
  if(globalReadyAt>now&&focusReadyAt<=now)return "focus";
  return focusRounds<3?"focus":"global";
 }
+// The live Mosaic uses a stable square spiral. Each complete chunk has 13
+// images occupying all 16 cells; new chunks grow around the centre without
+// moving previously placed objects. The final incomplete chunk is the only
+// one that may contain unfilled slots.
+export function mosaicSpatialChunk(index:number):{x:number;y:number}{
+ if(index<=0)return {x:0,y:0};
+ const r=Math.ceil((Math.sqrt(index+1)-1)/2),offset=index-(2*r-1)**2;
+ if(offset<2*r)return {x:-r+1+offset,y:-r};
+ if(offset<4*r)return {x:r,y:-r+1+offset-2*r};
+ if(offset<6*r)return {x:r-1-(offset-4*r),y:r};
+ return {x:-r,y:r-1-(offset-6*r)};
+}
+export function mosaicSpatialSlots(x:number,y:number){
+ const pos=((x*13+y*7)%9+9)%9,rx=pos%3,ry=Math.floor(pos/3),out:{x:number;y:number;size:number}[]=[];
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  const cx=row%2===0?col:3-col;
+  if(row>=ry&&row<=ry+1&&cx>=rx&&cx<=rx+1){
+   if(!out.some(t=>t.size===2))out.push({x:rx,y:ry,size:2});continue;
+  }
+  out.push({x:cx,y:row,size:1});
+ }
+ return out;
+}
+export function mosaicSpatialMissing<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport){
+ if(!layout.spatial)return [];
+ const b=mosaicBounds(camera,v,0),out:{x:number;y:number;size:number;key:string}[]=[];
+ for(let y=b.top;y<=b.bottom;y++)for(let x=b.left;x<=b.right;x++){
+  const start=mosaicChunkIndex(x,y)*COUNT;
+  if(start+COUNT<=layout.tiles.length)continue;
+  mosaicSpatialSlots(x,y).forEach((slot,i)=>{if(start+i>=layout.tiles.length)out.push({x:x*CHUNK+slot.x*CELL+2,y:y*CHUNK+slot.y*CELL+2,size:slot.size*CELL-4,key:x+":"+y+":"+i})});
+ }
+ return out;
+}
 type SavedOrder={ids:readonly string[];columns:number};
-export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>,saved?:SavedOrder,refreshIds?:ReadonlySet<string>,replacements?:ReadonlyMap<string,string>):SectionLayout<T>{
+export function mosaicSectionLayout<T extends Product>(products:readonly T[],viewportWidth:number,previous?:SectionLayout<T>,saved?:SavedOrder,refreshIds?:ReadonlySet<string>,replacements?:ReadonlyMap<string,string>,spatial=false):SectionLayout<T>{
  const tiles:SectionTile<T>[]=[],byId=new Map<string,SectionTile<T>>(),rows=new Map<number,SectionTile<T>[]>(),zones:SectionZone[]=[];
  // The grid geometry is immutable after the first real catalogue appears.
  // Group the initial selection, and append each incoming batch in object-kind
@@ -112,18 +145,19 @@ export function mosaicSectionLayout<T extends Product>(products:readonly T[],vie
  for(const {p,section} of entries)if(!profiles.has(section))profiles.set(section,mosaicSectionProfile(p));
  const columnBottoms=Array<number>(columns).fill(0);
  const bounds=new Map<string,{left:number;right:number;top:number;bottom:number;count:number}>();
- let cursor=0,width=0,height=0;
+ let cursor=0,width=0,height=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  const add=(cx:number,cy:number,cells:number)=>{
   const e=entries[cursor++];if(!e)return;
   const t={...e,x:cx*CELL+2,y:cy*CELL+2,size:cells*CELL-4};
   tiles.push(t);byId.set(t.p.id,t);
   const right=t.x+t.size,bottom=t.y+t.size;
-  width=Math.max(width,right);height=Math.max(height,bottom);
-  for(let col=cx;col<cx+cells;col++)columnBottoms[col]=Math.max(columnBottoms[col],bottom);
+  width=Math.max(width,right);height=Math.max(height,bottom);minX=Math.min(minX,t.x);minY=Math.min(minY,t.y);maxX=Math.max(maxX,right);maxY=Math.max(maxY,bottom);
+  if(!spatial)for(let col=cx;col<cx+cells;col++)columnBottoms[col]=Math.max(columnBottoms[col],bottom);
   for(let r=Math.floor(t.y/CHUNK);r<=Math.floor(bottom/CHUNK);r++){const row=rows.get(r)||[];row.push(t);rows.set(r,row)}
   const b=bounds.get(t.section);if(b){b.left=Math.min(b.left,t.x);b.right=Math.max(b.right,right);b.top=Math.min(b.top,t.y);b.bottom=Math.max(b.bottom,bottom);b.count++}
   else bounds.set(t.section,{left:t.x,right,top:t.y,bottom,count:1});
  };
+ if(spatial){for(let chunk=0;cursor<entries.length;chunk++){const {x,y}=mosaicSpatialChunk(chunk);for(const slot of mosaicSpatialSlots(x,y)){if(cursor>=entries.length)break;add(x*4+slot.x,y*4+slot.y,slot.size)}}}else{
  const pairCount=(columns-1)/2;
  for(let band=0;cursor<entries.length;band++){
   const forward=band%2===0,y=band*2;
@@ -136,8 +170,9 @@ export function mosaicSectionLayout<T extends Product>(products:readonly T[],vie
   }
   if(cursor<entries.length){const x=forward?columns-1:0;add(x,y,1);if(cursor<entries.length)add(x,y+1,1)}
  }
+ }
  for(const [key,b] of bounds){const profile=profiles.get(key)!;zones.push({key,section:profile.section,label:profile.label,...b,width:b.right-b.left})}
- return {zones,tiles,byId,rows,width,height,columns,columnBottoms};
+ return {zones,tiles,byId,rows,width:spatial&&tiles.length?maxX-minX:width,height:spatial&&tiles.length?maxY-minY:height,columns,columnBottoms,...(spatial?{spatial:true,minX:tiles.length?minX:0,minY:tiles.length?minY:0,maxX:tiles.length?maxX:CHUNK,maxY:tiles.length?maxY:CHUNK}:{})};
 }
 export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:Viewport,padding=220):SectionTile<T>[] {
  const x0=(-camera.x-padding)/camera.z,x1=(v.w-camera.x+padding)/camera.z,y0=(-camera.y-padding)/camera.z,y1=(v.h-camera.y+padding)/camera.z;
@@ -147,8 +182,29 @@ export function mosaicSectionVisible<T>(layout:SectionLayout<T>,camera:Camera,v:
  }
  return result;
 }
-export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<T>):Camera{
+export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<T>,loading=false):Camera{
  const z=Math.max(.45,Math.min(1.7,c.z));
+ if(layout.spatial){
+  // Independent axes: never clamp vertical movement to the height of the
+  // currently selected column. Partial chunks keep a bounded preview margin.
+  const axis=(value:number,min:number,max:number,size:number)=>{
+   const peek=loading?Math.min(CHUNK*z*.8,size*.36):0;
+   const lo=size-max*z-peek,hi=-min*z+peek;
+   if(lo<=hi)return Math.max(lo,Math.min(hi,value));
+   const centre=(size-(min+max)*z)/2;
+   return loading?Math.max(centre-peek,Math.min(centre+peek,value)):centre;
+  };
+  const next={z,x:axis(c.x,layout.minX??0,layout.maxX??CHUNK,v.w),y:axis(c.y,layout.minY??0,layout.maxY??CHUNK,v.h)};
+  const margin=loading?Math.min(120,CHUNK*z*.35):0;
+  if(!layout.tiles.length||mosaicSectionVisible(layout,next,v,margin).some(t=>next.x+t.x*z<v.w+margin&&next.x+(t.x+t.size)*z>-margin&&next.y+t.y*z<v.h+margin&&next.y+(t.y+t.size)*z>-margin))return next;
+  // Keep a partially populated corner connected to the existing wall.
+  // While loading, preserve the proposed coordinates as far as possible
+  // instead of snapping both axes back to the centre.
+  let nearest=layout.tiles[0],distance=Infinity;
+  for(const t of layout.tiles){const dx=next.x+(t.x+t.size/2)*z-v.w/2,dy=next.y+(t.y+t.size/2)*z-v.h/2,d=dx*dx+dy*dy;if(d<distance){nearest=t;distance=d}}
+  if(loading){const touch=(value:number,min:number,max:number,size:number)=>Math.max(-margin-max*z,Math.min(size+margin-min*z,value));return {z,x:axis(touch(next.x,nearest.x,nearest.x+nearest.size,v.w),layout.minX??0,layout.maxX??CHUNK,v.w),y:axis(touch(next.y,nearest.y,nearest.y+nearest.size,v.h),layout.minY??0,layout.maxY??CHUNK,v.h)}}
+  return {z,x:axis(v.w/2-(nearest.x+nearest.size/2)*z,layout.minX??0,layout.maxX??CHUNK,v.w),y:axis(v.h/2-(nearest.y+nearest.size/2)*z,layout.minY??0,layout.maxY??CHUNK,v.h)};
+ }
  if(!layout.tiles.length)return {...c,z};
  const clamp=(n:number,min:number,max:number,viewport:number)=> (max-min)*z<=viewport?(viewport-(min+max)*z)/2:Math.max(viewport-max*z,Math.min(-min*z,n));
  const x=clamp(c.x,2,layout.width,v.w);
@@ -160,7 +216,8 @@ export function mosaicSectionCamera<T>(c:Camera,v:Viewport,layout:SectionLayout<
  return {z,x,y:clamp(c.y,2,bottom||layout.height,v.h)};
 }
 // Start inside the populated wall, with real products above and below.
-export function mosaicSectionStart<T>(layout:SectionLayout<T>,v:Viewport,z=1.1):Camera{
+export function mosaicSectionStart<T>(layout:SectionLayout<T>,v:Viewport,z=1.1,loading=false):Camera{
+ if(layout.spatial)return mosaicSectionCamera({x:v.w/2-CHUNK*z/2,y:v.h/2-CHUNK*z/2,z},v,layout,loading);
  const x=-Math.min(v.w*.7,Math.max(0,(layout.width*z-v.w)/2));
  const y=-Math.min(v.h*.75,Math.max(0,(layout.height*z-v.h)/2));
  return mosaicSectionCamera({x,y,z},v,layout);
