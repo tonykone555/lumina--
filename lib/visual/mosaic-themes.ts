@@ -37,6 +37,27 @@ export const MOSAIC_THEMES:Theme[]=[
  {id:"urban-culture",label:"Urban Culture",note:"Streetwear, sneakers and city essentials",palette:["#35363b","#a9b0a9","#c2a789"],queries:[["fashion","men streetwear hoodie"],["fashion","cargo trousers"],["fashion","men sneakers"],["fashion","oversized t-shirt"],["fashion","bomber jacket"],["fashion","streetwear cap"],["jewelry","men silver chain"],["travel","urban backpack"]],keywords:["streetwear","sneaker","sneakers","oversized","cargo","hoodie","cap","bomber jacket","graphic tee","urban","skate","silver chain","trainer","trainers"]}
 ];
 export function mosaicColor(id:unknown){return MOSAIC_COLORS.find(c=>c.id===id)||MOSAIC_COLORS[0]}
+// A Vision palette is a union of independently searched colours, not a
+// multi-word colour query. Canonical order keeps share URLs/cache keys stable.
+export function mosaicColourIds(value:unknown):string[]{
+ const requested=new Set(String(value||"").split(",").map(x=>x.trim().toLowerCase()));
+ return MOSAIC_COLORS.filter(c=>c.id!=="all"&&requested.has(c.id)).map(c=>c.id);
+}
+export function mosaicColourSelection(value:unknown){return mosaicColourIds(value).join(",")||"all"}
+export function mosaicToggleColour(value:unknown,id:string){
+ if(id==="all")return "all";
+ const selected=new Set(mosaicColourIds(value));if(selected.has(id))selected.delete(id);else selected.add(id);
+ return mosaicColourSelection([...selected].join(","));
+}
+export function mosaicColourLabel(value:unknown){return mosaicColourIds(value).map(c=>mosaicColor(c).label).join(" + ")||"All colours"}
+export function mosaicColourMatches(title:string,matched:string|undefined,value:unknown){
+ const ids=mosaicColourIds(value);return !ids.length||(matched&&matched!=="all"?ids.includes(matched):ids.some(id=>mosaicMatchesColor(title,id)))
+}
+export function mosaicColourNext(ids:readonly string[],pages:ReadonlyMap<string,{more:boolean;readyAt?:number}>,round:number,now:number){
+ const ordered=ids.map((_,i)=>ids[(round+i)%ids.length]).filter(id=>pages.get(id)?.more!==false);
+ return ordered.find(id=>(pages.get(id)?.readyAt||0)<=now)||ordered.sort((a,b)=>(pages.get(a)?.readyAt||0)-(pages.get(b)?.readyAt||0))[0];
+}
+
 export function mosaicTheme(id:unknown){return MOSAIC_THEMES.find(t=>t.id===id)||MOSAIC_THEMES[0]}
 const generic:SearchPair[]=[["home","table lamp"],["fashion","handbag"],["jewelry","necklace"],["home","armchair"],["tech","headphones"],["kitchen","dinnerware"],["beauty","lipstick"],["home","sofa"],["outdoor","outdoor chair"],["fashion","sneakers"],["home","mirror"],["fitness","yoga mat"],["home","coffee table"],["travel","suitcase"]];
 const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();

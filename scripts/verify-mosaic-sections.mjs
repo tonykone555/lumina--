@@ -127,3 +127,27 @@ for(const v of [{w:390,h:760},{w:430,h:932},{w:1440,h:900}]){
  assert.deepEqual(mosaicSectionVisible(more,start,v,0).map(t=>t.p.id),before);
 }
 console.log("Uneven mobile sections, zoom/pan boundaries, section jumps and upward/downward entrance navigation passed.");
+
+const {mosaicColourIds,mosaicColourSelection,mosaicToggleColour,mosaicColourMatches,mosaicColourLabel,mosaicColourNext}=await import("../lib/visual/mosaic-themes.ts");
+assert.deepEqual(mosaicColourIds("red,blue,red,unknown"),["blue","red"]);
+assert.equal(mosaicToggleColour("red","blue"),"blue,red");
+assert.equal(mosaicToggleColour("blue,red","red"),"blue");
+assert.equal(mosaicToggleColour("blue","blue"),"all");
+assert.equal(mosaicToggleColour("blue,red","all"),"all");
+assert.equal(mosaicColourSelection("red,blue"),mosaicColourSelection("blue,red"));
+assert.equal(mosaicColourLabel("red,blue"),"Blue + Red");
+assert(mosaicColourMatches("Blue lamp",undefined,"red,blue"));
+assert(mosaicColourMatches("Red sofa",undefined,"red,blue"));
+assert(!mosaicColourMatches("Green lamp",undefined,"red,blue"));
+assert(!mosaicColourMatches("Red lamp","green","red,blue"),"explicit variant colour takes precedence over title");
+assert(mosaicColourMatches("Lamp","blue","red,blue"));
+const colours=mosaicColourIds("cream,blue,red"),streams=new Map();
+assert.equal(mosaicColourNext(colours,streams,0,100),"cream");
+assert.equal(mosaicColourNext(colours,streams,1,100),"blue");
+streams.set("blue",{more:false});streams.set("red",{more:true,readyAt:200});
+assert.equal(mosaicColourNext(colours,streams,1,100),"cream");
+streams.set("cream",{more:false});
+assert.equal(mosaicColourNext(colours,streams,0,100),"red");
+streams.set("red",{more:false});
+assert.equal(mosaicColourNext(colours,streams,0,100),undefined);
+console.log("Vision multi-colour selection: union matching, independent stream rotation, cooldown and exhaustion passed.");
