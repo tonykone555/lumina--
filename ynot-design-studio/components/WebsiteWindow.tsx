@@ -1,14 +1,22 @@
 "use client";
-import {useState,useRef} from "react";
+import {useState} from "react";
 import "./DemoActivation.css";
 export function WebsiteWindow({locale="en"}:{locale?:"en"|"fr"}={}){
- const fr=locale==="fr",url=fr?"/website-demo/casa-luma-fr.html":"/website-demo/casa-luma.html";
- const [active,setActive]=useState(false),[loaded,setLoaded]=useState(false);const frame=useRef<HTMLIFrameElement>(null);
+ const fr=locale==="fr";
+ const themes=[
+ {name:"Casa Luma",style:fr?"Architecture immersive":"Immersive architecture",image:"/interactive-villas/cutaway/roof.webp",url:fr?"/website-demo/casa-luma-fr.html":"/website-demo/casa-luma.html"},
+ {name:"Casa Pinar",style:fr?"Verre intégral":"Full glass",image:"/architecture/pine-interior-01.webp",url:"/website-demo/casa-pinar.html?theme=glass"+(fr?"&lang=fr":"")},
+ {name:"Casa Pinar",style:fr?"Mosaïque éditoriale":"Editorial mosaic",image:"/architecture/pine-01-05.webp",url:"/website-demo/casa-pinar.html?theme=mosaic"+(fr?"&lang=fr":"")}
+ ];
+ const [index,setIndex]=useState(0),[active,setActive]=useState(false),[loaded,setLoaded]=useState(false);
+ const theme=themes[index],url=theme.url;
+ function select(i:number){if(i===index)return;setIndex(i);setActive(false);setLoaded(false);}
  return <div className="agency-website-window" data-interactive={active}>
-  <div className="agency-website-top"><span>{fr?"CASA LUMA / SITE IMMOBILIER DE DÉMONSTRATION":"CASA LUMA / SAMPLE PROPERTY WEBSITE"}</span><div className="agency-window-controls"><button type="button" aria-pressed={active} onClick={()=>setActive(!active)}>{active?(fr?"Quitter la démo":"Finish demo"):(fr?"Essayer la démo":"Try demo")}</button><a href={url} target="_blank" rel="noopener noreferrer">{fr?"Plein écran":"Full view"}</a></div></div>
+  <div className="website-theme-strip" role="group" aria-label={fr?"Choisir un véritable site de démonstration":"Choose a working website theme"}>{themes.map((item,i)=><button type="button" className="website-theme-choice" key={item.url} aria-pressed={i===index} onClick={()=>select(i)}><img src={item.image} alt="" loading="lazy" decoding="async"/><span><b>{item.style}</b><small>{item.name}</small></span></button>)}</div>
+  <div className="agency-website-top"><span>{theme.name.toUpperCase()} / {theme.style.toUpperCase()}</span><div className="agency-window-controls"><button type="button" aria-pressed={active} onClick={()=>setActive(!active)}>{active?(fr?"Quitter la démo":"Finish demo"):(fr?"Essayer la démo":"Try demo")}</button><a href={url} target="_blank" rel="noopener noreferrer">{fr?"Plein écran":"Full view"}</a></div></div>
   <div className="agency-website-screen">
-   <iframe ref={frame} src={url} title={fr?"Site immobilier Casa Luma interactif":"Working responsive Casa Luma sample property website"} loading="lazy" tabIndex={active?0:-1} inert={!active} allow="fullscreen" allowFullScreen onLoad={()=>setLoaded(true)}/>
-   {!active&&<button type="button" className="demo-image-activate website-image-activate" onClick={()=>setActive(true)} aria-label={fr?"Activer le site interactif Casa Luma":"Activate the interactive Casa Luma website"}><span>{fr?"Toucher pour explorer":"Tap to explore Casa Luma"}</span></button>}
+   <iframe key={url} src={url} title={theme.name+" · "+theme.style} loading="lazy" tabIndex={active?0:-1} inert={!active} allow="fullscreen" allowFullScreen onLoad={()=>setLoaded(true)}/>
+   {!active&&<button type="button" className="demo-image-activate website-image-activate" onClick={()=>setActive(true)} aria-label={(fr?"Activer le site interactif ":"Activate the interactive ")+theme.name+" "+theme.style}><span>{(fr?"Toucher pour explorer ":"Tap to explore ")+theme.name}</span></button>}
    {active&&!loaded&&<div className="demo-image-status" role="status">{fr?"Chargement du site…":"Opening the website…"}</div>}
   </div>
   {active&&<div className="agency-website-hint"><span>{fr?"Faites défiler le site et explorez les pièces.":"Scroll inside the demo and explore the rooms."}</span><button type="button" onClick={()=>setActive(false)}>{fr?"Quitter la démo":"Finish demo"}</button></div>}

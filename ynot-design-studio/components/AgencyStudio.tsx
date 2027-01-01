@@ -20,7 +20,7 @@ export function WebsiteShowcase({heading="Websites that bring your work to life.
  return <section id={id} className="agency-web-showcase" data-header-tone="light" aria-labelledby={id+"-title"}>
   <div className="agency-editorial">{!compact&&<p className="agency-kicker">01 / Websites & digital design</p>}<div><h2 id={id+"-title"}>{heading}</h2><p>{compact?"Bespoke websites and interactive features, in your own identity.":"We build cinematic, responsive websites for agencies, architects and developers. Or we add interactive features to the website you already have, in your own visual identity."}</p><div className="agency-actions">{!compact&&<a className="agency-link" href="/website-demo/casa-luma.html" target="_blank" rel="noopener noreferrer">Open the live website demo</a>}<Link className="agency-link" href="/work-with-us?service=website">Discuss your website</Link></div></div></div>
   <WebsiteWindow/>
-  <div className="agency-demo-footer"><span>{compact?"YNOT website concept":"Live YNOT Studio website concept · not a commissioned client site"}</span><a href="/website-demo/casa-luma.html" target="_blank" rel="noopener noreferrer">Explore the complete website</a></div>
+  <div className="agency-demo-footer"><span>{compact?"YNOT website concept":"Live YNOT Studio website concept · not a commissioned client site"}</span><a href="/website-demo/casa-luma.html" target="_blank" rel="noopener noreferrer">Open Casa Luma directly</a></div>
   {!compact&&<DigitalServiceMosaic/>}
  </section>
 }
