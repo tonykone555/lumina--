@@ -40,13 +40,12 @@ export function HomepageProductReveal({locale="en"}:{locale?:"en"|"fr"}){
        onLoad={()=>setLoaded(old=>old.includes(i)?old:[...old,i])} onError={()=>{if(requested===i)setRequested(active)}}/>)}
      <div className="homepage-product-story">
        <div className="homepage-product-copy">
-         <p className="homepage-product-kicker">{fr?"Concept de boutique YNOT":"YNOT storefront concept"}</p>
          <h2 id="product-reveal-title">{fr?<>Le produit.<br/>Avant les mots.</>:<>The product.<br/>Before the words.</>}</h2>
-         <p>{fr?"Une nouvelle façon de découvrir vos produits en ligne.":"A more immersive way to experience your catalogue online."}</p>
+         <p>{fr?"Une expérience produit immersive.":"An immersive product experience."}</p>
          <a className="homepage-product-cta" href={destination+photos[active].id+"#store-preview"}>{fr?"Essayer la page produit":"Try the product page"}</a>
        </div>
        <div className="homepage-product-gallery">
-         <div className="homepage-product-caption"><span aria-live="polite">{names[active]}</span><small>{fr?"Visuels illustratifs":"Illustrative products"}</small></div>
+         <div className="homepage-product-caption"><span aria-live="polite">{names[active]}</span></div>
          <div className="homepage-product-thumbs" role="group" aria-label={fr?"Choisir un visuel":"Choose a product image"}>
            {photos.map((p,i)=><button type="button" key={p.id} aria-label={names[i]} aria-pressed={i===active} onClick={()=>setRequested(i)}><img src={p.src+"?width=200"} alt="" loading="lazy" decoding="async"/></button>)}
          </div>
