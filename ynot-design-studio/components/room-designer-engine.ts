@@ -22,7 +22,7 @@ for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){
  const s=model.sprite,im=await loadImage(s.src),[sx,sy,sw,sh]=s.box;const b=clampBox(r.box),maxw=b.w*w,maxh=b.h*h;
  const placement=r.placement??{scale:1,dx:0,dy:0};
  const scale=Math.min(maxw/sw,maxh/sh)*placement.scale,dw=sw*scale,dh=sh*scale;
- const x=b.x*w+(maxw-dw)/2+placement.dx*maxw,y=b.y*h+(r.group==="light"?0:maxh-dh)+placement.dy*maxh;
+ const x=b.x*w+(maxw-dw)/2+placement.dx*maxw,y=b.y*h+(r.group==="light"?0:maxh-dh)+(r.group==="light"?Math.max(0,placement.dy):placement.dy)*maxh;
  if(r.group!=="light"){
   // Soft broad shadow plus smaller contact shadow; placement follows the object.
   ctx.save();ctx.fillStyle="rgba(38,28,21,.14)";ctx.filter="blur("+Math.max(3,dh*.047)+"px)";
@@ -38,9 +38,18 @@ for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){
   grad.addColorStop(0,"rgba(255,215,151,"+(.32*g)+")");grad.addColorStop(.4,"rgba(255,197,105,"+(.14*g)+")");grad.addColorStop(1,"rgba(255,197,105,0)");
   ctx.save();ctx.globalCompositeOperation="screen";ctx.fillStyle=grad;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);ctx.restore();
  }
+ if(r.group==="light"&&y>b.y*h+1){
+  // Keep the ceiling anchor fixed while changing the drop. The extension is
+  // illustrative, not a wiring specification or an installation calculation.
+  ctx.save();ctx.lineWidth=Math.max(1,w/850);ctx.strokeStyle="rgba(48,42,37,.9)";
+  const cords=model.id==="liorvane"?[.21,.79]:[.5];
+  for(const t of cords){const cx=x+dw*t;ctx.beginPath();ctx.moveTo(cx,b.y*h);ctx.lineTo(cx,y+2);ctx.stroke()}
+  ctx.restore();
+ }
  ctx.save();ctx.imageSmoothingQuality="high";ctx.drawImage(im,sx,sy,sw,sh,x,y,dw,dh);ctx.restore();
 }
 return c}
 export const euro=(n:number)=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(n/100);
 export function download(url:string,name:string){const a=document.createElement("a");a.href=url;a.download=name;a.click()}
 export function textDownload(value:string,name:string){const url=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));download(url,name);setTimeout(()=>URL.revokeObjectURL(url),2000)}
+

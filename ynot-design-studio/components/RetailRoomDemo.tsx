@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import type {Group} from "./room-designer-engine";
 import {euro} from "./room-designer-engine";
+import {useAurelBag} from "./aurel-bag";
 type Focus="furniture"|"lighting";
 type Sample={group:string;choice:string;scene:string;caption:string};
 const original="/configurator/villa-base.webp";
@@ -21,7 +22,8 @@ const samples:Record<Focus,Sample[]>={
 };
 type BagItem={group:string;choice:string;quantity:number};
 export function RetailRoomDemo({groups}:{groups:Group[]}){
- const [focus,setFocus]=useState<Focus>("furniture"),[selected,setSelected]=useState(0),[shown,setShown]=useState(original),[compare,setCompare]=useState(false),[divider,setDivider]=useState(50),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[bag,setBag]=useState<BagItem[]>([]),[bagOpen,setBagOpen]=useState(false),[detail,setDetail]=useState(false);
+ const [focus,setFocus]=useState<Focus>("furniture"),[selected,setSelected]=useState(0),[shown,setShown]=useState(original),[compare,setCompare]=useState(false),[divider,setDivider]=useState(50),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[bagOpen,setBagOpen]=useState(false),[detail,setDetail]=useState(false);
+ const {bag,setBag}=useAurelBag();
  const serial=useRef(0);const stage=useRef<HTMLDivElement>(null);
  const current=samples[focus][selected],product=groups.find(g=>g.id===current.group)?.options.find(o=>o.id===current.choice)?.product;
  const find=(item:BagItem)=>groups.find(g=>g.id===item.group)?.options.find(o=>o.id===item.choice)?.product;
@@ -43,10 +45,11 @@ export function RetailRoomDemo({groups}:{groups:Group[]}){
  </div>
  <div className="retail-room-side"><div className="retail-room-side-head"><p>{focus==="furniture"?"FURNITURE COLLECTION":"LIGHTING COLLECTION"}</p><button className="retail-bag-toggle" onClick={()=>setBagOpen(v=>!v)} aria-expanded={bagOpen}>Demo bag ({qty})</button></div>
  <div className="retail-room-cards">{samples[focus].map((s,i)=>{const p=groups.find(g=>g.id===s.group)?.options.find(o=>o.id===s.choice)?.product;return <button key={s.scene} type="button" aria-pressed={selected===i} onClick={()=>choose(i)}><img src={p?.image??s.scene} alt="" loading="lazy"/><span>{s.caption}</span></button>})}</div>
- <div className="retail-room-actions"><button className="retail-primary" onClick={tryPhoto}>Try in your own room</button><button onClick={()=>setDetail(v=>!v)} aria-expanded={detail}>Product details</button></div>
+ <div className="retail-room-actions"><button className="retail-primary" onClick={tryPhoto}>Try in your own room</button><button onClick={()=>setDetail(v=>!v)} aria-expanded={detail}>Product details</button><a className="retail-open-product" href={"/website-demo/maison-aurel/product/"+encodeURIComponent(current.group)+"/"+encodeURIComponent(current.choice)}>Open product page</a></div>
  {detail&&product&&<div className="retail-product-details"><img src={product.image} alt={product.title}/><div><h3>{product.title}</h3><span>{euro(product.priceCents)} reference</span><p>Concept visualisation inspired by the catalogue. Exact measurements, colours and availability need verification.</p><button className="retail-primary" onClick={add}>Add to demo bag</button></div></div>}
  {bagOpen&&<div className="retail-bag" aria-label="Demo bag"><div><h3>Your demo bag</h3><button onClick={()=>setBagOpen(false)}>Close</button></div>{bag.length?bag.map(item=><div className="retail-bag-row" key={item.group+item.choice}><span>{find(item)?.title} × {item.quantity}</span><button onClick={()=>setBag(items=>items.flatMap(b=>b.group===item.group&&b.choice===item.choice?(b.quantity>1?[{...b,quantity:b.quantity-1}]:[]):[b]))}>Remove one</button></div>):<p>Your bag is empty.</p>}{bag.length>0&&<p>Reference subtotal: {euro(total)}</p>}<small>Shopping demo only. No orders or payments.</small></div>}
  <button type="button" className="retail-sample-link" onClick={()=>{window.dispatchEvent(new Event("aurel:open-samples"));document.getElementById("room-samples")?.scrollIntoView({block:"start",behavior:"auto"})}}>Try a different sample room</button><p className="retail-note">Pre-rendered design studies. Choose a product to preview the style instantly, or upload your own photo for editable placement.</p>
  </div></div>
  </section>
 }
+

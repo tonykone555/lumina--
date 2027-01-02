@@ -61,3 +61,30 @@ body:has(.aurel-site) #main{padding-top:0!important;margin:0!important;backgroun
 @media(max-width:850px){.retail-room-head{align-items:flex-start;flex-direction:column}.retail-room-tabs{width:100%}.retail-room-tabs button{flex:1}.retail-room-workspace{grid-template-columns:1fr}.retail-room-visual{position:relative;top:auto}.retail-room-side{padding:14px 12px}.retail-room-cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:30%;overflow-x:auto;scroll-snap-type:x proximity}.retail-room-cards button{scroll-snap-align:start}.retail-room-caption{font-size:11px;padding:5px 9px}.retail-room-caption button{font-size:11px;padding:9px 6px}}
 
 .retail-room button.retail-sample-link{display:block;width:100%;background:transparent;text-decoration:underline;text-underline-offset:4px;margin-top:8px}
+
+
+/* Product page: open product imagery first, then an integrated room try-on and demo bag. */
+.retail-room .retail-open-product{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 12px;background:#d4c9b9;flex:1 1 100%;font-size:13px}
+.aurel-product-page .aurel-product-hero{height:min(86svh,940px);min-height:340px;display:grid;place-items:center;background:#e8e4dc;padding:0;overflow:hidden}
+.aurel-site .aurel-product-hero>img{width:100%;height:100%;object-fit:contain;display:block;animation:none!important;transform:none!important}
+.aurel-product-editorial{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(18px,5vw,70px);padding:clamp(30px,6vw,84px);background:#f4f1eb;align-items:center}
+.aurel-product-editorial>div>p:first-child,.aurel-product-integrated-title>p:first-child,.aurel-product-related header>p:first-child{font-size:12px!important;letter-spacing:.13em!important;color:#666!important;margin:0 0 12px!important}
+.aurel-site .aurel-product-editorial h1,.aurel-site .aurel-product-integrated-title h2,.aurel-site .aurel-product-related h2{font-family:Georgia,serif!important;font-size:clamp(40px,6vw,82px)!important;font-weight:400!important;letter-spacing:-.05em!important;text-transform:none!important;color:#171a16!important;line-height:1!important;margin:0 0 16px!important}
+.aurel-product-description{font-size:clamp(15px,2.1vw,22px)!important;color:#4c4e46!important;max-width:48ch;line-height:1.45!important}
+.aurel-product-editorial small,.aurel-product-actions small{display:block;color:#777;font-size:11px;line-height:1.45}
+.aurel-product-purchase>strong{display:block;font-size:32px;font-weight:400;color:#171a16}
+.aurel-product-main-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:22px}
+.aurel-product-actions a,.aurel-product-actions button{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 16px;border:0;background:#d4c9b9;color:#171a16;font-family:inherit;font-size:14px;cursor:pointer}
+.aurel-site .aurel-product-actions a.aurel-product-primary{background:#171a16;color:white!important}
+.aurel-product-actions .aurel-product-bag-toggle{background:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:0;margin-top:8px}
+.aurel-product-bag{background:#e8e2d7;padding:15px;margin-top:10px}.aurel-product-bag header{display:flex;justify-content:space-between;align-items:center}.aurel-product-bag header button{min-height:40px;padding:7px 10px}
+.aurel-product-bag-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 0;font-size:12px}
+.aurel-product-bag-row img{width:62px;height:62px;object-fit:contain;background:#f4f1eb}.aurel-product-bag-row button{font-size:11px;min-height:40px;padding:7px}
+.aurel-product-integrated{background:#e5dfd3;scroll-margin-top:12px}.aurel-product-integrated-title{padding:clamp(30px,5vw,68px);background:#e5dfd3}.aurel-product-integrated-title p:last-child{max-width:52ch;color:#555!important;margin:0;font-size:15px!important}
+.aurel-product-integrated .rd-page{background:#f4f1eb!important}
+.aurel-product-related{background:#f4f1eb;color:#171a16}.aurel-product-related header{padding:clamp(24px,4vw,55px)}.aurel-product-related>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#f4f1eb}
+.aurel-product-related>div>a{display:flex;flex-direction:column;min-width:0;background:#e8e3da;color:#171a16!important}
+.aurel-product-related>div>a img{aspect-ratio:3/4;width:100%;object-fit:contain;background:#ece9e2;animation:none!important;transform:none!important}
+.aurel-product-related>div>a>span{padding:14px 10px;font-size:13px;overflow-wrap:anywhere}
+.aurel-light-collection>div{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:850px){.aurel-product-page .aurel-product-hero{min-height:0;height:80svh}.aurel-product-editorial{grid-template-columns:1fr;gap:22px;padding:28px 18px}.aurel-product-related>div,.aurel-light-collection>div{grid-template-columns:repeat(2,minmax(0,1fr))}.aurel-product-related>div>a img{aspect-ratio:1}.aurel-product-integrated-title{padding:26px 18px}.aurel-product-bag-row{grid-template-columns:48px minmax(0,1fr) auto}.aurel-product-bag-row img{width:48px;height:48px}}
