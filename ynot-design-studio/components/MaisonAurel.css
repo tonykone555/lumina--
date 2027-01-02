@@ -88,3 +88,8 @@ body:has(.aurel-site) #main{padding-top:0!important;margin:0!important;backgroun
 .aurel-product-related>div>a>span{padding:14px 10px;font-size:13px;overflow-wrap:anywhere}
 .aurel-light-collection>div{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:850px){.aurel-product-page .aurel-product-hero{min-height:0;height:80svh}.aurel-product-editorial{grid-template-columns:1fr;gap:22px;padding:28px 18px}.aurel-product-related>div,.aurel-light-collection>div{grid-template-columns:repeat(2,minmax(0,1fr))}.aurel-product-related>div>a img{aspect-ratio:1}.aurel-product-integrated-title{padding:26px 18px}.aurel-product-bag-row{grid-template-columns:48px minmax(0,1fr) auto}.aurel-product-bag-row img{width:48px;height:48px}}
+/* Explicit containing box prevents intrinsically square product photos from
+   expanding the hero's grid track and cropping the fixture on wide displays. */
+.aurel-product-page .aurel-product-hero{position:relative;display:block;background:#f7f6f2;isolation:isolate}
+.aurel-site.aurel-product-page .aurel-product-hero>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;opacity:1!important;animation:none!important;transform:none!important}
+.aurel-product-page .aurel-header,.aurel-product-page .aurel-header a{opacity:1!important;color:#171a16!important;animation:none!important}
