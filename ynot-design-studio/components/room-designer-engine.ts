@@ -53,3 +53,9 @@ export const euro=(n:number)=>new Intl.NumberFormat("en-IE",{style:"currency",cu
 export function download(url:string,name:string){const a=document.createElement("a");a.href=url;a.download=name;a.click()}
 export function textDownload(value:string,name:string){const url=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));download(url,name);setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
+
+// Compress locally before the explicitly consented AI request. Actual catalogue
+// reference photos travel with the room, not just approximate sprite geometry.
+export async function aiJpeg(src:string,maxSide:number,quality=.82){const im=await loadImage(src),scale=Math.min(1,maxSide/Math.max(im.naturalWidth,im.naturalHeight)),c=canvasOf(Math.max(1,Math.round(im.naturalWidth*scale)),Math.max(1,Math.round(im.naturalHeight*scale))),ctx=c.getContext("2d");if(!ctx)throw new Error("Image editor is unavailable.");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingQuality="high";ctx.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",quality);}
+export function aiAspectRatio(w:number,h:number){const sizes=["1:1","2:3","3:2","3:4","4:3","4:5","5:4","9:16","16:9","21:9"];return sizes.sort((a,b)=>{const [x,y]=a.split(":").map(Number),[u,v]=b.split(":").map(Number);return Math.abs(Math.log((x/y)/(w/h)))-Math.abs(Math.log((u/v)/(w/h)))})[0]}
+export async function aiProductReferences(regions:Region[],groups:Group[]){const chosen=Array.from(new Map(regions.map(r=>[r.group+":"+r.choice,r])).values()).slice(0,8);return Promise.all(chosen.map(async r=>{const p=choiceFor(r,groups)?.product;if(!p)throw new Error("A selected product does not have a catalogue photograph.");return {group:r.group,choice:r.choice,image:await aiJpeg(p.image,512,.83)}}))}
