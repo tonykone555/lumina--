@@ -93,3 +93,21 @@ body:has(.aurel-site) #main{padding-top:0!important;margin:0!important;backgroun
 .aurel-product-page .aurel-product-hero{position:relative;display:block;background:#f7f6f2;isolation:isolate}
 .aurel-site.aurel-product-page .aurel-product-hero>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;opacity:1!important;animation:none!important;transform:none!important}
 .aurel-product-page .aurel-header,.aurel-product-page .aurel-header a{opacity:1!important;color:#171a16!important;animation:none!important}
+
+/* Full-window image remains uncluttered; a swipeable thumbnail strip follows. */
+.aurel-product-gallery{background:#f7f6f2;min-width:0}
+.aurel-product-gallery .aurel-product-hero{touch-action:pan-y}
+.aurel-site.aurel-product-page .aurel-product-hero[data-view="detail"]>img{transform:scale(1.7)!important;transform-origin:50% 56%!important}
+.aurel-site.aurel-product-page .aurel-product-hero[data-view="room"]>img{object-fit:contain!important}
+.aurel-gallery-controls{padding:10px clamp(14px,4vw,55px) 20px;background:#f4f1eb}
+.aurel-gallery-thumbs{display:flex;justify-content:center;gap:7px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 0 2px;scrollbar-width:thin;min-width:0}
+.aurel-gallery-thumbs button{display:flex;flex-direction:column;flex:0 0 118px;min-width:0;gap:6px;align-items:center;text-align:center;border:0;padding:0 0 7px;background:transparent;color:#4c4e46;font:inherit;font-size:11px;cursor:pointer;scroll-snap-align:center;min-height:44px}
+.aurel-gallery-thumbs .aurel-thumb-image{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#e8e4dc;display:block}
+.aurel-site .aurel-gallery-thumbs img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain;opacity:1!important;animation:none!important;transform:none!important}
+.aurel-site .aurel-gallery-thumbs button[data-view="detail"] img{transform:scale(1.65)!important;transform-origin:center 56%}
+.aurel-site .aurel-gallery-thumbs button[data-view="room"] img{object-fit:cover}
+.aurel-gallery-thumbs button[aria-pressed=true]{color:#171a16;box-shadow:inset 0 -2px #171a16}
+.aurel-gallery-thumbs button:focus-visible,.aurel-product-hero:focus-visible{outline:2px solid #777d6c;outline-offset:-2px}
+.aurel-gallery-caption{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 14px;padding-top:8px;font-size:11px;color:#666;text-align:center;min-height:25px}
+.aurel-gallery-caption a{text-decoration:underline!important;text-underline-offset:3px}
+@media(max-width:700px){.aurel-gallery-controls{padding:5px 10px 12px}.aurel-gallery-thumbs{justify-content:flex-start;gap:6px}.aurel-gallery-thumbs button{flex-basis:80px;font-size:10px}.aurel-gallery-thumbs .aurel-thumb-image{aspect-ratio:1}}
