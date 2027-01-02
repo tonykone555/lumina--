@@ -111,3 +111,7 @@ body:has(.aurel-site) #main{padding-top:0!important;margin:0!important;backgroun
 .aurel-gallery-caption{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 14px;padding-top:8px;font-size:11px;color:#666;text-align:center;min-height:25px}
 .aurel-gallery-caption a{text-decoration:underline!important;text-underline-offset:3px}
 @media(max-width:700px){.aurel-gallery-controls{padding:5px 10px 12px}.aurel-gallery-thumbs{justify-content:flex-start;gap:6px}.aurel-gallery-thumbs button{flex-basis:80px;font-size:10px}.aurel-gallery-thumbs .aurel-thumb-image{aspect-ratio:1}}
+
+/* On phones, a landscape room photo uses its native aspect ratio rather than
+   being stranded in the centre of a portrait product-image stage. */
+@media(max-width:700px){.aurel-product-page .aurel-product-gallery .aurel-product-hero[data-view="room"]{height:auto;min-height:0}.aurel-site.aurel-product-page .aurel-product-gallery .aurel-product-hero[data-view="room"]>img{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;max-height:70svh!important;display:block}}
