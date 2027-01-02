@@ -1,5 +1,5 @@
 export type Box={x:number;y:number;w:number;h:number};
-export type Region={id:string;group:string;label:string;box:Box;choice:string;placement?:{scale:number;dx:number;dy:number};glow?:number;cutout?:boolean};
+export type Region={id:string;group:string;label:string;box:Box;choice:string;placement?:{scale:number;dx:number;dy:number};glow?:number;ambient?:number;shadow?:number;cutout?:boolean};
 export type Sprite={src:string;width:number;height:number;box:number[];frame:{x:number;y:number;w:number;h:number}};
 export type Model={id:string;label:string;description:string;sprite?:Sprite;product?:{title:string;href:string;priceCents:number;image:string}};
 export type Group={id:string;label:string;options:Model[]};
@@ -25,9 +25,9 @@ for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){
  const x=b.x*w+(maxw-dw)/2+placement.dx*maxw,y=b.y*h+(r.group==="light"?0:maxh-dh)+(r.group==="light"?Math.max(0,placement.dy):placement.dy)*maxh;
  if(r.group!=="light"){
   // Soft broad shadow plus smaller contact shadow; placement follows the object.
-  ctx.save();ctx.fillStyle="rgba(38,28,21,.14)";ctx.filter="blur("+Math.max(3,dh*.047)+"px)";
+  ctx.save();const shadow=Math.max(0,Math.min(1.8,r.shadow??1));ctx.fillStyle="rgba(38,28,21,"+(.14*shadow)+")";ctx.filter="blur("+Math.max(3,dh*.047)+"px)";
   ctx.beginPath();ctx.ellipse(x+dw*.56,y+dh-2,dw*.48,Math.max(3,dh*.055),0,0,Math.PI*2);ctx.fill();
-  ctx.filter="blur("+Math.max(1,dh*.014)+"px)";ctx.fillStyle="rgba(31,23,17,.19)";
+  ctx.filter="blur("+Math.max(1,dh*.014)+"px)";ctx.fillStyle="rgba(31,23,17,"+(.19*shadow)+")";
   ctx.beginPath();ctx.ellipse(x+dw*.5,y+dh-1,dw*.36,Math.max(1.5,dh*.018),0,0,Math.PI*2);ctx.fill();ctx.restore();
  }
  if((r.group==="light"||r.group==="floor-lamp")&&(r.glow??0)>0){
@@ -46,7 +46,7 @@ for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){
   for(const t of cords){const cx=x+dw*t;ctx.beginPath();ctx.moveTo(cx,b.y*h);ctx.lineTo(cx,y+2);ctx.stroke()}
   ctx.restore();
  }
- ctx.save();ctx.imageSmoothingQuality="high";ctx.drawImage(im,sx,sy,sw,sh,x,y,dw,dh);ctx.restore();
+ ctx.save();ctx.imageSmoothingQuality="high";if(r.ambient!==undefined)ctx.filter="brightness("+Math.max(.65,Math.min(1.25,r.ambient))+")";ctx.drawImage(im,sx,sy,sw,sh,x,y,dw,dh);ctx.restore();
 }
 return c}
 export const euro=(n:number)=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(n/100);
