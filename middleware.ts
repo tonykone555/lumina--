@@ -195,6 +195,9 @@ export async function middleware(req: NextRequest) {
   // Public marketing pages must be able to hydrate before account sign-in.
   // Expose only immutable compiled UI assets, never RSC/data routes or APIs.
   const path = req.nextUrl.pathname;
+  // Only the exact authenticated Studio server-to-server POST may skip account cookies.
+  if(path==="/api/internal/studio-room-render"){const token=process.env.YNOT_STUDIO_RENDER_BRIDGE_TOKEN?.trim()??"", supplied=req.headers.get("x-ynot-render-bridge")??"";if(req.method==="POST"&&token.length>=32&&supplied.length<=200&&same(supplied,token))return NextResponse.next();return NextResponse.json({error:"Unauthorised render connection."},{status:401,headers:{"Cache-Control":"no-store"}});}
+
   const publicDiscovery = new Set(["/live", "/live/", "/ai-shopping", "/shopping", "/business/dropshipping", "/business/dropshipping/", "/robots.txt", "/sitemap.xml"]);
   const publicBuildAsset = /^\/_next\/static\/(?:chunks|css|media)\/[A-Za-z0-9_./%\[\]()-]+\.(?:js|css|woff2?|ttf|otf)$/.test(path) && !path.includes("..");
   // Explicit public screenshots from the guest storefront builder; do not expose catalogues or arbitrary files.
