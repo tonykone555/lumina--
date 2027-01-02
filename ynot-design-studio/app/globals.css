@@ -2825,3 +2825,5 @@ dialog.gallery-dialog .gallery-modal-caption{width:100%;min-width:0;max-width:10
  dialog.gallery-dialog .gallery-toolbar{gap:6px;padding-inline:8px}
  dialog.gallery-dialog .gallery-toolbar .image-thumbnail-list .image-thumbnail{width:52px;flex-basis:52px;height:38px}
 }
+
+.rd-placement{display:grid;gap:12px;padding:14px 0;margin-top:8px;border-top:1px solid #d4c9b9;color:#171a16}.rd-placement>strong{font-size:13px;font-weight:500}.rd-placement label{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:10px;font-size:12px}.rd-placement input{width:100%;accent-color:#272820;min-height:28px}.rd-placement small{grid-column:2;font-size:10px;color:#666}.rd-placement button{justify-self:start}

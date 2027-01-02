@@ -1,5 +1,5 @@
 export type Box={x:number;y:number;w:number;h:number};
-export type Region={id:string;group:string;label:string;box:Box;choice:string};
+export type Region={id:string;group:string;label:string;box:Box;choice:string;placement?:{scale:number;dx:number;dy:number};glow?:number;cutout?:boolean};
 export type Sprite={src:string;width:number;height:number;box:number[];frame:{x:number;y:number;w:number;h:number}};
 export type Model={id:string;label:string;description:string;sprite?:Sprite;product?:{title:string;href:string;priceCents:number;image:string}};
 export type Group={id:string;label:string;options:Model[]};
@@ -13,11 +13,33 @@ export function drawBox(ctx:CanvasRenderingContext2D,b:Box,w:number,h:number){ct
 // Local planning mode approximates the hidden surface from the perimeter only.
 // It is deliberately not labelled as AI inpainting; use a clean plate or AI for realistic results.
 export async function prepareLocal(original:string,w:number,h:number,regions:Region[]){const c=canvasOf(w,h),ctx=c.getContext("2d",{willReadFrequently:true})!;const img=await loadImage(original);ctx.drawImage(img,0,0,w,h);const data=ctx.getImageData(0,0,w,h),src=data.data.slice();const px=(x:number,y:number,ch:number)=>src[(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4+ch];
-for(const r of regions){const b=clampBox(r.box),x0=Math.floor(b.x*w),x1=Math.min(w,Math.ceil((b.x+b.w)*w)),y0=Math.floor(b.y*h),y1=Math.min(h,Math.ceil((b.y+b.h)*h));for(let y=y0;y<y1;y++){let v=(y-y0)/Math.max(1,y1-y0);for(let x=x0;x<x1;x++){let u=(x-x0)/Math.max(1,x1-x0);let ix=(y*w+x)*4;let wx=(x0>0&&x1<w)?1:(x0>0||x1<w)?0.65:0,wy=(y0>0&&y1<h)?1:(y0>0||y1<h)?0.65:0;if(wx+wy===0)continue;for(let ch=0;ch<3;ch++){const horiz=x0===0?px(x1,y,ch):x1===w?px(x0-1,y,ch):(1-u)*px(x0-1,y,ch)+u*px(x1,y,ch);const vert=y0===0?px(x,y1,ch):y1===h?px(x,y0-1,ch):(1-v)*px(x,y0-1,ch)+v*px(x,y1,ch);const horizontalWeight=wx/(.12+Math.min(u,1-u)),verticalWeight=wy/(.12+Math.min(v,1-v));data.data[ix+ch]=Math.round((horiz*horizontalWeight+vert*verticalWeight)/(horizontalWeight+verticalWeight));}}}}
+for(const r of regions){if(r.cutout===false)continue;const b=clampBox(r.box),x0=Math.floor(b.x*w),x1=Math.min(w,Math.ceil((b.x+b.w)*w)),y0=Math.floor(b.y*h),y1=Math.min(h,Math.ceil((b.y+b.h)*h));for(let y=y0;y<y1;y++){let v=(y-y0)/Math.max(1,y1-y0);for(let x=x0;x<x1;x++){let u=(x-x0)/Math.max(1,x1-x0);let ix=(y*w+x)*4;let wx=(x0>0&&x1<w)?1:(x0>0||x1<w)?0.65:0,wy=(y0>0&&y1<h)?1:(y0>0||y1<h)?0.65:0;if(wx+wy===0)continue;for(let ch=0;ch<3;ch++){const horiz=x0===0?px(x1,y,ch):x1===w?px(x0-1,y,ch):(1-u)*px(x0-1,y,ch)+u*px(x1,y,ch);const vert=y0===0?px(x,y1,ch):y1===h?px(x,y0-1,ch):(1-v)*px(x,y0-1,ch)+v*px(x,y1,ch);const horizontalWeight=wx/(.12+Math.min(u,1-u)),verticalWeight=wy/(.12+Math.min(v,1-v));data.data[ix+ch]=Math.round((horiz*horizontalWeight+vert*verticalWeight)/(horizontalWeight+verticalWeight));}}}}
 ctx.putImageData(data,0,0);return c.toDataURL("image/jpeg",.90)}
 const depth=(g:string)=>["light","floor-lamp","sofa","accent-table","table"].indexOf(g);
 export async function composeRoom(base:string,w:number,h:number,regions:Region[],groups:Group[]){const c=canvasOf(w,h),ctx=c.getContext("2d")!;const bg=await loadImage(base);ctx.drawImage(bg,0,0,w,h);
-for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){const model=choiceFor(r,groups);if(!model?.sprite)continue;const s=model.sprite,im=await loadImage(s.src),[sx,sy,sw,sh]=s.box;const b=clampBox(r.box),maxw=b.w*w,maxh=b.h*h,scale=Math.min(maxw/sw,maxh/sh),dw=sw*scale,dh=sh*scale,x=b.x*w+(maxw-dw)/2,y=b.y*h+(r.group==="light"?0:maxh-dh);if(r.group!=="light"){ctx.save();ctx.fillStyle="rgba(0,0,0,.15)";ctx.filter="blur(4px)";ctx.beginPath();ctx.ellipse(x+dw/2,y+dh-2,dw*.38,Math.max(2,dh*.04),0,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.drawImage(im,sx,sy,sw,sh,x,y,dw,dh)}
+for(const r of [...regions].sort((a,b)=>depth(a.group)-depth(b.group))){
+ const model=choiceFor(r,groups);if(!model?.sprite)continue;
+ const s=model.sprite,im=await loadImage(s.src),[sx,sy,sw,sh]=s.box;const b=clampBox(r.box),maxw=b.w*w,maxh=b.h*h;
+ const placement=r.placement??{scale:1,dx:0,dy:0};
+ const scale=Math.min(maxw/sw,maxh/sh)*placement.scale,dw=sw*scale,dh=sh*scale;
+ const x=b.x*w+(maxw-dw)/2+placement.dx*maxw,y=b.y*h+(r.group==="light"?0:maxh-dh)+placement.dy*maxh;
+ if(r.group!=="light"){
+  // Soft broad shadow plus smaller contact shadow; placement follows the object.
+  ctx.save();ctx.fillStyle="rgba(38,28,21,.14)";ctx.filter="blur("+Math.max(3,dh*.047)+"px)";
+  ctx.beginPath();ctx.ellipse(x+dw*.56,y+dh-2,dw*.48,Math.max(3,dh*.055),0,0,Math.PI*2);ctx.fill();
+  ctx.filter="blur("+Math.max(1,dh*.014)+"px)";ctx.fillStyle="rgba(31,23,17,.19)";
+  ctx.beginPath();ctx.ellipse(x+dw*.5,y+dh-1,dw*.36,Math.max(1.5,dh*.018),0,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ if((r.group==="light"||r.group==="floor-lamp")&&(r.glow??0)>0){
+  // Optional illustrative light spill, not a physical lux or photometric calculation.
+  const g=(r.glow??0)/100, cx=x+dw/2,cy=r.group==="light"?y+dh*.88:y+dh*.22;
+  const radius=Math.max(dw*1.65,dh*.42);
+  const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
+  grad.addColorStop(0,"rgba(255,215,151,"+(.32*g)+")");grad.addColorStop(.4,"rgba(255,197,105,"+(.14*g)+")");grad.addColorStop(1,"rgba(255,197,105,0)");
+  ctx.save();ctx.globalCompositeOperation="screen";ctx.fillStyle=grad;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);ctx.restore();
+ }
+ ctx.save();ctx.imageSmoothingQuality="high";ctx.drawImage(im,sx,sy,sw,sh,x,y,dw,dh);ctx.restore();
+}
 return c}
 export const euro=(n:number)=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(n/100);
 export function download(url:string,name:string){const a=document.createElement("a");a.href=url;a.download=name;a.click()}

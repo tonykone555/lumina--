@@ -1,5 +1,6 @@
 import {notFound} from "next/navigation";
 import {site} from "../../../content/config";
+import {RetailRoomDemo} from "../../../components/RetailRoomDemo";
 import {RoomDesigner} from "../../../components/RoomDesigner";
 import "../../../components/MaisonAurel.css";
 export const metadata={title:"Maison Aurel — concept furniture store",description:"A working example of a furniture catalogue with an integrated room photo visualiser.",robots:{index:false,follow:true}};
@@ -10,8 +11,9 @@ export default function MaisonAurel(){
  if(!groups.length)notFound();
  const collection=site.furniture?.items.slice(0,8)||[];
  return <div className="aurel-site" data-header-tone="light">
- <header className="aurel-header"><a className="aurel-brand" href="#aurel-home">MAISON AUREL</a><nav aria-label="Maison Aurel navigation"><a href="#aurel-collection">Collection</a><a href="#design-your-room">Visualise in your room</a></nav></header>
- <section className="aurel-hero" id="aurel-home"><img src="/architecture/pine-interior-01.webp" alt="Sunlit Mediterranean interior concept"/><div><p>OBJECTS FOR LIVING</p><h1>Considered.<br/>Collected.</h1><a href="#aurel-collection">Discover the collection</a><a className="aurel-hero-secondary" href="#design-your-room">See it in your room</a></div></section>
+ <header className="aurel-header"><a className="aurel-brand" href="#aurel-home">MAISON AUREL</a><nav aria-label="Maison Aurel navigation"><a href="#aurel-collection">Collection</a><a href="#room-showroom">Visualise in your room</a></nav></header>
+ <section className="aurel-hero" id="aurel-home"><img src="/architecture/pine-interior-01.webp" alt="Sunlit Mediterranean interior concept"/><div><p>OBJECTS FOR LIVING</p><h1>Considered.<br/>Collected.</h1><a href="#aurel-collection">Discover the collection</a><a className="aurel-hero-secondary" href="#room-showroom">See it in your room</a></div></section>
+ <RetailRoomDemo groups={groups}/>
  <div className="aurel-opening-note"><span>MAISON AUREL</span><p>A collection inspired by natural materials, soft forms and the spaces we call home.</p></div>
  <section id="aurel-collection" className="aurel-collection"><header><p>THE COLLECTION</p><h2>Objects of everyday life.</h2><a href="#design-your-room">Try the room visualiser</a></header><div className="aurel-mosaic">{collection.map((item,i)=><article key={item.title} data-large={i===4||i===5}><img src={item.media.poster||item.media.src} alt={item.title} loading="lazy"/><div><small>{item.description}</small><h3>{item.title}</h3></div></article>)}<a className="aurel-editorial-tile" href="#design-your-room"><small>THE ROOM VISUALISER</small><h3>See it in<br/>your room.</h3><span>Upload a photo and try different pieces.</span></a></div></section>
  <section className="aurel-integration-banner"><img src="/configurator/villa-base.webp" alt="Example interior with furniture and material options" loading="lazy"/><div><p>MAKE IT YOURS</p><h2>Imagine it at home.</h2><p>Start with a picture of your room and explore different pieces from the visualiser catalogue.</p><a href="#design-your-room">See it in your room</a></div></section>
