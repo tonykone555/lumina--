@@ -8,7 +8,7 @@ const hash=(v:string)=>createHash("sha256").update(v).digest();
 const token=()=>process.env.YNOT_STUDIO_RENDER_BRIDGE_TOKEN?.trim();
 const key=()=>process.env.GEMINI_API_KEY?.trim();
 const dbBase=()=>String(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||"").replace(/\/$/,"");
-const dbKey=()=>String(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"");
+const dbKey=()=>String(process.env.YNOT_STUDIO_QUOTA_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"");
 const allowedRatios=new Set(["1:1","2:3","3:2","3:4","4:3","4:5","5:4","9:16","16:9","21:9"]);
 type Part={text:string}|{inlineData:{mimeType:"image/jpeg";data:string}};
 const validPart=(p:any):p is Part=>{
@@ -18,8 +18,8 @@ const validPart=(p:any):p is Part=>{
  const bytes=Buffer.from(d,"base64");return bytes[0]===255&&bytes[1]===216&&bytes[2]===255
 };
 async function reserve(){
- const db=dbBase(),secret=dbKey();if(!db||!secret)return null;
- try{const r=await fetch(db+"/rest/v1/rpc/ynot_take_studio_ai_request_v1",{method:"POST",headers:{apikey:secret,...(secret.startsWith("sb_")?{}:{Authorization:"Bearer "+secret}),"Content-Type":"application/json"},body:"{}",cache:"no-store",signal:AbortSignal.timeout(8000)});if(!r.ok)return null;return (await r.json())===true}catch{return null}
+ const db=dbBase(),publicKey=dbKey(),proof=token();if(!db||!publicKey||!proof)return null;
+ try{const r=await fetch(db+"/rest/v1/rpc/ynot_take_studio_ai_request_v2",{method:"POST",headers:{apikey:publicKey,...(publicKey.startsWith("sb_")?{}:{Authorization:"Bearer "+publicKey}),"Content-Type":"application/json"},body:JSON.stringify({p_token:proof}),cache:"no-store",signal:AbortSignal.timeout(8000)});if(!r.ok)return null;return (await r.json())===true}catch{return null}
 }
 export async function POST(request:Request){
  const t=token(),sent=request.headers.get("x-ynot-render-bridge")??"";
